@@ -146,6 +146,14 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true
+            },
+            "2.25.0": {
+                "source_zip_sha256": "81ab6a1a63bfc392b62e6261ce60c848f7fb34be0e9d2cf43feefb523ce5fb5d",
+                "stub_sha256": "9dce6c71f5de3f58974106a0e754943ac4cc1e889e38d4d0e047deacdf20173a",
+                "generated_at": "2026-12-01T10:36:17Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": [],
+                "public": true
             }
         },
         "mailpoet": {
