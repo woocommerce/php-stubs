@@ -352,6 +352,14 @@
                 "generated_at": "2026-11-26T03:04:28Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "1.1.1": {
+                "source_url": "https://downloads.wordpress.org/plugin/reddit-for-woocommerce.1.1.1.zip",
+                "source_zip_sha256": "5d447fb5ef12cab6b4b073f56712c61bfa48a7203afa1c2220f7ef5c342cd45e",
+                "stub_sha256": "85e328f1d05c1ed0cbaf100aed301b3caccae7adec2da17315871a3ff197c2d1",
+                "generated_at": "2026-12-01T03:04:18Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "snapchat-for-woocommerce": {
@@ -363,11 +371,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "1.0.9": {
-                "source_url": "https://downloads.wordpress.org/plugin/snapchat-for-woocommerce.1.0.9.zip",
-                "source_zip_sha256": "01b0a1aadcd5297deb7723c0902b27c1e4e855c7adf7ead8d186d9f221de7426",
-                "stub_sha256": "050641d2a0717d4a000490a617652fbd3330f44b922a2364610f71c222bd8311",
-                "generated_at": "2026-11-17T03:06:14Z",
+            "1.0.10": {
+                "source_url": "https://downloads.wordpress.org/plugin/snapchat-for-woocommerce.1.0.10.zip",
+                "source_zip_sha256": "2efd7d48608fed44926aa12bf949ef57df8a9d1ca39ff611e918babde7f46c9a",
+                "stub_sha256": "5f7da18472e72f4aa5803170cb78dde7db841c3963ab6504ffc873c3568d05b8",
+                "generated_at": "2026-12-01T03:05:10Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

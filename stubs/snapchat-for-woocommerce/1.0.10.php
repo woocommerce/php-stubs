@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for snapchat-for-woocommerce 1.0.9.
+ * Generated stub declarations for snapchat-for-woocommerce 1.0.10.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -387,14 +387,6 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
         {
         }
         /**
-         * Returns callback to disconnect from Jetpack.
-         *
-         * @return callable
-         */
-        protected function get_disconnect_callback(): callable
-        {
-        }
-        /**
          * Returns callback to check Jetpack connection status.
          *
          * @return callable
@@ -597,6 +589,12 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
     class SnapchatBusinessExtensionController extends \SnapchatForWooCommerce\API\Site\Controllers\RESTBaseController
     {
         /**
+         * Query arg that carries the OAuth state on the setup page return URL.
+         *
+         * @since n.e.x.t
+         */
+        private const OAUTH_STATE_QUERY_ARG = 'sfw_oauth_state';
+        /**
          * WCS proxy request client.
          *
          * @var \SnapchatForWooCommerce\Connection\WcsClient
@@ -658,8 +656,10 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
         /**
          * Saves the selected Snapchat Business Extension configuration.
          *
-         * Fetches the configuration details using the provided config ID and stores
-         * the related Organization ID, Ad Account ID, Pixel ID, and Conversion API token.
+         * Uses up the OAuth state issued when the connection started, and returns a 403
+         * error without saving anything if it doesn't match. Then fetches the configuration
+         * details using the provided config ID and stores the related Organization ID,
+         * Ad Account ID, Pixel ID, and Conversion API token.
          *
          * @since 0.1.0
          *
@@ -676,6 +676,33 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
          * @return \WP_REST_Response
          */
         public function initiate_oauth()
+        {
+        }
+        /**
+         * Creates a one-time OAuth state for the current user and stores its hash.
+         *
+         * Starting a new connection replaces any state that is still pending.
+         *
+         * @since n.e.x.t
+         *
+         * @return string The raw state value to send with the return URL.
+         */
+        private function create_oauth_state(): string
+        {
+        }
+        /**
+         * Checks a returned OAuth state against the pending one and uses it up.
+         *
+         * Deletes the pending state only when it matches, so each state works at most once,
+         * and a wrong state can't cancel a connection that is still in progress.
+         *
+         * @since n.e.x.t
+         *
+         * @param string $state Raw state value from the return URL.
+         *
+         * @return bool True when the state matches the one issued to the current user.
+         */
+        private function consume_oauth_state(string $state): bool
         {
         }
         /**
@@ -4848,6 +4875,12 @@ namespace SnapchatForWooCommerce\Utils\Storage {
          */
         public const PIXEL_SCRIPT = 'ads_pixel_script';
         /**
+         * Transient key for the pending Snapchat OAuth state: the initiating user ID and a hash of the state value.
+         *
+         * @since n.e.x.t
+         */
+        public const OAUTH_STATE = 'oauth_state';
+        /**
          * Returns defaults for all known Ad Partner transients.
          *
          * Used by {@see TransientStorage} when saving values.
@@ -5123,7 +5156,7 @@ namespace SnapchatForWooCommerce\Utils {
     }
 }
 namespace {
-    \define('SNAPCHAT_FOR_WOOCOMMERCE_VERSION', '1.0.9');
+    \define('SNAPCHAT_FOR_WOOCOMMERCE_VERSION', '1.0.10');
     \define('SNAPCHAT_FOR_WOOCOMMERCE_FILE', __FILE__);
     \define('SNAPCHAT_FOR_WOOCOMMERCE_PLUGIN_DIR', \plugin_dir_path(__FILE__));
     \define('SNAPCHAT_FOR_WOOCOMMERCE_PLUGIN_URL', \plugin_dir_url(__FILE__));
