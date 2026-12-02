@@ -204,6 +204,14 @@
                 "generated_at": "2026-11-25T03:03:59Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "5.47.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/mailpoet.5.47.0.zip",
+                "source_zip_sha256": "3848fb49795846f1f90e2246c646aa1f3ecfe9a2b6435b343f81319501de3c93",
+                "stub_sha256": "590e8f53c038dbf9a6b00cd4caf84a9048dbdbcb95819e1e7bb9d1b9c654cd04",
+                "generated_at": "2026-12-02T03:04:41Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "paypal-payment-buttons": {
