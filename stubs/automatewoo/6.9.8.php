@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for automatewoo 6.9.7.
+ * Generated stub declarations for automatewoo 6.9.8.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -550,6 +550,17 @@ namespace AutomateWoo {
          * @return mixed
          */
         public function get_prop($key)
+        {
+        }
+        /**
+         * Unserialize a value in the form it is stored in the database.
+         *
+         * @since 6.9.8
+         *
+         * @param mixed $value
+         * @return mixed
+         */
+        private function unserialize_stored_value($value)
         {
         }
         /**
@@ -20865,6 +20876,27 @@ namespace AutomateWoo {
         {
         }
         /**
+         * Get the language codes configured on the site.
+         *
+         * @since 6.9.8
+         *
+         * @return string[]
+         */
+        public static function get_active_languages()
+        {
+        }
+        /**
+         * Check if a language code is configured on the site.
+         *
+         * @since 6.9.8
+         *
+         * @param string $language
+         * @return bool
+         */
+        public static function is_active_language($language)
+        {
+        }
+        /**
          * Set language back to original
          */
         public static function set_original()
@@ -23581,6 +23613,7 @@ namespace AutomateWoo {
      * @property bool $email_from_address
      *
      * @property bool $twilio_integration_enabled
+     * @property bool $twilio_log_sent_sms
      * @property string $twilio_from
      * @property string $twilio_auth_id
      * @property string $twilio_auth_token
@@ -25843,13 +25876,104 @@ namespace AutomateWoo {
         {
         }
         /**
-         * Get the address of the connecting client.
+         * Transient prefix caching whether a host points to Cloudflare; the md5 of the host is appended.
          *
-         * Uses the real connection address, never client-sent forwarding headers.
+         * @since 6.9.8
+         */
+        private const ON_CLOUDFLARE_TRANSIENT_PREFIX = 'automatewoo_rate_limiter_on_cloudflare_';
+        /**
+         * Cloudflare's published ranges, from https://www.cloudflare.com/ips/ (checked 2026-11-24).
+         *
+         * @since 6.9.8
+         * @var string[]
+         */
+        private const CLOUDFLARE_RANGES = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32'];
+        /**
+         * Get the address of the visitor.
+         *
+         * Uses the connection address. When the store's domain points to Cloudflare
+         * and Cloudflare passes on a request for that domain, uses CF-Connecting-IP
+         * instead, which Cloudflare sets on every request it passes on. Other
+         * forwarding headers are never read, because visitors can send them.
          *
          * @return string Empty string when no valid address is available.
          */
         public static function get_client_ip(): string
+        {
+        }
+        /**
+         * Whether the store's home URL host resolves to Cloudflare.
+         *
+         * @since 6.9.8
+         *
+         * @return bool
+         */
+        public static function is_site_on_cloudflare(): bool
+        {
+        }
+        /**
+         * Whether a host resolves to Cloudflare.
+         *
+         * Without this, a Cloudflare Worker could send any visitor address through a
+         * host that isn't on Cloudflare. The answer is cached for a day, a failed
+         * lookup for five minutes.
+         *
+         * @since 6.9.8
+         *
+         * @param string $host Lowercase host, or an empty string.
+         * @return bool
+         */
+        private static function is_host_on_cloudflare(string $host): bool
+        {
+        }
+        /**
+         * Get the request's host when it is the store's own: the home or site URL host, with or without www.
+         *
+         * Requests for any other host are not trusted, and the matched host must
+         * itself resolve to Cloudflare, so a store host that points straight at the
+         * server is not trusted either.
+         *
+         * @since 6.9.8
+         *
+         * @return string Lowercase host, or an empty string for any other host.
+         */
+        private static function get_store_request_host(): string
+        {
+        }
+        /**
+         * @since 6.9.8
+         *
+         * @param string $url URL.
+         * @return string Lowercase host without a leading "www.", or an empty string.
+         */
+        private static function normalize_host(string $url): string
+        {
+        }
+        /**
+         * @since 6.9.8
+         *
+         * @param string $key Key in $_SERVER.
+         * @return string The sanitized value, or an empty string when it is missing.
+         */
+        private static function get_server_value(string $key): string
+        {
+        }
+        /**
+         * @since 6.9.8
+         *
+         * @param string $ip IP address.
+         * @return string The address, or an empty string when it isn't valid.
+         */
+        private static function validate_ip(string $ip): string
+        {
+        }
+        /**
+         * @since 6.9.8
+         *
+         * @param string $ip Valid IP address.
+         * @return bool
+         */
+        private static function is_cloudflare_ip(string $ip): bool
         {
         }
         /**
@@ -48614,7 +48738,7 @@ namespace {
 }
 namespace {
     \define('AUTOMATEWOO_SLUG', 'automatewoo');
-    \define('AUTOMATEWOO_VERSION', '6.9.7');
+    \define('AUTOMATEWOO_VERSION', '6.9.8');
     // WRCS: DEFINED_VERSION.
     \define('AUTOMATEWOO_FILE', __FILE__);
     \define('AUTOMATEWOO_PATH', __DIR__);
