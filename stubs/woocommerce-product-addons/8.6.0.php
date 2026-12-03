@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-addons 7.6.0.
+ * Generated stub declarations for woocommerce-product-addons 8.6.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -8,12 +8,14 @@
  * Product AddOns edit-order functions and filters.
  *
  * @class    WC_Product_Addons_Admin_Ajax
- * @version  7.3.0
+ * @version  8.5.2
  */
 class WC_Product_Addons_Admin_Ajax
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -36,7 +38,7 @@ class WC_Product_Addons_Admin_Ajax
      * @param  WC_Product            $product  Product.
      * @param  WC_Order              $order    Order.
      *
-     * @return bool
+     * @return bool True on success, including products without add-ons; false when validation fails or the posted values cannot be used.
      */
     public static function store_product_addons($item, $product, $order)
     {
@@ -72,8 +74,8 @@ class WC_Product_Addons_Admin_Ajax
     /**
      * Return the addon values for a cart item.
      *
-     * @param  array|null $item          Cart item.
-     * @param  array|null $addon_values  Addon values to use (or load from item).
+     * @param  WC_Order_Item|null $item          Order item.
+     * @param  array|null         $addon_values  Addon values to use (or load from item).
      *
      * @return array Cart item data
      */
@@ -83,9 +85,9 @@ class WC_Product_Addons_Admin_Ajax
     /**
      * Validate the request and fetch the order, item, and product.
      *
-     * @throws Exception If the request is invalid.
+     * @throws Exception If the request is invalid, or the current user is not allowed to edit the requested order.
      *
-     * @return array
+     * @return array{0: WC_Order, 1: WC_Order_Item_Product, 2: WC_Product}
      */
     public static function validate_request_and_fetch_data(): array
     {
@@ -95,7 +97,7 @@ class WC_Product_Addons_Admin_Ajax
  * Adds a custom global add-ons list table.
  *
  * @class    WC_PAO_List_Table
- * @version  6.5.1
+ * @version  8.4.5
  */
 class WC_PAO_List_Table extends \WP_List_Table
 {
@@ -113,6 +115,8 @@ class WC_PAO_List_Table extends \WP_List_Table
     public $total_items = 0;
     /**
      * Constructor
+     *
+     * @version 8.4.0
      */
     public function __construct()
     {
@@ -121,6 +125,7 @@ class WC_PAO_List_Table extends \WP_List_Table
      * Handles the title column output.
      *
      * @param array $item
+     * @return void
      */
     public function column_name($item)
     {
@@ -129,6 +134,7 @@ class WC_PAO_List_Table extends \WP_List_Table
      * Handles the checkbox column output.
      *
      * @param array $item
+     * @return void
      */
     public function column_cb($item)
     {
@@ -137,6 +143,7 @@ class WC_PAO_List_Table extends \WP_List_Table
      * Handles the Priority column output.
      *
      * @param array $item
+     * @return void
      */
     public function column_priority($item)
     {
@@ -145,6 +152,7 @@ class WC_PAO_List_Table extends \WP_List_Table
      * Handles the Product Categories column output.
      *
      * @param array $item
+     * @return void
      */
     public function column_product_categories($item)
     {
@@ -153,6 +161,7 @@ class WC_PAO_List_Table extends \WP_List_Table
      * Handles the Number of fields column output.
      *
      * @param array $item
+     * @return void
      */
     public function column_fields($item)
     {
@@ -167,7 +176,9 @@ class WC_PAO_List_Table extends \WP_List_Table
     /**
      * Return sortable columns.
      *
-     * @return array
+     * @version 8.4.0
+     *
+     * @return array<string, array{string, bool}>
      */
     public function get_sortable_columns()
     {
@@ -175,7 +186,7 @@ class WC_PAO_List_Table extends \WP_List_Table
     /**
      * Returns bulk actions.
      *
-     * @return array
+     * @return array<string, string>
      */
     protected function get_bulk_actions()
     {
@@ -190,6 +201,8 @@ class WC_PAO_List_Table extends \WP_List_Table
     }
     /**
      * Query the DB and attach items.
+     *
+     * @version 8.4.0
      *
      * @return void
      */
@@ -209,12 +222,12 @@ class WC_PAO_List_Table extends \WP_List_Table
  * Product Add-Ons admin notices handling.
  *
  * @class    WC_PAO_Admin_Notices
- * @version  6.8.4
+ * @version  8.4.6
  */
 class WC_PAO_Admin_Notices
 {
     /**
-     * Notices presisting on the next request.
+     * Notices persisting on the next request.
      *
      * @var array
      */
@@ -240,11 +253,13 @@ class WC_PAO_Admin_Notices
     /**
      * Array of maintenance notice types - name => callback.
      *
-     * @var array
+     * @var array<string, string>
      */
     private static $maintenance_notice_types = array();
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -252,9 +267,11 @@ class WC_PAO_Admin_Notices
     /**
      * Add a notice/error.
      *
-     * @param  string  $text
-     * @param  mixed   $args
-     * @param  boolean $save_notice
+     * @param  string       $text
+     * @param  array|string $args Additional arguments for the notice.
+     * @param  boolean      $save_notice
+     * @phpstan-param array{type: string, dismiss_class?: string, unique_context?: string}|string $args
+     * @return void
      */
     public static function add_notice($text, $args, $save_notice = \false)
     {
@@ -291,7 +308,7 @@ class WC_PAO_Admin_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $value
-     * @return array
+     * @return void
      */
     public static function set_notice_option($notice_name, $key, $value)
     {
@@ -320,18 +337,25 @@ class WC_PAO_Admin_Notices
     }
     /**
      * Save notices to the DB.
+     *
+     * @return void
      */
     public static function save_notices()
     {
     }
     /**
      * Show any stored error messages.
+     *
+     * @version 8.4.1
+     * @return void
      */
     public static function output_notices()
     {
     }
     /**
      * Show maintenance notices.
+     *
+     * @return void
      */
     public static function hook_maintenance_notices()
     {
@@ -340,6 +364,7 @@ class WC_PAO_Admin_Notices
      * Add a maintenance notice to be displayed.
      *
      * @param string $notice_name Notice name.
+     * @return bool
      */
     public static function add_maintenance_notice($notice_name)
     {
@@ -348,6 +373,7 @@ class WC_PAO_Admin_Notices
      * Remove a maintenance notice.
      *
      * @param  string $notice_name Notice name.
+     * @return bool
      */
     public static function remove_maintenance_notice($notice_name)
     {
@@ -357,8 +383,10 @@ class WC_PAO_Admin_Notices
      *
      * @since  6.0.0
      *
-     * @param  string $text
-     * @param  mixed  $args
+     * @param  string       $text
+     * @param  array|string $args Additional arguments for the notice.
+     * @phpstan-param array{type: string, dismiss_class?: string, unique_context?: string}|string $args
+     * @return void
      */
     public static function add_dismissible_notice($text, $args)
     {
@@ -369,6 +397,7 @@ class WC_PAO_Admin_Notices
      * @since  6.0.0
      *
      * @param  string $notice_name
+     * @return bool
      */
     public static function remove_dismissible_notice($notice_name)
     {
@@ -379,6 +408,7 @@ class WC_PAO_Admin_Notices
      * @since  6.0.0
      *
      * @param  string $notice
+     * @return bool
      */
     public static function dismiss_notice($notice)
     {
@@ -388,18 +418,20 @@ class WC_PAO_Admin_Notices
  * Product AddOns edit-order functions and filters.
  *
  * @class    WC_Product_Addons_Admin_Order
- * @version  7.2.1
+ * @version  8.4.5
  */
 class WC_Product_Addons_Admin_Order
 {
     /**
      * Order object to use in 'display_edit_button'.
      *
-     * @var WC_Order
+     * @var WC_Order|null
      */
     protected static $order;
     /**
      * Setup Admin class.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -410,6 +442,7 @@ class WC_Product_Addons_Admin_Order
      * Although the order object can be retrieved via 'WC_Order_Item::get_order', we've seen a significant performance hit when using that method.
      *
      * @param  WC_Order $order Order object.
+     * @return void
      */
     public static function set_order($order)
     {
@@ -417,9 +450,9 @@ class WC_Product_Addons_Admin_Order
     /**
      * Display "Configure/Edit" button next to configurable addons in the edit-order screen.
      *
-     * @param  int           $item_id Item ID.
-     * @param  WC_Order_Item $item   Order item object.
-     * @param  WC_Product    $product Product object.
+     * @param  int                   $item_id Item ID.
+     * @param  WC_Order_Item         $item   Order item object.
+     * @param  WC_Product|false|null $product Product object.
      * @return void
      */
     public static function display_edit_button($item_id, $item, $product)
@@ -427,6 +460,8 @@ class WC_Product_Addons_Admin_Order
     }
     /**
      * JS template of modal for configuring/editing add-ons.
+     *
+     * @return void
      */
     public static function add_js_template()
     {
@@ -439,18 +474,10 @@ class WC_Product_Addons_Admin_Order
  * Product Add-Ons admin.
  *
  * @class    WC_Product_Addons_Admin
- * @version  7.6.0
+ * @version  8.5.1
  */
 class WC_Product_Addons_Admin
 {
-    /**
-     * Store of generated ids.
-     *
-     * @since 5.0.1
-     *
-     * @var array
-     */
-    private $generated_ids = array();
     /**
      * Initialize administrative actions.
      */
@@ -458,13 +485,40 @@ class WC_Product_Addons_Admin
     {
     }
     /**
-     * Add menus
+     * Add menus.
+     *
+     * @version 8.4.0
+     * @return void
      */
     public function admin_menu()
     {
     }
     /**
+     * Register per-page screen option for the global add-ons list table.
+     *
+     * @since 8.4.0
+     * @return void
+     */
+    public function add_addons_screen_options()
+    {
+    }
+    /**
+     * Save the per-page screen option value.
+     *
+     * @since  8.4.0
+     *
+     * @param  mixed  $status Screen option value. Default false to skip.
+     * @param  string $option The option name.
+     * @param  int    $value  The number of rows to use.
+     * @return mixed
+     */
+    public function set_addons_screen_option($status, $option, $value)
+    {
+    }
+    /**
      * Include dependencies.
+     *
+     * @return void
      */
     public function includes()
     {
@@ -481,6 +535,10 @@ class WC_Product_Addons_Admin
     }
     /**
      * Renders the add-ons settings.
+     *
+     * @param  mixed  $settings   Settings of the current section, as filtered by 'woocommerce_get_settings_products'.
+     * @param  string $section_id Current section ID.
+     * @return mixed
      */
     public function add_addons_settings($settings, $section_id)
     {
@@ -489,6 +547,7 @@ class WC_Product_Addons_Admin
      * Get add-on options.
      *
      * @since 3.0.0.
+     * @return void
      */
     public function ajax_get_addon_options()
     {
@@ -497,6 +556,7 @@ class WC_Product_Addons_Admin
      * Get add-on field.
      *
      * @since 3.0.0.
+     * @return void
      */
     public function ajax_get_addon_field()
     {
@@ -505,6 +565,7 @@ class WC_Product_Addons_Admin
      * AJAX callback for importing product add-ons.
      *
      * @since 6.5.0
+     * @return void
      */
     public function ajax_import_addons()
     {
@@ -513,6 +574,7 @@ class WC_Product_Addons_Admin
      * Enqueue scripts and styles.
      *
      * @since 3.0.0
+     * @return void
      */
     public function script_styles()
     {
@@ -537,6 +599,8 @@ class WC_Product_Addons_Admin
     }
     /**
      * Controls the global addons admin page.
+     *
+     * @return void
      */
     public function global_addons_admin()
     {
@@ -554,25 +618,31 @@ class WC_Product_Addons_Admin
     /**
      * Save global addons
      *
-     * @return array posted addons data
+     * @return array|false posted addons data, or false when the edited post is not a global add-ons group
      */
     public function save_global_addons()
     {
     }
     /**
      * Add product tab.
+     *
+     * @return void
      */
     public function tab()
     {
     }
     /**
      * Add product panel.
+     *
+     * @return void
      */
     public function panel()
     {
     }
     /**
      * Backwards compatibility: Add a notice if an add-on title exceeds the 255 characters threshold.
+     *
+     * @return void
      */
     public function maybe_add_title_max_length_notice()
     {
@@ -581,6 +651,7 @@ class WC_Product_Addons_Admin
      * Process meta box.
      *
      * @param  int $post_id  Post ID.
+     * @return void
      */
     public function process_meta_box($post_id)
     {
@@ -602,6 +673,23 @@ class WC_Product_Addons_Admin
     {
     }
     /**
+     * Sanitize and normalize a file upload addon's allowed file types.
+     *
+     * Accepts either an array of extensions or a comma-separated string
+     * (both appear on the wire depending on the source: form fields post a
+     * string, while the JSON import posts an array) and returns the
+     * cleaned-up array form used by the rest of the plugin. Callers are
+     * responsible for unslashing the raw value before passing it in, and
+     * for deciding whether an empty result should be stored as `''`.
+     *
+     * @since 8.4.2
+     * @param  mixed $allowed_file_types  Raw allowed file types (array or comma-separated string).
+     * @return string[]
+     */
+    private function sanitize_allowed_file_types($allowed_file_types)
+    {
+    }
+    /**
      * Sanitize the addon.
      *
      * @since 3.0.36
@@ -615,7 +703,8 @@ class WC_Product_Addons_Admin
      * Filters the admin order hidden metas to hide addons.
      *
      * @since 3.0.0
-     * @param  array $hidden_metas
+     * @param  string[] $hidden_metas Hidden order item meta keys.
+     * @return string[]
      */
     public function filter_hidden_order_itemmeta($hidden_metas)
     {
@@ -627,6 +716,7 @@ class WC_Product_Addons_Admin
      * @param  int    $item_id
      * @param  object $item
      * @param  object $order
+     * @return void
      */
     public function filter_order_line_item_html($item_id, $item, $order)
     {
@@ -638,6 +728,7 @@ class WC_Product_Addons_Admin
      * @param  int    $item_id
      * @param  object $item
      * @param  object $order
+     * @return void
      */
     public function filter_order_line_item_after_html($item_id, $item, $order)
     {
@@ -647,7 +738,7 @@ class WC_Product_Addons_Admin
      *
      * @param  array $a  First item to compare.
      * @param  array $b  Second item to compare.
-     * @return bool
+     * @return int
      */
     protected function addons_cmp($a, $b)
     {
@@ -685,24 +776,26 @@ class WC_Product_Addons_Privacy extends \WC_Abstract_Privacy
  * WooCommerce core Product Exporter support.
  *
  * @class    WC_Product_Addons_Product_Export
- * @version  5.0.3
+ * @version  8.4.6
  */
 class WC_Product_Addons_Product_Export
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
-     * Export Product Add-Ons..
+     * Export Product Add-Ons.
      *
      * @param  mixed        $meta_value
      * @param  WC_Meta_Data $meta
      * @param  WC_Product   $product
      * @param  array        $row
-     * @return string        $meta_value
+     * @return mixed         $meta_value
      */
     public static function export_product_addons($meta_value, $meta, $product, $row)
     {
@@ -712,14 +805,27 @@ class WC_Product_Addons_Product_Export
  * WooCommerce core Product Importer support.
  *
  * @class    WC_Product_Addons_Product_Import
- * @version  5.0.3
+ * @version  8.4.5
  */
 class WC_Product_Addons_Product_Import
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
+    {
+    }
+    /**
+     * Keep JSON intact until the decoded field values can be sanitized.
+     *
+     * @since 8.4.5
+     * @param array                   $callbacks Native column parsers.
+     * @param WC_Product_CSV_Importer $importer Native importer.
+     * @return array
+     */
+    public static function formatting_callbacks($callbacks, $importer)
     {
     }
     /**
@@ -754,6 +860,7 @@ class WC_Product_Add_Ons_Groups_Controller extends \WP_REST_Controller
      * Register the route for groups
      *
      * @since 2.9.0
+     * @return void
      */
     public function register_routes()
     {
@@ -772,7 +879,7 @@ class WC_Product_Add_Ons_Groups_Controller extends \WP_REST_Controller
      * Get (GET/READABLE) all (global) groups
      *
      * @since 2.9.0
-     * @param $request WP_REST_Request
+     * @param WP_REST_Request $request Request object.
      * @return WP_REST_Response| mixed
      */
     public function get_all($request)
@@ -808,11 +915,25 @@ class WC_Product_Add_Ons_Groups_Controller extends \WP_REST_Controller
     public function delete_item($request)
     {
     }
+    /**
+     * Get the global group or product ID of a request, or 0 when it is not a positive integer.
+     *
+     * `id` can come from the query string or body as well as the URL, so it may be any string or an array.
+     * A numeric value is cast as PHP would coerce it, as in the v2 controller.
+     *
+     * @since 8.4.7
+     *
+     * @param WP_REST_Request $request Request object.
+     * @return int
+     */
+    private function get_request_id($request)
+    {
+    }
     /** Validate the requester's permissions
      *
      * @since 2.9.0
      *
-     * @param $request
+     * @param WP_REST_Request $request Request object.
      * @return boolean|WP_Error
      */
     public function permissions_check($request)
@@ -822,7 +943,7 @@ class WC_Product_Add_Ons_Groups_Controller extends \WP_REST_Controller
 /**
  * Extends the store public API with add-ons related data.
  *
- * @version 7.6.0
+ * @version 8.6.0
  */
 class WC_Product_Addons_Store_API
 {
@@ -834,12 +955,16 @@ class WC_Product_Addons_Store_API
     const IDENTIFIER = 'addons';
     /**
      * Bootstraps the class and hooks required data.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
      * Registers the actual data into each endpoint.
+     *
+     * @return void
      */
     public static function extend_store()
     {
@@ -866,6 +991,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_cart_item_prices(&$item_data, $cart_item)
     {
@@ -875,6 +1001,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     public static function remove_flat_fees_from_cart_item_price(&$item_data, $cart_item)
     {
@@ -884,6 +1011,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     public static function add_flat_fees_from_cart_item_price(&$item_data, $cart_item)
     {
@@ -893,6 +1021,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     public static function remove_flat_fees_from_aggregated_container_prices($item_data, $cart_item)
     {
@@ -902,6 +1031,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     public static function add_flat_fees_to_aggregated_container_prices($item_data, $cart_item)
     {
@@ -929,10 +1059,10 @@ class WC_Product_Addons_Store_API
      * - aggregate bundle container prices/subtotals;
      * - keep min/max/step quantity fields in sync.
      *
-     * @param  $response  WP_REST_Response
-     * @param  $server    WP_REST_Server
-     * @param  $request   WP_REST_Request
-     * @return WP_REST_Response
+     * @param  mixed                $response Result to send to the client, as filtered by other callbacks.
+     * @param  array<string, mixed> $server   Route handler used for the request.
+     * @param  WP_REST_Request      $request  Request used to generate the response.
+     * @return mixed
      */
     public static function filter_cart_item_data($response, $server, $request)
     {
@@ -942,6 +1072,7 @@ class WC_Product_Addons_Store_API
      *
      * @param array $item_data Item data.
      * @param array $cart_item Cart item data.
+     * @return void
      */
     private static function filter_cart_item_permalink(&$item_data, $cart_item)
     {
@@ -952,7 +1083,7 @@ class WC_Product_Addons_Store_API
  *
  * @package Automattic\WooCommerce\ProductAddons
  * @since 7.0.3
- * @version 7.6.0
+ * @version 8.4.5
  */
 /**
  * WC_Product_Addons_Api_V2_Abstract_Group class.
@@ -968,7 +1099,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
     /**
      * Group name.
      *
-     * @var int
+     * @var string
      */
     protected $name = '';
     /**
@@ -985,6 +1116,8 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
     protected $fields = array();
     /**
      * Persist data.
+     *
+     * @return void
      */
     abstract public function save();
     /**
@@ -1007,6 +1140,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
      * Set name.
      *
      * @param string $value Value to set.
+     * @return void
      */
     public function set_name(string $value)
     {
@@ -1014,7 +1148,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
     /**
      * Get priority.
      *
-     * @return string
+     * @return int
      */
     public function get_priority()
     {
@@ -1023,6 +1157,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
      * Set priority.
      *
      * @param int $value Value to set.
+     * @return void
      */
     public function set_priority(int $value)
     {
@@ -1039,6 +1174,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
      * Set fields.
      *
      * @param array $value Value to set.
+     * @return void
      */
     public function set_fields(array $value)
     {
@@ -1049,6 +1185,7 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
      * Blend in Add-Ons with matching id, create new Add-Ons if not found.
      *
      * @param array $values Values to update.
+     * @return void
      */
     public function update_fields(array $values)
     {
@@ -1110,10 +1247,12 @@ abstract class WC_Product_Addons_Api_V2_Abstract_Group
  *
  * @package Automattic\WooCommerce\ProductAddons
  * @since 6.9.0
- * @version 7.6.0
+ * @version 8.4.6
  */
 /**
  * Controller class.
+ *
+ * @version 8.4.7
  */
 class WC_Product_Addons_Api_V2_Controller extends \WP_REST_Controller
 {
@@ -1141,6 +1280,7 @@ class WC_Product_Addons_Api_V2_Controller extends \WP_REST_Controller
      * Register the route for groups
      *
      * @since 2.9.0
+     * @return void
      */
     public function register_routes()
     {
@@ -1237,6 +1377,21 @@ class WC_Product_Addons_Api_V2_Controller extends \WP_REST_Controller
     {
     }
     /**
+     * Get the group ID of a request, or 0 when it is not an integer.
+     *
+     * `id` can come from the query string or body as well as the URL, so it may be any
+     * string or an array. A numeric value is cast as PHP would coerce it for the
+     * constructor, and a negative ID is left for the caller to reject.
+     *
+     * @since 8.4.5
+     *
+     * @param \WP_REST_Request $request Request object.
+     * @return int
+     */
+    private function get_request_group_id($request)
+    {
+    }
+    /**
      * Validate the requester's permissions
      *
      * @return boolean|\WP_Error
@@ -1253,13 +1408,15 @@ class WC_Product_Addons_Api_V2_Controller extends \WP_REST_Controller
  */
 /**
  * WC_Product_Addons_Api_V2_Global_Group class.
+ *
+ * @version 8.5.0
  */
 class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Abstract_Group
 {
     /**
      * Group restrictions.
      *
-     * @var array
+     * @var int[]
      */
     protected $restrict_to_category_ids = array();
     /**
@@ -1273,6 +1430,8 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
     }
     /**
      * Persist data.
+     *
+     * @return void
      */
     public function save()
     {
@@ -1297,6 +1456,7 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
      * Set restrict_to_category_ids.
      *
      * @param array $value Value to set.
+     * @return void
      */
     public function set_restrict_to_category_ids(array $value)
     {
@@ -1306,7 +1466,7 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
      *
      * @param \WP_REST_Request $request Args to update.
      *
-     * @return WC_Product_Addons_Api_V2_Global_Group|WC_Product_Addons_Api_V2_Product_Group|\WP_Error Returns the updated group on success.
+     * @return WC_Product_Addons_Api_V2_Global_Group Returns the updated group on success.
      */
     public static function create_group(\WP_REST_Request $request)
     {
@@ -1324,8 +1484,11 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
     /**
      * Given a global group ID, deletes it
      *
+     * Delegates to the shared deletion path so this endpoint also validates the post type and
+     * refreshes the global add-on cache.
+     *
      * @param int $id Group ID.
-     * @return bool|\WP_Error
+     * @return array|\WP_Error
      */
     public function delete_group(int $id)
     {
@@ -1342,7 +1505,7 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
     /**
      * Returns all the global groups (if any) and their add-ons
      *
-     * @return array(WC_Product_Addons_Api_V2_Global_Group)
+     * @return WC_Product_Addons_Api_V2_Global_Group[]
      * @throws \Exception Exception if the provided ID is invalid.
      */
     public static function get_all()
@@ -1354,6 +1517,7 @@ class WC_Product_Addons_Api_V2_Global_Group extends \WC_Product_Addons_Api_V2_Ab
  *
  * @package Automattic\WooCommerce\ProductAddons
  * @since 6.9.0
+ * @version 8.4.5
  */
 /**
  * WC_Product_Addons_Api_V2_Product_Group class.
@@ -1378,6 +1542,7 @@ class WC_Product_Addons_Api_V2_Product_Group extends \WC_Product_Addons_Api_V2_A
      * Set exclude_global_add_ons.
      *
      * @param bool $value Value to set.
+     * @return void
      */
     public function set_exclude_global_add_ons(bool $value)
     {
@@ -1405,6 +1570,7 @@ class WC_Product_Addons_Api_V2_Product_Group extends \WC_Product_Addons_Api_V2_A
      * Persist data.
      *
      * @throws \Exception Exception if the provided ID is invalid.
+     * @return void
      */
     public function save()
     {
@@ -1414,7 +1580,7 @@ class WC_Product_Addons_Api_V2_Product_Group extends \WC_Product_Addons_Api_V2_A
      *
      * Product specific Add-On's priority can't be changed and isn't exposed to the user.
      *
-     * @return string
+     * @return int
      */
     public function get_priority()
     {
@@ -1430,17 +1596,21 @@ class WC_Product_Addons_Api_V2_Product_Rest_Api
     /**
      * Custom REST API product field names, indicating support for getting/updating.
      *
-     * @var array
+     * @var array<string, list<string>>
      */
     private static $product_fields = array('exclude_global_add_ons' => array('get', 'update'), 'addons' => array('get', 'update'));
     /**
      * Setup REST API class.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
      * Register custom REST API fields for product requests.
+     *
+     * @return void
      */
     public static function register_product_fields()
     {
@@ -1468,7 +1638,7 @@ class WC_Product_Addons_Api_V2_Product_Rest_Api
      * @param  array            $response
      * @param  string           $field_name
      * @param  \WP_REST_Request $request
-     * @return array|\WP_Error
+     * @return array|bool|\WP_Error|null
      */
     public static function get_product_field_value($response, $field_name, $request)
     {
@@ -1490,7 +1660,8 @@ class WC_Product_Addons_Api_V2_Product_Rest_Api
      *
      * @param  string      $key
      * @param  \WC_Product $product
-     * @return array
+     * @param  mixed       $context Request context.
+     * @return array|bool
      */
     private static function get_product_field($key, $product, $context)
     {
@@ -1501,13 +1672,18 @@ class WC_Product_Addons_Api_V2_Product_Rest_Api
  *
  * @package Automattic\WooCommerce\ProductAddons
  * @since 6.9.0
- * @version 7.4.0
+ * @version 8.6.0
  */
 /**
  * WC_Product_Addons_Api_V2_Product_Group class.
  */
 class WC_Product_Addons_Api_V2_Validation
 {
+    /**
+     * Add-on types that support options.
+     *
+     * @var string[]
+     */
     public static $options_valid_for = array('multiple_choice', 'checkbox');
     /**
      * Add-on types that support default values.
@@ -1526,7 +1702,8 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * If the object includes an `id` parameter, then this object is to be updated. Otherwise, assume it's a request to create the object.
      *
-     * @param array $object Add-on or group object.
+     * @param array|\WP_REST_Request $object Add-on or group object, or the request that carries it.
+     * @return bool
      */
     public static function creating_object($object)
     {
@@ -1536,7 +1713,8 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * If the object includes an `id` parameter, then this object is to be updated. Otherwise, assume it's a request to create the object.
      *
-     * @param array $object Add-on or group object.
+     * @param array|\WP_REST_Request $object Add-on or group object, or the request that carries it.
+     * @return bool
      */
     public static function updating_object($object)
     {
@@ -1546,7 +1724,7 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * This callback will (and can) only be called from Validation::is_array_of_addons(), hence it can have some extra parameters.
      *
-     * @param any              $value The value to validate.
+     * @param mixed            $value The value to validate.
      * @param \WP_REST_Request $request The request object.
      * @param string           $param The parameter name.
      * @param array            $schema
@@ -1562,7 +1740,7 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * This callback will be called from regular WP code, hence it only gets standard set of parameters.
      *
-     * @param any              $value The value to validate.
+     * @param mixed            $value The value to validate.
      * @param \WP_REST_Request $request The request object.
      * @param string           $param The parameter name.
      *
@@ -1577,7 +1755,7 @@ class WC_Product_Addons_Api_V2_Validation
      * Name is required when creating an object.
      * Name cannot be longer than 255 characters and it's a string.
      *
-     * @param string $name The name to validate.
+     * @param mixed  $name The name to validate.
      * @param bool   $is_create_request Whether the object is being created or updated.
      * @param string $param_name The parameter name (to be used in error messages).
      *
@@ -1591,7 +1769,7 @@ class WC_Product_Addons_Api_V2_Validation
      * IS acceptable. This also validates each option in the field's options array against
      * the field type.
      *
-     * @param array            $values The data to validate.
+     * @param mixed            $values The data to validate.
      * @param \WP_REST_Request $request Request object.
      * @param string           $param Current param being validated.
      * @param array            $schema  Field schema.
@@ -1608,7 +1786,7 @@ class WC_Product_Addons_Api_V2_Validation
      * @param string           $param Current param being sanitized.
      * @param array            $schema  Field schema.
      *
-     * @return array
+     * @return array|\WP_Error
      */
     public function sanitize_array_of_addons($addons, $request, $param, $schema)
     {
@@ -1629,10 +1807,11 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * This callback will (and can) only be called from Validation::is_array_of_addons(), hence it can have some extra parameters.
      *
-     * @param string           $value The data to validate.
-     * @param \WP_REST_Request $request Request object.
-     * @param string           $param Current param being validated.
-     * @param array            $all_values All values.
+     * @param string               $value The data to validate.
+     * @param \WP_REST_Request     $request Request object.
+     * @param string               $param Current param being validated.
+     * @param array<string, mixed> $schema Schema of the param being validated.
+     * @param array                $all_values All values.
      *
      * @return bool|\WP_Error
      */
@@ -1667,10 +1846,11 @@ class WC_Product_Addons_Api_V2_Validation
      *
      * This callback will (and can) only be called from Validation::is_array_of_addons(), hence it can have some extra parameters.
      *
-     * @param array            $value The data to validate.
-     * @param \WP_REST_Request $request Request object.
-     * @param string           $param Current param being validated.
-     * @param array            $all_values All values.
+     * @param array                $value The data to validate.
+     * @param \WP_REST_Request     $request Request object.
+     * @param string               $param Current param being validated.
+     * @param array<string, mixed> $schema Schema of the add-on fields.
+     * @param array                $all_values All values.
      *
      * @return true|\WP_Error
      */
@@ -1718,10 +1898,135 @@ class WC_Product_Addons_Api_V2_Validation
     }
 }
 /**
+ * Loads Product Add-Ons ability definitions.
+ *
+ * @version 8.5.1
+ */
+class WC_Product_Addons_Abilities
+{
+    /**
+     * Initialize ability registration hooks.
+     *
+     * @version 8.3.1
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Adds Product Add-Ons ability definitions to WooCommerce's ability loader.
+     *
+     * @param array $classes Ability definition class names.
+     * @version 8.3.1
+     * @return array
+     */
+    public static function add_ability_definition_classes(array $classes)
+    {
+    }
+    /**
+     * Loads WooCommerce ability definition classes.
+     *
+     * @version 8.3.1
+     * @return void
+     */
+    private static function load_ability_definition_classes()
+    {
+    }
+}
+/**
+ * Shared output helpers for Product Add-Ons abilities.
+ *
+ * @version 8.3.1
+ */
+class WC_Product_Addons_Ability_Output
+{
+    /**
+     * Normalize add-ons before returning ability output.
+     *
+     * Product Add-Ons data can be extended or historically malformed. Only expose
+     * the reviewed Product Add-Ons configuration keys promised by the ability schema.
+     *
+     * @param mixed $add_ons Add-ons.
+     * @version 8.3.1
+     * @return array
+     */
+    public static function normalize_add_ons($add_ons)
+    {
+    }
+    /**
+     * Get add-on output schema.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    public static function get_add_on_schema()
+    {
+    }
+    /**
+     * Normalize a single add-on before returning ability output.
+     *
+     * @param array $add_on Add-on.
+     * @version 8.3.1
+     * @return array
+     */
+    private static function normalize_add_on(array $add_on)
+    {
+    }
+    /**
+     * Normalize add-on options before returning ability output.
+     *
+     * @param mixed $options Add-on options.
+     * @version 8.3.1
+     * @return array
+     */
+    private static function normalize_add_on_options($options)
+    {
+    }
+    /**
+     * Normalize a single add-on option before returning ability output.
+     *
+     * @param array $option Add-on option.
+     * @version 8.3.1
+     * @return array
+     */
+    private static function normalize_add_on_option(array $option)
+    {
+    }
+    /**
+     * Get output field types for add-ons.
+     *
+     * @version 8.3.1
+     * @return string[]
+     */
+    private static function get_add_on_output_schema_types()
+    {
+    }
+    /**
+     * Get output field types for add-on options.
+     *
+     * @version 8.3.1
+     * @return string[]
+     */
+    private static function get_add_on_option_output_schema_types()
+    {
+    }
+    /**
+     * Normalize a value for a schema type.
+     *
+     * @param mixed  $value Value.
+     * @param string $type Schema type.
+     * @version 8.3.1
+     * @return mixed|null
+     */
+    private static function normalize_schema_value($value, $type)
+    {
+    }
+}
+/**
  * WC_Product_Addons_Cart_Ajax class
  *
  * @class    WC_Product_Addons_Cart_Ajax
- * @version  6.4.3
+ * @version  8.4.6
  */
 class WC_Product_Addons_Cart_Ajax
 {
@@ -1732,13 +2037,39 @@ class WC_Product_Addons_Cart_Ajax
     {
     }
     /**
+     * Dismisses notices.
+     *
+     * @since  8.1.2
+     *
+     * @return void
+     */
+    public static function dismiss_notice()
+    {
+    }
+    /**
      * Calculate tax values for sub total (after options value)
      * Used when we can't calculate tax from form values
      * (since there 4 different combinations of how taxes can be displayed).
      *
      * @since 1.0.0
+     * @return void
      */
     public function calculate_tax()
+    {
+    }
+    /**
+     * Checks whether the current user is allowed to access a product.
+     *
+     * Gates on access, not on catalog listing: published products stay available to everyone -- including
+     * the ones excluded from the catalog and sold through a direct link -- while non-published ones are
+     * limited to the users who can read them.
+     *
+     * @since 8.4.2
+     *
+     * @param  WC_Product $product Product object.
+     * @return bool
+     */
+    private static function is_product_accessible($product)
     {
     }
 }
@@ -1746,10 +2077,162 @@ class WC_Product_Addons_Cart_Ajax
  * WC_Product_Addons_Cart class.
  *
  * @class    WC_Product_Addons_Cart
- * @version  7.3.0
+ * @version  8.6.0
  */
 class WC_Product_Addons_Cart
 {
+    /**
+     * Maximum checkbox selections accepted by one Store API add-on.
+     *
+     * @since 8.4.2
+     */
+    private const MAX_STORE_API_CHECKBOX_SELECTIONS = 100;
+    /**
+     * Server-known existing file values keyed by add-on field name.
+     *
+     * @var array<string>
+     */
+    private $trusted_file_values = array();
+    /**
+     * File fields processed while preparing an order edit, or null outside an edit.
+     *
+     * @var WC_Product_Addons_Field_File_Upload[]|null
+     */
+    private $order_edit_uploads = \null;
+    /**
+     * Prepare and validate the cart data for an order edit before any order writes.
+     *
+     * @since 8.5.2
+     * @param int      $product_id Product ID.
+     * @param callable $prepare    Callback that returns usable values or false.
+     * @phpstan-param callable(array<string, mixed>): (array<string, mixed>|false) $prepare
+     * @return array<string, mixed>|false
+     */
+    public function prepare_order_edit($product_id, $prepare)
+    {
+    }
+    /**
+     * Discard uploads created while preparing a rejected order edit.
+     *
+     * @since 8.5.2
+     * @return void
+     */
+    private function discard_order_edit_uploads()
+    {
+    }
+    /**
+     * Order currently being edited by an authorized merchant.
+     *
+     * @var WC_Order|false
+     */
+    private $editable_order = \false;
+    /**
+     * Whether the current Store API validation must inspect an empty data set.
+     *
+     * @var bool
+     */
+    private $validate_empty_cart_item_data = \false;
+    /**
+     * Whether re_add_cart_item_data() switched off add-to-cart validation for this request.
+     *
+     * @var bool
+     */
+    private $validation_disabled = \false;
+    /**
+     * Allow exact existing file values to survive a server-authorized edit.
+     *
+     * Callers must source these values from persisted cart or order data, never request data.
+     *
+     * @since 8.4.3
+     *
+     * @param array $values Existing file values keyed by add-on field name.
+     * @return void
+     */
+    public function set_trusted_file_values($values)
+    {
+    }
+    /**
+     * Whether a value is an HTTP(S) URL, including a protocol-relative one.
+     *
+     * Existing values are passed through untouched: a value stored by an older version may not
+     * survive re-escaping, and dropping it would fail the edit for the whole line item. It is the
+     * byte-for-byte comparison against the posted value that authorizes it, not its exact shape.
+     *
+     * @param mixed $value Candidate URL.
+     * @return bool
+     */
+    private function is_absolute_http_url($value)
+    {
+    }
+    /**
+     * Collect the file add-on values of a product from an already-prepared data set.
+     *
+     * @since 8.4.3
+     *
+     * @param int   $product_id Product being configured.
+     * @param array $post_data  Data prepared from server-owned order data.
+     * @return array
+     */
+    private function get_posted_file_values($product_id, $post_data)
+    {
+    }
+    /**
+     * Return a matching file value from server-owned cart or order data.
+     *
+     * @since 8.4.3
+     *
+     * @param int   $product_id     Product being configured.
+     * @param array $addon          File add-on definition.
+     * @param mixed $candidate_value Posted file value.
+     * @return string
+     */
+    private function get_trusted_file_value($product_id, $addon, $candidate_value)
+    {
+    }
+    /**
+     * Return a matching file value this customer's own cart holds for an add-on.
+     *
+     * A value stored on a cart item was verified when the item was added, so a shopper
+     * reconfiguring that item may post it back unchanged.
+     *
+     * @since 8.4.3
+     *
+     * @param int   $product_id     Product being configured.
+     * @param mixed $field_name     Add-on field name.
+     * @param mixed $candidate_value Posted file value.
+     * @return string
+     */
+    private function get_cart_file_value($product_id, $field_name, $candidate_value)
+    {
+    }
+    /**
+     * Return a matching file value from an order being edited by an authorized merchant.
+     *
+     * Product Bundles and Composite Products rebuild child add-ons through the public cart
+     * API, outside the Product Add-Ons order-item editor that supplies trusted values directly.
+     *
+     * @since 8.4.3
+     *
+     * @param int   $product_id     Product being configured.
+     * @param array $addon          File add-on definition.
+     * @param mixed $candidate_value Posted file value.
+     * @return string
+     */
+    private function get_editable_order_file_value($product_id, $addon, $candidate_value)
+    {
+    }
+    /**
+     * Set the order whose add-ons are being edited by an authorized merchant.
+     *
+     * @since 8.4.3
+     *
+     * @param WC_Order_Item $item  Item being edited.
+     * @param WC_Order      $order Order containing the item.
+     * @return void
+     */
+    public function set_editable_order($item, $order)
+    {
+    }
     /**
      * Constructor.
      */
@@ -1757,26 +2240,107 @@ class WC_Product_Addons_Cart
     {
     }
     /**
+     * Handle Store API add to cart request.
+     *
+     * @since 7.7.0
+     * @version 8.4.1
+     *
+     * @param array           $add_to_cart_data Add to cart data.
+     * @param WP_REST_Request $wp_rest_request WP REST Request.
+     *
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When invalid add-on ID is provided.
+     *
+     * @return array
+     */
+    public function handle_store_api_add_to_cart_request(array $add_to_cart_data, \WP_REST_Request $wp_rest_request): array
+    {
+    }
+    /**
+     * Add Store API validation hooks.
+     *
+     * @since 7.7.0
+     */
+    public function add_store_api_validation_hooks(): void
+    {
+    }
+    /**
+     * Add Store API validation hooks on 'rest_pre_dispatch' without discarding the filtered value.
+     *
+     * WooCommerce rejects REST API keys that lack the permission for the request method by returning a WP_Error
+     * on this filter. The signature of add_store_api_validation_hooks() is left as is, to keep subclasses that
+     * override it loading.
+     *
+     * @since 8.5.1
+     *
+     * @param mixed $result Response to replace the requested version with, or null to keep dispatching.
+     *
+     * @return mixed
+     */
+    public function preserve_rest_pre_dispatch_result($result)
+    {
+    }
+    /**
+     * Validate add to cart action for Store API. Throws an exception if add to cart isn't valid.
+     *
+     * @since 7.7.0
+     *
+     * @param WC_Product $product Product being added to cart.
+     * @param array      $request Simple array with id, quantity, variation and cart_item_data keys. Not WP_REST_Request.
+     *
+     * @return void
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When add to cart isn't valid.
+     */
+    public function validate_add_to_cart_store_api(\WC_Product $product, array $request): void
+    {
+    }
+    /**
      * Validate add cart item. Note: Fires before add_cart_item_data.
      *
-     * @param  bool $passed      If passed validation.
-     * @param  int  $product_id  Product ID.
-     * @param  int  $qty         Quantity.
+     * @param  bool       $passed       If passed validation.
+     * @param  int        $product_id   Product ID.
+     * @param  int        $qty          Quantity.
+     * @param  int|string $variation_id Variation ID, when the product is a variation.
+     * @param  array      $variations   Variation attributes.
+     * @param  array      $post_data    Posted add-on data.
      * @return bool
      */
-    public function validate_add_cart_item($passed, $product_id, $qty, $post_data = \null)
+    public function validate_add_cart_item($passed, $product_id, $qty, $variation_id = '', $variations = array(), $post_data = array())
+    {
+    }
+    /**
+     * Validate cart item data. Note: Fires before add_cart_item_data.
+     *
+     * @param  int   $product_id Product ID.
+     * @param  array $post_data  Post data.
+     * @return WP_Error|void
+     */
+    public function validate_cart_item_data($product_id, $post_data = array())
+    {
+    }
+    /**
+     * Decorator that converts cart item data to post data for
+     * add-to-cart validation, while re-ordering.
+     *
+     * For multiple_choice (select/images display) and legacy select add-ons, the stored cart
+     * item `value` is the raw option label (e.g. `Gold`), while validators expect the indexed
+     * slug format `slug-INDEX` (e.g. `gold-1`). When a product ID is supplied, look up the
+     * addon definition and reconstruct the indexed slug so re-orders pass validation.
+     *
+     * @param  array $cart_item_data Cart item data.
+     * @param  int   $product_id     Optional product ID, used to reconstruct indexed option slugs.
+     * @return array<string, mixed>
+     */
+    public function prepare_post_data_for_validation($cart_item_data, $product_id = 0)
     {
     }
     /**
      * Add cart item data action. Fires before add to cart action and add cart item filter.
      *
      * @throws Exception
-     *
-     * @param  int   $product_id      Product ID.
-     * @param  int   $variation_id
-     * @param  int   $quantity
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When a custom amount is invalid.
      *
      * @param  array $cart_item_data  Cart item meta data.
+     * @param  int   $product_id      Product ID.
      * @return array
      */
     public function add_cart_item_data($cart_item_data, $product_id)
@@ -1786,8 +2350,9 @@ class WC_Product_Addons_Cart
      * Include add-ons line item meta.
      *
      * @param  WC_Order_Item_Product $item           Order item data.
-     * @param  string                $cart_item_key  Cart item key.
+     * @param  string|null           $cart_item_key  Cart item key, or null when the item is not built from the cart.
      * @param  array                 $values         Order item values.
+     * @return void
      */
     public function order_line_item($item, $cart_item_key, $values)
     {
@@ -1796,7 +2361,7 @@ class WC_Product_Addons_Cart
      * Filter the order item's meta display value if needed.
      *
      * @param  string        $display_value
-     * @param  stdObject     $meta
+     * @param  stdClass      $meta Order item meta.
      * @param  WC_Order_Item $order_item
      * @return string
      */
@@ -1807,9 +2372,9 @@ class WC_Product_Addons_Cart
      * Re-order.
      *
      * @since 3.0.0
-     * @param  array    $cart_item_meta  Cart item data.
-     * @param  array    $item            Cart item.
-     * @param  WC_order $order           Order object.
+     * @param  array         $cart_item_data  Cart item data.
+     * @param  WC_Order_Item $item            Order item.
+     * @param  WC_Order      $order           Order object.
      *
      * @return array Cart item data
      */
@@ -1832,8 +2397,28 @@ class WC_Product_Addons_Cart
     {
     }
     /**
+     * Retain an invalid line for removal without letting it reach checkout.
+     *
+     * @since 8.4.3
+     * @param array $cart_item_data Cart item being priced.
+     * @return array
+     */
+    private function invalidate_custom_price($cart_item_data)
+    {
+    }
+    /**
+     * Block checkout for custom prices rejected during session or quantity updates.
+     *
+     * @since 8.4.3
+     * @return void
+     */
+    public function check_custom_prices()
+    {
+    }
+    /**
      * Add cart item. Fires after add cart item data filter.
      *
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When the resulting custom price is invalid.
      * @since 3.0.0
      * @param  array $cart_item_data  Cart item meta data.
      *
@@ -1845,12 +2430,12 @@ class WC_Product_Addons_Cart
     /**
      * Update cart item quantity.
      *
-     * @param  array    $cart_item_key  Cart item key.
+     * @param  string   $cart_item_key  Cart item key.
      * @param  integer  $quantity       New quantity of the product.
      * @param  integer  $old_quantity   Old quantity of the product.
      * @param  \WC_Cart $cart           WC Cart object.
      *
-     * @return array
+     * @return void
      */
     public function update_price_on_quantity_update($cart_item_key, $quantity, $old_quantity, $cart)
     {
@@ -1889,18 +2474,30 @@ class WC_Product_Addons_Cart
     {
     }
     /**
+     * Check the stored date parts before passing them to the date picker.
+     *
+     * @since 8.5.2
+     * @param mixed $meta Add-on metadata.
+     * @return bool
+     */
+    public function has_datepicker_meta($meta)
+    {
+    }
+    /**
      * Grabs the value of a product addon from order item meta.
      *
      * @param  array  $ids   Array of addon meta that include id, name and value.
      * @param  array  $addon
      * @param  string $type  Addon type.
-     * @return array
+     * @return array|string
      */
     public function get_addon_meta_value($ids, $addon, $type)
     {
     }
     /**
      * Checks if an order item addon meta matches a product level addon.
+     *
+     * @version 8.3.1
      *
      * @param  array        $addon
      * @param  array|object $meta
@@ -1923,14 +2520,14 @@ class WC_Product_Addons_Cart
  * 3rd-party Extensions Compatibility.
  *
  * @class    WC_PAO_Compatibility
- * @version  7.5.0
+ * @version  8.6.0
  */
 class WC_PAO_Compatibility
 {
     /**
      * Array of min required plugin versions.
      *
-     * @var array
+     * @var array<string, string>
      */
     private $required = array();
     /**
@@ -1942,7 +2539,7 @@ class WC_PAO_Compatibility
     /**
      * The single instance of the class.
      *
-     * @var WC_PAO_Compatibility
+     * @var WC_PAO_Compatibility|null
      *
      * @since 6.0.0
      */
@@ -2024,13 +2621,16 @@ class WC_PAO_Compatibility
      * Get min module version.
      *
      * @since  6.0.0
-     * @return bool
+     * @param  string $module Module key.
+     * @return string|null
      */
     public function get_required_module_version($module)
     {
     }
     /**
      * Checks minimum required versions of compatible/integrated extensions.
+     *
+     * @return void
      */
     public function check_required_versions()
     {
@@ -2039,10 +2639,15 @@ class WC_PAO_Compatibility
 /**
  * Product_Addon_Display class.
  *
- * @version 7.3.1
+ * @version 8.6.0
  */
 class WC_Product_Addons_Display
 {
+    /**
+     * Number of characters of a text add-on value to show, as filtered by 'woocommerce_product_addons_show_num_chars'.
+     *
+     * @var mixed
+     */
     public $show_num_chars;
     /**
      * Initialize frontend actions.
@@ -2052,18 +2657,24 @@ class WC_Product_Addons_Display
     }
     /**
      * Enqueue add-ons styles.
+     *
+     * @return void
      */
     public function styles()
     {
     }
     /**
      * Enqueue add-ons scripts.
+     *
+     * @return void
      */
     public function addon_scripts()
     {
     }
     /**
      * Adds support for WooCommerce Quick View adding a new script.
+     *
+     * @return void
      */
     public function quick_view_single_compat()
     {
@@ -2073,6 +2684,7 @@ class WC_Product_Addons_Display
      *
      * @param int|bool    $post_id Post ID (default: false).
      * @param string|bool $prefix  Add-on prefix.
+     * @return void
      */
     public function display($post_id = \false, $prefix = \false)
     {
@@ -2081,6 +2693,7 @@ class WC_Product_Addons_Display
      * Update totals to include product add-ons.
      *
      * @param int $post_id Post ID.
+     * @return void
      */
     public function totals($post_id)
     {
@@ -2089,6 +2702,7 @@ class WC_Product_Addons_Display
      * Render placeholder for addons notices
      *
      * @param int $post_id Post ID.
+     * @return void
      */
     public function notices($post_id)
     {
@@ -2108,7 +2722,7 @@ class WC_Product_Addons_Display
      * Add to cart text.
      *
      * @since 1.0.0
-     * @version 2.9.0
+     * @version 8.4.3
      * @param string $text Add to cart text.
      * @param object $product
      * @return string
@@ -2120,8 +2734,8 @@ class WC_Product_Addons_Display
      * Product has options filter. This tells WooCommerce if a product has required options. This will prevent the user
      * adding the item to the cart without first selecting them on the product page.
      *
-     * @param boolean $has_options True if the product has options.
-     * @param object  $product Product object.
+     * @param boolean    $has_options True if the product has options.
+     * @param WC_Product $product Product object.
      * @return boolean
      */
     public function has_options($has_options, $product)
@@ -2166,7 +2780,7 @@ class WC_Product_Addons_Display
      * @param string $price_html
      * @param array  $cart_item
      * @param string $cart_item_key
-     * @return bool
+     * @return string
      */
     public function remove_flat_fees_from_cart_item_price($price_html, $cart_item, $cart_item_key)
     {
@@ -2177,7 +2791,7 @@ class WC_Product_Addons_Display
      * @param string $price_html
      * @param array  $cart_item
      * @param string $cart_item_key
-     * @return bool
+     * @return string
      */
     public function add_flat_fees_to_cart_item_price($price_html, $cart_item, $cart_item_key)
     {
@@ -2186,14 +2800,44 @@ class WC_Product_Addons_Display
      * Fix the display of uploaded files.
      *
      * @param  string $meta_value Meta value.
+     * @param  mixed  $meta       Order item metadata object.
+     * @param  mixed  $item       Order item object.
      * @return string
      */
     public function fix_file_uploaded_display($meta_value, $meta = \null, $item = \null)
     {
     }
     /**
+     * Keep shopper text inert after WooCommerce formats order and email metadata.
+     *
+     * @since 8.4.3
+     * @param string $meta_value Display value.
+     * @param object $meta       Order metadata.
+     * @param object $item       Order item.
+     * @return string
+     */
+    public function format_text_addon_display($meta_value, $meta = \null, $item = \null)
+    {
+    }
+    /**
+     * Get the trusted local upload URL represented by order item metadata.
+     *
+     * @since 8.4.3
+     *
+     * @param  mixed  $meta_value  Display metadata value.
+     * @param  mixed  $meta        Order item metadata object.
+     * @param  mixed  $item        Order item object.
+     * @param  string $file_suffix Display text following the stored upload URL.
+     * @return string|false
+     */
+    private function get_order_item_file_upload_url($meta_value, $meta, $item, &$file_suffix = '')
+    {
+    }
+    /**
      * Fix product addons position on variable products - show them after a single variation description
      * or out of stock message.
+     *
+     * @return void
      */
     public function reposition_display_for_variable_product()
     {
@@ -2253,18 +2897,176 @@ class WC_Product_Addons_Display
     }
 }
 /**
+ * WC_Product_Addons_Global_Add_On_Groups_Ability ability definition.
+ *
+ * @version 8.5.0
+ */
+class WC_Product_Addons_Global_Add_On_Groups_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Ability ID for global add-on groups.
+     */
+    const NAME = 'woocommerce-product-addons/get-global-add-on-groups';
+    /**
+     * Ability category.
+     */
+    const CATEGORY = 'woocommerce';
+    /**
+     * Get the ability name.
+     *
+     * @version 8.3.1
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Check whether the current user may read Product Add-Ons configuration.
+     *
+     * @param mixed $input Ability input.
+     * @version 8.3.1
+     * @return bool
+     */
+    public static function can_read_add_ons($input = \null)
+    {
+    }
+    /**
+     * Execute the global add-on groups read ability.
+     *
+     * @param array $input Ability input.
+     * @version 8.3.1
+     * @return array|WP_Error
+     */
+    public static function execute(array $input = array())
+    {
+    }
+    /**
+     * Read-only metadata for externally visible abilities.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_read_only_meta()
+    {
+    }
+    /**
+     * Format a global group for ability output.
+     *
+     * @param WC_Product_Addons_Api_V2_Global_Group $group Global add-on group.
+     * @version 8.3.1
+     * @return array
+     */
+    private static function format_global_group(\WC_Product_Addons_Api_V2_Global_Group $group)
+    {
+    }
+    /**
+     * Format a global group by ID for ability output.
+     *
+     * @param int $group_id Global add-on group ID.
+     * @version 8.3.1
+     * @return array|WP_Error
+     */
+    private static function format_global_group_by_id($group_id)
+    {
+    }
+    /**
+     * Check whether a global add-on group applies to all products.
+     *
+     * @param int $group_id Global add-on group ID.
+     * @version 8.3.1
+     * @return bool
+     */
+    private static function global_group_applies_to_all_products($group_id)
+    {
+    }
+    /**
+     * Load v2 API model classes used by the ability.
+     *
+     * @version 8.3.1
+     * @return void
+     */
+    private static function load_v2_api_classes()
+    {
+    }
+    /**
+     * Get input schema for the global group ability.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_input_schema()
+    {
+    }
+    /**
+     * Get output schema for the global group ability.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_output_schema()
+    {
+    }
+    /**
+     * Get global add-on group output schema.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_global_add_on_group_schema()
+    {
+    }
+}
+/**
  * WC_Product_Addons_Helper class.
  *
- * @version 7.4.0
+ * @version 8.5.2
  */
 class WC_Product_Addons_Helper
 {
     /**
+     * Keep custom-price arithmetic finite and below a conservative monetary ceiling.
+     *
+     * @since 8.4.3
+     * @param mixed $price Amount to check, including filtered calculation results.
+     * @return bool
+     */
+    public static function is_bounded_price($price)
+    {
+    }
+    /**
      * Array of Add-on IDs used in this request.
      *
-     * @var array
+     * @var int[]
      */
     public static $addon_ids = array();
+    /**
+     * Invalidate membership only when global groups or product categories change.
+     *
+     * @since 8.4.3
+     * @internal
+     * @return void
+     */
+    public static function init_cache_invalidation()
+    {
+    }
+    /**
+     * Track all native writers that can change global add-on membership.
+     *
+     * @since 8.4.3
+     * @return array
+     */
+    public static function get_global_addons_cache_version()
+    {
+    }
     /**
      * Gets global product addons. The result is cached.
      *
@@ -2285,10 +3087,10 @@ class WC_Product_Addons_Helper
     /**
      * Gets addons assigned to a product by ID.
      *
-     * @param  int    $post_id ID of the product to get addons for.
-     * @param  string $prefix for addon field names. Defaults to postid.
-     * @param  bool   $inc_parent Set to false to not include parent product addons.
-     * @param  bool   $inc_global Set to false to not include global addons.
+     * @param  int          $post_id ID of the product to get addons for.
+     * @param  string|false $prefix for addon field names. Defaults to postid.
+     * @param  bool         $inc_parent Set to false to not include parent product addons.
+     * @param  bool         $inc_global Set to false to not include global addons.
      * @return array
      */
     public static function get_product_addons($post_id, $prefix = \false, $inc_parent = \true, $inc_global = \true)
@@ -2297,10 +3099,8 @@ class WC_Product_Addons_Helper
     /**
      * Display prices according to shop settings.
      *
-     * @version 7.0.3
-     *
-     * @param  float      $price     Price to display.
-     * @param  WC_Product $cart_item Product from cart.
+     * @param  float|string $price     Price to display.
+     * @param  WC_Product   $cart_item Product from cart.
      *
      * @return float|string
      */
@@ -2339,6 +3139,7 @@ class WC_Product_Addons_Helper
      * Get addon restriction data
      *
      * @param array $addon Add-on field data.
+     * @return mixed Restriction data, as filtered by 'wc_pao_restriction_data'.
      * @version 7.0.3
      */
     public static function get_restriction_data($addon)
@@ -2349,6 +3150,7 @@ class WC_Product_Addons_Helper
      *
      * @since 3.0.0
      * @param string $version
+     * @return bool
      */
     public static function is_wc_gte($version)
     {
@@ -2358,6 +3160,7 @@ class WC_Product_Addons_Helper
      *
      * @since 3.0.0
      * @param string $version
+     * @return bool
      */
     public static function is_wc_gt($version)
     {
@@ -2366,6 +3169,7 @@ class WC_Product_Addons_Helper
      * Checks if server can handle upload filesize.
      *
      * @since 3.0.0
+     * @param  int $file File size in bytes.
      * @return bool
      */
     public static function can_upload($file)
@@ -2436,12 +3240,22 @@ class WC_Product_Addons_Helper
     {
     }
     /**
+     * Check whether an offset can represent a real time-zone shift.
+     *
+     * @since 8.5.2
+     * @param mixed $offset GMT offset in hours.
+     * @return bool
+     */
+    public static function is_valid_datepicker_offset($offset)
+    {
+    }
+    /**
      * Takes a timestamp in GMT and converts it to store's timezone.
      *
      * @since 6.8.0
      *
-     * @param  int   $timestamp
-     * @param  float $offset
+     * @param  int        $timestamp
+     * @param  float|null $gmt_offset GMT offset in hours. Defaults to the store's offset.
      * @return int
      */
     public static function wc_pao_convert_timestamp_to_gmt_offset($timestamp, $gmt_offset = \null)
@@ -2458,7 +3272,28 @@ class WC_Product_Addons_Helper
     {
     }
     /**
-     * Generate a unique timestamp and use it as id.
+     * Keep legacy radio and checkbox slugs unless an index is needed to distinguish options.
+     *
+     * @since 8.4.3
+     * @param array $addon Add-on definition.
+     * @return string[] Values in option order.
+     */
+    public static function get_radio_option_values($addon)
+    {
+    }
+    /**
+     * Recover an indexed radio value from a recorded option label.
+     *
+     * @since 8.4.3
+     * @param array $addon Add-on definition.
+     * @param mixed $value Recorded label.
+     * @return mixed
+     */
+    public static function get_radio_value_for_label($addon, $value)
+    {
+    }
+    /**
+     * Generate a positive integer ID without relying on request timing.
      *
      * @since  6.9.0
      *
@@ -2466,6 +3301,32 @@ class WC_Product_Addons_Helper
      * @return int
      */
     public static function generate_id($existing_ids = array())
+    {
+    }
+    /**
+     * Get the canonical URL for a local Product Add-Ons upload.
+     *
+     * Current upload hosts and paths are trusted after normalized path validation.
+     * Historical hosts or paths must still map to an existing local file, which
+     * supports migrated orders without making DNS requests. The stored host is never returned.
+     *
+     * @since 8.4.3
+     *
+     * @param string $file_url Upload URL stored with the order or cart item.
+     * @return string|false
+     */
+    public static function get_trusted_file_upload_url($file_url)
+    {
+    }
+    /**
+     * Normalize a URL path and reject traversal segments.
+     *
+     * @since 8.4.3
+     *
+     * @param mixed $path URL path.
+     * @return string|false
+     */
+    private static function normalize_upload_url_path($path)
     {
     }
     /**
@@ -2485,16 +3346,16 @@ class WC_Product_Addons_Helper
  * Product AddOns HTML generator
  *
  * @class    WC_Product_Addons_Html
- * @version  7.4.0
+ * @version  8.5.1
  */
 class WC_Product_Addons_Html_Generator
 {
     /**
      * Get add-on field HTML.
      *
-     * @param  array      $addon  Add-on field data.
-     * @param  array|null $value  Add-on field value.
-     * @return string
+     * @param  array             $addon  Add-on field data.
+     * @param  array|string|null $value  Add-on field value.
+     * @return string|false
      */
     public static function get_addon_html($addon, $value = \null)
     {
@@ -2505,6 +3366,7 @@ class WC_Product_Addons_Html_Generator
      * @since 3.0.0
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_multiple_choice_html($addon, $value = '')
     {
@@ -2514,6 +3376,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_image_html($addon, $value = '')
     {
@@ -2523,6 +3386,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_checkbox_html($addon, $value = '')
     {
@@ -2532,6 +3396,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_radiobutton_html($addon, $value = '')
     {
@@ -2541,6 +3406,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_select_html($addon, $value = '')
     {
@@ -2550,6 +3416,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_custom_text_html($addon, $value = '')
     {
@@ -2559,6 +3426,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_custom_textarea_html($addon, $value = '')
     {
@@ -2568,6 +3436,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_file_upload_html($addon, $value = '')
     {
@@ -2577,6 +3446,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_custom_price_html($addon, $value = '')
     {
@@ -2586,6 +3456,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_input_multiplier_html($addon, $value = '')
     {
@@ -2595,6 +3466,7 @@ class WC_Product_Addons_Html_Generator
      *
      * @param  array $addon  Add-on field data.
      * @param  mixed $value  Add-on field value.
+     * @return void
      */
     public static function get_datepicker_html($addon, $value = '')
     {
@@ -2606,15 +3478,27 @@ class WC_Product_Addons_Html_Generator
  * Handles the activation/installation of the plugin.
  *
  * @package  Installation
- * @version  6.1.3
+ * @version  8.4.5
  */
 class WC_Product_Addons_Install
 {
     /**
+     * Maximum number of index.html placeholders the daily healthcheck backfills per run.
+     *
+     * @since 8.4.1
+     */
+    const INDEX_BACKFILL_LIMIT = 250;
+    /**
+     * Option flagging that every pre-existing upload directory has been backfilled.
+     *
+     * @since 8.4.1
+     */
+    const INDEX_BACKFILL_DONE_OPTION = 'wc_pao_upload_index_backfill_done';
+    /**
      * Initialize hooks.
      *
      * @since 3.0.0
-     * @return bool
+     * @return void
      */
     public static function init()
     {
@@ -2623,7 +3507,7 @@ class WC_Product_Addons_Install
      * Run the installation.
      *
      * @since 3.0.0
-     * @return bool
+     * @return void
      */
     private static function run()
     {
@@ -2632,7 +3516,7 @@ class WC_Product_Addons_Install
      * Updates the plugin version in db.
      *
      * @since 3.0.0
-     * @return bool
+     * @return void
      */
     private static function update_plugin_version()
     {
@@ -2641,6 +3525,7 @@ class WC_Product_Addons_Install
      * 3.0 migration script.
      *
      * @since 3.0.0
+     * @return void
      */
     private static function migration_3_0()
     {
@@ -2649,6 +3534,7 @@ class WC_Product_Addons_Install
      * 3.0 migration script for product level.
      *
      * @since 3.0.0
+     * @return void
      */
     private static function migration_3_0_product()
     {
@@ -2657,8 +3543,89 @@ class WC_Product_Addons_Install
      * Schedule cron events.
      *
      * @since 6.1.3
+     * @return void
      */
     private static function create_events()
+    {
+    }
+    /**
+     * Create the index.html placeholder in the PAO uploads directory.
+     *
+     * Suppresses directory listing on Apache, Nginx, and LiteSpeed without
+     * relying on server-specific configuration. Called eagerly on install/upgrade
+     * (creates the directory if needed) and again via the daily healthcheck
+     * wrapper `maybe_create_files()` if the file is ever removed after the fact.
+     *
+     * @since 8.3.1
+     * @return void
+     */
+    public static function create_files()
+    {
+    }
+    /**
+     * Create the index.html placeholder in a single directory, if missing.
+     *
+     * The directory must already exist -- callers that generate it are responsible
+     * for creating it first.
+     *
+     * @since 8.4.1
+     *
+     * @param  string $dir Absolute path of the directory to place the placeholder in.
+     * @return bool        Whether this call created the placeholder. False when it was
+     *                     already there, when creation was skipped, and when the write failed.
+     */
+    public static function create_index_html($dir)
+    {
+    }
+    /**
+     * Daily healthcheck: re-create the index.html placeholder if the PAO uploads
+     * directory exists but the placeholder has been removed (filesystem reset,
+     * manual deletion, backup restore, etc.).
+     *
+     * Intentionally does not create the directory itself — sites that have never
+     * received a file-upload add-on don't need an empty directory pre-created
+     * just to host a placeholder. The directory is created either by the install
+     * hook (eager) or by `wp_handle_upload()` on the first real upload.
+     *
+     * @since 8.3.1
+     * @return void
+     */
+    public static function maybe_create_files()
+    {
+    }
+    /**
+     * Add the placeholder to upload directories generated before it was created
+     * alongside the upload itself.
+     *
+     * Walks the one directory this plugin writes uploads to. `upload_dir()` in
+     * `WC_Product_Addons_Field_File_Upload` replaces the year/month segment rather than
+     * appending to it, so uploads always land in `uploads/product_addons_uploads/<upload-key>`
+     * whether or not year/month folders are on. Deriving that path from `wp_get_upload_dir()`
+     * also keeps each site of a multisite network inside its own uploads tree.
+     *
+     * Idempotent, and bounded to `INDEX_BACKFILL_LIMIT` writes per run so a store with many
+     * upload directories never walks everything in one request. When a run fills its batch
+     * it schedules the next one shortly after, so a large store converges within hours
+     * instead of one batch per day.
+     *
+     * Only placeholders this run actually wrote count towards the batch, so a run that
+     * cannot write -- a read-only filesystem, a permissions problem -- never queues a
+     * successor, and the chain always terminates: every write permanently removes one
+     * directory from the work left to do.
+     *
+     * @since 8.4.1
+     * @return void
+     */
+    public static function backfill_upload_index_html()
+    {
+    }
+    /**
+     * Queue the next backfill batch, unless one is already waiting.
+     *
+     * @since 8.4.1
+     * @return void
+     */
+    private static function schedule_index_backfill()
     {
     }
 }
@@ -2666,7 +3633,7 @@ class WC_Product_Addons_Install
  * Admin notices handling.
  *
  * @class    WC_PAO_Notices
- * @version  6.0.0
+ * @version  8.4.5
  */
 class WC_PAO_Notices
 {
@@ -2684,6 +3651,8 @@ class WC_PAO_Notices
     private static $should_update = \false;
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -2705,15 +3674,98 @@ class WC_PAO_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $value
-     * @return array
+     * @return void
      */
     public static function set_notice_option($notice_name, $key, $value)
     {
     }
     /**
      * Save notice options to the DB.
+     *
+     * @return void
      */
     public static function save_notice_options()
+    {
+    }
+}
+/**
+ * WC_Product_Addons_Product_Add_Ons_Ability ability definition.
+ *
+ * @version 8.3.1
+ */
+class WC_Product_Addons_Product_Add_Ons_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Ability ID for product add-ons.
+     */
+    const NAME = 'woocommerce-product-addons/get-product-add-ons';
+    /**
+     * Ability category.
+     */
+    const CATEGORY = 'woocommerce';
+    /**
+     * Get the ability name.
+     *
+     * @version 8.3.1
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Check whether the current user may read Product Add-Ons configuration.
+     *
+     * @param mixed $input Ability input.
+     * @version 8.3.1
+     * @return bool
+     */
+    public static function can_read_add_ons($input = \null)
+    {
+    }
+    /**
+     * Execute the product add-ons read ability.
+     *
+     * @param array $input Ability input.
+     * @version 8.3.1
+     * @return array|WP_Error
+     */
+    public static function execute(array $input)
+    {
+    }
+    /**
+     * Read-only metadata for externally visible abilities.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_read_only_meta()
+    {
+    }
+    /**
+     * Get input schema for the product add-ons ability.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_input_schema()
+    {
+    }
+    /**
+     * Get output schema for the product add-ons ability.
+     *
+     * @version 8.3.1
+     * @return array
+     */
+    private static function get_output_schema()
     {
     }
 }
@@ -2721,7 +3773,7 @@ class WC_PAO_Notices
  * Product Add-Ons Tracker.
  *
  * @class    WC_PAO_Tracker
- * @version  7.2.1
+ * @version  8.5.1
  */
 class WC_PAO_Tracker
 {
@@ -2763,6 +3815,8 @@ class WC_PAO_Tracker
     private static $invalidation_interval = '-1 week';
     /**
      * Initialize the tracker.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -2789,6 +3843,7 @@ class WC_PAO_Tracker
      * Runs independently in a background task.
      *
      * @see ::maybe_calculate_tracking_data().
+     * @return void
      */
     private static function calculate_tracking_data()
     {
@@ -2805,6 +3860,7 @@ class WC_PAO_Tracker
      * Track product addons first date when saving a product (wp-admin / rest api).
      *
      * @param  WC_Product $product
+     * @return void
      */
     public static function track_product_addons($product)
     {
@@ -2828,7 +3884,7 @@ class WC_PAO_Tracker
     /**
      * Get any reusable data, without re-querying the DB.
      *
-     * @param  array $key  Reusable data key.
+     * @param  string $key  Reusable data key.
      * @return mixed
      */
     private static function get_reusable_data($key = '')
@@ -2925,7 +3981,7 @@ class WC_PAO_Tracker
  * Tracks support.
  *
  * @class    WC_PAO_Tracks
- * @version  6.9.0
+ * @version  8.4.5
  */
 class WC_PAO_Tracks
 {
@@ -2935,6 +3991,8 @@ class WC_PAO_Tracks
     const PREFIX = 'pao_';
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -2981,9 +4039,48 @@ class WC_PAO_Tracks
      *
      * @param string $event_name The name of the event.
      * @param array  $props Custom properties to send with the event.
-     * @return bool|WP_Error True for success or WP_Error if the event pixel could not be fired.
+     * @return void
      */
     public static function record_event($event_name, $props = array())
+    {
+    }
+}
+/**
+ * Limit new uploads without changing stored files or their ownership.
+ *
+ * @version 8.4.3
+ */
+class WC_Product_Addons_Upload_Limits
+{
+    /**
+     * Charge each guest file before persistence. Later upload failures are not refunded.
+     *
+     * @since 8.4.3
+     * @param array $file PHP upload data.
+     * @return bool
+     */
+    public static function allow_upload($file)
+    {
+    }
+    /**
+     * Identify the client without trusting forwarded headers or storing raw IPs.
+     *
+     * @since 8.4.3
+     * @return string
+     */
+    private static function get_client_id()
+    {
+    }
+    /**
+     * Atomically charge a counter. WooCommerce removes expired rows through its existing cleanup.
+     *
+     * @since 8.4.3
+     * @param string $key    Private counter key.
+     * @param int    $limit  Units available in a new 24-hour window.
+     * @param int    $amount Units charged for this file.
+     * @return bool
+     */
+    private static function consume_budget($key, $limit, $amount)
     {
     }
 }
@@ -2991,38 +4088,38 @@ class WC_PAO_Tracks
  * Functions for WC core back-compatibility.
  *
  * @class    WC_PAO_Core_Compatibility
- * @version  6.8.2
+ * @version  8.6.0
  */
 class WC_PAO_Core_Compatibility
 {
     /**
      * Cache 'gte' comparison results.
      *
-     * @var array
+     * @var bool[]
      */
     private static $is_wc_version_gte = array();
     /**
      * Cache 'gt' comparison results.
      *
-     * @var array
+     * @var bool[]
      */
     private static $is_wc_version_gt = array();
     /**
      * Cache 'gt' comparison results for WP version.
      *
-     * @var    array
+     * @var    bool[]
      */
     private static $is_wp_version_gt = array();
     /**
      * Cache 'gte' comparison results for WP version.
      *
-     * @var    array
+     * @var    bool[]
      */
     private static $is_wp_version_gte = array();
     /**
      * Cache 'is_wc_admin_active' result.
      *
-     * @var   bool
+     * @var   bool|null
      */
     private static $is_wc_admin_active;
     /**
@@ -3031,17 +4128,19 @@ class WC_PAO_Core_Compatibility
      *
      * @since 6.8.2
      *
-     * @var array
+     * @var WP_REST_Request[]
      */
     private static $requests = array();
     /**
      * Cache HPOS status.
      *
-     * @var bool
+     * @var bool|null
      */
     private static $is_hpos_enabled = \null;
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -3056,9 +4155,7 @@ class WC_PAO_Core_Compatibility
      *
      * @since  6.8.2
      *
-     * @param  WP_REST_Response     $response
-     * @param  WP_REST_Server|array $handler
-     * @param  WP_REST_Request      $request
+     * @param  WP_REST_Response $response
      * @return mixed
      */
     public static function pop_rest_request($response)
@@ -3095,7 +4192,7 @@ class WC_PAO_Core_Compatibility
     /**
      * Helper method to get the version of the currently installed WooCommerce.
      *
-     * @return string
+     * @return string|null
      */
     private static function get_wc_version()
     {
@@ -3172,6 +4269,7 @@ class WC_PAO_Core_Compatibility
      * @param  string $message
      * @param  string $level
      * @param  string $context
+     * @return void
      */
     public static function log($message, $level, $context)
     {
@@ -3217,28 +4315,129 @@ class WC_PAO_Core_Compatibility
     public static function is_hpos_enabled()
     {
     }
-    /**
-     * Returns true if site is using block theme.
-     *
-     * @since  6.3.1
-     *
-     * @return boolean
-     */
-    public static function wc_current_theme_is_fse_theme()
-    {
-    }
 }
 /**
  * WooCommerce Blocks Compatibility.
  *
- * @version 6.4.0
+ * @version 8.4.5
  */
 class WC_Product_Addons_Blocks_Compatibility
 {
     /**
      * Initialize.
+     *
+     * @return void
      */
     public static function init()
+    {
+    }
+}
+/**
+ * Bookings Compatibility.
+ *
+ * @version 8.6.0
+ */
+class WC_Product_Addons_Bookings_Compatibility
+{
+    /**
+     * Init.
+     *
+     * @since 8.6.0
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Show the add-ons saved with an order in the Bookings calendar popup.
+     *
+     * @since 8.6.0
+     * @param mixed $meta_attrs Calendar metadata groups.
+     * @param int   $order_id   Order ID.
+     * @return mixed
+     */
+    public static function calendar_order_addons($meta_attrs, $order_id)
+    {
+    }
+    /**
+     * Make text safe for the calendar popup.
+     *
+     * Bookings inserts this metadata as HTML in the calendar popup.
+     *
+     * @since 8.6.0
+     * @param scalar $text Text or HTML.
+     * @return string
+     */
+    private static function calendar_text($text)
+    {
+    }
+}
+/**
+ * Memberships Compatibility: member discounts apply to the product price, not to add-on fees.
+ *
+ * @version 8.4.6
+ */
+class WC_Product_Addons_Memberships_Compatibility
+{
+    /**
+     * Cart item products that already include the member discount.
+     *
+     * @var SplObjectStorage<WC_Product, mixed>
+     */
+    private static $excluded_products;
+    /**
+     * Init.
+     *
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Recalculates the add-on fees of a cart item on top of its member price.
+     *
+     * Memberships would otherwise discount the sum of the product price and its add-on fees.
+     *
+     * @since 8.4.6
+     *
+     * @param  array<string, mixed> $cart_item Cart item data.
+     * @return array<string, mixed>
+     */
+    public static function apply_member_discount($cart_item)
+    {
+    }
+    /**
+     * Applies member discounts to cart items restored before Memberships started discounting.
+     *
+     * @since 8.4.6
+     *
+     * @return void
+     */
+    public static function apply_member_discount_to_restored_cart()
+    {
+    }
+    /**
+     * Excludes discounted cart item products and add-on price clones from member discounts.
+     *
+     * @since 8.4.6
+     *
+     * @param  bool  $excluded Whether the product is excluded from member discounts.
+     * @param  mixed $product  Product object, post object or ID.
+     * @return bool
+     */
+    public static function exclude_product($excluded, $product = \null)
+    {
+    }
+    /**
+     * Add-on fees are not discounted by Memberships.
+     *
+     * @since 8.4.6
+     *
+     * @param  mixed $cloned_product Product clone priced at the add-on price, or an earlier filter's value.
+     * @param  mixed $product Original cart item product.
+     * @return mixed
+     */
+    public static function exclude_addon_clone($cloned_product, $product = \null)
     {
     }
 }
@@ -3271,11 +4470,15 @@ class WC_Product_Addons_NYP_Compatibility
 /**
  * PayPal Compatibility.
  *
- * @version 6.6.0
+ * @version 8.4.5
  */
 class WC_Product_Addons_PayPal_Compatibility
 {
-    // Hide smart buttons in product pages with add-ons.
+    /**
+     * Hide smart buttons in product pages with add-ons.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -3293,11 +4496,15 @@ class WC_Product_Addons_PayPal_Compatibility
 /**
  * Stripe Compatibility.
  *
- * @version 6.6.0
+ * @version 8.4.5
  */
 class WC_Product_Addons_Stripe_Compatibility
 {
-    // Hide express checkout buttons in product pages with add-ons.
+    /**
+     * Hide express checkout buttons in product pages with add-ons.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -3313,14 +4520,57 @@ class WC_Product_Addons_Stripe_Compatibility
     }
 }
 /**
+ * Subscriptions Integration.
+ *
+ * @version  8.4.5
+ */
+class WC_Product_Addons_Subscriptions_Compatibility
+{
+    /**
+     * Constructor.
+     *
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Display the "Configure/Edit" button in admin for subscription products.
+     *
+     * @param  bool          $display_editing_in_order_button  Whether to display the "Configure/Edit" button.
+     * @param  WC_Order_Item $item                             Order item object.
+     * @param  WC_Product    $product                          Product object.
+     *
+     * @return boolean
+     */
+    public static function show_if_subscription($display_editing_in_order_button, $item, $product)
+    {
+    }
+}
+/**
  * WooPayments Compatibility.
  *
- * @version 6.7.0
+ * @version 8.4.6
  */
 class WC_Product_Addons_WC_Payments_Compatibility
 {
-    // Hide express checkout buttons in product pages with add-ons.
+    /**
+     * Hide express checkout buttons in product pages with add-ons.
+     *
+     * @return void
+     */
     public static function init()
+    {
+    }
+    /**
+     * Restore the store currency before WooPayments' AJAX filters convert a measured shopper price.
+     *
+     * @internal
+     * @since 8.4.6
+     * @param float $price Shopper-currency amount.
+     * @return float
+     */
+    public static function get_store_currency_price($price)
     {
     }
     /**
@@ -3335,9 +4585,58 @@ class WC_Product_Addons_WC_Payments_Compatibility
     }
 }
 /**
+ * Shared storage for admin and REST global groups.
+ *
+ * @internal
+ * @since 8.5.0
+ * @version 8.5.0
+ */
+class WC_Product_Addons_Global_Group_Data_Store
+{
+    /**
+     * Read persisted group settings without applying a REST response format.
+     *
+     * @param int $id Group post ID.
+     * @return array{priority: int, categories: array<mixed>, fields: mixed}
+     */
+    public static function read($id)
+    {
+    }
+    /**
+     * Insert a group using the native post arguments supplied by the caller.
+     *
+     * @param array<string, mixed> $post Post arguments.
+     * @return int
+     */
+    public static function create($post = array('post_title' => 'Untitled', 'post_status' => 'publish', 'post_type' => 'global_product_addon'))
+    {
+    }
+    /**
+     * Save supplied group properties in the caller's order so WordPress hooks
+     * continue to see the same state at each step.
+     *
+     * @param int                  $id Group post ID.
+     * @param array<string, mixed> $changes Post arguments, category IDs, or persisted group settings.
+     * @return void
+     */
+    public static function update($id, $changes)
+    {
+    }
+    /**
+     * Delete a validated group and invalidate cached group data on success.
+     *
+     * @param int|string $id Group post ID.
+     * @return bool
+     */
+    public static function delete($id)
+    {
+    }
+}
+/**
  * Product Addon Fields
  *
  * @package woocommerce-product-addons
+ * @version 8.4.5
  */
 /**
  * WC_Product_Addons_Field class.
@@ -3351,16 +4650,16 @@ abstract class WC_Product_Addons_Field
      */
     public $addon;
     /**
-     * Addon value.
+     * Addon value, as posted or stored: usually a string, an array for multi-value fields.
      *
-     * @var string
+     * @var mixed
      */
     public $value;
     /**
      * Constructor
      *
-     * @param array  $addon Addon data.
-     * @param string $value Addon value.
+     * @param array $addon Addon data.
+     * @param mixed $value Addon value.
      */
     public function __construct($addon, $value = '')
     {
@@ -3374,7 +4673,7 @@ abstract class WC_Product_Addons_Field
     /**
      * Validate an addon
      *
-     * @return bool pass or fail, or WP_Error
+     * @return bool|WP_Error pass or fail, or WP_Error
      */
     public function validate()
     {
@@ -3390,7 +4689,7 @@ abstract class WC_Product_Addons_Field
     /**
      * Get the label for an option
      *
-     * @param  string $option The option array object.
+     * @param  array $option The option array object.
      * @return string
      */
     public function get_option_label($option)
@@ -3399,7 +4698,7 @@ abstract class WC_Product_Addons_Field
     /**
      * Get the price for an option
      *
-     * @param  string $option The option array object.
+     * @param  array $option The option array object.
      * @return string
      */
     public function get_option_price($option)
@@ -3413,21 +4712,33 @@ abstract class WC_Product_Addons_Field
  */
 /**
  * WC_Product_Addons_Field_Custom class
+ *
+ * @version 8.4.5
  */
 class WC_Product_Addons_Field_Custom extends \WC_Product_Addons_Field
 {
     /**
      * Validate an addon
      *
-     * @return bool pass, or WP_Error
+     * @return bool|WP_Error pass, or WP_Error
      */
     public function validate()
     {
     }
     /**
+     * Normalize the amount shared by validation and materialization.
+     *
+     * @since 8.4.3
+     * @param mixed $value Submitted or filtered amount.
+     * @return float|WP_Error
+     */
+    private function normalize_custom_price($value)
+    {
+    }
+    /**
      * Process this field after being posted
      *
-     * @return array on success, WP_ERROR on failure
+     * @return array|WP_Error Array on success, WP_Error on failure
      */
     public function get_cart_item_data()
     {
@@ -3437,7 +4748,7 @@ class WC_Product_Addons_Field_Custom extends \WC_Product_Addons_Field
  * Date picker field
  *
  * @since   6.8.0
- * @version 6.8.0
+ * @version 8.5.2
  */
 class WC_Product_Addons_Field_Datepicker extends \WC_Product_Addons_Field
 {
@@ -3448,9 +4759,9 @@ class WC_Product_Addons_Field_Datepicker extends \WC_Product_Addons_Field
      */
     public $addon;
     /**
-     * The selected value/date.
+     * The selected value/date, as posted or stored.
      *
-     * @var string
+     * @var mixed
      */
     public $value;
     /**
@@ -3467,6 +4778,11 @@ class WC_Product_Addons_Field_Datepicker extends \WC_Product_Addons_Field
     public $offset;
     /**
      * Constructor
+     *
+     * @param array $addon     Addon data.
+     * @param mixed $value     Addon value.
+     * @param mixed $timestamp The timestamp of the selected date, as posted or stored.
+     * @param mixed $offset    The GMT offset of the selected date, as posted or stored.
      */
     public function __construct($addon, $value = '', $timestamp = '', $offset = '')
     {
@@ -3474,7 +4790,7 @@ class WC_Product_Addons_Field_Datepicker extends \WC_Product_Addons_Field
     /**
      * Validate an addon
      *
-     * @return bool pass, or WP_Error
+     * @return bool|WP_Error pass, or WP_Error
      */
     public function validate()
     {
@@ -3490,22 +4806,65 @@ class WC_Product_Addons_Field_Datepicker extends \WC_Product_Addons_Field
 }
 /**
  * File Upload field
+ *
+ * @version 8.5.2
  */
 class WC_Product_Addons_Field_File_Upload extends \WC_Product_Addons_Field
 {
     public $addon;
     public $value;
+    /**
+     * Whether to skip processing a posted '$_FILES' upload.
+     *
+     * @var bool
+     */
     public $test;
     /**
-     * Constructor
+     * Random directory key for the current upload.
+     *
+     * @var string
      */
-    public function __construct($addon, $value = '', $test = \false)
+    private $upload_directory = '';
+    /**
+     * Exact server-known value that may be retained while editing existing data.
+     *
+     * @var string
+     */
+    private $trusted_value;
+    /**
+     * Whether the caller supplied an explicit server-known value.
+     *
+     * @var bool
+     */
+    private $strict_existing_value = \false;
+    /**
+     * Successful uploads processed in this request, keyed by PHP temporary path.
+     *
+     * @since 8.4.4
+     * @var array
+     */
+    private static $processed_uploads = array();
+    /**
+     * Local upload created by this field instance.
+     *
+     * @var array{file: string, key: string, index: bool}|null
+     */
+    private $new_upload = \null;
+    /**
+     * Constructor.
+     *
+     * @param array $addon         Add-on definition.
+     * @param mixed $value         Posted value.
+     * @param bool  $test          Whether to skip processing a posted '$_FILES' upload.
+     * @param mixed $trusted_value Exact server-known value that may be retained.
+     */
+    public function __construct($addon, $value = '', $test = \false, $trusted_value = '')
     {
     }
     /**
      * Validate an addon
      *
-     * @return bool pass, or WP_Error
+     * @return bool|WP_Error pass, or WP_Error
      */
     public function validate()
     {
@@ -3513,7 +4872,7 @@ class WC_Product_Addons_Field_File_Upload extends \WC_Product_Addons_Field
     /**
      * Process this field after being posted
      *
-     * @return array on success, WP_ERROR on failure
+     * @return array|WP_Error Array on success, WP_Error on failure
      */
     public function get_cart_item_data()
     {
@@ -3521,10 +4880,49 @@ class WC_Product_Addons_Field_File_Upload extends \WC_Product_Addons_Field
     /**
      * Handle file upload
      *
-     * @param  string $file
+     * @param  array $file Uploaded file entry from $_FILES.
      * @return array
      */
     public function handle_upload($file)
+    {
+    }
+    /**
+     * Discard a new upload when its order edit fails validation.
+     *
+     * @since 8.5.2
+     * @return void
+     */
+    public function discard_new_upload()
+    {
+    }
+    /**
+     * Whether the posted value exactly matches server-owned existing data.
+     *
+     * @since 8.4.3
+     *
+     * @return bool
+     */
+    private function is_trusted_existing_value()
+    {
+    }
+    /**
+     * Whether a value is an absolute HTTP(S) URL.
+     *
+     * @since 8.4.3
+     *
+     * @param mixed $value Candidate URL.
+     * @return bool
+     */
+    private function is_absolute_http_url($value)
+    {
+    }
+    /**
+     * Return the validation error for an untrusted posted upload value.
+     *
+     * @since 8.4.3
+     * @return WP_Error
+     */
+    private function get_untrusted_upload_error()
     {
     }
     /**
@@ -3532,16 +4930,26 @@ class WC_Product_Addons_Field_File_Upload extends \WC_Product_Addons_Field
      *
      * @access public
      * @param mixed $pathdata
-     * @return void
+     * @return array
      */
     public function upload_dir($pathdata)
+    {
+    }
+    /**
+     * Get the random directory key for the current upload.
+     *
+     * @since 8.4.2
+     *
+     * @return string
+     */
+    private function get_upload_directory()
     {
     }
 }
 /**
  * Checkbox/radios field
  *
- * @version 7.6.0
+ * @version 8.4.5
  */
 class WC_Product_Addons_Field_List extends \WC_Product_Addons_Field
 {
@@ -3556,21 +4964,49 @@ class WC_Product_Addons_Field_List extends \WC_Product_Addons_Field
     /**
      * Process this field after being posted
      *
-     * @return array|WP_Error Array on success and WP_Error on failure
+     * @return array|false Array on success, false when no value is posted
      */
     public function get_cart_item_data()
+    {
+    }
+    /**
+     * Preserve indexed option identities while accepting legacy label-only values.
+     *
+     * @since 8.4.3
+     * @param mixed $value Posted value.
+     * @return string
+     */
+    private function normalize_option_value($value)
+    {
+    }
+    /**
+     * Find the single option a posted slug or indexed radio value refers to.
+     *
+     * Legacy label-only values cannot distinguish colliding options, so the same
+     * option must win in validate() and get_cart_item_data(): the first visible match, or the
+     * first hidden match when no visible option carries the slug. Otherwise a selection could
+     * pass validation against one sibling and price another, including a hidden one.
+     *
+     * @since 8.4.3
+     *
+     * @param  string $slug Sanitized posted value.
+     * @return array|null
+     */
+    private function get_option_by_slug($slug)
     {
     }
 }
 /**
  * Select field
+ *
+ * @version 8.4.5
  */
 class WC_Product_Addons_Field_Select extends \WC_Product_Addons_Field
 {
     /**
      * Validate an addon
      *
-     * @return bool pass or fail, or WP_Error
+     * @return bool|WP_Error pass or fail, or WP_Error
      */
     public function validate()
     {
@@ -3578,12 +5014,18 @@ class WC_Product_Addons_Field_Select extends \WC_Product_Addons_Field
     /**
      * Process this field after being posted
      *
-     * @return array on success, WP_ERROR on failure
+     * @return array|false Array on success, false when no option is chosen
      */
     public function get_cart_item_data()
     {
     }
 }
+/**
+ * Global add-on group storage.
+ *
+ * @class    WC_Product_Addons_Global_Group
+ * @version  8.5.0
+ */
 class WC_Product_Addons_Global_Group
 {
     /**
@@ -3592,7 +5034,7 @@ class WC_Product_Addons_Global_Group
      * @since 2.9.0
      *
      * @throws Exception
-     * @param WP_Post $post
+     * @param WP_Post|false|null $post Post to read the group from.
      * @return array
      */
     public static function get_group($post)
@@ -3605,7 +5047,7 @@ class WC_Product_Addons_Global_Group
      *
      * @throws Exception
      * @param array $args
-     * @return array
+     * @return array|WP_Error
      */
     public static function create_group($args)
     {
@@ -3618,7 +5060,7 @@ class WC_Product_Addons_Global_Group
      * @throws Exception
      * @param WP_Post $post
      * @param array   $args
-     * @return array
+     * @return array|WP_Error
      */
     public static function update_group($post, $args)
     {
@@ -3631,6 +5073,7 @@ class WC_Product_Addons_Global_Group
      * @throws Exception
      * @param WP_Post $post
      * @param string  $name
+     * @return void
      */
     protected static function set_name($post, $name)
     {
@@ -3643,6 +5086,7 @@ class WC_Product_Addons_Global_Group
      * @throws Exception
      * @param WP_Post $post
      * @param int     $priority
+     * @return void
      */
     protected static function set_priority($post, $priority)
     {
@@ -3655,6 +5099,7 @@ class WC_Product_Addons_Global_Group
      * @throws Exception
      * @param WP_Post $post
      * @param array   $category_ids
+     * @return void
      */
     protected static function set_restrict_to_categories($post, $category_ids)
     {
@@ -3667,11 +5112,17 @@ class WC_Product_Addons_Global_Group
      * @throws Exception
      * @param WP_Post $post
      * @param array   $fields
+     * @return void
      */
     protected static function set_fields($post, $fields)
     {
     }
 }
+/**
+ * Validates add-on group data before it is saved.
+ *
+ * @version 8.4.5
+ */
 class WC_Product_Addons_Group_Validator
 {
     /**
@@ -3703,7 +5154,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $data The data to validate
+     * @param mixed $data The data to validate.
      * @param array $schema The schema against which to validate it
      * @throws Exception If the passed data fails validation
      * @return true
@@ -3716,7 +5167,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param string $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not a string
      * @return true
      */
@@ -3740,7 +5191,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param string $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not a string or is empty
      * @return true
      */
@@ -3766,7 +5217,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array
      * @return true
      */
@@ -3779,7 +5230,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param integer $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not a positive integer
      * @return true
      */
@@ -3805,7 +5256,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param integer|string $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not empty or an integer
      * @return true
      */
@@ -3818,7 +5269,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array of valid product category IDs
      * @return true
      */
@@ -3832,7 +5283,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array of add-on fields
      * @return true
      */
@@ -3857,7 +5308,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array of basic options
      * @return true
      */
@@ -3870,7 +5321,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array of options with integer limits
      * @return true
      */
@@ -3883,7 +5334,7 @@ class WC_Product_Addons_Group_Validator
      *
      * @since 2.9.0
      *
-     * @param array $arg The data to validate
+     * @param mixed $arg The data to validate.
      * @throws Exception If the passed data is not an array of options with float limits
      * @return true
      */
@@ -3891,6 +5342,12 @@ class WC_Product_Addons_Group_Validator
     {
     }
 }
+/**
+ * Global and product add-on group storage.
+ *
+ * @class    WC_Product_Addons_Groups
+ * @version  8.5.0
+ */
 class WC_Product_Addons_Groups
 {
     /**
@@ -3908,8 +5365,8 @@ class WC_Product_Addons_Groups
      *
      * @since 2.9.0
      *
-     * @param integer $id
-     * @return array
+     * @param int|string $id Global group or product ID.
+     * @return array|WP_Error
      */
     public static function get_group($id)
     {
@@ -3919,9 +5376,9 @@ class WC_Product_Addons_Groups
      *
      * @since 2.9.0
      *
-     * @param integer $id
-     * @param array   $args
-     * @return array
+     * @param int|string $id Global group or product ID.
+     * @param array      $args
+     * @return array|WP_Error
      */
     public static function update_group($id, $args)
     {
@@ -3931,8 +5388,8 @@ class WC_Product_Addons_Groups
      *
      * @since 2.9.0
      *
-     * @param integer $id
-     * @return array
+     * @param int|string $id Global group ID.
+     * @return array|WP_Error
      */
     public static function delete_group($id)
     {
@@ -3942,8 +5399,8 @@ class WC_Product_Addons_Groups
      *
      * @since 2.9.0
      *
-     * @param integer $id
-     * @return array
+     * @param int|string $id Post ID to check.
+     * @return bool
      */
     public static function is_a_global_group_id($id)
     {
@@ -3975,6 +5432,11 @@ class WC_Product_Addons_Groups
     {
     }
 }
+/**
+ * Product-level add-on group.
+ *
+ * @version 8.4.5
+ */
 class WC_Product_Addons_Product_Group
 {
     /**
@@ -3983,7 +5445,7 @@ class WC_Product_Addons_Product_Group
      * @since 2.9.0
      *
      * @throws Exception
-     * @param WP_Post $post
+     * @param WP_Post|false|null $post Post to read the group from.
      * @return array
      */
     public static function get_group($post)
@@ -3997,7 +5459,7 @@ class WC_Product_Addons_Product_Group
      * @throws Exception
      * @param WP_Post $post
      * @param array   $args
-     * @return array
+     * @return array|WP_Error
      */
     public static function update_group($post, $args)
     {
@@ -4009,7 +5471,7 @@ class WC_Product_Addons_Product_Group
      *
      * @param WP_Post $post
      * @param mixed   $value
-     * @param array   $category_ids
+     * @return void
      */
     protected static function set_exclude_global_add_ons($post, $value)
     {
@@ -4018,7 +5480,8 @@ class WC_Product_Addons_Product_Group
      * Gets a product's "exclude global add-ons" flag
      *
      * @since 2.9.0
-     * @returns bool
+     * @param  WP_Post $post Post of the product.
+     * @return bool
      */
     protected static function get_exclude_global_add_ons($post)
     {
@@ -4031,6 +5494,7 @@ class WC_Product_Addons_Product_Group
      * @throws Exception
      * @param WP_Post $post
      * @param array   $fields
+     * @return void
      */
     protected static function set_fields($post, $fields)
     {
@@ -4098,6 +5562,7 @@ class WC_Product_Addons_3_0_Conversion_Helper
  * WC_Product_Addons_Migration_3_0_Product class
  *
  * @since 3.0.0
+ * @version 8.4.5
  */
 class WC_Product_Addons_Migration_3_0_Product
 {
@@ -4111,11 +5576,18 @@ class WC_Product_Addons_Migration_3_0_Product
      * Try to run migration on product.
      *
      * @since 3.0.0
+     * @return void
      */
     public function migrate()
     {
     }
 }
+/**
+ * WC_Product_Addons_Migration_3_0 class
+ *
+ * @since 3.0.0
+ * @version 8.4.5
+ */
 class WC_Product_Addons_Migration_3_0
 {
     /**
@@ -4130,6 +5602,7 @@ class WC_Product_Addons_Migration_3_0
      * Run the migration.
      *
      * @since 3.0.0
+     * @return void
      */
     private function run()
     {
@@ -4139,13 +5612,29 @@ class WC_Product_Addons_Migration_3_0
      *
      * @since 3.0.0
      * @todo We should remove the saved backup "_product_addons_old" in the future.
+     * @return void
      */
     private function migrate_global_addons()
+    {
+    }
+    /**
+     * Whether add-ons are already stored in the 3.0 format.
+     *
+     * Every add-on saved by 3.0 or later has a title format, which 2.x never stored. Saving
+     * rewrites all the add-ons of a group, so a group never holds both formats.
+     *
+     * @since 8.4.4
+     * @param mixed $addon_fields Stored add-ons.
+     * @return bool
+     */
+    private static function is_3_0_format($addon_fields)
     {
     }
 }
 /**
  * Main class.
+ *
+ * @version 8.5.1
  */
 class WC_Product_Addons
 {
@@ -4158,7 +5647,7 @@ class WC_Product_Addons
     /**
      * The single instance of the class.
      *
-     * @var WC_Product_Addons
+     * @var WC_Product_Addons|null
      */
     protected static $_instance = \null;
     /**
@@ -4179,13 +5668,16 @@ class WC_Product_Addons
     /**
      * Initializes plugin classes.
      *
-     * @version 2.9.0
+     * @version 8.3.1
+     * @return void
      */
     public function init()
     {
     }
     /**
      * Init post types used for addons.
+     *
+     * @return void
      */
     public function init_post_types()
     {
@@ -4194,7 +5686,8 @@ class WC_Product_Addons
      * Initialize the REST API
      *
      * @since 2.9.0
-     * @param WP_Rest_Server $wp_rest_server Rest server class.
+     * @param WP_REST_Server $wp_rest_server Rest server class.
+     * @return void
      */
     public function rest_api_init($wp_rest_server)
     {
@@ -4202,15 +5695,29 @@ class WC_Product_Addons
     /**
      * Plugin action links
      *
-     * @param array $links Array of links.
-     * @return array
+     * @param string[] $links Array of links.
+     * @param string   $file  Path to the plugin file relative to the plugins directory.
+     * @return string[]
      */
     public function plugin_row_meta($links, $file)
     {
     }
     /**
+     * Add a Settings link to the plugin row, pointing to the global add-ons page, for users who can open it.
+     *
+     * @since 8.5.0
+     *
+     * @param  mixed $links Plugin action links.
+     * @return mixed
+     */
+    public function plugin_action_links($links)
+    {
+    }
+    /**
      * On activation.
      * Runs on activation. Assigns a notice message to a WordPress option.
+     *
+     * @return void
      */
     public function notices()
     {
@@ -4219,6 +5726,7 @@ class WC_Product_Addons
      * Declare HPOS( Custom Order tables) compatibility.
      *
      * @since 5.0.1
+     * @return void
      */
     public function declare_hpos_compatibility()
     {
@@ -4227,6 +5735,7 @@ class WC_Product_Addons
      * Declare cart/checkout Blocks compatibility.
      *
      * @since 6.5.0
+     * @return void
      */
     public function declare_blocks_compatibility()
     {
@@ -4240,7 +5749,7 @@ class WC_Product_Addons
     /**
      * Checks if the current admin screen belongs to extension.
      *
-     * @param   array $extra_screens_to_check (Optional)
+     * @param   string[] $extra_screens_to_check Extra screen IDs to check (optional).
      * @return  bool
      */
     public function is_current_screen($extra_screens_to_check = array())
@@ -4249,10 +5758,10 @@ class WC_Product_Addons
     /**
      * Get formatted screen id.
      *
-     * @param  string $key
+     * @param  string $screen_id Screen ID.
      * @return string
      */
-    function get_formatted_screen_id($screen_id)
+    public function get_formatted_screen_id($screen_id)
     {
     }
     /**
@@ -4261,7 +5770,7 @@ class WC_Product_Addons
      * @since  6.5.0
      *
      * @param  string $handle
-     * @return string
+     * @return string|false
      */
     public function get_resource_url($handle)
     {
@@ -4292,14 +5801,51 @@ function WC_PAO()
  * WooCommerce fallback notice.
  *
  * @since 4.1.2
+ * @return void
  */
 function woocommerce_product_addons_missing_wc_notice()
+{
+}
+/**
+ * Queues the PHP version incompatibility notice.
+ *
+ * Runs on 'admin_notices' before 'WC_PAO_Admin_Notices::output_notices()' so that no translation
+ * function is called before 'init'.
+ *
+ * @since 8.4.1
+ * @return void
+ */
+function woocommerce_product_addons_php_incompatibility_notice()
+{
+}
+/**
+ * Queues the WooCommerce version incompatibility notice.
+ *
+ * Runs on 'admin_notices' before 'WC_PAO_Admin_Notices::output_notices()' so that no translation
+ * function is called before 'init'.
+ *
+ * @since 8.4.1
+ * @return void
+ */
+function woocommerce_product_addons_wc_incompatibility_notice()
+{
+}
+/**
+ * Loads the plugin translations.
+ *
+ * Must not run before 'init' -- see https://developer.wordpress.org/reference/functions/load_plugin_textdomain/.
+ *
+ * @since 8.4.1
+ * @return void
+ */
+function woocommerce_product_addons_load_textdomain()
 {
 }
 /**
  * Activation.
  *
  * @since 3.0.0
+ * @return void
  */
 function woocommerce_product_addons_activation()
 {
@@ -4308,6 +5854,7 @@ function woocommerce_product_addons_activation()
  * Handle plugin deactivation process.
  *
  * @since 6.1.3
+ * @return void
  */
 function woocommerce_product_addons_deactivation()
 {
@@ -4315,9 +5862,10 @@ function woocommerce_product_addons_deactivation()
 /**
  * Init product addons.
  *
- * @version 7.1.1
+ * @version 8.4.4
+ * @return void
  */
 function woocommerce_product_addons_init()
 {
 }
-\define('WC_PRODUCT_ADDONS_VERSION', '7.6.0');
+\define('WC_PRODUCT_ADDONS_VERSION', '8.6.0');

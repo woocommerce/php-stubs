@@ -1217,13 +1217,6 @@
             }
         },
         "woocommerce-product-addons": {
-            "7.6.0": {
-                "source_zip_sha256": "f6b35e558b109d1d8c08938b2dbfc172628eef62cfcf780123996e33d0d5e74c",
-                "stub_sha256": "acd569848e916807872f787cecf6d27d402b379e6c16f26014fb4c6b978455af",
-                "generated_at": "2026-10-23T21:01:13Z",
-                "generator": "php-stubs/generator v0.9.0",
-                "frameworks": []
-            },
             "7.7.0": {
                 "source_zip_sha256": "cb02356b966d1b3b339da7968df0eae3c0746c5b5069d2272136ea75159ec650",
                 "stub_sha256": "eea836d0d6d620f916d5504aed7b06b0a6c7136cb20e7e46b20a031cac934f16",
@@ -1287,10 +1280,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "8.5.2": {
-                "source_zip_sha256": "5581e34b121790806138b8497682ca8557c645160a0a041e07296c2aa0eb34d1",
-                "stub_sha256": "882d83e99fdebd71e05c2296be9f6288c0ffcc3db228590363fb3ce8490351df",
-                "generated_at": "2026-11-25T09:07:09Z",
+            "8.6.0": {
+                "source_zip_sha256": "532964bc618696a87afe2b9e56e51d1c87f390987df8f97a181540c331a389d0",
+                "stub_sha256": "bf0ed4aa568ee7fd89466e206e84d0608fc91753f68e7b0196c1da061ff315e0",
+                "generated_at": "2026-12-03T10:13:01Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
