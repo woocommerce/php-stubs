@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-bundles 8.7.1.
+ * Generated stub declarations for woocommerce-product-bundles 8.7.2.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -2286,7 +2286,7 @@ class WC_PB_Report_Insufficient_Stock extends \WC_Report_Stock
  * Add custom REST API fields.
  *
  * @class    WC_PB_REST_API
- * @version  8.7.0
+ * @version  8.7.2
  */
 class WC_PB_REST_API
 {
@@ -2531,7 +2531,7 @@ class WC_PB_REST_API
 /**
  * Extends the store public API with bundle related data for each bundle parent and child item.
  *
- * @version 8.6.0
+ * @version 8.7.2
  */
 class WC_PB_Store_API
 {
@@ -4752,7 +4752,7 @@ class WC_PB_Bundled_Item_Formatters
  * Product Bundle cart functions and filters.
  *
  * @class    WC_PB_Cart
- * @version  8.7.1
+ * @version  8.7.2
  */
 class WC_PB_Cart
 {
@@ -5376,6 +5376,19 @@ class WC_PB_Cart
     {
     }
     /**
+     * Keep a restored bundled cart item in sync with its container: bundled items are only restored along with their bundle.
+     *
+     * @since  8.7.2
+     *
+     * @param  string  $cart_item_key  Cart item key.
+     * @param  WC_Cart $cart           Cart object.
+     *
+     * @return void
+     */
+    public function bundled_cart_item_restored($cart_item_key, $cart)
+    {
+    }
+    /**
      * Shipping fix - add the value of any children that are not shipped individually to the container value and, optionally, add their weight to the container weight, as well.
      *
      * @param  array $packages  Shipping packages.
@@ -5995,7 +6008,7 @@ class WC_PB_DB_Sync
  * Product Bundle display functions and filters.
  *
  * @class    WC_PB_Display
- * @version  8.6.0
+ * @version  8.7.2
  */
 class WC_PB_Display
 {
@@ -7602,7 +7615,7 @@ class WC_PB_Order
  * Product data parallel structure for storing product properties.
  *
  * @class    WC_PB_Product_Data
- * @version  8.5.16
+ * @version  8.7.2
  */
 class WC_PB_Product_Data
 {
@@ -7657,6 +7670,20 @@ class WC_PB_Product_Data
      * @since 1.0.0
      */
     public function __wakeup()
+    {
+    }
+    /**
+     * Builds the key under which an object's data is stored.
+     *
+     * Object IDs vary in length, so a separator keeps the object ID and the product ID apart.
+     *
+     * @since 8.7.2
+     *
+     * @param WC_Product|WC_Order_Item $product - the product or order item object.
+     *
+     * @return string
+     */
+    private function get_identifier($product)
     {
     }
     /**
@@ -8785,7 +8812,7 @@ class WC_PB_Tracks
  * Product Bundle Class.
  *
  * @class    WC_Product_Bundle
- * @version  8.6.0
+ * @version  8.7.2
  */
 class WC_Product_Bundle extends \WC_Product
 {
@@ -10565,7 +10592,7 @@ class WC_PB_Core_Compatibility
 /**
  * Product Addons Compatibility.
  *
- * @version 8.6.0
+ * @version 8.7.2
  */
 class WC_PB_Addons_Compatibility
 {
@@ -10705,6 +10732,17 @@ class WC_PB_Addons_Compatibility
      * @return void
      */
     public static function before_bundled_add_to_cart($product_id, $quantity, $variation_id, $variations, $bundled_item_cart_data)
+    {
+    }
+    /**
+     * Discard the add-ons that Product Add-Ons reads from the parent product's request for a bundle-sell.
+     *
+     * @since  8.7.2
+     *
+     * @param  mixed $cart_item_data Cart item data.
+     * @return mixed
+     */
+    public static function remove_bundle_sell_addons($cart_item_data)
     {
     }
     /**
@@ -14352,7 +14390,7 @@ class WC_PB_BS_Product
  * Extend REST API to support bundle-sells.
  *
  * @class    WC_PB_BS_REST_API
- * @version  8.6.0
+ * @version  8.7.2
  */
 class WC_PB_BS_REST_API
 {
@@ -14796,7 +14834,7 @@ class WC_PB_MMI_Product
  * Main plugin class.
  *
  * @class    WC_Bundles
- * @version  8.7.1
+ * @version  8.7.2
  *
  * @property-read WC_PB_Compatibility $compatibility
  * @property-read WC_PB_Modules       $modules
@@ -14811,7 +14849,7 @@ class WC_Bundles
      *
      * @var string
      */
-    public $version = '8.7.1';
+    public $version = '8.7.2';
     /**
      * Minimum WooCommerce version required.
      *
@@ -15654,4 +15692,4 @@ function wc_pb_update_8517_db_version()
 function WC_PB()
 {
 }
-\define('WC_PB_VERSION', '8.7.1');
+\define('WC_PB_VERSION', '8.7.2');
