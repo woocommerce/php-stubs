@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-conditional-shipping-and-payments 3.3.2.
+ * Generated stub declarations for woocommerce-conditional-shipping-and-payments 3.4.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -8,7 +8,7 @@
  * Registers the CSP restriction rules read ability.
  *
  * @class   WC_CSP_Get_Restriction_Rules_Ability
- * @version 3.3.0
+ * @version 3.4.0
  */
 class WC_CSP_Get_Restriction_Rules_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -516,7 +516,7 @@ class WC_CSP_Package_Condition extends \WC_CSP_Condition
  * Abstract Restriction class.
  *
  * @class    WC_CSP_Restriction
- * @version  3.2.1
+ * @version  3.4.0
  */
 class WC_CSP_Restriction extends \WC_Settings_API
 {
@@ -888,6 +888,17 @@ class WC_CSP_Restriction extends \WC_Settings_API
      * @return mixed
      */
     public static function get_extra_package_variable($package, $key)
+    {
+    }
+    /**
+     * Render the exclusion mode selector shared by the restriction editors.
+     *
+     * @since 3.4.0
+     * @param int                        $index   Index of the rule.
+     * @param array<string,mixed>|string $options Saved rule or editor placeholder.
+     * @return void
+     */
+    protected function render_exclusion_mode_field($index, $options)
     {
     }
 }
@@ -3015,7 +3026,7 @@ class WC_CSP_Blocks_Compatibility
 /**
  * WooCommerce Gift Cards Compatibility.
  *
- * @version 3.2.2
+ * @version 3.4.0
  */
 class WC_CSP_Gift_Cards_Compatibility
 {
@@ -3174,7 +3185,7 @@ class WC_CSP_Gift_Cards_Compatibility
  * Klarna Checkout Compatibility.
  *
  * @since  1.12.1
- * @version  3.2.1
+ * @version  3.4.0
  */
 class WC_CSP_KLC_Compatibility
 {
@@ -3213,7 +3224,7 @@ class WC_CSP_KLC_Compatibility
 /**
  * Klarna Payments Compatibility.
  *
- * @version  3.2.2
+ * @version  3.4.0
  */
 class WC_CSP_KLP_Compatibility
 {
@@ -3268,6 +3279,18 @@ class WC_CSP_KLP_Compatibility
      * @return string
      */
     public static function add_admin_options($option_html, $gateway_id, $gateway, $gateways)
+    {
+    }
+    /**
+     * Keep the parent available for allowed Klarna options, excluding its other options.
+     *
+     * @since 3.4.0
+     *
+     * @param mixed $excluded_gateways Exclusion IDs, as filtered.
+     * @param mixed $selected_gateways Selected exceptions.
+     * @return mixed Exclusion IDs, or the filtered value unchanged when either list is not a list of IDs.
+     */
+    public static function exclude_all_except_options($excluded_gateways, $selected_gateways)
     {
     }
     /**
@@ -3845,7 +3868,7 @@ class WC_CSP_Condition_Billing_Postcode extends \WC_CSP_Package_Condition
  * Attribute in Cart Condition.
  *
  * @class    WC_CSP_Condition_Cart_Attribute
- * @version  3.2.1
+ * @version  3.4.0
  */
 class WC_CSP_Condition_Cart_Attribute extends \WC_CSP_Condition
 {
@@ -5412,7 +5435,7 @@ class WC_CSP_Condition_Order_Total extends \WC_CSP_Condition
  * Attribute in Package Condition.
  *
  * @class    WC_CSP_Condition_Package_Attribute
- * @version  3.2.1
+ * @version  3.4.0
  */
 class WC_CSP_Condition_Package_Attribute extends \WC_CSP_Package_Condition
 {
@@ -6552,7 +6575,7 @@ interface WC_CSP_Checkout_Restriction
  * Restrict Payment Gateways.
  *
  * @class    WC_CSP_Restrict_Payment_Gateways
- * @version  3.3.2
+ * @version  3.4.0
  */
 class WC_CSP_Restrict_Payment_Gateways extends \WC_CSP_Restriction implements \WC_CSP_Checkout_Restriction
 {
@@ -6809,7 +6832,7 @@ interface WC_CSP_Cart_Restriction
  * Restrict Shipping Countries.
  *
  * @class    WC_CSP_Restrict_Shipping_Countries
- * @version  3.3.0
+ * @version  3.4.0
  */
 class WC_CSP_Restrict_Shipping_Countries extends \WC_CSP_Restriction implements \WC_CSP_Checkout_Restriction, \WC_CSP_Cart_Restriction
 {
@@ -6986,7 +7009,7 @@ class WC_CSP_Restrict_Shipping_Countries extends \WC_CSP_Restriction implements 
  * Restrict Shipping Methods.
  *
  * @class    WC_CSP_Restrict_Shipping_Methods
- * @version 3.2.3
+ * @version 3.4.0
  */
 class WC_CSP_Restrict_Shipping_Methods extends \WC_CSP_Restriction implements \WC_CSP_Checkout_Restriction
 {
@@ -7246,7 +7269,7 @@ interface WC_CSP_Update_Cart_Restriction
 class WC_Conditional_Shipping_Payments
 {
     /* Plugin version */
-    const VERSION = '3.3.2';
+    const VERSION = '3.4.0';
     /* Required WC version */
     const REQ_WC_VERSION = '11.2.0';
     /* Required PHP version */
