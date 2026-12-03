@@ -989,11 +989,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.4.5": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-google-analytics-integration.2.4.5.zip",
-                "source_zip_sha256": "47a6ddbdd3f2248a6718f70a254fa309d43543e9a70ba2274741c3f041a0db0d",
-                "stub_sha256": "5c80c552ece7d95fa84fa0d2fe436e5591f7cfe15a75175213a6fa26e0d8e410",
-                "generated_at": "2026-11-25T03:04:59Z",
+            "2.5.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-google-analytics-integration.2.5.0.zip",
+                "source_zip_sha256": "f703e967d06a822780a47e2cf32c89258aee6c29316683c69795bc36681f53b7",
+                "stub_sha256": "830a20b0afdb96b595a77f1a577bb8df0092c53816de9566651be827bc2eddf9",
+                "generated_at": "2026-12-03T03:05:37Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1767,11 +1767,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "5.5.3": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.3.zip",
-                "source_zip_sha256": "3074b5e696d5336ba34b15fc547fa820c3af28cea84ca2222ee1e4da8c8c660d",
-                "stub_sha256": "8b6559cd928918062417a5297abe84005957306c17efc2c3d2e3fe4a099f3258",
-                "generated_at": "2026-11-05T03:09:46Z",
+            "5.5.4": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.4.zip",
+                "source_zip_sha256": "19f10be38e597e6c96a50e44c7e94ced3f01f4f088d4280dd685121c03c70e24",
+                "stub_sha256": "105fc720362a5f19c997c699b801faaa75b98e51ad95936b39161096480414ff",
+                "generated_at": "2026-12-03T03:06:44Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

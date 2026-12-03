@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-google-analytics-integration 2.4.5.
+ * Generated stub declarations for woocommerce-google-analytics-integration 2.5.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -167,6 +167,10 @@ abstract class WC_Abstract_Google_Analytics_JS
     /**
      * Returns an array of cart data in the required format
      *
+     * Items and coupons follow the Store API cart shape: `totals.line_total`
+     * covers the whole quantity, `prices.price` is the unit price (after coupons,
+     * unlike the Store API), and coupons are a list of `code` records.
+     *
      * @return array
      */
     public function get_formatted_cart(): array
@@ -185,7 +189,7 @@ abstract class WC_Abstract_Google_Analytics_JS
      * @param int                   $variation_id Variation product ID.
      * @param array|bool            $variation An array containing product variation attributes to include in the product data.
      *                              For the "variation" type products, we'll use product->get_attributes.
-     * @param bool|int              $quantity  Quantity to include in the formatted product object
+     * @param bool|int|float|string $quantity  Quantity to include in the formatted product object
      *
      * @return array
      */
@@ -237,11 +241,11 @@ abstract class WC_Abstract_Google_Analytics_JS
      * Capture the product added to the cart so it can either be rendered now
      * (no redirect) or persisted into the WC session (if WC will redirect).
      *
-     * @param string     $cart_item_key Cart item key.
-     * @param int        $product_id    Product ID being added.
-     * @param int|string $quantity      Quantity added.
-     * @param int        $variation_id  Variation ID (0 if not a variation).
-     * @param array      $variation     Variation attributes.
+     * @param string           $cart_item_key Cart item key.
+     * @param int              $product_id    Product ID being added.
+     * @param int|float|string $quantity      Quantity added (a float when the store allows decimal quantities).
+     * @param int              $variation_id  Variation ID (0 if not a variation).
+     * @param array            $variation     Variation attributes.
      *
      * @return void
      */
@@ -653,6 +657,34 @@ class WC_Google_Gtag_JS extends \WC_Abstract_Google_Analytics_JS
     {
     }
     /**
+     * Render the current classic checkout cart data.
+     *
+     * @since 2.5.0
+     * @return void
+     */
+    public function render_checkout_cart_data(): void
+    {
+    }
+    /**
+     * Build the checkout cart data fragment.
+     *
+     * @since 2.5.0
+     * @return string
+     */
+    private function get_checkout_cart_fragment(): string
+    {
+    }
+    /**
+     * Refresh tracking data after classic checkout updates.
+     *
+     * @since 2.5.0
+     * @param array $fragments Checkout fragments.
+     * @return array
+     */
+    public function update_checkout_cart_fragment($fragments): array
+    {
+    }
+    /**
      * Register manager and tracker scripts.
      * Call early so other extensions could add inline data to it.
      *
@@ -690,6 +722,18 @@ class WC_Google_Gtag_JS extends \WC_Abstract_Google_Analytics_JS
      * @return void
      */
     public function map_hooks(): void
+    {
+    }
+    /**
+     * Mark `view_cart` for tracking when the cart page shows a non-empty cart.
+     *
+     * The Cart block doesn't run the classic cart hooks, so this checks the page instead.
+     *
+     * @since 2.5.0
+     *
+     * @return void
+     */
+    public function maybe_append_view_cart_event(): void
     {
     }
     /**
@@ -993,6 +1037,6 @@ class WC_Google_Analytics_Integration
     {
     }
 }
-\define('WC_GOOGLE_ANALYTICS_INTEGRATION_VERSION', '2.4.5');
+\define('WC_GOOGLE_ANALYTICS_INTEGRATION_VERSION', '2.5.0');
 // WRCS: DEFINED_VERSION.
 \define('WC_GOOGLE_ANALYTICS_INTEGRATION_MIN_WC_VER', '11.2');

@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-square 5.5.3.
+ * Generated stub declarations for woocommerce-square 5.5.4.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -23309,6 +23309,7 @@ namespace WooCommerce\Square\Utilities {
          * @param string $currency currency code
          *
          * @return \Square\Models\Money
+         * @throws \InvalidArgumentException When the amount is too large to be converted to cents.
          */
         public static function amount_to_money($amount, $currency)
         {
@@ -23321,6 +23322,7 @@ namespace WooCommerce\Square\Utilities {
          * @param float $amount float amount to convert
          * @param string $currency currency code for the amount
          * @return int
+         * @throws \InvalidArgumentException When the amount is too large to be converted to cents.
          */
         public static function amount_to_cents($amount, $currency = '')
         {
@@ -23982,7 +23984,7 @@ namespace {
     function wc_square()
     {
     }
-    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.3');
+    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.4');
     \define('WC_SQUARE_PLUGIN_URL', \plugin_dir_url(__FILE__));
     \define('WC_SQUARE_PLUGIN_PATH', \plugin_dir_path(__FILE__));
     \define('WC_SQUARE_OPTION_ANY', 'Any');
