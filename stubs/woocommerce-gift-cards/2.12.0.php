@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-gift-cards 2.11.1.
+ * Generated stub declarations for woocommerce-gift-cards 2.12.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -131,7 +131,7 @@ class WC_GC_Admin_Analytics_Sync
 /**
  * Gift Cards WooCommerce Analytics.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 class WC_GC_Admin_Analytics
 {
@@ -216,6 +216,62 @@ class WC_GC_Admin_Analytics
     {
     }
     /**
+     * Report tables that can be exported through the WooCommerce report exporter.
+     *
+     * The WooCommerce export route does not accept slashes in the report type, nor hyphens in the
+     * WooCommerce versions released so far, so each report is exported under a type of its own that
+     * maps back to its controller and route. Keep the keys in sync with `EXPORT_TYPE` in each
+     * report's `config.js`.
+     *
+     * @since 2.12.0
+     * @return array<string, array{controller: string, endpoint: string, label: string}>
+     */
+    private static function get_export_report_types()
+    {
+    }
+    /**
+     * Register the report controllers with the WooCommerce report exporter.
+     *
+     * @since 2.12.0
+     * @param mixed $controller_map Report type to report controller class map.
+     * @return mixed
+     */
+    public static function add_export_report_controllers($controller_map)
+    {
+    }
+    /**
+     * Point an export of a gift card report at the route the report table reads.
+     *
+     * @since 2.12.0
+     * @param mixed $endpoint The report's data endpoint.
+     * @param mixed $type     The report type.
+     * @return mixed
+     */
+    public static function get_export_report_data_endpoint($endpoint, $type)
+    {
+    }
+    /**
+     * Name the gift card reports in the email that links to a finished export.
+     *
+     * @since 2.12.0
+     * @param mixed $labels Report type to report name map.
+     * @return mixed
+     */
+    public static function add_export_email_labels($labels)
+    {
+    }
+    /**
+     * Run a report query without the report cache, which holds the pages merchants browse.
+     *
+     * @since 2.12.0
+     * @template T
+     * @param callable(): T $query Report query.
+     * @return T
+     */
+    public static function without_report_cache($query)
+    {
+    }
+    /**
      * Whether or not the new Analytics reports are enabled.
      *
      * @return bool
@@ -227,7 +283,7 @@ class WC_GC_Admin_Analytics
 /**
  * WC_GC_REST_Reports_Bundles_Data_Store class.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 abstract class WC_GC_Analytics_Data_Store extends \Automattic\WooCommerce\Admin\API\Reports\DataStore implements \Automattic\WooCommerce\Admin\API\Reports\DataStoreInterface
 {
@@ -247,6 +303,20 @@ abstract class WC_GC_Analytics_Data_Store extends \Automattic\WooCommerce\Admin\
      * @return void
      */
     protected function normalize_timezones(&$query_args, $defaults)
+    {
+    }
+    /**
+     * Get the report's ORDER BY clause, with rows that tie on the sort column ordered by a unique column.
+     *
+     * The database can order tied rows differently in each query, so without it table pages
+     * and export batches can repeat some gift cards and skip others.
+     *
+     * @since 2.12.0
+     * @param string               $column     Unique column of the report's rows.
+     * @param array<string, mixed> $query_args Report query arguments.
+     * @return string
+     */
+    protected function get_order_by_with_tiebreaker($column, $query_args)
     {
     }
     /**
@@ -341,7 +411,7 @@ abstract class WC_GC_Analytics_Data_Store extends \Automattic\WooCommerce\Admin\
 /**
  * WC_GC_Analytics_Revenue_Data_Store class.
  *
- * @version 2.10.0
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Expired_Data_Store extends \WC_GC_Analytics_Data_Store
 {
@@ -460,7 +530,7 @@ class WC_GC_Analytics_Expired_Query extends \Automattic\WooCommerce\Admin\API\Re
 /**
  * WC_GC_Analytics_Expired_REST_Controller class.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Expired_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -486,7 +556,7 @@ class WC_GC_Analytics_Expired_REST_Controller extends \WC_REST_Reports_Controlle
      * Get items.
      *
      * @param  WP_REST_Request $request Request data.
-     * @return array|WP_Error
+     * @return WP_REST_Response|WP_Error
      */
     public function get_items($request)
     {
@@ -535,7 +605,21 @@ class WC_GC_Analytics_Expired_REST_Controller extends \WC_REST_Reports_Controlle
     {
     }
     /**
+     * Get the items of an export batch, without the report cache.
+     *
+     * WooCommerce calls this instead of `get_items()` for every export batch, with or without Action Scheduler.
+     *
+     * @since 2.12.0
+     * @param  WP_REST_Request $request Request data.
+     * @return WP_REST_Response|WP_Error
+     */
+    public function get_export_items($request)
+    {
+    }
+    /**
      * Get the column values for export.
+     *
+     * Codes are always masked: anyone who can view reports can download the export file.
      *
      * @param  array $item Single report item/row.
      * @return array Key value pair of Column ID => Row Value.
@@ -710,7 +794,7 @@ class WC_GC_Analytics_Expired_Stats_REST_Controller extends \WC_REST_Reports_Con
 /**
  * WC_GC_Analytics_Revenue_Data_Store class.
  *
- * @version 2.10.0
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Issued_Data_Store extends \WC_GC_Analytics_Data_Store
 {
@@ -823,7 +907,7 @@ class WC_GC_Analytics_Issued_Query extends \Automattic\WooCommerce\Admin\API\Rep
 /**
  * WC_GC_Analytics_Issued_REST_Controller class.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Issued_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -849,7 +933,7 @@ class WC_GC_Analytics_Issued_REST_Controller extends \WC_REST_Reports_Controller
      * Get items.
      *
      * @param  WP_REST_Request $request Request data.
-     * @return array|WP_Error
+     * @return WP_REST_Response|WP_Error
      */
     public function get_items($request)
     {
@@ -898,7 +982,21 @@ class WC_GC_Analytics_Issued_REST_Controller extends \WC_REST_Reports_Controller
     {
     }
     /**
+     * Get the items of an export batch, without the report cache.
+     *
+     * WooCommerce calls this instead of `get_items()` for every export batch, with or without Action Scheduler.
+     *
+     * @since 2.12.0
+     * @param  WP_REST_Request $request Request data.
+     * @return WP_REST_Response|WP_Error
+     */
+    public function get_export_items($request)
+    {
+    }
+    /**
      * Get the column values for export.
+     *
+     * Codes are always masked: anyone who can view reports can download the export file.
      *
      * @param  array $item Single report item/row.
      * @return array Key value pair of Column ID => Row Value.
@@ -1073,7 +1171,7 @@ class WC_GC_Analytics_Issued_Stats_REST_Controller extends \WC_REST_Reports_Cont
 /**
  * WC_GC_Analytics_Revenue_Data_Store class.
  *
- * @version 2.10.0
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Used_Data_Store extends \WC_GC_Analytics_Data_Store
 {
@@ -1177,7 +1275,7 @@ class WC_GC_Analytics_Used_Query extends \Automattic\WooCommerce\Admin\API\Repor
 /**
  * WC_GC_Analytics_Used_REST_Controller class.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 class WC_GC_Analytics_Used_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -1203,7 +1301,7 @@ class WC_GC_Analytics_Used_REST_Controller extends \WC_REST_Reports_Controller i
      * Get items.
      *
      * @param  WP_REST_Request $request Request data.
-     * @return array|WP_Error
+     * @return WP_REST_Response|WP_Error
      */
     public function get_items($request)
     {
@@ -1252,7 +1350,21 @@ class WC_GC_Analytics_Used_REST_Controller extends \WC_REST_Reports_Controller i
     {
     }
     /**
+     * Get the items of an export batch, without the report cache.
+     *
+     * WooCommerce calls this instead of `get_items()` for every export batch, with or without Action Scheduler.
+     *
+     * @since 2.12.0
+     * @param  WP_REST_Request $request Request data.
+     * @return WP_REST_Response|WP_Error
+     */
+    public function get_export_items($request)
+    {
+    }
+    /**
      * Get the column values for export.
+     *
+     * Codes are always masked: anyone who can view reports can download the export file.
      *
      * @param  array $item Single report item/row.
      * @return array Key value pair of Column ID => Row Value.
@@ -1588,7 +1700,7 @@ class WC_GC_Admin_Exporters
 /**
  * WC_GC_Admin_Gift_Cards_Page Class.
  *
- * @version 2.10.0
+ * @version 2.12.0
  */
 class WC_GC_Admin_Gift_Cards_Page
 {
@@ -2615,7 +2727,7 @@ class WC_GC_CSV_Exporter extends \WC_CSV_Batch_Exporter
 /**
  * WC_GC_Importer Class.
  *
- * @version 2.9.1
+ * @version 2.12.0
  */
 abstract class WC_GC_Importer implements \WC_Importer_Interface
 {
@@ -3438,7 +3550,7 @@ class WC_GC_CSV_Importer extends \WC_GC_Importer
  * Adds a custom deployments list table.
  *
  * @class    WC_GC_Activity_List_Table
- * @version  2.10.0
+ * @version  2.12.0
  */
 class WC_GC_Activity_List_Table extends \WP_List_Table
 {
@@ -4098,7 +4210,7 @@ class WC_GC_Report_Gift_Cards extends \WC_Admin_Report
  * WooCommerce Gift Cards Settings.
  *
  * @class    WC_GC_Settings
- * @version  2.11.0
+ * @version  2.12.0
  */
 class WC_GC_Settings extends \WC_Settings_Page
 {
@@ -6694,7 +6806,7 @@ class WC_GC_Gift_Cards
  * Handles installation and updating tasks.
  *
  * @class    WC_GC_Install
- * @version  2.10.0
+ * @version  2.12.0
  */
 class WC_GC_Install
 {
@@ -7909,7 +8021,7 @@ class WC_GC_Shortcodes
  * Display functions and filters.
  *
  * @class    WC_GC_Templates
- * @version  2.9.1
+ * @version  2.12.0
  */
 class WC_GC_Templates
 {
@@ -7970,7 +8082,7 @@ class WC_GC_Templates
  * Gift Cards Tracker.
  *
  * @class    WC_GC_Tracker
- * @version  2.9.1
+ * @version  2.12.0
  */
 class WC_GC_Tracker
 {
@@ -8147,6 +8259,16 @@ class WC_GC_Tracker
     {
     }
     /**
+     * Check that the last persisted pass used this tracker's reporting windows.
+     *
+     * @since 2.12.0
+     * @param array<mixed> $data Tracker data.
+     * @return bool Whether the reporting periods are verified.
+     */
+    private static function has_verified_periods($data)
+    {
+    }
+    /**
      * Check if execution time is high or if available memory is almost consumed.
      *
      * @since  1.15.4
@@ -8156,7 +8278,7 @@ class WC_GC_Tracker
     {
     }
     /**
-     * Initialize data if they are empty month/year has changed.
+     * Start a calculation for unverified data or an expired complete result.
      *
      * @since  1.15.4
      * @return void
@@ -10312,7 +10434,7 @@ class WC_Order_Item_Gift_Card_Data_Store extends \Abstract_WC_Order_Item_Type_Da
 /**
  * DB API class.
  *
- * @version  2.9.1
+ * @version  2.12.0
  */
 class WC_GC_Activity_DB
 {
@@ -10496,7 +10618,7 @@ class WC_GC_DB
 /**
  * DB API class.
  *
- * @version  2.11.0
+ * @version  2.12.0
  */
 class WC_GC_Gift_Cards_DB
 {
@@ -10668,6 +10790,21 @@ class WC_GC_Gift_Cards_DB
     {
     }
     /**
+     * Manually adjust a gift card balance and log the change with its reason.
+     *
+     * @since 2.12.0
+     *
+     * @param int   $giftcard_id Gift card ID.
+     * @param mixed $amount Signed amount to add to the remaining balance.
+     * @param mixed $reason Reason for the adjustment.
+     * @return int Activity ID.
+     * @throws Exception If the adjustment is invalid or would make the balance negative.
+     * @throws Throwable If saving the balance or audit record fails.
+     */
+    public function adjust_giftcard_balance($giftcard_id, $amount, $reason)
+    {
+    }
+    /**
      * Credit a gift card balance.
      *
      * A single relative UPDATE, so the write is serialized by the row lock against
@@ -10731,7 +10868,7 @@ class WC_GC_Gift_Cards_DB
      * @since 2.7.6
      *
      * @param string $type Transaction type.
-     * @return void
+     * @return bool Whether the database reported no transaction error.
      */
     private function transaction_query($type)
     {
@@ -12434,7 +12571,7 @@ class WC_GC_REST_API_Order_Controller
  * Main plugin class.
  *
  * @class    WC_Gift_Cards
- * @version  2.11.1
+ * @version  2.12.0
  */
 class WC_Gift_Cards
 {
@@ -12443,7 +12580,7 @@ class WC_Gift_Cards
      *
      * @var string
      */
-    public $version = '2.11.1';
+    public $version = '2.12.0';
     /**
      * Min required WC version.
      *
@@ -13332,4 +13469,4 @@ function wc_gc_update_170_db_version()
 function WC_GC()
 {
 }
-\define('WC_GC_VERSION', '2.11.1');
+\define('WC_GC_VERSION', '2.12.0');

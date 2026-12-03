@@ -956,10 +956,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.11.1": {
-                "source_zip_sha256": "991714dade26cb1002fa1657a8c35e5a1542703d7fbb6c6a7dc207a19e421e3d",
-                "stub_sha256": "611168d2efaa045b52e8f3794e7e48e4f61d6a92270ebe5051ed6abfc701efb8",
-                "generated_at": "2026-11-18T10:27:31Z",
+            "2.12.0": {
+                "source_zip_sha256": "2a6257cc1ad00e6e57405c835655d6d1f9724e04b208b18c288deeff97840472",
+                "stub_sha256": "635d58e94081412786a39a3cd680b2c27c7669f3783002c0861dc13ebee6fe03",
+                "generated_at": "2026-12-03T10:26:14Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
