@@ -1438,6 +1438,13 @@
                 "generated_at": "2026-11-25T08:57:47Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "4.7.0": {
+                "source_zip_sha256": "7bf181fe15b3ae03dedd236fa2e9c83f0522fe7aea064796e8ffe8506093fe44",
+                "stub_sha256": "90f716d84d145f1f5ebd09b9c1934b20c00002396c3632e18b751b80c7e4e8b6",
+                "generated_at": "2026-12-03T10:28:28Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-product-vendors": {
