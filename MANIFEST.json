@@ -1080,10 +1080,10 @@
                 "frameworks": [],
                 "public": true
             },
-            "5.3.3": {
-                "source_zip_sha256": "27eb7864d3da52d7f80de08935a8225510e30ea769df715df0164378349d29f4",
-                "stub_sha256": "f8a5d86354068f1a90e02d381cca8988fa2d915f9f5edbc0a2d01950bd9a889d",
-                "generated_at": "2026-11-16T23:27:50Z",
+            "5.3.4": {
+                "source_zip_sha256": "003de2d6b7d71f5f3454164d81f2fa6dd8fc75439f4eabe275c2d6ccc9f92ebf",
+                "stub_sha256": "5763f3736be1dd5894b212bfb4adb6adfa2ec0cc0080403248db347f50ab28ee",
+                "generated_at": "2026-12-04T14:54:50Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true

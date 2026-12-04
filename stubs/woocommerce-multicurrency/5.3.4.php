@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-multicurrency 5.3.3.
+ * Generated stub declarations for woocommerce-multicurrency 5.3.4.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -7990,6 +7990,13 @@ namespace WOOMC\Integration {
     class WCMixAndMatch extends \WOOMC\Integration\AbstractIntegration
     {
         /**
+         * Meta key prefixes of a product's custom prices.
+         *
+         * @since 5.3.4
+         * @var string[]
+         */
+        private const PACKAGE_PRICE_KEYS = array('_regular_price_', '_sale_price_');
+        /**
          * Setup actions and filters.
          *
          * @since   1.16.0
@@ -7997,6 +8004,81 @@ namespace WOOMC\Integration {
          * @return void
          */
         public function setup_hooks()
+        {
+        }
+        /**
+         * Mix and Match 3.0 packages: prices for each currency.
+         *
+         * Packages are variations, so they're converted like any other, and their custom prices are read
+         * from their own `_regular_price_{CUR}` and `_sale_price_{CUR}` meta, as a variation's are. This adds
+         * those prices to each package's row, and carries them over to the container in the cart.
+         *
+         * Separate from setup_hooks(), which runs on the front end only: the fields and the save run in
+         * wp-admin, and a package is applied to a container in the admin order editor too.
+         *
+         * @since 5.3.4
+         * @return void
+         */
+        public function setup_package_hooks()
+        {
+        }
+        /**
+         * Give a container in the cart or an order its package's custom prices.
+         *
+         * Mix and Match copies the package's store currency prices onto the cart item's container. The custom
+         * prices are read from the container, so copy the package's too, in memory only. The container doesn't
+         * have the package's sale dates, so the sale prices are copied only while the package's sale is on.
+         *
+         * @since 5.3.4
+         *
+         * @param \WC_Product $container Container product.
+         * @param \WC_Product $package   Package.
+         *
+         * @return void
+         * @internal action.
+         */
+        public function action__apply_package_custom_prices($container, $package)
+        {
+        }
+        /**
+         * Add custom price fields to a Mix and Match package row.
+         *
+         * @since 5.3.4
+         *
+         * @param int|string  $loop    Row index, or __LOOP__ in the template for a new row.
+         * @param array       $row     Package data for the row.
+         * @param \WC_Product $package Package.
+         *
+         * @return void
+         * @internal action.
+         * @noinspection PhpUnusedParameterInspection
+         */
+        public function action__package_custom_price_fields($loop, $row, $package)
+        {
+        }
+        /**
+         * Save a Mix and Match package's custom prices.
+         *
+         * @since 5.3.4
+         *
+         * @param \WC_Product $package Package.
+         * @param int|string  $index   Row index in the form.
+         * @param array       $row     Submitted row, unslashed.
+         *
+         * @return void
+         * @internal action.
+         * @noinspection PhpUnusedParameterInspection
+         */
+        public function action__save_package_custom_prices($package, $index, $row)
+        {
+        }
+        /**
+         * The enabled currencies other than the store currency.
+         *
+         * @since 5.3.4
+         * @return string[]
+         */
+        protected function get_package_currencies()
         {
         }
         /**
@@ -11395,6 +11477,8 @@ namespace WOOMC\Rate {
         /**
          * Setter for `rates`.
          *
+         * @since 5.3.4 Anything that is not an array (a damaged option, a 3rd party filter) becomes an empty array.
+         *
          * @param float[] $rates The array of currency rates.
          */
         public function setRates($rates)
@@ -11453,6 +11537,18 @@ namespace WOOMC\Rate {
          * @return float
          */
         public function get_rate($from, $to)
+        {
+        }
+        /**
+         * A stored rate as a positive float; 1.0 if missing, not numeric, zero or negative.
+         *
+         * @since 5.3.4
+         *
+         * @param string $currency Currency code.
+         *
+         * @return float
+         */
+        protected function sanitized_rate($currency)
         {
         }
         /**
@@ -12163,6 +12259,19 @@ namespace WOOMC\Settings {
          * @param array $fields Reference to the 'All Fields' array.
          */
         protected function section_fixed_rates(array &$fields)
+        {
+        }
+        /**
+         * Was a usable fixed rate ever saved for the currency?
+         * If not, the shop uses 1 ({@see \WOOMC\DAO\WP::getFixedRate()}).
+         *
+         * @since 5.3.4
+         *
+         * @param string $currency Currency code.
+         *
+         * @return bool
+         */
+        private function is_fixed_rate_saved($currency)
         {
         }
         /**
@@ -13093,5 +13202,5 @@ namespace WOOMC\User {
     }
 }
 namespace {
-    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.3');
+    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.4');
 }
