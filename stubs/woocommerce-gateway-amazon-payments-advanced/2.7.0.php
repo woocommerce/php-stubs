@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-gateway-amazon-payments-advanced 2.6.4.
+ * Generated stub declarations for woocommerce-gateway-amazon-payments-advanced 2.7.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -100,6 +100,12 @@ class WC_Amazon_Payments_Advanced_Admin
      * @return void
      */
     public function ajax_dismiss_review_prompt()
+    {
+    }
+    /**
+     * Dismiss the automatic capture failure notice for the order being edited.
+     */
+    public function maybe_dismiss_automatic_capture_notice()
     {
     }
     /**
@@ -1778,6 +1784,14 @@ class WC_Amazon_Payments_Advanced_Utils
     {
     }
     /**
+     * Returns the order ID from the edit order screen's query string.
+     *
+     * @return int
+     */
+    public static function get_edit_order_id()
+    {
+    }
+    /**
      * Get non required fields.
      *
      * @return array
@@ -2202,6 +2216,12 @@ abstract class WC_Gateway_Amazon_Payments_Advanced_Abstract extends \WC_Payment_
  */
 class WC_Gateway_Amazon_Payments_Advanced extends \WC_Gateway_Amazon_Payments_Advanced_Abstract
 {
+    /**
+     * Order meta key flagging a failed automatic capture.
+     *
+     * @var string
+     */
+    const AUTOMATIC_CAPTURE_FAILED = 'amazon_automatic_capture_failed';
     /**
      * Cached object for the checkout session
      *
@@ -2758,6 +2778,26 @@ class WC_Gateway_Amazon_Payments_Advanced extends \WC_Gateway_Amazon_Payments_Ad
      * @param  null|string|object $charge Optional. Can be the charge_id, or the charge object from the amazon API.
      */
     public function log_charge_status_change($order, $charge = \null)
+    {
+    }
+    /**
+     * Returns if automatic capture is enabled for Authorize + Asynchronous authorization.
+     *
+     * @return boolean
+     */
+    protected function is_automatic_capture_enabled()
+    {
+    }
+    /**
+     * Capture an authorized charge if automatic capture applies to it.
+     *
+     * @param WC_Order $order          Order object.
+     * @param string   $charge_id      Charge ID.
+     * @param string   $charge_status  Charge state on Amazon.
+     * @param bool     $status_changed Whether the state differs from the cached one.
+     * @param bool     $awaiting       Whether the order was pending or on hold before this update.
+     */
+    protected function maybe_capture_automatically($order, $charge_id, $charge_status, $status_changed, $awaiting)
     {
     }
     /**
@@ -6550,13 +6590,13 @@ class WC_Amazon_Payments_Advanced
  * Plugin Name: Amazon Pay for WooCommerce
  * Plugin URI: https://woocommerce.com/products/pay-with-amazon/
  * Description: Amazon Pay is embedded directly into your existing web site, and all the buyer interactions with Amazon Pay and Login with Amazon take place in embedded widgets so that the buyer never leaves your site. Buyers can log in using their Amazon account, select a shipping address and payment method, and then confirm their order. Requires an Amazon Pay seller account and supports USA, UK, Germany, France, Italy, Spain, Luxembourg, the Netherlands, Sweden, Portugal, Hungary, Denmark, and Japan.
- * Version: 2.6.4
+ * Version: 2.7.0
  * Author: Amazon Pay
  * Author URI: https://pay.amazon.com/
  * Text Domain: woocommerce-gateway-amazon-payments-advanced
  * Domain Path: /languages/
- * Tested up to: 7.1.3
- * WC tested up to: 11.2.1
+ * Tested up to: 7.1.4
+ * WC tested up to: 11.3
  * WC requires at least: 8.5
  * Requires PHP: 7.4
  *
@@ -6566,7 +6606,7 @@ class WC_Amazon_Payments_Advanced
  *
  * @package WC_Gateway_Amazon_Pay
  */
-\define('WC_AMAZON_PAY_VERSION', '2.6.4');
+\define('WC_AMAZON_PAY_VERSION', '2.7.0');
 // WRCS: DEFINED_VERSION.
 \define('WC_AMAZON_PAY_VERSION_CV1', '1.13.1');
 /**

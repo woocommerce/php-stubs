@@ -128,6 +128,14 @@
                 "generated_at": "2026-11-26T03:03:40Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "3.11.1": {
+                "source_url": "https://downloads.wordpress.org/plugin/google-listings-and-ads.3.11.1.zip",
+                "source_zip_sha256": "eae272e3565333efe1b8b90b632eb658eafb5bbb967829e859b98026309d6a6d",
+                "stub_sha256": "a18e803ef3cc45e7ad92c3b9966543ed5295f48758afb7ffe1e780f168b576f4",
+                "generated_at": "2026-12-04T03:04:51Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "gtm-kit": {
@@ -797,11 +805,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.6.4": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-amazon-payments-advanced.2.6.4.zip",
-                "source_zip_sha256": "d82a5bd40c5ed2f9495ddfff355483a0a9a4e152d1897a91151f0d70147cb9c7",
-                "stub_sha256": "484eed09f11745971e22b06ba4f392e9feed03212a8d0a0c8053e14a5eeff19f",
-                "generated_at": "2026-10-30T03:05:43Z",
+            "2.7.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-amazon-payments-advanced.2.7.0.zip",
+                "source_zip_sha256": "1a2931eba25b6e9cb410fbc4dcf963afd5b5a7ad1766a2f79a6e97124d190115",
+                "stub_sha256": "3fd705505d95bf64d9bb9eeb5035c54ce80ac3c56eb9d7f6fffb58315f270dfa",
+                "generated_at": "2026-12-04T03:06:04Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
