@@ -1807,10 +1807,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "9.4.2": {
-                "source_zip_sha256": "76aee8f1530b82703289dfca5c20af1ea428808bf80e297dee01ffed3bcd6e90",
-                "stub_sha256": "a912c480485a45307b0557fd4102058416f56ece28e7f5b7bc3a1d8e236065f1",
-                "generated_at": "2026-11-26T03:05:05Z",
+            "9.5.0": {
+                "source_zip_sha256": "0047d71f95e7f93447e270aecb4d09468b188b9d91b3522fb4283ab9eb1e70bc",
+                "stub_sha256": "8206190fcd997c171b1e9b9f6bd66fb464e4e3bca1950cb6a23dafca75570f0a",
+                "generated_at": "2026-12-07T13:59:13Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

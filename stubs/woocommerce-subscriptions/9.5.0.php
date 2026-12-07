@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-subscriptions 9.4.2.
+ * Generated stub declarations for woocommerce-subscriptions 9.5.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1380,11 +1380,31 @@ namespace {
         {
         }
     }
+    /**
+     * Keeps derived related-order caches out of generic REST metadata writes.
+     *
+     * The v2 and v3 controllers extend separate WooCommerce order controllers.
+     * Ordinary custom metadata, including gateway keys starting with an underscore,
+     * remains writable through their existing metadata API.
+     */
+    trait WCS_REST_Subscription_Meta
+    {
+        /**
+         * Updates custom metadata without accepting derived related-order cache keys.
+         *
+         * @param WC_Subscription $subscription Subscription being updated.
+         * @param mixed           $metadata     Requested metadata entries.
+         */
+        private function update_subscription_meta_data($subscription, $metadata)
+        {
+        }
+    }
     class WC_REST_Subscriptions_Controller extends \WC_REST_Orders_Controller
     {
         use \WCS_REST_Payment_Method_Meta;
         use \WCS_REST_Source_Order_Permission;
         use \WCS_REST_Parent_Order_Permission;
+        use \WCS_REST_Subscription_Meta;
         /**
          * Route base.
          *
@@ -1838,6 +1858,7 @@ namespace {
         use \WCS_REST_Payment_Method_Meta;
         use \WCS_REST_Source_Order_Permission;
         use \WCS_REST_Parent_Order_Permission;
+        use \WCS_REST_Subscription_Meta;
         /**
          * @var string Route base.
          */
@@ -4439,17 +4460,6 @@ namespace {
         {
         }
     }
-    /**
-     * Subscriptions Admin Class
-     *
-     * Adds a Subscription setting tab and saves subscription settings. Adds a Subscriptions Management page. Adds
-     * Welcome messages and pointers to streamline learning process for new users.
-     *
-     * @package WooCommerce Subscriptions
-     * @subpackage WC_Subscriptions_Admin
-     * @category Class
-     * @since 1.0.0 - Migrated from WooCommerce Subscriptions v1.0
-     */
     class WC_Subscriptions_Admin
     {
         /**
@@ -4895,7 +4905,7 @@ namespace {
         {
         }
         /**
-         * Filters the Orders Table in HPOS to display_renewal_filter_noticehow only orders associated with a specific subscription.
+         * Filters the Orders Table in HPOS to show only orders associated with a specific subscription.
          *
          * @since 5.2.0
          *
@@ -9128,15 +9138,31 @@ namespace {
          * Acts as the last-mile defence for code paths that bypass `can_add_product_to_cart` (Store API,
          * programmatic `WC()->cart->add_to_cart()` from extensions, restored session carts).
          *
-         * Skips per-product limits on the order-received page and for the PayPal API handler so post-payment
-         * confirmation and PayPal IPN callback hydration do not surface limit notices. This mirrors two of the
-         * three context bypasses in `WCS_Limiter::is_product_limited`; the third bypass there
-         * (`order_awaiting_payment_for_product()`) is not duplicated because Layer 3 already exempts
-         * "control item + zero plain" carts, which is the shape produced by pay-for-order flows.
+         * Unlike `WCS_Limiter::is_product_limited()`, this does not skip requests that look like the
+         * order-received page or the PayPal API handler. Those checks match text in the request URI,
+         * which the customer controls. On a real thank-you page this hook fires only when a block
+         * preloads Store API cart data. By then the cart is empty, and the Store API discards notices
+         * from that preload.
+         *
+         * Pay-for-order carts hold initial-payment items. The rules below allow them, but the order they
+         * pay is still checked against the limit, because the limiter skips the same request URIs.
          *
          * @since 8.8.0
+         * @since 9.5.0 No longer skips requests whose URI contains "order-received" or "wc-api/wcs_paypal".
+         *              Checks the limit for the order behind initial-payment items.
          */
         public static function validate_subscription_limits()
+        {
+        }
+        /**
+         * Checks if a product's subscription limit stops the customer paying the order behind initial-payment cart items.
+         *
+         * @param WC_Cart  $cart       The cart.
+         * @param string[] $item_keys  Keys of the product's initial-payment cart items.
+         * @param int      $product_id The product ID. For a variation, the variable product's ID.
+         * @return bool
+         */
+        private static function is_initial_payment_limited($cart, $item_keys, $product_id)
         {
         }
         /**
@@ -9389,6 +9415,16 @@ namespace {
          * @since 1.0.0 - Migrated from WooCommerce Subscriptions v2.0.13
          */
         private static $recurring_shipping_packages = array();
+        /**
+         * The keys of the initial cart's shipping packages, recorded before the recurring carts are calculated.
+         *
+         * While a recurring cart is calculated, WC()->shipping holds the recurring packages, so set_chosen_shipping_method()
+         * reads this to know whether the initial cart has a shipping package to follow.
+         *
+         * @since 9.5.0
+         * @var array
+         */
+        private static $initial_shipping_package_keys = array();
         /**
          * A cache of the current recurring cart being calculated
          *
@@ -10016,12 +10052,18 @@ namespace {
         {
         }
         /**
-         * Set the chosen shipping method for recurring cart calculations
+         * Set the default shipping method for recurring cart packages.
          *
-         * In WC_Shipping::calculate_shipping(), WooCommerce tries to determine the chosen shipping method
-         * based on the package index and stores rates. However, for recurring cart shipping selection, we
-         * use the recurring cart key instead of numeric index. Therefore, we need to hook in to override
-         * the default shipping method when WooCommerce could not find a matching shipping method.
+         * WooCommerce only asks for a default shipping method when a package has no chosen method, its chosen method is
+         * no longer available, or the available rates have changed. For a recurring package, the default is the method
+         * chosen for the initial package (package 0, because WooCommerce doesn't pass the package key to this filter),
+         * when the recurring package offers it. This keeps the recurring totals in step with the method the customer chose.
+         *
+         * When the initial cart has no shipping package, for example when every subscription in it has a free trial, the
+         * method saved for package 0 is left over from an earlier cart, so the recurring package keeps WooCommerce's default.
+         *
+         * Initial cart packages keep WooCommerce's default, so when the available rates change (for example, free
+         * shipping becomes available) the cart behaves the same as it does without Subscriptions.
          *
          * @since 1.0.0 - Migrated from WooCommerce Subscriptions v2.0.12
          *
@@ -10732,6 +10774,55 @@ namespace {
         {
         }
         /**
+         * Whether the current request's 'change_payment_method' query arg names the given subscription.
+         *
+         * @param WC_Subscription $subscription The subscription the request acts on.
+         * @return bool
+         */
+        private static function is_change_payment_request_for($subscription)
+        {
+        }
+        /**
+         * Refuse WooCommerce's pay form for a subscription.
+         *
+         * WooCommerce only processes its pay form for an order that needs payment, so returning false here stops it before
+         * it saves the payment method or calls the gateway. Subscriptions are never paid through that form: WCS replaces it
+         * on a subscription's order-pay page and the change payment form posts no 'woocommerce_pay' field. Otherwise, any
+         * gateway reading the $0 total that page gets as "nothing owed" would settle the subscription's unpaid renewal.
+         *
+         * @since 9.5.0
+         * @internal Hook callback; not for direct use.
+         *
+         * @param bool                 $needs_payment Whether the subscription needs payment.
+         * @param WC_Subscription|null $subscription  The subscription.
+         * @return bool
+         */
+        public static function refuse_order_pay_form_for_subscription($needs_payment, $subscription = \null)
+        {
+        }
+        /**
+         * Refuse the Store API's pay for order route for a subscription.
+         *
+         * That route processes an order as an order-pay request, which gives a subscription the $0 total of its order-pay
+         * page, so any gateway reading $0 as "nothing owed" would settle the subscription's unpaid renewal.
+         *
+         * This runs after the route's permission check, so only a caller allowed to pay the order learns it is a
+         * subscription. The route pays the order named by the request's 'id' parameter, where a query or body value takes
+         * over from the path, so that is the order checked.
+         *
+         * @since 9.5.0
+         * @internal Hook callback; not for direct use.
+         *
+         * @param mixed           $dispatch_result The dispatch result so far; null to let the route handle the request.
+         * @param WP_REST_Request $request         The request.
+         * @param string          $route           The matched route pattern.
+         * @param array           $handler         The matched route handler.
+         * @return mixed
+         */
+        public static function refuse_store_api_order_payment_for_subscription($dispatch_result = \null, $request = \null, $route = '', $handler = array())
+        {
+        }
+        /**
          * Add a "Change Payment Method" button to the "My Subscriptions" table.
          *
          * @param array $actions The $subscription_key => $actions array with all actions that will be displayed for a subscription on the "My Subscriptions" table
@@ -10970,16 +11061,6 @@ namespace {
         {
         }
     }
-    /**
-     * Subscriptions Checkout
-     *
-     * Extends the WooCommerce checkout class to add subscription meta on checkout.
-     *
-     * @package WooCommerce Subscriptions
-     * @subpackage WC_Subscriptions_Checkout
-     * @category Class
-     * @author Brent Shepherd
-     */
     class WC_Subscriptions_Checkout
     {
         private static $guest_checkout_option_changed = \false;
@@ -16094,15 +16175,6 @@ namespace {
         {
         }
     }
-    /**
-     * Allow for payment dates to be synchronised to a specific day of the week, month or year.
-     *
-     * @package WooCommerce Subscriptions
-     * @subpackage WC_Subscriptions_Sync
-     * @category Class
-     * @author Brent Shepherd
-     * @since 1.0.0 - Migrated from WooCommerce Subscriptions v1.5
-     */
     class WC_Subscriptions_Synchroniser
     {
         /**
@@ -16589,7 +16661,7 @@ namespace {
          *
          * @param integer $qty the original quantity that would be taken out of the stock level
          * @param array $order order data
-         * @param array $order_item item data for each item in the order
+         * @param array|WC_Order_Item_Product $order_item item data for each item in the order
          *
          * @return int
          */
@@ -18736,15 +18808,6 @@ namespace {
         {
         }
     }
-    /**
-     * Handles the initial payment for a pending subscription via the cart.
-     *
-     * @package WooCommerce Subscriptions
-     * @subpackage WCS_Cart_Initial_Payment
-     * @category Class
-     * @author Prospress
-     * @since 1.0.0 - Migrated from WooCommerce Subscriptions v2.0
-     */
     class WCS_Cart_Initial_Payment extends \WCS_Cart_Renewal
     {
         /* The flag used to indicate if a cart item is for a initial payment */
@@ -18758,11 +18821,48 @@ namespace {
         {
         }
         /**
-         * Setup the cart for paying for a delayed initial payment for a subscription.
+         * Set up a pending/on-hold initial group for delayed payment through the cart.
+         *
+         * Switch parents keep native switch/saved-order payment. Active or ended groups are refused before setup;
+         * completed reconstruction is validated before restoring the parent association and cart hash.
          *
          * @since 1.0.0 - Migrated from WooCommerce Subscriptions v2.0
          */
         public function maybe_setup_cart()
+        {
+        }
+        /**
+         * Keep supplied quantities visible to validation while retaining inherited locked-price loading.
+         *
+         * @since 9.5.0
+         * @param array  $cart_item_session_data Cart item session data.
+         * @param array  $cart_item              Cart item data.
+         * @param string $key                    Cart item key.
+         * @return array
+         */
+        public function get_cart_item_from_session($cart_item_session_data, $cart_item, $key)
+        {
+        }
+        /**
+         * Leave an invalid complete cart's source hash untouched until checkout validates it.
+         *
+         * Loading does not clear carts or detach session IDs. Complete-cart validation later clears changed marked
+         * carts, detaches changed unmarked carts, or refuses unchanged active/ended groups.
+         *
+         * @since 9.5.0
+         * @param mixed $cart Loaded cart.
+         */
+        public function restore_order_awaiting_payment($cart)
+        {
+        }
+        /**
+         * An earlier checkout refusal must not save the original order's cart hash.
+         *
+         * @since 9.5.0
+         * @param mixed $order Incoming order selection.
+         * @return mixed
+         */
+        public function update_cart_hash($order)
         {
         }
         /**
@@ -19652,6 +19752,69 @@ namespace {
         {
         }
         /**
+         * Stops the pay-for-order form paying an order when a product's subscription limit has been reached.
+         *
+         * WooCommerce does not check if the order's products can still be purchased when that form is submitted.
+         * An error notice stops it processing the payment.
+         *
+         * @since 9.5.0
+         *
+         * @param WC_Order $order The order being paid.
+         */
+        public static function validate_order_pay_limits($order)
+        {
+        }
+        /**
+         * Stops the Store API paying an order when a product's subscription limit has been reached.
+         *
+         * Runs for block checkout, and for the Store API endpoint that pays an existing order without the cart.
+         *
+         * @since 9.5.0
+         *
+         * @param WC_Order $order  The order being paid.
+         * @param WP_Error $errors Validation errors. An error stops the payment.
+         */
+        public static function validate_store_api_order_limits($order, $errors)
+        {
+        }
+        /**
+         * Checks if a product's subscription limit stops the customer paying a parent order.
+         *
+         * The order's own subscriptions are set aside while the order awaits payment, and so is the subscription a
+         * resubscribe order replaces. Every other subscription the customer has counts towards the limit.
+         *
+         * Switch orders are not checked. They replace the subscription being switched, and while the customer has that
+         * subscription, buying another one is already refused.
+         *
+         * @internal
+         * @since 9.5.0
+         *
+         * @param int      $product_id The product ID. For a variation, the variable product's ID.
+         * @param WC_Order $order      The order being paid.
+         * @return bool True if the limit stops the customer paying the order.
+         */
+        public static function is_product_limited_for_order($product_id, $order)
+        {
+        }
+        /**
+         * Gets the first product in an order whose subscription limit stops the customer paying the order.
+         *
+         * @param WC_Order $order The order being paid.
+         * @return WC_Product|null
+         */
+        private static function get_limited_product_in_order($order)
+        {
+        }
+        /**
+         * Gets the error shown when a product's subscription limit stops the customer paying an order.
+         *
+         * @param WC_Product $product The limited product.
+         * @return string
+         */
+        private static function get_order_limit_message($product)
+        {
+        }
+        /**
          * Marks the start of a renewal or early renewal cart setup.
          *
          * WCS_Cart_Renewal::maybe_setup_cart() and WCS_Cart_Early_Renewal::maybe_setup_cart() fire the actions only after
@@ -19783,6 +19946,18 @@ namespace {
          * @return int[] The IDs of subscriptions awaiting payment for the product.
          **/
         protected static function get_subscriptions_awaiting_payment_for_product($product_id)
+        {
+        }
+        /**
+         * Gets the IDs of an order's subscriptions to a product that are awaiting payment.
+         *
+         * Only an order with a status that accepts payment (pending or failed by default) has subscriptions awaiting payment.
+         *
+         * @param WC_Order|false $order      The order.
+         * @param int            $product_id The product ID.
+         * @return int[]
+         */
+        private static function get_order_subscriptions_awaiting_payment($order, $product_id)
         {
         }
         /**
@@ -22730,9 +22905,19 @@ namespace {
          * @param WC_Subscription|int $subscription  The subscription to fetch related orders.
          * @param string              $relation_type The relationship between the subscription and the orders. Must be 'renewal', 'switch' or 'resubscribe.
          *
-         * @return string|array An array of related orders in the cache, or an empty string when no matching row is found for the given key, meaning it's cache is not set yet or has been deleted
+         * @return string|array An array of related orders in the cache, or an empty string when no matching row is found for the given key, meaning it's cache is not set yet or has been deleted, or when the cached value is malformed and must be rebuilt
          */
         public function get_related_order_ids_from_cache($subscription, $relation_type)
+        {
+        }
+        /**
+         * Checks whether a cached value is an array containing only valid order IDs.
+         *
+         * @param mixed $related_order_ids The cached value.
+         *
+         * @return bool
+         */
+        private function is_valid_order_id_list($related_order_ids)
         {
         }
         /**
@@ -30919,6 +31104,43 @@ namespace {
         {
         }
         /**
+         * Adds a linked product as a zero-cost line item to active subscriptions, once their permissions are granted.
+         *
+         * Callers grant every subscriber its permission first, so a request that ends during the line item work
+         * leaves only items missing, not downloads. IDs are kept instead of objects to bound memory.
+         *
+         * Permissions are granted to every subscription that ever held the subscription product, whatever its status,
+         * and revoked again on cancellation or expiry. Line items are only added to active subscriptions that still
+         * hold the subscription product, matching the activation path in WC_Subscription_Downloads_Order, so a linking
+         * or publishing save never edits the items of a cancelled or expired subscription, or of one that switched
+         * away from or removed the subscription product.
+         *
+         * @since 9.5.0
+         *
+         * @param WC_Product $product                 The linked downloadable product.
+         * @param array      $active_subscription_ids Subscription IDs mapped to the subscription product IDs found on them.
+         *
+         * @return void
+         */
+        private function add_line_items_to_active_subscriptions($product, array $active_subscription_ids)
+        {
+        }
+        /**
+         * Whether a subscription currently has a line item for any of the subscription products.
+         *
+         * get_orders() also matches switched and removed items, which keep their product meta. Only current line
+         * items count here, so each ID is checked with WC_Subscription::has_product(), which matches the product or
+         * variation ID of the subscription's current items.
+         *
+         * @param WC_Subscription $subscription             The subscription.
+         * @param int[]           $subscription_product_ids Subscription product or variation IDs.
+         *
+         * @return bool
+         */
+        private function subscription_holds_any_product($subscription, array $subscription_product_ids)
+        {
+        }
+        /**
          * Grants access to a single download file, logging a warning when the permission cannot be stored.
          *
          * Shared by all linking and status sync paths, including unattended ones (e.g. WP Cron scheduled
@@ -31128,6 +31350,98 @@ namespace {
          * @return array           Download data (name, file and download_url).
          */
         public static function get_order_downloads($order)
+        {
+        }
+        /**
+         * Adds a linked downloadable product to a subscription as a zero-cost line item, when the
+         * "Show shared downloadable products in subscription details" setting (or the filter below) asks for it.
+         *
+         * Called wherever a linked product's download permission is granted to a subscription: on
+         * activation, when a product is linked to a subscription product that already has subscribers,
+         * and when a linked product is published. A subscription that already carries the product as a
+         * line item is left unchanged, without running the filter, so repeated grants never duplicate the
+         * item. Callers decide which subscriptions qualify (for example, only active ones).
+         *
+         * @internal Not part of the public API; it may change without a deprecation notice.
+         *
+         * @since 9.5.0
+         *
+         * @param WC_Product      $product      The linked downloadable product.
+         * @param WC_Subscription $subscription The subscription receiving the download permission.
+         *
+         * @return bool True when a line item was added.
+         */
+        public static function maybe_add_downloadable_line_item($product, $subscription)
+        {
+        }
+        /**
+         * Whether linked downloadable products can be added as line items at all: the setting is on, or a
+         * callback on woocommerce_subscriptions_add_downloadable_product_line_item may turn it on.
+         *
+         * Lets callers skip loading and checking each subscriber when no item could be added.
+         *
+         * @internal Not part of the public API; it may change without a deprecation notice.
+         *
+         * @since 9.5.0
+         *
+         * @return bool
+         */
+        public static function may_add_downloadable_line_items()
+        {
+        }
+        /**
+         * Whether a customer's cart can add the product, whoever is running the current request.
+         *
+         * WC_Product::is_purchasable() treats a product the current user can edit as viewable, so an
+         * administrator saving a product sees a variation of a draft or private parent as purchasable while
+         * the customer's renewal cart rejects it. Checking public visibility first leaves price and the
+         * woocommerce_is_purchasable filters as the rest of the decision. Those filters still run in the
+         * current request's context.
+         *
+         * This is stricter than the download permission, which only needs the linked product itself to have a
+         * public status: a customer can download a variation's files while its parent is unpublished, but the
+         * variation is only added as a line item once the customer could also buy it.
+         *
+         * @param WC_Product $product The linked downloadable product.
+         *
+         * @return bool
+         */
+        private static function is_purchasable_by_customers($product)
+        {
+        }
+        /**
+         * Mirrors WC_Product::is_publicly_viewable() from WooCommerce 11.1 for WooCommerce 11.0. Remove once 11.1 is
+         * the minimum.
+         *
+         * @param WC_Product $product The linked downloadable product.
+         *
+         * @return bool
+         */
+        private static function is_publicly_viewable_fallback($product)
+        {
+        }
+        /**
+         * Totals for a linked product's zero-cost line item.
+         *
+         * @return array
+         */
+        private static function get_zero_cost_totals()
+        {
+        }
+        /**
+         * Sets a just-added linked line item back to zero cost if something repriced it on creation.
+         *
+         * WCS_ATT_Order::apply_matching_scheme_discount_to_order_item() reprices new subscription items on
+         * woocommerce_new_order_item during admin AJAX requests when the product has a plan matching the
+         * subscription. It changes the item instance add_product() stored on the subscription, so that
+         * instance is updated and saved, keeping the database and the caller's subscription object in step.
+         *
+         * @param WC_Subscription $subscription The subscription the item was added to.
+         * @param int             $item_id      The new line item's ID.
+         *
+         * @return void
+         */
+        private static function restore_zero_cost_totals($subscription, $item_id)
         {
         }
         /**
@@ -32655,12 +32969,26 @@ namespace {
         /**
          * When setting up the cart for resubscribes or initial subscription payment carts, ensure the existing subscription recipient email is added to the cart item.
          *
-         * @param array  $cart_item_data Cart item data.
-         * @param array  $line_item      Line item.
-         * @param object $subscription   Subscription object.
+         * @param array                       $cart_item_data Cart item data.
+         * @param array|WC_Order_Item_Product $line_item      Line item.
+         * @param WC_Order                    $subscription   Subscription or initial parent order.
          * @return array Updated cart item data.
          */
         public static function add_recipient_to_resubscribe_initial_payment_item($cart_item_data, $line_item, $subscription)
+        {
+        }
+        /**
+         * Recover a deferred recipient before successful payment has assigned a recipient user ID.
+         *
+         * The original cart key identifies the exact gifted line, including when the same product was bought
+         * for different recipients or the purchaser. Never infer the recipient from the product alone.
+         *
+         * @since 9.5.0
+         * @param mixed    $line_item Initial parent line item.
+         * @param WC_Order $order     Initial parent order.
+         * @return string Recipient email, or an empty string if the source cannot be established.
+         */
+        private static function get_initial_payment_recipient_email($line_item, $order)
         {
         }
         /**
@@ -32742,6 +33070,18 @@ namespace {
          */
         private static $is_store_api_checkout_submission = \false;
         /**
+         * The Store API request currently being served.
+         *
+         * @var WP_REST_Request|null
+         */
+        private static $store_api_request = \null;
+        /**
+         * Whether the customer currently carries a private resubscribe address for this submission.
+         *
+         * @var bool
+         */
+        private static $applied_resubscribe_address = \false;
+        /**
          * Whether a withheld shipping address has been put on the session customer during this request.
          *
          * @var bool
@@ -32785,9 +33125,34 @@ namespace {
          */
         private static $tax_calculation_cart_contents = \null;
         /**
+         * The order about to resolve its location for line-item tax calculation.
+         *
+         * @var WC_Order|null
+         */
+        private static $order_calculating_taxes;
+        /**
          * Setup hooks & filters, when the class is initialised.
          */
         public static function init()
+        {
+        }
+        /**
+         * Record the selected checkout order so its coupons and items use the same tax location.
+         *
+         * @internal
+         * @param WC_Order $order Order selected by checkout.
+         */
+        public static function note_store_api_pricing_order($order)
+        {
+        }
+        /**
+         * Remembers which order is about to calculate tax on its items.
+         *
+         * @internal
+         * @param array    $args  Tax location arguments.
+         * @param WC_Order $order Order being priced.
+         */
+        public static function note_order_calculating_taxes($args, $order)
         {
         }
         /**
@@ -32913,6 +33278,14 @@ namespace {
         {
         }
         /**
+         * Set the route flags from the request that is about to run or resume.
+         *
+         * @param WP_REST_Request|null $request Active request.
+         */
+        private static function set_store_api_request($request)
+        {
+        }
+        /**
          * Applies Store API request handling to checkout preloading, which uses a different hook argument order.
          *
          * @since 9.4.0
@@ -32974,15 +33347,17 @@ namespace {
         {
         }
         /**
-         * The Store API request has been answered. What the request applied to the session customer is still reverted when
-         * WooCommerce saves it on shutdown; nothing else of the checkout behaviour is needed after this point.
+         * Restores the purchaser's previous session shipping address after response filtering.
+         * Renewal customer saves remain protected until shutdown.
          *
          * @since 9.4.0
          *
          * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response The response so far.
+         * @param array|null                                       $handler Matched route handler.
+         * @param WP_REST_Request|null                             $request Request whose callbacks have finished.
          * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
          */
-        public static function forget_store_api_request($response)
+        public static function forget_store_api_request($response, $handler = \null, $request = \null)
         {
         }
         /**
@@ -33017,12 +33392,13 @@ namespace {
         {
         }
         /**
-         * Finds the private source for an unchanged gift recipient in the supplied cart items.
+         * Finds the private gift source in the supplied cart items.
          *
-         * @param array|null $contents Cart items to inspect, or null for the current cart.
+         * @param array|null $contents   Cart items to inspect, or null for the current cart.
+         * @param bool       $all_items Whether every item must belong to the same gift.
          * @return WC_Subscription|null
          */
-        private static function get_withheld_resubscribe_source($contents = \null)
+        private static function get_withheld_resubscribe_source($contents = \null, $all_items = \false)
         {
         }
         /**
@@ -33044,8 +33420,8 @@ namespace {
         /**
          * Prepares the recurring tax context and applies a withheld renewal address before totals.
          *
-         * Renewals use the cart customer's address in memory, with saves restored by
-         * maybe_discard_shipping_address_changes(). Resubscribes use the recurring context in the tax and package filters.
+         * Renewals and eligible Store API retries temporarily use the gift destination on the cart customer.
+         * The first resubscribe attempt uses the tax and shipping package filters.
          *
          * @since 9.4.0
          *
@@ -33090,6 +33466,63 @@ namespace {
         {
         }
         /**
+         * Marks private checkout errors for masking, including on the first attempt. Returns the destination only for a retry.
+         *
+         * @return array|null Shipping fields to apply to the checkout customer.
+         */
+        private static function mark_private_checkout_and_get_retry_address()
+        {
+        }
+        /**
+         * Only a placed, payable attempt for this purchaser and gift needs a retry destination.
+         *
+         * @param WC_Subscription $source Private gift in the cart.
+         * @return bool
+         */
+        private static function is_resubscribe_retry_for_source($source)
+        {
+        }
+        /**
+         * Core has selected and synchronized the order. Later customer saves no longer need the gift destination.
+         *
+         * @internal
+         * @param WC_Order|null $order Selected checkout order.
+         */
+        public static function restore_customer_after_order_selection($order = \null)
+        {
+        }
+        /**
+         * Supply missing contact fields from the purchaser's billing details while Core validates a reused order.
+         * The stored shipping address and the fields used to price delivery stay on the gift order.
+         *
+         * @internal
+         * @param array    $address Address returned by the order.
+         * @param string   $type    Address type.
+         * @param WC_Order $order   Order being read.
+         * @return array
+         */
+        public static function maybe_supply_retry_validation_fields($address, $type, $order)
+        {
+        }
+        /**
+         * Removes the private resubscribe address before another request can read or save the customer.
+         */
+        private static function restore_store_api_resubscribe_customer()
+        {
+        }
+        /**
+         * Whether this request must mask shipping details in the purchaser's response.
+         *
+         * @since 9.5.0
+         * @internal
+         *
+         * @param WP_REST_Request|null $request The request being serialized. Defaults to the active request.
+         * @return bool
+         */
+        public static function has_withheld_store_api_shipping_address($request = \null)
+        {
+        }
+        /**
          * Remembers the session customer's shipping address before the classic checkout copies the posted address onto it.
          *
          * The order-review and place-order requests set the posted billing address as the shipping address, since the
@@ -33099,6 +33532,16 @@ namespace {
          * @since 9.4.0
          */
         public static function maybe_remember_session_shipping_address()
+        {
+        }
+        /**
+         * Core can reject a retry and copy the checkout customer to a new, unrelated draft.
+         * Keep that draft at the purchaser's destination until its gift relation exists.
+         *
+         * @internal
+         * @param WC_Order $order Order being saved.
+         */
+        public static function maybe_restore_new_draft_shipping($order)
         {
         }
         /**
@@ -33117,7 +33560,7 @@ namespace {
         {
         }
         /**
-         * Keeps checkout hydration at the private resubscribe destination used by its calculations.
+         * Keeps the private resubscribe destination when checkout refreshes an order from the cart.
          *
          * @since 9.4.0
          * @internal
@@ -33267,6 +33710,10 @@ namespace {
          * API update callback accepts a recipient for. A renewal carries the recipient of the gifted subscription it
          * renews; that recipient is returned without the field, so the checkout block can show it and ask for the
          * recipient's shipping address. The cart block's stylesheet hides the row there.
+         *
+         * The blocks print a " / " separator after every entry but the last, and they count the entries the stylesheet
+         * hides. So the gifting entries go ahead of the other data, hidden ones first and the visible "Gifting to" entry
+         * last among them: no visible entry is then followed by a hidden one.
          */
         public static function woocommerce_get_item_data($other_data, $cart_item)
         {
@@ -34106,8 +34553,7 @@ namespace {
         {
         }
         /**
-         * Blanks the shipping address in the Store API's cart and checkout responses while the cart holds a renewal
-         * whose shipping address is withheld from the customer.
+         * Blanks the shipping address in Store API cart and checkout responses when checkout uses a withheld address.
          *
          * Shipping and taxes for such a renewal are calculated from the recipient's address (see WCSG_Checkout), so the
          * cart's shipping address and each shipping package's destination carry it. The checkout response carries the
@@ -34129,15 +34575,25 @@ namespace {
         {
         }
         /**
-         * Whether the cart data in a Store API cart or checkout response is withheld from the customer: the cart holds a
-         * renewal whose shipping address is withheld from them, or the checkout response names an order whose shipping
-         * address is.
+         * Core logs the checkout error before REST response filters run. Mask its cart
+         * at the same point Core reads the error, preserving the diagnostic information.
          *
-         * @param array $data              The response or error data.
-         * @param bool  $is_checkout_route Whether the request went to the checkout route rather than a cart route.
+         * @internal
+         * @param WP_Error $error Error being checked by WordPress.
+         */
+        public static function maybe_withhold_shipping_from_checkout_error($error)
+        {
+        }
+        /**
+         * Whether this request applied a private resubscribe address, the cart holds a withheld renewal address, or the
+         * checkout response names an order whose shipping address is withheld from this customer.
+         *
+         * @param array           $data              The response or error data.
+         * @param bool            $is_checkout_route Whether the request went to the checkout route rather than a cart route.
+         * @param WP_REST_Request $request           The request being serialized.
          * @return bool
          */
-        private static function is_store_api_cart_withheld($data, $is_checkout_route)
+        private static function is_store_api_cart_withheld($data, $is_checkout_route, $request)
         {
         }
         /**
@@ -40872,14 +41328,257 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\CLI\Test_Data {
 }
 namespace Automattic\WooCommerce_Subscriptions\Internal\Checkout {
     /**
+     * Reports the session's failed or pending subscription parent order as a Store API draft order when the retry is
+     * the same purchase, so the Checkout block reuses and re-prices it instead of leaving its pending/on-hold group behind.
+     * Protects cart synchronization by clearing changed marked retries, detaching changed unmarked purchases from the
+     * parent session IDs, and refusing unchanged active/ended groups without clearing their carts.
+     *
+     * @internal This class may be modified, moved or removed in future releases.
+     */
+    class Parent_Order_Retry
+    {
+        /**
+         * Register hooks.
+         */
+        public static function init()
+        {
+        }
+        /**
+         * Reports the session's subscription parent order as a 'checkout-draft' order when a retry is the same purchase.
+         *
+         * DraftOrderTrait::is_valid_draft_order() always reuses a 'checkout-draft' order. Promotion is limited to a
+         * checkout POST before synchronization finishes: the route re-prices its lines, shipping and taxes, then
+         * process_checkout() replaces its pending/on-hold child group. Saved-order payment and gateways see the real status.
+         *
+         * In all supported cart synchronization scopes, validation runs before any prior true answer. Changed marked
+         * retries are cleared; changed unmarked carts detach matching parent session IDs and can become new purchases.
+         * Unchanged active/ended groups are refused while preserving the cart. Refusal adds a notice and throws a 409
+         * checkout exception, except in legacy CART_UPDATE where status and payment fallback are vetoed without throwing.
+         * No source parent or child is saved by this validation.
+         *
+         * @param mixed $has_status Incoming status decision.
+         * @param mixed $order      Order being checked.
+         * @param mixed $status     Status being checked; only the exact checkout-draft string is handled.
+         * @return mixed True for an eligible parent retry, false for an unsafe legacy cart candidate, otherwise unchanged.
+         * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When cart synchronization would reuse an unsafe initial attempt outside CART_UPDATE.
+         */
+        public static function maybe_report_parent_order_as_draft($has_status, $order, $status)
+        {
+        }
+        /**
+         * Veto older cart routes' native pending/hash fallback without throwing outside their error handler.
+         *
+         * Covers unsafe marked retries, changed unmarked candidates whose session IDs were already detached, and
+         * unchanged active/ended groups. Does not mutate the cart or source purchase. Other scopes keep their input.
+         *
+         * @since 9.5.0
+         * @param mixed $needs_payment Incoming payment decision.
+         * @param mixed $order         Order core would synchronize from the cart.
+         * @return mixed
+         */
+        public static function maybe_prevent_cart_order_sync($needs_payment, $order)
+        {
+        }
+        /**
+         * Find the authenticated customer's pending/failed initial attempt without adopting an unrelated special cart.
+         *
+         * This protective lookup does not require needs_payment(): even zero-total parents can be selected by checkout.
+         * Explicit IDs still require ownership/capability and do not prove the current cart has reconstruction markers.
+         *
+         * @since 9.5.0
+         * @param int $order_id Explicit candidate, still requiring ownership and current markers before clearing.
+         * @return \WC_Order|false
+         */
+        public static function get_cart_order($order_id = 0)
+        {
+        }
+        /**
+         * IDs carried by current initial-payment lines, never removed-cart history.
+         *
+         * @since 9.5.0
+         * @return int[]
+         */
+        private static function get_initial_payment_order_ids()
+        {
+        }
+        /**
+         * Product identity and lifecycle facts shared with complete-cart session restoration.
+         *
+         * @since 9.5.0
+         * @param \WC_Order $order Initial parent order.
+         * @return bool
+         */
+        public static function cart_matches_order(\WC_Order $order)
+        {
+        }
+        /**
+         * Refuse a group containing any active or ended subscription that cart checkout must not delete and recreate.
+         * Pending/on-hold groups retain the released replacement lifecycle.
+         *
+         * @since 9.5.0
+         * @param \WC_Order $order Initial parent order.
+         * @return \WP_Error|null
+         */
+        public static function get_subscription_error(\WC_Order $order)
+        {
+        }
+        /**
+         * Check the complete cart without changing saved orders.
+         *
+         * Changed unmarked carts detach only native session IDs matching the owned parent and return no error.
+         * Changed marked carts and unchanged active/ended groups return an error for the caller to apply.
+         *
+         * @since 9.5.0
+         * @param int $order_id Already authorized Pay-link order, if supplied.
+         * @return \WP_Error|null
+         */
+        private static function get_cart_validation_error($order_id = 0)
+        {
+        }
+        /**
+         * Apply the refusal without saving the source purchase.
+         *
+         * @since 9.5.0
+         * @param \WP_Error $error Reason this cart cannot retry its initial order.
+         */
+        private static function refuse_cart(\WP_Error $error)
+        {
+        }
+        /**
+         * Validate only complete carts, never the individual lines of Pay-link reconstruction.
+         *
+         * Clears changed marked retries with a notice, detaches matching parent session IDs for changed unmarked
+         * purchases, and refuses unchanged active/ended groups with a notice while keeping the cart and association.
+         * Explicit saved-order Store API payments are exempt; source parent and child records are never saved here.
+         *
+         * @since 9.5.0
+         * @param int $order_id Already authorized Pay-link order, if supplied.
+         * @return bool
+         */
+        public static function validate_cart($order_id = 0)
+        {
+        }
+        /**
+         * Validate classic checkout before core selects or removes the awaiting order's lines.
+         *
+         * Applies marked clearing or unmarked session detachment, returning WP_Error only when the retry is refused.
+         * Preserves an earlier order/error selection and does not save the source parent or children.
+         *
+         * @since 9.5.0
+         * @param mixed $order_id Existing order selection.
+         * @return mixed
+         */
+        public static function validate_classic_order($order_id)
+        {
+        }
+        /**
+         * Ends the reuse decision once the checkout route has synced its order from the cart, and refreshes a reused
+         * parent order's coupon lines.
+         *
+         * The route chooses its order before this hook, then sets it to pending and pays it in the same request, so later
+         * checks see the order's real status. It rebuilds coupon lines only when the applied codes change, so after a
+         * move a reused order's lines would keep the discount tax worked out for the previous address.
+         *
+         * @param mixed $order Order synced from the cart.
+         */
+        public static function finish_draft_order_sync($order)
+        {
+        }
+        /**
+         * Whether the order is the session's subscription parent order and the cart retries the same purchase:
+         *
+         * - the order is the session's Store API draft order, set by the Checkout block or the order's Pay link;
+         * - a pending or failed subscription parent order that needs payment, created by the Store API (classic checkout
+         *   and admin orders keep core's rules), not a resubscribe or switch order, whose retries keep their own handling;
+         * - the cart contains a subscription, so process_checkout() rebuilds the subscription instead of returning early
+         *   and letting the payment activate the stale one;
+         * - the cart holds the same products, variations and quantities as the order's product lines;
+         * - an order that counted coupon usage keeps the same coupons, or usage limits could be bypassed or left counted;
+         * - every subscription the order is the parent of is pending or on hold, as process_checkout() deletes them all.
+         *
+         * @param \WC_Order $order Order.
+         * @return bool
+         */
+        private static function is_retried_parent_order(\WC_Order $order)
+        {
+        }
+        /**
+         * Whether all parent-linked subscriptions are pending or on hold, the released group eligible for replacement.
+         * process_checkout() deletes them before creating new ones; active and ended subscriptions must stay.
+         *
+         * @since 9.5.0
+         * @param \WC_Order $order Order.
+         * @return bool
+         */
+        private static function parent_subscriptions_can_be_replaced(\WC_Order $order)
+        {
+        }
+        /**
+         * Gets the order's product lines as sorted "product_id:variation_id:quantity" keys.
+         *
+         * @param \WC_Order $order Order.
+         * @return string[]
+         */
+        private static function get_order_product_keys(\WC_Order $order)
+        {
+        }
+        /**
+         * Gets the cart's items as sorted "product_id:variation_id:quantity" keys.
+         *
+         * @return string[]
+         */
+        private static function get_cart_product_keys()
+        {
+        }
+        /**
+         * Builds the key a product line is compared by.
+         *
+         * @param mixed $product_id   Product ID.
+         * @param mixed $variation_id Variation ID.
+         * @param mixed $quantity     Quantity.
+         * @return string
+         */
+        private static function get_product_key($product_id, $variation_id, $quantity)
+        {
+        }
+        /**
+         * Whether a sync from the cart keeps the coupons the order counted.
+         *
+         * WooCommerce counts coupon usage once per order: a coupon added to a counted order would never be counted and a
+         * removed one would stay counted. A failed order gave its uses back, so it may follow the cart.
+         *
+         * Mirrors the private DraftOrderTrait::cart_keeps_counted_coupons() in WooCommerce 11.3.1, on purpose more
+         * strictly: core also lets the cart carry a coupon an extension supplies without a stored post, which this
+         * rule cannot tell apart without querying WooCommerce's tables. Any difference only falls back to a new order.
+         *
+         * @param \WC_Order $order Order.
+         * @return bool
+         */
+        private static function cart_keeps_counted_coupons(\WC_Order $order)
+        {
+        }
+        /**
+         * Formats coupon codes and returns the unique, non-empty ones sorted.
+         *
+         * @param array $codes Coupon codes.
+         * @return string[]
+         */
+        private static function normalize_coupon_codes(array $codes)
+        {
+        }
+    }
+    /**
      * @internal This class may be modified, moved or removed in future releases.
      */
     class Store_Api_Draft_Order_Context
     {
+        private const CHECKOUT_POST = 'checkout-post';
+        private const RENEWAL_ONLY = 'renewal-only';
+        private const CART_UPDATE = 'cart-update';
         /**
-         * Whether order reuse is active for each REST callback being served. Batch and nested requests shadow their caller.
+         * The reuse scope of each REST callback being served. Batch and nested requests shadow their caller.
          *
-         * @var array<int, array{request: mixed, can_reuse: bool}>
+         * @var array<int, array{request: mixed, scope: string|null, order_payment: bool}>
          */
         private static $requests = array();
         /**
@@ -40913,13 +41612,13 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Checkout {
         {
         }
         /**
-         * Whether the matched route can reuse a renewal order.
+         * Determine which orders the matched handler can reuse.
          *
          * @param mixed  $controller Object serving the route.
          * @param string $method     HTTP method.
-         * @return bool
+         * @return string|null
          */
-        private static function can_route_reuse_renewal($controller, $method)
+        private static function get_reuse_scope($controller, $method)
         {
         }
         /**
@@ -40935,11 +41634,37 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Checkout {
         {
         }
         /**
+         * Whether checkout is placing a parent order and has yet to synchronize it from the cart.
+         *
+         * @return bool
+         */
+        public static function can_reuse_parent_order()
+        {
+        }
+        /**
          * Whether the current Store API operation can reuse the customer's renewal order.
          *
          * @return bool
          */
         public static function can_reuse_renewal_order()
+        {
+        }
+        /**
+         * Whether older core may synchronize a draft after its cart-route exception handler has ended.
+         *
+         * @since 9.5.0
+         * @return bool
+         */
+        public static function is_cart_update_request()
+        {
+        }
+        /**
+         * Whether the matched controller pays saved order lines, even after draft synchronization ends.
+         *
+         * @since 9.5.0
+         * @return bool
+         */
+        public static function is_order_payment_request()
         {
         }
         /**
@@ -42384,12 +43109,9 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
          *      "Run now" button.
          *   3. ScheduleManager handler bindings always register so the
          *      SCAN_BATCH chain works for run-now invocations.
-         *   4. Recurring DAILY_SCAN registration is reconciled against the
-         *      merchant nightly-scan option on every Bootstrap run — see
-         *      `ScheduleManager::reconcile_daily_schedule()`. Both UI
-         *      surfaces redirect after writing the option, so the very
-         *      next request lands here again with the new value and the
-         *      schedule converges.
+         *   4. Admin requests repair the recurring DAILY_SCAN action based on
+         *      the stored nightly-scan option. ScheduleManager also reconciles
+         *      whenever WordPress saves a change to that option.
          *
          * @return void
          */
@@ -43390,6 +44112,10 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
          * value (`a:0:{}`) are kept with `[]` because WCS sets that explicitly
          * to mean "confirmed zero renewals" — bypassing the fallback there
          * preserves correctness without churning the bucket index.
+         *
+         * A cache value that is not a list of valid order IDs is treated like a
+         * missing row, so the caller falls back to the bucket scan instead of
+         * trusting IDs coerced from a malformed or tampered cache.
          *
          * @param int[] $sub_ids Subscription ids to look up.
          *
@@ -44589,13 +45315,10 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
         {
         }
         /**
-         * Register the two Action Scheduler hooks.
+         * Register scan handlers and listen for saves of the nightly setting.
          *
-         * Called once per request during Bootstrap. Handler bindings are always
-         * registered so the on-demand "Run now" path keeps working regardless of
-         * the merchant's nightly-scan setting. The recurring DAILY_SCAN
-         * registration lives in `reconcile_daily_schedule()`, which Bootstrap
-         * calls separately so the schedule reflects the merchant toggle.
+         * Registration itself performs no queue queries. Admin requests check for
+         * a missing or stale nightly action separately.
          *
          * @return void
          */
@@ -44603,22 +45326,30 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
         {
         }
         /**
-         * Reconcile the recurring DAILY_SCAN action with the merchant's
-         * nightly-scan setting. Called by Bootstrap on every request and
-         * whenever the option flips, so AS state always tracks the option:
+         * Update the queue after the nightly setting is created or changed.
          *
-         *   - Setting on  → ensure a DAILY_SCAN is scheduled.
-         *   - Setting off → cancel any queued DAILY_SCAN so the "Last scan"
-         *     card stops showing a misleading "Due now" / "Next scheduled in
-         *     X" line.
-         *
-         * Defers to `action_scheduler_init` if AS is not yet ready (early
-         * plugins_loaded tick) — the same fallback the original `register()`
-         * used.
+         * @param mixed $previous The option name on creation or the previous value on update.
+         * @param mixed $value    The value WordPress saved.
+         * @return void
+         */
+        public function handle_nightly_setting_save($previous, $value): void
+        {
+        }
+        /**
+         * Repair the nightly queue from the current setting, typically on an admin request.
          *
          * @return void
          */
         public function reconcile_daily_schedule(): void
+        {
+        }
+        /**
+         * Apply a saved nightly setting, or read the current setting for a repair.
+         *
+         * @param bool|null $enabled The saved toggle, or null to read it on repair.
+         * @return void
+         */
+        private function update_daily_schedule(?bool $enabled = null): void
         {
         }
         /**
@@ -44635,8 +45366,8 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
          * Ensure a recurring DAILY_SCAN action is scheduled for tomorrow
          * 02:00 store-local time.
          *
-         * Idempotent — if a DAILY_SCAN action is already queued we return
-         * early so repeat Bootstrap runs do not stack schedules. The
+         * Skip the enqueue when a DAILY_SCAN action is already queued.
+         * Action Scheduler also checks uniqueness at enqueue time. The
          * anchor moment is computed in `wp_timezone()` and converted to a
          * UTC Unix timestamp before handing it to Action Scheduler, so a
          * store in a non-UTC zone still fires at 02:00 wall-clock time (not
@@ -44981,7 +45712,7 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\HealthCheck {
         {
         }
         /**
-         * Delegate to `as_next_scheduled_action()` and coerce to bool.
+         * Use the Action Scheduler existence check where available.
          * Overridable for tests so `ensure_daily_scan_scheduled()` can be
          * exercised without a running AS worker.
          *
@@ -47379,6 +48110,12 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Queue_Management {
          */
         private array $groups;
         /**
+         * Counts the queue runs this endpoint dispatches, for the telemetry snapshot.
+         *
+         * @var External_Trigger_Run_Counter
+         */
+        private \Automattic\WooCommerce_Subscriptions\Internal\Queue_Management\External_Trigger_Run_Counter $run_counter;
+        /**
          * @param string[] $groups Action Scheduler group(s) the dispatched run should be scoped to. Typically a
          *                         one-element array containing `WCS_Action_Scheduler::ACTION_GROUP`.
          */
@@ -47423,8 +48160,9 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Queue_Management {
         {
         }
         /**
-         * Shutdown-time callback that flushes the response to the client (where the SAPI permits), then runs the
-         * AS queue with the claim filter scoped to our groups. Public because WordPress's hook system invokes it.
+         * Shutdown-time callback that flushes the response to the client (where the SAPI permits), runs the AS queue
+         * with the claim filter scoped to our groups, then counts the run for telemetry. Public because WordPress's
+         * hook system invokes it.
          *
          * The scope is not subject to the dedicated-queue rotation logic — the external trigger's contract is "run
          * subscription work right now." It does, however, stand down entirely if the target group has no row yet
@@ -47509,6 +48247,46 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Queue_Management {
          * @return void
          */
         private function log(string $message): void
+        {
+        }
+    }
+    /**
+     * Counts the queue runs the external trigger endpoint dispatches, for the telemetry snapshot.
+     *
+     * The count says how often the endpoint is used, where the "enabled" setting only says how often it is switched
+     * on. It lives in a non-autoloaded option that is written and read with direct queries, like the dedicated
+     * queue's turn counter: an atomic `option_value + 1` keeps overlapping runs from losing increments, and bypassing
+     * the Options API keeps a persistent object cache from serving a stale value. Nothing reads the option through
+     * `get_option()`.
+     *
+     * Telemetry collection reads the count and starts it again from zero, so each reported value covers one
+     * collection interval and is comparable across stores regardless of when they started counting.
+     *
+     * @internal This class may be modified, moved or removed in future releases.
+     */
+    class External_Trigger_Run_Counter
+    {
+        /**
+         * Option that holds the count.
+         */
+        public const OPTION = 'woocommerce_subscriptions_external_trigger_run_count';
+        /**
+         * Add one to the count, creating the row on first use.
+         *
+         * @return void
+         */
+        public function increment(): void
+        {
+        }
+        /**
+         * Return the count since the last call and start again from zero.
+         *
+         * The reset subtracts the value that was read rather than writing zero, so a run counted between the read and
+         * the reset is carried into the next interval instead of being lost.
+         *
+         * @return int
+         */
+        public function get_count(): int
         {
         }
     }
@@ -48322,7 +49100,8 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Telemetry {
      * Unlike its sibling collectors (Orders, Products, Subscriptions), this class does not describe the merchant's
      * subscription portfolio. It describes whether background processing is keeping up: specifically, how many AS
      * actions are past-due (overall, and within the WooCommerce Subscriptions group). It is useful for spotting
-     * stuck queues in aggregate without needing to ship full action lists.
+     * stuck queues in aggregate without needing to ship full action lists. It also reports how often the external
+     * trigger endpoint runs the queue, so usage of that feature can be judged and not only whether it is enabled.
      *
      * "Past-due" follows AS's own definition — pending status with a scheduled run-time more than
      * `action_scheduler_pastdue_actions_seconds` (default 1 day) in the past. Applying that same filter here
@@ -48347,6 +49126,15 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Telemetry {
          * @return int
          */
         public function get_past_due_action_count_in_subscriptions_group(): int
+        {
+        }
+        /**
+         * Queue runs dispatched by the external trigger endpoint since this was last called. Reading the count starts
+         * it again from zero, so each telemetry collection reports one interval ({@see External_Trigger_Run_Counter}).
+         *
+         * @return int
+         */
+        public function get_external_trigger_run_count(): int
         {
         }
         /**
@@ -49187,6 +49975,52 @@ namespace Automattic\WooCommerce_Subscriptions\Internal\Utilities {
         }
     }
     /**
+     * Validation for order IDs read from untrusted sources, such as stored caches and filter results.
+     *
+     * @internal This class may be modified, moved or removed in future releases.
+     */
+    class Order_Ids
+    {
+        /**
+         * Checks whether a value is the canonical form of a positive order ID.
+         *
+         * Accepts positive integers and their exact decimal string form ("123"). Rejects anything a cast would
+         * have to reinterpret ("12abc", "-5", "007", " 5", "1.0", floats, booleans), so a malformed value can
+         * never be silently coerced into a different, valid-looking order ID.
+         *
+         * @param mixed $value The value to check.
+         *
+         * @return bool
+         */
+        public static function is_valid($value): bool
+        {
+        }
+        /**
+         * Keeps only valid order IDs from a list and converts them to integers.
+         *
+         * Array keys are preserved.
+         *
+         * @param array $values The values to filter.
+         *
+         * @return int[]
+         */
+        public static function filter_valid(array $values): array
+        {
+        }
+        /**
+         * Checks whether a value is an array whose every element is a valid order ID.
+         *
+         * An empty array is a valid list.
+         *
+         * @param mixed $value The value to check.
+         *
+         * @return bool
+         */
+        public static function is_valid_list($value): bool
+        {
+        }
+    }
+    /**
      * Utilities for handling request-related operations, including test-safe redirects and exits.
      *
      * @internal This class may be modified, moved or removed in future releases.
@@ -49540,7 +50374,7 @@ namespace {
          *
          * @var string
          */
-        public static $version = '9.4.2';
+        public static $version = '9.5.0';
         // WRCS: DEFINED_VERSION. No RC suffix: prevent upgrades from running again at final release.
         /** @var string */
         public static $wc_minimum_supported_version = '7.7';
