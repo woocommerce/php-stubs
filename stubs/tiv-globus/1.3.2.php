@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for tiv-globus 1.3.1.
+ * Generated stub declarations for tiv-globus 1.3.2.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -248,6 +248,17 @@ namespace TIV_GLOBUS\Admin {
          * @return void
          */
         private function install_language_packs(array $locale_variant): void
+        {
+        }
+        /**
+         * Install plugin and theme translations for the configured locales - what Dashboard > Updates >
+         * "Update Translations" does, limited to these locales. One call on settings save, never per page.
+         *
+         * @since 1.3.2
+         * @param array<string,string> $locale_variant Map of lang_code => locale.
+         * @return void
+         */
+        private function install_extension_translations(array $locale_variant): void
         {
         }
         /**
@@ -2241,6 +2252,22 @@ namespace TIV_GLOBUS\Data {
         {
         }
         /**
+         * Nonce action / form field of the "Fill missing WooCommerce texts" form.
+         *
+         * @since 1.3.2
+         * @var string
+         */
+        public const WC_FILL_ACTION = 'tiv_globus_wc_texts_fill';
+        /**
+         * Fill missing WooCommerce texts in all enabled languages (Maintenance, tiv-globus#96).
+         * POST + nonce + manage_options; redirects back with the number of settings filled.
+         *
+         * @since 1.3.2
+         */
+        public static function handle_wc_texts_fill(): void
+        {
+        }
+        /**
          * Add "Maintenance" submenu under TIV Globus.
          *
          * @since 1.0.0
@@ -2312,6 +2339,15 @@ namespace TIV_GLOBUS\Data {
          * @since 1.0.0
          */
         public static function render(): void
+        {
+        }
+        /**
+         * "WooCommerce texts" section: check which WooCommerce settings have an empty language that
+         * WooCommerce's own translations can fill, then fill them (tiv-globus#96). Computed only on "Check".
+         *
+         * @since 1.3.2
+         */
+        private static function render_wc_texts(): void
         {
         }
         /**
@@ -4368,6 +4404,131 @@ namespace TIV_GLOBUS\WC {
         }
     }
     /**
+     * Class WCDefaultTexts
+     *
+     * @since 1.3.2
+     */
+    class WCDefaultTexts
+    {
+        /**
+         * Folder with one file per plugin: config/default-texts/<text-domain>.php.
+         *
+         * @var string
+         */
+        public const SOURCES_DIR = 'config/default-texts';
+        /**
+         * Loaded sources, see sources().
+         *
+         * @var array<string, array{0: string, 1: string, 2: string}>|null
+         */
+        private static $sources = null;
+        /**
+         * Options whose default text comes from a translatable source string, read from
+         * config/default-texts/<text-domain>.php (one file per plugin, maintained by hand and checked with
+         * `pnpm run verify:default-texts` after a plugin upgrade).
+         *
+         * The folder is fixed (no parameter): only the plugin's own files are ever included.
+         *
+         * @return array<string, array{0: string, 1: string, 2: string}> option => [ text domain, source, placeholder ].
+         */
+        public static function sources(): array
+        {
+        }
+        /**
+         * Text domains already loaded per locale in this request: "domain|locale" => private domain or ''.
+         *
+         * @var array<string, string>
+         */
+        private static $loaded = array();
+        /**
+         * The value to store after filling one language, or null when nothing should change.
+         *
+         * Pure (no DB / globals) so it can be unit-tested. Rules:
+         * - option missing ($raw null): leave it - WooCommerce shows its own translated default anyway;
+         * - empty value: leave it - the owner cleared the text on purpose;
+         * - the language already has its own text: leave it - never overwrite;
+         * - plain value (no language marks): it is the default-language text; add the language;
+         * - multilingual value: add the language's segment, keep all others.
+         *
+         * @param string|null $raw              The raw stored value, null if the option does not exist.
+         * @param string      $lang             The language to fill.
+         * @param string      $text             The text for that language.
+         * @param string      $default_language The default language.
+         *
+         * @return string|null
+         */
+        public static function fill_value(?string $raw, string $lang, string $text, string $default_language): ?string
+        {
+        }
+        /**
+         * What visitors in a language see now, for a language that has no text of its own: the default-language
+         * text, or '' when that is empty too.
+         *
+         * @param string|null $stored           The stored option value.
+         * @param string      $default_language The default language.
+         *
+         * @return string
+         */
+        public static function shown_now(?string $stored, string $default_language): string
+        {
+        }
+        /**
+         * The default text of an option in a locale, from the plugin's translation file. Null when the plugin
+         * has no translation file for that locale, or the file does not translate the string.
+         *
+         * @param string $option The option name (a key of sources()).
+         * @param string $locale The locale, e.g. de_DE.
+         *
+         * @return string|null
+         */
+        public static function default_text(string $option, string $locale): ?string
+        {
+        }
+        /**
+         * Load a plugin's translation file for a locale into a private text domain, once per request.
+         * Does not touch the request's own locale or the plugin's real text domain.
+         *
+         * @param string $domain The plugin's text domain.
+         * @param string $locale The locale.
+         *
+         * @return string The private text domain, or '' when there is no translation file.
+         */
+        private static function load_domain(string $domain, string $locale): string
+        {
+        }
+        /**
+         * What filling would change: one row per option and language that gets a text.
+         *
+         * @param string[] $languages Languages to fill (default: all enabled languages).
+         *
+         * @return array<int, array{option: string, lang: string, text: string, value: string, stored: string|null}>
+         */
+        public static function plan(array $languages = array()): array
+        {
+        }
+        /**
+         * Write a plan: the last row of each option holds its final value.
+         *
+         * @param array<int, array{option: string, lang: string, text: string, value: string}> $rows The plan.
+         *
+         * @return int Number of options written.
+         */
+        public static function apply(array $rows): int
+        {
+        }
+        /**
+         * The locale of a language: the configured variant, else the legacy locale map.
+         *
+         * @param string $lang   The language code.
+         * @param \TIV_GLOBUS\Core\Config $config Config instance.
+         *
+         * @return string The locale, or '' if unknown.
+         */
+        private static function locale_of(string $lang, \TIV_GLOBUS\Core\Config $config): string
+        {
+        }
+    }
+    /**
      * Class WCEmail
      *
      * @since 1.0.0
@@ -4775,6 +4936,8 @@ namespace TIV_GLOBUS\WC {
             'woocommerce_subscriptions_order_button_text',
             'woocommerce_subscriptions_switch_button_text',
             'woocommerce_subscriptions_gifting_gifting_checkbox_text',
+            // All Products for Subscriptions (built into WC Subscriptions): product page plan prompt.
+            'wcsatt_subscribe_to_cart_prompt',
         );
         /**
          * WC options stored as associative arrays — filter/merge specific keys.
@@ -4825,6 +4988,68 @@ namespace TIV_GLOBUS\WC {
          * @noinspection PhpUnusedParameterInspection
          */
         public static function merge_option($value, $old_value, $option)
+        {
+        }
+        /**
+         * WooCommerce settings page: do not save a translatable field the user did not change.
+         *
+         * The settings form submits every field of the tab on every save. Without this guard an untouched
+         * field is written back as the text the form showed, which is wrong in two cases:
+         * - the option does not exist: the form shows WooCommerce's fallback text, translated into the
+         *   ADMIN language (not the editing language); it was then stored as the default language's text
+         *   (e.g. German on English, French and Spanish pages);
+         * - the editing language has no own text: the form shows the default-language fallback, which was
+         *   then stored again as this language's text.
+         * Returning null makes WooCommerce skip the field (WC_Admin_Settings::save_fields), so the stored
+         * value stays exactly as it was.
+         *
+         * @since 1.3.2
+         *
+         * @param mixed                $value     The sanitized submitted value.
+         * @param array<string, mixed> $setting   The setting definition (id, default, type, ...).
+         * @param mixed                $raw_value The raw submitted value.
+         *
+         * @return mixed The value to save, or null to skip the field.
+         *
+         * @noinspection PhpUnusedParameterInspection
+         */
+        public static function skip_unchanged_setting($value, $setting, $raw_value)
+        {
+        }
+        /**
+         * Whether a submitted settings value equals what the settings form displayed for it.
+         *
+         * Pure (no DB / globals) so it can be unit-tested. What the form displayed:
+         * - option missing ($raw null): WooCommerce's fallback ($fallback, the setting's default);
+         * - multilingual value: the text for the current (editing) language, with the usual fallback to the
+         *   default language - Config::$language is synced to the editing language in admin;
+         * - plain value: the value itself.
+         * Compared without surrounding whitespace (WooCommerce trims the submitted text).
+         *
+         * @since 1.3.2
+         *
+         * @param string      $submitted The submitted value.
+         * @param string|null $raw       The raw stored value, null if the option does not exist.
+         * @param string      $fallback  The text the form shows when the option does not exist.
+         * @param \TIV_GLOBUS\Core\Config      $config    Config instance.
+         *
+         * @return bool
+         */
+        public static function is_unchanged_submission(string $submitted, ?string $raw, string $fallback, \TIV_GLOBUS\Core\Config $config): bool
+        {
+        }
+        /**
+         * Whether this request is the WooCommerce settings screen (display or save - the save posts to the
+         * same URL). Pure, so it can be unit-tested.
+         *
+         * @since 1.3.2
+         *
+         * @param bool   $is_admin Result of is_admin().
+         * @param string $page     The `page` query parameter.
+         *
+         * @return bool
+         */
+        public static function is_settings_screen(bool $is_admin, string $page): bool
         {
         }
         // ── Shipping method options ──────────────────────────────────────
@@ -4957,6 +5182,14 @@ namespace TIV_GLOBUS\WC {
         {
         }
         // ── Admin notices ────────────────────────────────────────────────
+        /**
+         * Field labels of the settings saved in this request, keyed by option name (for the notice).
+         *
+         * @since 1.3.2
+         *
+         * @var array<string, string>
+         */
+        private static $setting_labels = array();
         /**
          * Queue an admin notice about a missing default language translation.
          *
@@ -5997,5 +6230,5 @@ namespace TIV_GLOBUS\Yoast {
 }
 namespace {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard WP plugin version constant.
-    \define('TIV_GLOBUS_VERSION', '1.3.1');
+    \define('TIV_GLOBUS_VERSION', '1.3.2');
 }
