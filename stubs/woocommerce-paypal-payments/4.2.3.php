@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-paypal-payments 4.2.2.
+ * Generated stub declarations for woocommerce-paypal-payments 4.2.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1205,6 +1205,10 @@ class SdkClientToken
      * PayPal's documented token lifetime, for a response without a usable one.
      */
     private const DEFAULT_LIFETIME = 900;
+    /**
+     * Seconds a caller waits before asking again while the plugin is not connected.
+     */
+    private const NOT_CONNECTED_RETRY_AFTER = 300;
     private string $host;
     /**
      * @phpstan-ignore property.onlyWritten (Read by RequestTrait.)
@@ -1222,6 +1226,7 @@ class SdkClientToken
      * @return string
      *
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\PayPalApiException If the request fails.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\TokenUnavailableException If the plugin is not connected or requests are paused.
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException If something unexpected happens.
      */
     public function sdk_client_token(): string
@@ -1236,6 +1241,7 @@ class SdkClientToken
      * @return array{token: string, expires_in: int}
      *
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\PayPalApiException If the request fails.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\TokenUnavailableException If the plugin is not connected or requests are paused.
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException If something unexpected happens.
      */
     public function sdk_client_token_data(): array
@@ -1252,6 +1258,7 @@ class SdkClientToken
      * @return array{token: string, expires_at: int}
      *
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\PayPalApiException If the request fails.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\TokenUnavailableException If the plugin is not connected or requests are paused.
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException If something unexpected happens.
      */
     private function request_token(string $domain, string $cache_key): array
@@ -7257,6 +7264,27 @@ class PayPalApiException extends \WooCommerce\PayPalCommerce\ApiClient\Exception
     {
     }
 }
+/**
+ * The plugin is not connected, or token requests are paused after a failure.
+ * Both are expected states rather than errors, and both say how long to wait.
+ */
+class TokenUnavailableException extends \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException
+{
+    private int $retry_after;
+    /**
+     * @param string $message     The reason.
+     * @param int    $retry_after Seconds until a new attempt makes sense.
+     */
+    public function __construct(string $message, int $retry_after)
+    {
+    }
+    /**
+     * Seconds until a new attempt makes sense.
+     */
+    public function retry_after(): int
+    {
+    }
+}
 namespace WooCommerce\PayPalCommerce\ApiClient\Factory;
 
 class AddressFactory
@@ -9383,6 +9411,42 @@ class InvoicePrefixGetter
     {
     }
 }
+class LockHelper
+{
+    private const OPTION_PREFIX = 'ppcp_lock_';
+    /**
+     * After this many seconds a lock counts as abandoned, so a request that died
+     * while holding it cannot block the name forever.
+     */
+    private const EXPIRATION = MINUTE_IN_SECONDS;
+    /**
+     * Timestamp this instance wrote for each lock name it holds. A takeover writes a later
+     * timestamp, so release() cannot delete a lock that another request took over.
+     *
+     * @var array<string, string>
+     */
+    private array $held_timestamps = array();
+    /**
+     * Takes the lock without waiting.
+     *
+     * @param string $name    The lock name.
+     * @param int    $max_age Seconds after which a held lock can be taken over. Use one value per
+     *                        name, longer than the guarded work runs.
+     * @return bool False if another request holds the lock.
+     */
+    public function acquire(string $name, int $max_age = self::EXPIRATION): bool
+    {
+    }
+    public function release(string $name): void
+    {
+    }
+    /**
+     * Hashes the name so any name fits the option_name column.
+     */
+    private function option_name(string $name): string
+    {
+    }
+}
 /**
  * Class MoneyFormatter
  */
@@ -9561,6 +9625,29 @@ class PartnerAttribution
      * @return string The stored BN Code, or the default value if no path is detected.
      */
     public function get_bn_code(): string
+    {
+    }
+}
+class PayPalOrderLock
+{
+    /**
+     * Must outlast the locked section, which can make several PayPal calls of up to 30 seconds each.
+     */
+    private const MAX_AGE = 3 * MINUTE_IN_SECONDS;
+    private \WooCommerce\PayPalCommerce\ApiClient\Helper\LockHelper $lock_helper;
+    public function __construct(\WooCommerce\PayPalCommerce\ApiClient\Helper\LockHelper $lock_helper)
+    {
+    }
+    /**
+     * Non-blocking: returns false when another request holds the lock for this PayPal order.
+     */
+    public function acquire(string $paypal_order_id): bool
+    {
+    }
+    public function release(string $paypal_order_id): void
+    {
+    }
+    private function lock_name(string $paypal_order_id): string
     {
     }
 }
@@ -10379,6 +10466,12 @@ namespace WooCommerce\PayPalCommerce\WcGateway\Gateway;
 trait ProcessPaymentTrait
 {
     /**
+     * Sets a draft order to pending, so its items and totals cannot change while the PayPal order waits for capture.
+     */
+    protected function freeze_draft_order(\WC_Order $wc_order): void
+    {
+    }
+    /**
      * Handles the payment failure.
      *
      * @param \WC_Order|null $wc_order The order.
@@ -10618,6 +10711,13 @@ class ApplepayModule implements \WooCommerce\PayPalCommerce\Vendor\Inpsyde\Modul
     {
     }
     /**
+     * SDK v6 Apple Pay uses its own AJAX endpoints, but SDK v6 hands native PayPal Subscriptions
+     * pages back to the v5 stack, whose Apple Pay button can still show on a product page there.
+     */
+    private static function v5_apple_pay_button_can_render(\WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $c): bool
+    {
+    }
+    /**
      * Whether the SDK v6 module renders the PayPal stack on the current page.
      *
      * That module is feature-flagged and may not be loaded at all, hence the
@@ -10823,9 +10923,12 @@ class ApplePayButton implements \WooCommerce\PayPalCommerce\Button\Assets\Button
     {
     }
     /**
-     * Adds all the Ajax actions to perform the whole workflow
+     * Registers the merchant validation AJAX action, which both SDK versions call.
      */
-    public function bootstrap_ajax_request(): void
+    public function register_merchant_validation_action(): void
+    {
+    }
+    public function register_v5_payment_sheet_actions(): void
     {
     }
     /**
@@ -11005,6 +11108,12 @@ class ApplePayButton implements \WooCommerce\PayPalCommerce\Button\Assets\Button
      * @param ApplePayDataObjectHttp $applepay_request_data_object The Apple Pay request data.
      */
     protected function update_posted_data($applepay_request_data_object): void
+    {
+    }
+    private function apply_apple_pay_checkout_data(array $checkout_data, \WooCommerce\PayPalCommerce\Applepay\Assets\ApplePayDataObjectHttp $applepay_request_data_object): array
+    {
+    }
+    private function copy_billing_fields_to_shipping(array $data): array
     {
     }
     /**
@@ -11971,12 +12080,6 @@ class AxoBlockPaymentMethod extends \Automattic\WooCommerce\Blocks\Payments\Inte
      * @var \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment
      */
     private $environment;
-    /**
-     * Mapping of payment methods to the PayPal Insights 'payment_method_selected' types.
-     *
-     * @var array
-     */
-    private array $payment_method_selected_map;
     private \WooCommerce\PayPalCommerce\Assets\AssetGetter $wcgateway_module_asset_getter;
     /**
      * The supported country card type matrix.
@@ -11984,6 +12087,7 @@ class AxoBlockPaymentMethod extends \Automattic\WooCommerce\Blocks\Payments\Inte
      * @var array
      */
     private $supported_country_card_type_matrix;
+    private array $insights_data;
     /**
      * @param \WooCommerce\PayPalCommerce\Assets\AssetGetter               $asset_getter
      * @param \WC_Payment_Gateway        $gateway Credit card gateway.
@@ -11991,10 +12095,10 @@ class AxoBlockPaymentMethod extends \Automattic\WooCommerce\Blocks\Payments\Inte
      * @param \WooCommerce\PayPalCommerce\WcGateway\Helper\CardPaymentsConfiguration $dcc_configuration The DCC gateway settings.
      * @param \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment               $environment The environment object.
      * @param \WooCommerce\PayPalCommerce\Assets\AssetGetter               $wcgateway_module_asset_getter
-     * @param array                     $payment_method_selected_map Mapping of payment methods to the PayPal Insights 'payment_method_selected' types.
      * @param array                     $supported_country_card_type_matrix The supported country card type matrix for Axo.
+     * @param array                     $insights_data Insights data without the cart total.
      */
-    public function __construct(\WooCommerce\PayPalCommerce\Assets\AssetGetter $asset_getter, \WC_Payment_Gateway $gateway, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\WcGateway\Helper\CardPaymentsConfiguration $dcc_configuration, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\Assets\AssetGetter $wcgateway_module_asset_getter, array $payment_method_selected_map, array $supported_country_card_type_matrix)
+    public function __construct(\WooCommerce\PayPalCommerce\Assets\AssetGetter $asset_getter, \WC_Payment_Gateway $gateway, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\WcGateway\Helper\CardPaymentsConfiguration $dcc_configuration, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\Assets\AssetGetter $wcgateway_module_asset_getter, array $supported_country_card_type_matrix, array $insights_data)
     {
     }
     /**
@@ -12027,6 +12131,9 @@ class AxoBlockPaymentMethod extends \Automattic\WooCommerce\Blocks\Payments\Inte
      * @return array
      */
     private function script_data(): array
+    {
+    }
+    private function insights_with_cart_total(): array
     {
     }
 }
@@ -12173,13 +12280,7 @@ class AxoModule implements \WooCommerce\PayPalCommerce\Vendor\Inpsyde\Modularity
     private function add_feature_detection_tag(bool $axo_enabled)
     {
     }
-    /**
-     * Enqueues PayPal Insights on the Order Received endpoint.
-     *
-     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $c The service container.
-     * @return void
-     */
-    private function enqueue_paypal_insights_script_on_order_received(\WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $c): void
+    private function enqueue_end_checkout_tracker(\WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $c): void
     {
     }
     /**
@@ -14249,7 +14350,6 @@ namespace WooCommerce\PayPalCommerce\Button\Endpoint;
 class ApproveSubscriptionEndpoint implements \WooCommerce\PayPalCommerce\Button\Endpoint\EndpointInterface
 {
     const ENDPOINT = 'ppc-approve-subscription';
-    const VALID_SUBSCRIPTION_STATUSES = array('ACTIVE', 'APPROVED');
     /**
      * The request data helper.
      *
@@ -14277,8 +14377,6 @@ class ApproveSubscriptionEndpoint implements \WooCommerce\PayPalCommerce\Button\
     }
     /**
      * The nonce.
-     *
-     * @return string
      */
     public static function nonce(): string
     {
@@ -14291,15 +14389,20 @@ class ApproveSubscriptionEndpoint implements \WooCommerce\PayPalCommerce\Button\
     public function handle_request(): void
     {
     }
+    private function cart_needs_shipping(): bool
+    {
+    }
     /**
-     * Validates subscription status, ownership and plan ID.
+     * Validates subscription status, ownership, billing terms, plan and cart contents.
      *
-     * @param string $subscription_id The PayPal subscription ID.
+     * @param string $paypal_subscription_id The PayPal subscription ID.
+     *
      * @return \stdClass The validated PayPal subscription.
-     * @throws \WooCommerce\PayPalCommerce\Button\Exception\RuntimeException When the subscription status is invalid, it does not belong
-     *                          to the current session, or the plan ID doesn't match.
+     * @throws \WooCommerce\PayPalCommerce\Button\Exception\RuntimeException When the subscription does not pay for its plan, it does not
+     *                          belong to the current session, or the plan ID does not match the
+     *                          plan of a cart that holds exactly one unit of one product.
      */
-    private function validate_subscription(string $subscription_id): \stdClass
+    private function validate_subscription(string $paypal_subscription_id): \stdClass
     {
     }
     /**
@@ -14757,7 +14860,8 @@ class Context
 {
     protected \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler;
     protected \WooCommerce\PayPalCommerce\PayPalSubscriptions\SubscriptionStatus $subscription_status;
-    public function __construct(\WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\PayPalSubscriptions\SubscriptionStatus $subscription_status)
+    private \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper;
+    public function __construct(\WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\PayPalSubscriptions\SubscriptionStatus $subscription_status, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper)
     {
     }
     /**
@@ -14824,11 +14928,15 @@ class Context
     {
     }
     /**
-     * Checks if PayPal payment was already initiated (on the product or cart pages).
-     *
-     * @return bool
+     * Checks if a PayPal (non-card) checkout is in progress, including a free-trial vault.
      */
     public function is_paypal_continuation(): bool
+    {
+    }
+    /**
+     * Whether a PayPal account was vaulted and the cart is still a free trial.
+     */
+    public function is_free_trial_continuation(): bool
     {
     }
     /**
@@ -16733,6 +16841,30 @@ class SetPayPalSettings extends \Automattic\WooCommerce\Blueprint\Steps\Step
     {
     }
 }
+namespace WooCommerce\PayPalCommerce\Compat;
+
+/**
+ * In URL-parameter mode, WPML adds no language to REST URLs, so a request from the
+ * browser runs in the default language. Multi-currency plugins can then switch the
+ * shopper's currency to that language's currency.
+ */
+class WpmlCompat
+{
+    private const URL_PARAMETER_MODE = 3;
+    public function register(): void
+    {
+    }
+    /**
+     * @param mixed $url The REST URL.
+     * @return mixed
+     */
+    public function add_current_language_to_url($url)
+    {
+    }
+    private function has_lang_argument(string $url): bool
+    {
+    }
+}
 namespace WooCommerce\PayPalCommerce\FraudProtection;
 
 class FraudProtectionModule implements \WooCommerce\PayPalCommerce\Vendor\Inpsyde\Modularity\Module\ServiceModule, \WooCommerce\PayPalCommerce\Vendor\Inpsyde\Modularity\Module\ExtendingModule, \WooCommerce\PayPalCommerce\Vendor\Inpsyde\Modularity\Module\ExecutableModule
@@ -16782,6 +16914,7 @@ class Recaptcha
     private const CAPTCHA_RESULT_META_KEY = 'ppcp_recaptcha_captcha_result';
     public const REJECTION_LOGGER_SOURCE = 'woocommerce-paypal-payments-recaptcha';
     public const REJECTION_COUNTER_OPTION = 'ppcp_recaptcha_rejection_counter';
+    private const LOGGED_CHECKOUT_FORM_FIELDS = array('billing_email', 'billing_country', 'billing_city', 'billing_postcode', 'ship_to_different_address', 'shipping_country', 'shipping_city', 'shipping_postcode');
     private \WooCommerce\PayPalCommerce\FraudProtection\Recaptcha\RecaptchaIntegration $integration;
     /**
      * The methods that require captcha.
@@ -16922,7 +17055,17 @@ class Recaptcha
     private function cart_contents(): array
     {
     }
-    private function log_rejection(string $endpoint_name, array $request_data): void
+    /**
+     * Returns only the allowed keys, so passwords and third-party checkout fields never reach the log.
+     *
+     * @param array<string, mixed> $request_data
+     * @param string[]             $allowed_keys
+     * @return array<string, scalar>
+     */
+    private function loggable_fields(array $request_data, array $allowed_keys): array
+    {
+    }
+    private function log_rejection(string $endpoint_name, array $logged_fields): void
     {
     }
 }
@@ -20279,7 +20422,9 @@ class PayNowOrderHandler
     private \WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway $gateway;
     private \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider;
     private \WooCommerce\PayPalCommerce\Button\Helper\Context $context;
-    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Helper\WooCommerceOrderCreator $wc_order_creator, \WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway $gateway, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\Button\Helper\Context $context)
+    private \WooCommerce\PayPalCommerce\ApiClient\Factory\AmountFactory $amount_factory;
+    private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
+    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Helper\WooCommerceOrderCreator $wc_order_creator, \WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway $gateway, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\Button\Helper\Context $context, \WooCommerce\PayPalCommerce\ApiClient\Factory\AmountFactory $amount_factory, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
     {
     }
     /**
@@ -20299,6 +20444,15 @@ class PayNowOrderHandler
      *                                redirect after a retry or a failure.
      */
     public function pay(\WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order, ?array $paypal_data = null): string
+    {
+    }
+    /**
+     * The capture patches the PayPal order to the WC order's amount. If the session changed
+     * after approval, that amount can fall below the approved one.
+     *
+     * @throws \RuntimeException When the WC order's amount is below the approved one; the order is deleted.
+     */
+    private function refuse_amount_below_approval(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): void
     {
     }
 }
@@ -20368,7 +20522,64 @@ class WooCommerceOrderCreator
      * @throws \WC_Data_Exception|\RuntimeException When failing to configure shipping.
      * @psalm-suppress RedundantConditionGivenDocblockType
      */
-    protected function configure_addresses(\WC_Order $wc_order, ?\WooCommerce\PayPalCommerce\ApiClient\Entity\Payer $payer, ?\WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping, bool $needs_shipping): void
+    protected function configure_addresses(\WC_Order $wc_order, ?\WooCommerce\PayPalCommerce\ApiClient\Entity\Payer $payer, ?\WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping, \WooCommerce\PayPalCommerce\Button\Session\CartData $cart_data): void
+    {
+    }
+    /**
+     * Ensures that WooCommerce offers the shipping option of the PayPal order, at the same price,
+     * for the cart and destination of the WC order.
+     *
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping The shipping data that the WC order is built from.
+     * @param \WC_Cart  $cart     The cart that the WC order is built from.
+     *
+     * @throws \RuntimeException When the shipping option is not offered for this cart and destination.
+     */
+    protected function validate_shipping_option(\WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping, \WC_Cart $cart): void
+    {
+    }
+    /**
+     * Converts a PayPal state, a code or a name, into the code the shipping zones are matched by.
+     *
+     * Mirrors ShippingCallbackEndpoint::convert_state_to_wc(), but keeps a state it does not
+     * know, so that the rates are not calculated for a broader region than the order ships to.
+     *
+     * @param string $state   The admin_area_1 of the PayPal address.
+     * @param string $country The 2-letter country code.
+     */
+    private function state_code(string $state, string $country): string
+    {
+    }
+    /**
+     * The approved amount includes the option the buyer selected in PayPal, which need not be the first.
+     */
+    private function selected_or_first_shipping_option(\WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping): ?\WooCommerce\PayPalCommerce\ApiClient\Entity\ShippingOption
+    {
+    }
+    /**
+     * An order with local pickup is taxed at the shop address, but the cart is taxed at the
+     * customer's taxable address, which WooCommerce Blocks sets to the chosen pickup location.
+     * Like the Blocks checkout, tax the order where the cart was taxed, but only when the
+     * cart was taxed for the pickup rate the buyer approved.
+     *
+     * @return (callable(): array<string, string>)|null A woocommerce_order_get_tax_location callback.
+     */
+    private function cart_pickup_tax_location(\WooCommerce\PayPalCommerce\ApiClient\Entity\Shipping $shipping): ?callable
+    {
+    }
+    /**
+     * The approve-order request does not recalculate the cart, so its shipping packages are
+     * empty; WooCommerce keeps the rates it offered in the session between requests. A cart
+     * snapshot from another session, as in a cross-browser App Switch return, has other rates.
+     */
+    private function session_shipping_rate(string $rate_id, \WooCommerce\PayPalCommerce\Button\Session\CartData $cart_data): ?\WC_Shipping_Rate
+    {
+    }
+    /**
+     * WooCommerce recognizes local pickup, which is taxed at the shop address, only by the
+     * bare method ID. The PayPal shipping option carries the rate ID instead:
+     * method_id[:instance_id[:suffix]].
+     */
+    private function set_method_and_instance_from_rate_id(\WC_Order_Item_Shipping $shipping_item, string $rate_id): void
     {
     }
     /**
@@ -21793,9 +22004,18 @@ class PayPalSubscriptionsModule implements \WooCommerce\PayPalCommerce\Vendor\In
     {
     }
     /**
-     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When subscription status is not valid.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When the PayPal subscription does not pay for its plan.
      */
-    private function validate_subscription_status(\WooCommerce\PayPalCommerce\ApiClient\Endpoint\BillingSubscriptions $subscriptions_endpoint, string $paypal_subscription_id): void
+    private function validate_subscription_status(\WooCommerce\PayPalCommerce\ApiClient\Endpoint\BillingSubscriptions $subscriptions_endpoint, string $paypal_subscription_id): \stdClass
+    {
+    }
+    /**
+     * The order must hold exactly one unit of the product linked to the subscription's plan,
+     * because the PayPal subscription pays for that product only.
+     *
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When the order does not hold exactly one unit of the product linked to the plan.
+     */
+    private function validate_order_matches_plan(\WC_Order $wc_order, string $plan_id): void
     {
     }
     /**
@@ -21871,12 +22091,14 @@ class RenewalHandler
      * @var \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface
      */
     private $logger;
+    private \WooCommerce\PayPalCommerce\ApiClient\Endpoint\BillingSubscriptions $billing_subscriptions;
     /**
      * RenewalHandler constructor.
      *
-     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger The logger.
+     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface      $logger The logger.
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Endpoint\BillingSubscriptions $billing_subscriptions The PayPal subscriptions endpoint.
      */
-    public function __construct(\WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    public function __construct(\WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\BillingSubscriptions $billing_subscriptions)
     {
     }
     /**
@@ -21884,10 +22106,35 @@ class RenewalHandler
      *
      * @param \WC_Subscription[] $subscriptions WC Subscriptions.
      * @param string            $transaction_id PayPal transaction ID.
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Entity\Money             $sale_amount The amount PayPal collected with this transaction.
      * @return void
      * @throws \WC_Data_Exception If something goes wrong while setting payment method.
      */
-    public function process(array $subscriptions, string $transaction_id): void
+    public function process(array $subscriptions, string $transaction_id, \WooCommerce\PayPalCommerce\ApiClient\Entity\Money $sale_amount): void
+    {
+    }
+    /**
+     * Returns why a sale must not pay for the renewal, or an empty string if it may.
+     *
+     * The subscriber can revise the price or the plan of the PayPal subscription from the browser,
+     * so the sale alone is no proof that the plan the merchant set up was billed. Its amount is not
+     * compared with the order: the plan bills the product price without tax or shipping, and a price
+     * change reaches the PayPal plan but not the subscription's line items.
+     *
+     * @param \WC_Subscription $subscription The WC subscription.
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Entity\Money           $sale_amount The amount PayPal collected.
+     * @return string
+     */
+    private function hold_reason_for_sale(\WC_Subscription $subscription, \WooCommerce\PayPalCommerce\ApiClient\Entity\Money $sale_amount): string
+    {
+    }
+    /**
+     * Returns the plan ID of the first subscription item whose product is linked to a PayPal plan.
+     *
+     * @param \WC_Subscription $subscription The WC subscription.
+     * @return string Empty if the product was deleted or unlinked from its plan.
+     */
+    private function linked_plan_id(\WC_Subscription $subscription): string
     {
     }
     /**
@@ -22082,8 +22329,10 @@ class CreatePaymentToken implements \WooCommerce\PayPalCommerce\Button\Endpoint\
     private $wc_payment_tokens;
     private \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper;
     private \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding;
+    private \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $ownership;
+    private \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler;
     private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
-    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper, \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper, \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding, \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $ownership, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
     {
     }
     /**
@@ -22122,16 +22371,10 @@ class CreatePaymentTokenForGuest implements \WooCommerce\PayPalCommerce\Button\E
      */
     private $payment_method_tokens_endpoint;
     private \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding;
+    private \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper;
+    private \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler;
     private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
-    /**
-     * CreatePaymentToken constructor.
-     *
-     * @param \WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData                 $request_data The request data.
-     * @param \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint The payment method tokens endpoint.
-     * @param \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding           $setup_token_binding Binds setup tokens to their creator.
-     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface             $logger The logger.
-     */
-    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\SavePaymentMethods\Service\SetupTokenBinding $setup_token_binding, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\FreeTrialSubscriptionHelper $free_trial_helper, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
     {
     }
     /**
@@ -22241,8 +22484,9 @@ namespace WooCommerce\PayPalCommerce\SavePaymentMethods;
 class FreeTrialVaultRedirect
 {
     private \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint;
+    private \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $ownership;
     private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
-    public function __construct(\WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    public function __construct(\WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentMethodTokensEndpoint $payment_method_tokens_endpoint, \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $ownership, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
     {
     }
     /**
@@ -22342,6 +22586,12 @@ class SavePaymentMethodsModule implements \WooCommerce\PayPalCommerce\Vendor\Inp
      * @return array
      */
     private function add_id_token_to_script_data(\WooCommerce\PayPalCommerce\ApiClient\Authentication\UserIdToken $api, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, array $localized_script_data): array
+    {
+    }
+    /**
+     * @param array $request_data The create-order request data.
+     */
+    private function order_being_paid(array $request_data): ?\WC_Order
     {
     }
     /**
@@ -23073,6 +23323,13 @@ class SdkV6Manager
     {
     }
     /**
+     * PayPal locates the buyer by IP and rejects a Venmo session outside the US,
+     * so sandbox testers elsewhere simulate the billing country instead.
+     */
+    private function test_buyer_country(): string
+    {
+    }
+    /**
      * The configuration data for the SDK v6 bootstrap script.
      *
      * Also consumed by the block payment method (V6PaymentMethod), which
@@ -23102,18 +23359,16 @@ class SdkV6Manager
     {
     }
     /**
-     * Whether the buyer is returning from an approved PayPal order and should
-     * see the order review instead of the express buttons.
+     * Whether the buyer is in a PayPal continuation: an approved order, or a vaulted free-trial account.
      */
     public function is_continuation(): bool
     {
     }
     /**
-     * The continuation payload, or null when there is no approved order.
+     * The continuation payload, or null when there is nothing to continue.
      *
-     * The cancel link is load-bearing: while an approved order sits in the
-     * session the express buttons are suppressed everywhere, so it is the
-     * buyer's only way out.
+     * The cancel link is load-bearing: during a continuation the express
+     * buttons are suppressed everywhere, so it is the buyer's only way out.
      */
     private function continuation_data(): ?array
     {
@@ -23176,6 +23431,13 @@ class SdkV6Manager
      * @return string A decimal string, or empty when unknown.
      */
     private function transaction_amount(): string
+    {
+    }
+    /**
+     * Browser requests do not carry the page's request context (such as the
+     * language), so integrations can add it through the filter below.
+     */
+    private function frontend_rest_url(string $route): string
     {
     }
     /**
@@ -23433,6 +23695,20 @@ class CartQuoteEndpoint extends \WooCommerce\PayPalCommerce\OrderEndpoints\Endpo
     {
     }
 }
+/**
+ * Answers POST requests without verifying a nonce.
+ *
+ * The token is browser-safe, bound to the shop's domain and the same for every
+ * visitor, so a caller gets nothing a visitor's browser does not already get.
+ * An unauthenticated caller can at most trigger the existing once-per-60-seconds
+ * rotation per domain in SdkClientToken, plus a short burst while its cache is
+ * cold. A nonce adds no protection on top: for logged-out visitors it is created
+ * for user 0 (see RequestData::nonce_fix()), so every visitor holds the same
+ * usable value (as modules/ppcp-sdk-v6/docs/wallets.md notes for the frontend
+ * log), and CartScriptParamsEndpoint is a read-only endpoint without one too.
+ * What it does do is expire in pages served from a full-page cache, which then
+ * cannot load the SDK.
+ */
 class ClientTokenEndpoint implements \WooCommerce\PayPalCommerce\Button\Endpoint\EndpointInterface
 {
     public const ENDPOINT = 'ppc-sdk-v6-client-token';
@@ -23445,15 +23721,20 @@ class ClientTokenEndpoint implements \WooCommerce\PayPalCommerce\Button\Endpoint
      * Minimum seconds until the next browser refresh, also after a failed one.
      */
     private const MIN_REFRESH_DELAY = 10;
-    private \WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data;
     private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
     private \WooCommerce\PayPalCommerce\ApiClient\Authentication\SdkClientToken $sdk_client_token;
-    public function __construct(\WooCommerce\PayPalCommerce\OrderEndpoints\Endpoint\RequestData $request_data, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\ApiClient\Authentication\SdkClientToken $sdk_client_token)
+    public function __construct(\WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\ApiClient\Authentication\SdkClientToken $sdk_client_token)
     {
     }
     public function handle_request(): void
     {
     }
+    private function send_token(): void
+    {
+    }
+    /**
+     * Required by EndpointInterface; this endpoint verifies no nonce.
+     */
     public static function nonce(): string
     {
     }
@@ -24197,6 +24478,7 @@ class SessionHandler
     private $checkout_form = array();
     private string $payer_action_order_id = '';
     private string $created_order_id = '';
+    private bool $free_trial_vaulted = \false;
     public function __construct(?\WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger = null)
     {
     }
@@ -24277,6 +24559,21 @@ class SessionHandler
     {
     }
     public function is_created_order(string $order_id): bool
+    {
+    }
+    /**
+     * Keeps a free-trial checkout in continuation, which has no PayPal order.
+     */
+    public function is_free_trial_vaulted(): bool
+    {
+    }
+    /**
+     * Overrides an earlier Venmo or Pay Later funding source.
+     */
+    public function mark_free_trial_vaulted_with_paypal(): void
+    {
+    }
+    public function forget_free_trial_vaulted(): void
     {
     }
     /**
@@ -32357,7 +32654,8 @@ class AgenticCheckoutProcessor
     private \WooCommerce\PayPalCommerce\StoreSync\CartValidation\CouponValidator\AppliedCouponsBuilder $applied_coupons_builder;
     private \WooCommerce\PayPalCommerce\ApiClient\Factory\ShippingFactory $shipping_factory;
     private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
-    public function __construct(\WooCommerce\PayPalCommerce\StoreSync\Helper\PayPalOrderManager $order_manager, \WooCommerce\PayPalCommerce\OrderEndpoints\Helper\WooCommerceOrderCreator $wc_order_creator, \WooCommerce\PayPalCommerce\StoreSync\Helper\AgenticCartBuilder $cart_builder, \WooCommerce\PayPalCommerce\StoreSync\CartValidation\CouponValidator\AppliedCouponsBuilder $applied_coupons_builder, \WooCommerce\PayPalCommerce\ApiClient\Factory\ShippingFactory $shipping_factory, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    private \WooCommerce\PayPalCommerce\ApiClient\Helper\PayPalOrderLock $paypal_order_lock;
+    public function __construct(\WooCommerce\PayPalCommerce\StoreSync\Helper\PayPalOrderManager $order_manager, \WooCommerce\PayPalCommerce\OrderEndpoints\Helper\WooCommerceOrderCreator $wc_order_creator, \WooCommerce\PayPalCommerce\StoreSync\Helper\AgenticCartBuilder $cart_builder, \WooCommerce\PayPalCommerce\StoreSync\CartValidation\CouponValidator\AppliedCouponsBuilder $applied_coupons_builder, \WooCommerce\PayPalCommerce\ApiClient\Factory\ShippingFactory $shipping_factory, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\ApiClient\Helper\PayPalOrderLock $paypal_order_lock)
     {
     }
     /**
@@ -36780,6 +37078,17 @@ class CapturePayPalPayment
     {
     }
 }
+class CompletedReturnSession
+{
+    private const SESSION_KEY = 'ppcp_completed_return';
+    private const LIFETIME = 5 * MINUTE_IN_SECONDS;
+    public function remember(string $paypal_order_id, int $wc_order_id): void
+    {
+    }
+    public function remembered_order_for(string $paypal_order_id): ?\WC_Order
+    {
+    }
+}
 /**
  * When a capture fails with PAYER_ACTION_REQUIRED or INSTRUMENT_DECLINED, PayPalGateway
  * sends the buyer to PayPal to approve the same order again. PayPal then returns the buyer
@@ -36890,10 +37199,12 @@ class ReturnUrlEndpoint
      * @var \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface
      */
     protected $logger;
+    private \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor;
     /**
      * Verifies the single-use secret that the return URL carries.
      */
     protected \WooCommerce\PayPalCommerce\ApiClient\Helper\ReturnUrlSecret $return_url_secret;
+    private \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CompletedReturnSession $completed_return_session;
     /**
      * Holds the moment at which an update bound return-URL secrets to new orders.
      */
@@ -36907,16 +37218,18 @@ class ReturnUrlEndpoint
     /**
      * ReturnUrlEndpoint constructor.
      *
-     * @param \WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway        $gateway           The PayPal Gateway.
-     * @param \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint        $order_endpoint    The Order Endpoint.
-     * @param \WooCommerce\PayPalCommerce\Session\SessionHandler       $session_handler   The session handler.
-     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface      $logger            The logger.
-     * @param \WooCommerce\PayPalCommerce\ApiClient\Helper\ReturnUrlSecret|null $return_url_secret Verifies the return URL secret.
-     *                                                Defaults to a real instance, so
-     *                                                that a caller can never turn the
-     *                                                authorization test off by accident.
+     * @param \WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway          $gateway                  The PayPal Gateway.
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint          $order_endpoint           The Order Endpoint.
+     * @param \WooCommerce\PayPalCommerce\Session\SessionHandler         $session_handler          The session handler.
+     * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface        $logger                   The logger.
+     * @param \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor         $order_processor          The order processor.
+     * @param CompletedReturnSession $completed_return_session Remembers a successful return.
+     * @param \WooCommerce\PayPalCommerce\ApiClient\Helper\ReturnUrlSecret|null   $return_url_secret        Verifies the return URL secret.
+     *                                                         Defaults to a real instance, so
+     *                                                         that a caller can never turn the
+     *                                                         authorization test off by accident.
      */
-    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway $gateway, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, ?\WooCommerce\PayPalCommerce\ApiClient\Helper\ReturnUrlSecret $return_url_secret = null)
+    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\Gateway\PayPalGateway $gateway, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor, \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CompletedReturnSession $completed_return_session, ?\WooCommerce\PayPalCommerce\ApiClient\Helper\ReturnUrlSecret $return_url_secret = null)
     {
     }
     /**
@@ -36941,6 +37254,16 @@ class ReturnUrlEndpoint
      * @param string         $custom_id      The custom_id of the first purchase unit.
      */
     private function is_authorized_return(?\WC_Order $wc_order, string $token, string $provided_nonce, string $custom_id): bool
+    {
+    }
+    /**
+     * The gateways complete a free-trial order with the payment method staged in the session,
+     * and a return URL can be opened in another shopper's session.
+     */
+    private function is_zero_total_order_with_staged_free_trial_method(\WC_Order $wc_order): bool
+    {
+    }
+    private function session_holds_other_order(string $token): bool
     {
     }
     /**
@@ -37291,11 +37614,27 @@ class FundingSourceRenderer
 namespace WooCommerce\PayPalCommerce\WcGateway\Gateway;
 
 /**
+ * Buyers approve the order on PayPal, so a new approval can resolve a declined or
+ * interrupted capture. The using class must also use ProcessPaymentTrait and provide
+ * $session_handler and $paypal_checkout_url_factory.
+ */
+trait CaptureRetryTrait
+{
+    /**
+     * Returns the process_payment() result, or null when another approval cannot
+     * resolve the error.
+     */
+    protected function handle_capture_retry(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Exception\PayPalApiException $error): ?array
+    {
+    }
+}
+/**
  * Class CardButtonGateway
  */
 class CardButtonGateway extends \WC_Payment_Gateway
 {
     use \WooCommerce\PayPalCommerce\WcGateway\Gateway\ProcessPaymentTrait;
+    use \WooCommerce\PayPalCommerce\WcGateway\Gateway\CaptureRetryTrait;
     use \WooCommerce\PayPalCommerce\WcSubscriptions\FreeTrialHandlerTrait;
     const ID = 'ppcp-card-button-gateway';
     /**
@@ -37506,6 +37845,13 @@ class CreditCardGateway extends \WC_Payment_Gateway_CC
      */
     const THREE_DS_RESUME_META = '_ppcp_card_3ds_resume';
     /**
+     * Order meta key holding the ID of the PayPal order the 3D Secure challenge
+     * was started for.
+     *
+     * @var string
+     */
+    const THREE_DS_RESUME_ORDER_META = '_ppcp_card_3ds_resume_order';
+    /**
      * The processor for orders.
      *
      * @var \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor
@@ -37583,6 +37929,7 @@ class CreditCardGateway extends \WC_Payment_Gateway_CC
      * @var \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens
      */
     private $wc_payment_tokens;
+    private \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $vault_customer_ownership;
     /**
      * The logger.
      *
@@ -37652,8 +37999,9 @@ class CreditCardGateway extends \WC_Payment_Gateway_CC
      * @param \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CaptureCardPayment        $capture_card_payment        Capture card payment.
      * @param \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens  $wc_payment_tokens           WooCommerce payment tokens factory.
      * @param \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface           $logger                      The logger.
+     * @param \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership    $vault_customer_ownership    The vault customer ownership.
      */
-    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor, \WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $config, \WooCommerce\PayPalCommerce\WcGateway\Helper\CardPaymentsConfiguration $dcc_configuration, array $card_icons, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\WcGateway\Processor\RefundProcessor $refund_processor, \WooCommerce\PayPalCommerce\WcGateway\Gateway\TransactionUrlProvider $transaction_url_provider, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentsEndpoint $payments_endpoint, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CaptureCardPayment $capture_card_payment, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor, \WooCommerce\PayPalCommerce\Vendor\Psr\Container\ContainerInterface $config, \WooCommerce\PayPalCommerce\WcGateway\Helper\CardPaymentsConfiguration $dcc_configuration, array $card_icons, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\WcGateway\Processor\RefundProcessor $refund_processor, \WooCommerce\PayPalCommerce\WcGateway\Gateway\TransactionUrlProvider $transaction_url_provider, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentsEndpoint $payments_endpoint, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CaptureCardPayment $capture_card_payment, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $vault_customer_ownership)
     {
     }
     /**
@@ -37728,9 +38076,12 @@ class CreditCardGateway extends \WC_Payment_Gateway_CC
      * @param \WC_Order $wc_order The WC order.
      * @param \WooCommerce\PayPalCommerce\ApiClient\Entity\Order    $order    The PayPal order to finalize.
      * @return array The WC payment result.
-     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When an API request fails.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When an API request fails or the PayPal order is not for the amount of the WC order.
      */
     private function finalize_vaulted_card_order(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): array
+    {
+    }
+    private function first_purchase_unit_custom_id(\WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): string
     {
     }
     /**
@@ -37883,6 +38234,7 @@ class Messages
 class PayPalGateway extends \WC_Payment_Gateway
 {
     use \WooCommerce\PayPalCommerce\WcGateway\Gateway\ProcessPaymentTrait;
+    use \WooCommerce\PayPalCommerce\WcGateway\Gateway\CaptureRetryTrait;
     use \WooCommerce\PayPalCommerce\WcSubscriptions\FreeTrialHandlerTrait;
     use \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderMetaTrait;
     use \WooCommerce\PayPalCommerce\WcGateway\Processor\TransactionIdHandlingTrait;
@@ -37931,6 +38283,7 @@ class PayPalGateway extends \WC_Payment_Gateway
     private $paypal_checkout_url_factory;
     private \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentTokensEndpoint $payment_tokens_endpoint;
     private \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens;
+    private \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $vault_customer_ownership;
     private bool $admin_settings_enabled;
     private \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CapturePayPalPayment $capture_paypal_payment;
     private \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint;
@@ -38010,8 +38363,9 @@ class PayPalGateway extends \WC_Payment_Gateway
      * @param \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CapturePayPalPayment     $capture_paypal_payment The PayPal vault payment capture endpoint.
      * @param \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint            $order_endpoint The order endpoint.
      * @param \WooCommerce\PayPalCommerce\Button\Helper\Context                  $context The context helper.
+     * @param \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership   $vault_customer_ownership The vault customer ownership.
      */
-    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\FundingSource\FundingSourceRenderer $funding_source_renderer, \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $config, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\WcGateway\Processor\RefundProcessor $refund_processor, bool $is_connected, \WooCommerce\PayPalCommerce\WcGateway\Gateway\TransactionUrlProvider $transaction_url_provider, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, string $api_shop_country, callable $paypal_checkout_url_factory, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentTokensEndpoint $payment_tokens_endpoint, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\Assets\AssetGetter $asset_getter, bool $admin_settings_enabled, \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CapturePayPalPayment $capture_paypal_payment, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\Button\Helper\Context $context)
+    public function __construct(\WooCommerce\PayPalCommerce\WcGateway\FundingSource\FundingSourceRenderer $funding_source_renderer, \WooCommerce\PayPalCommerce\WcGateway\Processor\OrderProcessor $order_processor, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $config, \WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\WcGateway\Processor\RefundProcessor $refund_processor, bool $is_connected, \WooCommerce\PayPalCommerce\WcGateway\Gateway\TransactionUrlProvider $transaction_url_provider, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, string $api_shop_country, callable $paypal_checkout_url_factory, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\PaymentTokensEndpoint $payment_tokens_endpoint, \WooCommerce\PayPalCommerce\WcPaymentTokens\WooCommercePaymentTokens $wc_payment_tokens, \WooCommerce\PayPalCommerce\Assets\AssetGetter $asset_getter, bool $admin_settings_enabled, \WooCommerce\PayPalCommerce\WcGateway\Endpoint\CapturePayPalPayment $capture_paypal_payment, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\Button\Helper\Context $context, \WooCommerce\PayPalCommerce\WcPaymentTokens\VaultCustomerOwnership $vault_customer_ownership)
     {
     }
     /**
@@ -39767,7 +40121,8 @@ class OrderProcessor
      */
     private array $restore_order_data = array();
     private \WooCommerce\PayPalCommerce\ApiClient\Factory\ExperienceContextBuilder $experience_context_builder;
-    public function __construct(\WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\ApiClient\Factory\OrderFactory $order_factory, \WooCommerce\PayPalCommerce\Button\Helper\ThreeDSecure $three_d_secure, \WooCommerce\PayPalCommerce\WcGateway\Processor\AuthorizedPaymentsProcessor $authorized_payments_processor, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\ApiClient\Helper\OrderHelper $order_helper, \WooCommerce\PayPalCommerce\ApiClient\Factory\PurchaseUnitFactory $purchase_unit_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\PayerFactory $payer_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\ShippingPreferenceFactory $shipping_preference_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\ExperienceContextBuilder $experience_context_builder)
+    private \WooCommerce\PayPalCommerce\ApiClient\Helper\PayPalOrderLock $paypal_order_lock;
+    public function __construct(\WooCommerce\PayPalCommerce\Session\SessionHandler $session_handler, \WooCommerce\PayPalCommerce\ApiClient\Endpoint\OrderEndpoint $order_endpoint, \WooCommerce\PayPalCommerce\ApiClient\Factory\OrderFactory $order_factory, \WooCommerce\PayPalCommerce\Button\Helper\ThreeDSecure $three_d_secure, \WooCommerce\PayPalCommerce\WcGateway\Processor\AuthorizedPaymentsProcessor $authorized_payments_processor, \WooCommerce\PayPalCommerce\Settings\Data\SettingsProvider $settings_provider, \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger, \WooCommerce\PayPalCommerce\WcGateway\Helper\Environment $environment, \WooCommerce\PayPalCommerce\WcSubscriptions\Helper\SubscriptionHelper $subscription_helper, \WooCommerce\PayPalCommerce\ApiClient\Helper\OrderHelper $order_helper, \WooCommerce\PayPalCommerce\ApiClient\Factory\PurchaseUnitFactory $purchase_unit_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\PayerFactory $payer_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\ShippingPreferenceFactory $shipping_preference_factory, \WooCommerce\PayPalCommerce\ApiClient\Factory\ExperienceContextBuilder $experience_context_builder, \WooCommerce\PayPalCommerce\ApiClient\Helper\PayPalOrderLock $paypal_order_lock)
     {
     }
     /**
@@ -39776,6 +40131,7 @@ class OrderProcessor
      * @param \WC_Order $wc_order The WooCommerce order.
      *
      * @throws \WooCommerce\PayPalCommerce\WcGateway\Exception\PayPalOrderMissingException If no PayPal order.
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException If another request is processing the PayPal order.
      * @throws \Exception If processing fails.
      */
     public function process(\WC_Order $wc_order): void
@@ -39787,6 +40143,7 @@ class OrderProcessor
      * @param \WC_Order $wc_order The WooCommerce order.
      * @param \WooCommerce\PayPalCommerce\ApiClient\Entity\Order    $order The PayPal order.
      *
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException If the PayPal order is not for the amount of the WooCommerce order.
      * @throws \Exception If processing fails.
      */
     public function process_captured_and_authorized(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): void
@@ -39815,6 +40172,17 @@ class OrderProcessor
      * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\PayPalApiException When PayPal rejects the patch and it cannot be safely skipped.
      */
     public function patch_order(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): \WooCommerce\PayPalCommerce\ApiClient\Entity\Order
+    {
+    }
+    /**
+     * Makes sure the PayPal order is for the amount of the WooCommerce order.
+     *
+     * The expected amount is rebuilt with the same factory that built the PayPal order,
+     * so an unchanged order always matches.
+     *
+     * @throws \WooCommerce\PayPalCommerce\ApiClient\Exception\RuntimeException When the amounts differ.
+     */
+    public function verify_paid_amount(\WC_Order $wc_order, \WooCommerce\PayPalCommerce\ApiClient\Entity\Order $order): void
     {
     }
     /**
@@ -41027,6 +41395,49 @@ class PaymentTokenVenmo extends \WC_Payment_Token
     {
     }
 }
+class VaultCustomerOwnership
+{
+    private \WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger;
+    public function __construct(\WooCommerce\PayPalCommerce\Vendor\Psr\Log\LoggerInterface $logger)
+    {
+    }
+    /**
+     * Only the order's customer can vault a payment method while paying an order.
+     */
+    public function is_paid_by_order_customer(\WC_Order $wc_order): bool
+    {
+    }
+    /**
+     * Stores the vault customer ID on the user.
+     *
+     * A stored ID must match, and no other user can hold the ID.
+     *
+     * @throws \RuntimeException When the ID cannot be stored for the user.
+     */
+    public function assign(int $user_id, string $paypal_customer_id): void
+    {
+    }
+    /**
+     * Stores the vault customer ID on the order's customer.
+     *
+     * The current user must be the order's customer. A missing session is allowed,
+     * since the buyer can return from PayPal without cookies; assign() still applies.
+     *
+     * @throws \RuntimeException When the ID cannot be stored for the order's customer.
+     */
+    public function assign_for_order(\WC_Order $wc_order, string $paypal_customer_id): void
+    {
+    }
+    private function is_held_by_another_user(string $paypal_customer_id, int $user_id): bool
+    {
+    }
+    /**
+     * @throws \RuntimeException Always.
+     */
+    private function refuse(string $reason): void
+    {
+    }
+}
 /**
  * Class WcPaymentTokensModule
  *
@@ -41280,6 +41691,7 @@ class SubscriptionHelper
     public const SUBSCRIPTION_MODE_VALUE_VAULTING = 'vaulting_api';
     public const SUBSCRIPTION_MODE_VALUE_SUBSCRIPTIONS = 'subscriptions_api';
     public const SUBSCRIPTION_MODE_VALUE_DISABLED = 'disable_paypal_subscriptions';
+    private const PAYING_SUBSCRIPTION_STATUSES = array('ACTIVE');
     /**
      * Whether the current product is a subscription.
      *
@@ -41438,6 +41850,13 @@ class SubscriptionHelper
     {
     }
     /**
+     * Reads only the cart and ignores the product on the current page. wc-ajax requests run on
+     * any URL, so use this when handling a payment.
+     */
+    public function paypal_plan_id_from_cart(): string
+    {
+    }
+    /**
      * Returns variations for variable PayPal subscription product.
      *
      * @return array
@@ -41446,9 +41865,15 @@ class SubscriptionHelper
     {
     }
     /**
-     * Checks if cart contains only one item.
-     *
-     * @return bool
+     * The plan of the cart's only line, read from that line's own product or variation.
+     * Empty unless the cart holds exactly one unit, because a PayPal subscription pays for
+     * one unit of its plan's product and nothing else.
+     */
+    public function paypal_plan_id_of_only_cart_item(): string
+    {
+    }
+    /**
+     * Whether the cart holds a single unit of a single product, which is all a PayPal plan bills.
      */
     public function cart_contains_only_one_item(): bool
     {
@@ -41472,11 +41897,27 @@ class SubscriptionHelper
     {
     }
     /**
+     * Whether a WC subscription is already linked to the given PayPal subscription.
+     *
+     * @param string $paypal_subscription_id The PayPal subscription ID.
+     * @return bool
+     */
+    public function paypal_subscription_is_linked(string $paypal_subscription_id): bool
+    {
+    }
+    /**
      * Returns the variation subscription plan id from the cart.
      *
      * @return string
      */
     public function paypal_subscription_variation_from_cart(): string
+    {
+    }
+    /**
+     * Whether the PayPal subscription is active and billed as its plan defines, starting at activation.
+     * The caller still checks that the plan ID matches what is paid for.
+     */
+    public function paypal_subscription_pays_for_plan(\stdClass $subscription): bool
     {
     }
     /**
@@ -43465,7 +43906,7 @@ define('PAYPAL_API_URL', 'https://api-m.paypal.com');
 define('PAYPAL_URL', 'https://www.paypal.com');
 define('PAYPAL_SANDBOX_API_URL', 'https://api-m.sandbox.paypal.com');
 define('PAYPAL_SANDBOX_URL', 'https://www.sandbox.paypal.com');
-define('PAYPAL_INTEGRATION_DATE', '2026-11-09');
+define('PAYPAL_INTEGRATION_DATE', '2026-11-26');
 define('PPCP_PAYPAL_BN_CODE', 'Woo_PPCP');
 namespace WooCommerce\PayPalCommerce;
 
