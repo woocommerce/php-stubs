@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for google-listings-and-ads 3.11.1.
+ * Generated stub declarations for google-listings-and-ads 3.12.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -188,6 +188,18 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
          * @return bool
          */
         public function has_access(string $email): bool
+        {
+        }
+        /**
+         * Check if we have access to the ads account, telling a missing permission apart
+         * from an error that doesn't say anything about access.
+         *
+         * @param string $email Email address of the connected account.
+         *
+         * @return bool|null True with admin access, false without it, null when the query failed
+         *                   for another reason (for example a timeout or a server error).
+         */
+        public function check_access(string $email): ?bool
         {
         }
         /**
@@ -2739,6 +2751,42 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
         {
         }
         /**
+         * Get the feature scopes the shared Google connection currently carries.
+         *
+         * A new authorization must request these again, see {@see ScopesInterface}.
+         *
+         * @return string[] The granted scopes that a feature adds, or none when there are none or the status can't be read.
+         */
+        public function get_granted_feature_scopes(): array
+        {
+        }
+        /**
+         * Get the scopes every registered feature adds to the shared Google connection.
+         *
+         * @return string[]
+         */
+        private function get_feature_scopes(): array
+        {
+        }
+        /**
+         * Get the Tag Manager connection, when it is registered.
+         *
+         * @return \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection|null
+         */
+        private function get_tag_manager_connection(): ?\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection
+        {
+        }
+        /**
+         * Clear the Tag Manager connection along with the Google account it was made with.
+         *
+         * The selected account and container belong to the Google user being disconnected, and Tag Manager
+         * access is lost with the Google authorization, so keeping them would leave the storefront
+         * injecting a container that can no longer be managed.
+         */
+        private function disconnect_tag_manager(): void
+        {
+        }
+        /**
          * Get the status of the connection.
          *
          * @return array
@@ -2760,11 +2808,46 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
         {
         }
         /**
+         * Get the connection status with an access check for each connected MC and Ads account.
+         *
+         * Each access value is true with access, false without it, or null when the check
+         * failed for a reason other than a missing permission.
+         *
+         * @return array
+         * @throws \Exception When a ClientException is caught or the response contains an error.
+         */
+        public function get_access_status(): array
+        {
+        }
+        /**
          * Get the Google connection URL.
          *
          * @return string
          */
         protected function get_connection_url(): string
+        {
+        }
+    }
+    /**
+     * Trait GrantedScopesTrait
+     *
+     * For features that request their own scopes on the shared Google connection, so the request
+     * also keeps the scopes other features were already granted. See {@see ScopesInterface}.
+     *
+     * Requires the using class to be container-aware.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Google
+     */
+    trait GrantedScopesTrait
+    {
+        /**
+         * Add the feature scopes already granted on the shared Google connection to the given scopes.
+         *
+         * @param string[] $scopes The scopes the request needs for its own feature.
+         *
+         * @return string[] The given scopes, followed by the granted ones, without duplicates.
+         */
+        protected function with_granted_feature_scopes(array $scopes): array
         {
         }
     }
@@ -3060,6 +3143,28 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi {
         public function get_errors(): array
         {
         }
+        /**
+         * Whether a decoded Merchant API error response says the caller has no access to the account.
+         *
+         * Google answers a request for an account the caller can't access with a 401 UNAUTHENTICATED
+         * status, the same status as an expired sign-in. Only this error detail tells the two apart.
+         *
+         * @param array $response_body Decoded response body.
+         *
+         * @return bool
+         */
+        public static function response_denies_account_access(array $response_body): bool
+        {
+        }
+        /**
+         * Whether the failure is transient (429 rate limit or 5xx) and should be retried, rather
+         * than treated as a permanent rejection.
+         *
+         * @return bool
+         */
+        public function is_retryable(): bool
+        {
+        }
     }
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models {
@@ -3084,6 +3189,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models {
         protected $severity;
         /** @var string[] */
         protected $applicable_countries = [];
+        /** @var string|null */
+        protected $reporting_context;
         /**
          * Hydrate from a MAPI response array.
          *
@@ -3134,6 +3241,16 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models {
          * @return string[]
          */
         public function get_applicable_countries(): array
+        {
+        }
+        /**
+         * Get the reporting context (program) the issue applies to, e.g. SHOPPING_ADS or DISPLAY_ADS.
+         *
+         * @since x.x.x
+         *
+         * @return string|null
+         */
+        public function get_reporting_context(): ?string
         {
         }
     }
@@ -3391,6 +3508,30 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models {
          * @return string Aggregated status enum value, or '' when no destination statuses exist.
          */
         public function get_aggregated_reporting_context_status(): string
+        {
+        }
+        /**
+         * Derive the aggregated status from the destination statuses of the given reporting contexts only,
+         * with the same semantics as get_aggregated_reporting_context_status(). A destination status that
+         * names no reporting context is included.
+         *
+         * @since x.x.x
+         *
+         * @param string[] $reporting_contexts Reporting contexts to include, e.g. SHOPPING_ADS.
+         *
+         * @return string Aggregated status enum value, or '' when none of those contexts has a status.
+         */
+        public function get_aggregated_status_for_reporting_contexts(array $reporting_contexts): string
+        {
+        }
+        /**
+         * Aggregate destination statuses into one reporting context status.
+         *
+         * @param array $destination_statuses
+         *
+         * @return string Aggregated status enum value, or '' when no destination statuses exist.
+         */
+        private static function aggregate_destination_statuses(array $destination_statuses): string
         {
         }
     }
@@ -3810,6 +3951,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
             // Only a primaryProductDataSource has a `destinations` field in the Merchant API,
             // so only product creation requests online-only destinations.
             'set_online_destinations' => true,
+            // A primary source with no contentLanguage and no feedLabel accepts products of any
+            // language and feed label, so it can stand in for a pair with no source of its own.
+            'allow_catch_all' => true,
         ];
         /** Descriptor for the promotion data source. */
         private const PROMOTION_SOURCE = ['source_field' => 'promotionDataSource', 'match_field' => 'targetCountry', 'cache_prefix' => 'promotion|'];
@@ -3853,6 +3997,12 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * destinations-doesn't-fix-it scenario stays a minor nuisance over weeks rather than a flood.
          */
         private const RECREATE_RATE_LIMIT = DAY_IN_SECONDS;
+        /**
+         * How long a pair whose data source create was rejected by Google (a non-retryable 4xx) is
+         * failed straight from the stored rejection rather than retried against the API, so a market
+         * Google won't accept doesn't re-issue the same doomed create on every batch.
+         */
+        private const FAILED_SOURCE_COOLDOWN = DAY_IN_SECONDS;
         /**
          * How long a confirmed data source is trusted before its cached name is checked again.
          * A deleted or local-only source is also recovered by the product insert retry, and a
@@ -3917,6 +4067,48 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response.
          */
         private function ensure_data_source(array $type, string $content_language, string $match_value): string
+        {
+        }
+        /**
+         * Fail a pair straight from its stored create rejection while it is within
+         * FAILED_SOURCE_COOLDOWN, without calling the API (see record_failed_source()).
+         *
+         * @param string $cache_key
+         *
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException Rebuilt from the stored rejection, while cooling down.
+         */
+        private function throw_if_cooling_down(string $cache_key): void
+        {
+        }
+        /**
+         * Store a rejected create so the pair cools down (see throw_if_cooling_down()), and log the
+         * rejection. Only a non-retryable 4xx is stored: a 429 or 5xx is transient, so the next batch
+         * retries the create as usual. While cooling down, the create isn't logged again, but each
+         * rethrown exception still fires `woocommerce_gla_mc_client_exception`.
+         *
+         * @param string               $cache_key
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException $exception The create rejection.
+         */
+        private function record_failed_source(string $cache_key, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException $exception): void
+        {
+        }
+        /**
+         * Remove a pair's stored create rejection once it resolves to a data source.
+         *
+         * @param string $cache_key
+         */
+        private function clear_failed_source(string $cache_key): void
+        {
+        }
+        /**
+         * Whether a MAPI rejection is a FAILED_PRECONDITION, e.g. Google's
+         * INVALID_STATE_PRIMARY_DATA_SOURCE_UPDATE when a create conflicts with an existing source.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException $exception
+         *
+         * @return bool
+         */
+        private function is_failed_precondition(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException $exception): bool
         {
         }
         /**
@@ -4106,6 +4298,30 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
         {
         }
         /**
+         * Return the cached product data source for a (contentLanguage, feedLabel) pair, if one is
+         * cached. Reads the option cache only: no API call, no verification, and nothing is created.
+         *
+         * @since n.e.x.t
+         *
+         * @param string $content_language Language code.
+         * @param string $feed_label       Feed label.
+         *
+         * @return string|null Data source resource name, or null when the pair has none cached.
+         */
+        public function get_cached_data_source_for(string $content_language, string $feed_label): ?string
+        {
+        }
+        /**
+         * Read a data source from the option cache.
+         *
+         * @param string $cache_key Cache key, e.g. "product|en|US".
+         *
+         * @return string|null Data source resource name, or null when none is cached under the key.
+         */
+        private function get_cached_source(string $cache_key): ?string
+        {
+        }
+        /**
          * Drop the cached product data source for a (contentLanguage, feedLabel) pair, so the next
          * ensure_data_source_for() call re-resolves it. Used to recover from a product insert
          * rejected with "data source not found".
@@ -4206,6 +4422,10 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * skipped rather than adopted: a new API source is created instead, and the unusable one is
          * left in place (cleaning it up is out of scope for this resolver).
          *
+         * When no source matches exactly and the type allows it (product sources only), the first
+         * usable catch-all source (see is_catch_all_source()) is returned instead, so a pair whose
+         * own source can't be created still syncs into the account's existing primary source.
+         *
          * @param array  $type             One of the *_SOURCE descriptors.
          * @param string $content_language Language code.
          * @param string $match_value      Secondary identity value (feed label or target country).
@@ -4214,6 +4434,19 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response.
          */
         private function find_existing_data_source(array $type, string $content_language, string $match_value): ?array
+        {
+        }
+        /**
+         * Whether a data source is a catch-all for the given type: a primary product source with no
+         * contentLanguage and no feedLabel, which accepts products of any language and feed label.
+         * Always false for a type that doesn't allow catch-all sources (promotions).
+         *
+         * @param array $type   One of the *_SOURCE descriptors.
+         * @param array $source A data source, as returned by the MAPI.
+         *
+         * @return bool
+         */
+        private function is_catch_all_source(array $type, array $source): bool
         {
         }
         /**
@@ -4348,6 +4581,18 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
     class MapiProductInputsService implements \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface
     {
         use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /**
+         * Stored language codes whose products a delete looks for in another language's data source
+         * first. Google returns Norwegian Bokmal products under `no` in their resource name even
+         * when they were inserted as `nb` (the site locale), so a `no` id is deleted from the cached
+         * `nb` source when there is one. An empty `no` source may also be cached, created by earlier
+         * deletes that resolved one for the stored language, so the `nb` source is preferred over it.
+         * Stores that only insert as `no` (e.g. WPML's Bokmal code) have no `nb` source and keep
+         * deleting from their `no` source. A store can also hold products inserted as `no` in a `no`
+         * source while an `nb` source is cached, so when the preferred source answers 404 the delete
+         * is retried in the stored language's own source.
+         */
+        private const DELETE_PREFERRED_LANGUAGES = ['no' => 'nb'];
         /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiClient */
         protected $client;
         /** @var MapiDataSourcesService */
@@ -4381,7 +4626,6 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * @param int            $concurrency
          *
          * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException>}
-         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response while resolving a data source.
          */
         public function insert_many(array $inputs, int $concurrency = 10): array
         {
@@ -4435,14 +4679,15 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          *
          * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException>}
          * @throws \InvalidArgumentException When any update mask is empty.
-         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response while resolving a data source.
          */
         public function patch_many(array $patches, int $concurrency = 10): array
         {
         }
         /**
          * Delete a single product. The target data source is resolved from the input's
-         * contentLanguage + feedLabel.
+         * contentLanguage + feedLabel (see DELETE_PREFERRED_LANGUAGES). When the delete went to
+         * a preferred language's source and Google answers 404, it is retried in the stored
+         * language's own source if that is a different one.
          *
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input Product to delete.
          *
@@ -4453,15 +4698,119 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
         }
         /**
          * Delete multiple products in parallel. Each input is routed to the data source
-         * matching its (contentLanguage, feedLabel).
+         * matching its (contentLanguage, feedLabel) (see DELETE_PREFERRED_LANGUAGES). Inputs
+         * that went to a preferred language's source and got a 404 are retried in the stored
+         * language's own source, as delete() does.
          *
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput[] $inputs
          * @param int            $concurrency
          *
-         * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException>}
-         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response while resolving a data source.
+         * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Exception>}
          */
         public function delete_many(array $inputs, int $concurrency = 10): array
+        {
+        }
+        /**
+         * Send batched deletes for the inputs that have a resolved data source.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput[]     $inputs
+         * @param array<int, string> $data_sources Data source resource names, keyed like $inputs.
+         * @param int                $concurrency
+         * @param string             $method       Public method label for debug logs and sub-request failures.
+         *
+         * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException>}
+         */
+        private function delete_from_data_sources(array $inputs, array $data_sources, int $concurrency, string $method): array
+        {
+        }
+        /**
+         * Retry the deletes that went to a preferred language's source and got a 404 in the stored
+         * language's own source, when that is a different one. A retried input's outcome replaces
+         * its 404. When its own source can't be resolved, the resolution error replaces the 404 (see
+         * as_retry_resolution_failure()), so a product that may still be live is never reported as
+         * already deleted, and the deletes that already succeeded are still returned.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput[]      $inputs
+         * @param array<int, string>  $data_sources    Data sources the first deletes went to, keyed like $inputs.
+         * @param array<string, bool> $preferred_pairs Pair keys whose first deletes went to a preferred language's source.
+         * @param array               $result          The first deletes' result.
+         * @param int                 $concurrency
+         * @param string              $method          Public method label for debug logs and failures.
+         *
+         * @return array{successes: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput>, failures: array<int, \Exception>}
+         */
+        private function retry_not_found_deletes_in_own_data_sources(array $inputs, array $data_sources, array $preferred_pairs, array $result, int $concurrency, string $method): array
+        {
+        }
+        /**
+         * The failure to report when the source to retry a not-found delete in can't be resolved. A
+         * 404 from resolving would read as "product not found" to the caller, which then forgets the
+         * product while it may still be live, so it is reported as a retryable server error instead.
+         * Any other failure is reported as it is.
+         *
+         * @param \Exception $exception The resolution failure.
+         * @param string    $method    Calling method label.
+         *
+         * @return \Exception
+         */
+        private function as_retry_resolution_failure(\Exception $exception, string $method): \Exception
+        {
+        }
+        /**
+         * The (contentLanguage, feedLabel) pair key of an input.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input
+         *
+         * @return string
+         */
+        private function get_pair_key(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input): string
+        {
+        }
+        /**
+         * Resolve the data source for each input, once per (contentLanguage, feedLabel) pair. A pair
+         * whose data source can't be resolved fails only its own inputs, with the resolution error,
+         * so the rest of the batch still syncs.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput[] $inputs
+         * @param callable|null  $resolve fn(ProductInput $input): string, defaults to ensure_data_source_for().
+         *
+         * @return array{data_sources: array<int, string>, failures: array<int, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException>}
+         */
+        private function resolve_data_sources(array $inputs, ?callable $resolve = null): array
+        {
+        }
+        /**
+         * The cached source of the language the stored language prefers for deletes (see
+         * DELETE_PREFERRED_LANGUAGES), as the product was most likely inserted into it. Reads the
+         * cache only.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input
+         *
+         * @return string|null Data source resource name, or null when the stored language has no
+         *                     preferred language or that language has no source cached.
+         */
+        private function get_preferred_delete_data_source(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input): ?string
+        {
+        }
+        /**
+         * Resolve the data source of the input's own (contentLanguage, feedLabel) pair.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input
+         *
+         * @return string Data source resource name.
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On a non-2xx MAPI response while resolving.
+         */
+        private function resolve_own_data_source(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input): string
+        {
+        }
+        /**
+         * Whether a failure is a Merchant API 404.
+         *
+         * @param mixed $failure
+         *
+         * @return bool
+         */
+        private function is_not_found($failure): bool
         {
         }
         /**
@@ -4553,28 +4902,6 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
         {
         }
         /**
-         * Fetch a single product by its Google product ID.
-         *
-         * @param string $google_product_id
-         *
-         * @return \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\Product
-         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On non-2xx response.
-         */
-        public function get(string $google_product_id): \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\Product
-        {
-        }
-        /**
-         * Fetch multiple products in parallel
-         *
-         * @param string[] $google_product_ids
-         * @param int      $concurrency
-         *
-         * @return array<string, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\Product>
-         */
-        public function get_many(array $google_product_ids, int $concurrency = 10): array
-        {
-        }
-        /**
          * Yield all products for the account, following pagination.
          *
          * Returns a generator so callers can stream the catalog without holding every
@@ -4602,16 +4929,6 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services {
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException On non-2xx response.
          */
         public function list_page(?string $page_token = null, int $page_size = 1000): array
-        {
-        }
-        /**
-         * Build the resource path for a product.
-         *
-         * @param string $google_product_id
-         *
-         * @return string
-         */
-        protected function build_path(string $google_product_id): string
         {
         }
         /**
@@ -4797,15 +5114,30 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
         /**
          * Check if we have access to the merchant account.
          *
-         * A MerchantApiException from the users lookup is caught and reported as no
-         * access (returns false) rather than propagated; it is logged through the
-         * woocommerce_gla_mc_client_exception action fired by the exception.
+         * A failed users lookup returns false rather than throwing: a MerchantApiException, or
+         * a reply saying the Google account has no access to the Merchant Center account.
          *
          * @param string $email Email address of the connected account.
          *
          * @return bool
+         *
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Exception\AccountReconnect When the Jetpack or Google account must be reconnected.
          */
         public function has_access(string $email): bool
+        {
+        }
+        /**
+         * Check if we have access to the merchant account, telling a missing permission apart
+         * from an error that doesn't say anything about access.
+         *
+         * @param string $email Email address of the connected account.
+         *
+         * @return bool|null True with admin access, false without it, null when the lookup failed
+         *                   for another reason (for example a timeout or a server error).
+         *
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Exception\AccountReconnect When the Jetpack or Google account must be reconnected.
+         */
+        public function check_access(string $email): ?bool
         {
         }
         /**
@@ -4850,6 +5182,85 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
         {
         }
     }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure {
+    /**
+     * Registerable interface.
+     *
+     * Used to designate an object that can be registered.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure
+     */
+    interface Registerable
+    {
+        /**
+         * Register a service.
+         */
+        public function register(): void;
+    }
+    /**
+     * Service interface.
+     *
+     * A services is one piece of functionality within the plugin as a whole. It aims to encapsulate
+     * a particular functionality within a single class.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure
+     */
+    interface Service
+    {
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
+    /**
+     * Class MerchantAccessCircuitBreaker
+     *
+     * Pauses syncing after the Merchant API reports that the connected Google account has no
+     * access to the Merchant Center account.
+     *
+     * The Google account stays connected in that case, so without a pause every product save and
+     * sync job would keep calling the Merchant API and getting the same rejection. A rejection
+     * pauses syncing for one hour; the next attempt after the window is a single probe. The pause
+     * ends early when an access check confirms access, or when the connected Google or Merchant
+     * Center account changes.
+     *
+     * The pause is stored in an option rather than a transient so that an object cache
+     * eviction cannot silently drop it.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Google
+     */
+    class MerchantAccessCircuitBreaker implements \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Registerable, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /**
+         * End the pause when the connected Google or Merchant Center account changes.
+         *
+         * The hook names include the stored option name, so the "gla_" prefix here must match the
+         * one Options::prefix_name() builds from the plugin slug.
+         */
+        public function register(): void
+        {
+        }
+        /**
+         * Record a rejection because the Google account has no access to the Merchant Center account.
+         */
+        public function trip(): void
+        {
+        }
+        /**
+         * End the pause.
+         */
+        public function reset(): void
+        {
+        }
+        /**
+         * Whether the breaker is open, i.e. syncing is paused.
+         *
+         * @return bool
+         */
+        public function is_open(): bool
+        {
+        }
+    }
     /**
      * Class MerchantMetrics
      *
@@ -4880,6 +5291,12 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
          * @var \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface
          */
         protected $transients;
+        /**
+         * Whether the campaign count query failed earlier in this request, so it isn't run again.
+         *
+         * @var bool
+         */
+        private $campaign_query_failed = false;
         protected const MAX_QUERY_START_DATE = '2020-01-01';
         /**
          * MerchantMetrics constructor.
@@ -4956,6 +5373,35 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
          * @return int
          */
         public function get_campaign_count(): int
+        {
+        }
+        /**
+         * Return the number of campaigns in the connected Ads account that are currently serving.
+         *
+         * A campaign is serving when it is enabled and Google reports its serving status as SERVING,
+         * so paused, ended, pending, and suspended campaigns are not counted.
+         * Cached for 12 hours, together with the campaign count from the same query.
+         *
+         * @since x.x.x
+         *
+         * @return int|null Number of serving campaigns, 0 if no Ads account is connected, or null if the query failed.
+         */
+        public function get_serving_campaign_count(): ?int
+        {
+        }
+        /**
+         * Query the non-removed campaigns of the connected Ads account and cache their counts for 12 hours.
+         *
+         * @since x.x.x
+         *
+         * @return array {
+         *     @type int $total   Number of campaigns that are not removed.
+         *     @type int $serving Number of enabled campaigns whose serving status is SERVING.
+         * }
+         *
+         * @throws \Exception When the campaign query fails, or already failed in this request. Nothing is cached in that case.
+         */
+        private function query_campaign_counts(): array
         {
         }
         /**
@@ -6384,6 +6830,27 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Query {
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
     /**
+     * Interface ScopesInterface
+     *
+     * Implemented by features that add OAuth scopes to the shared Google connection, on top of its
+     * base scopes. Every authorization on that connection grants only the base scopes plus the
+     * scopes it requests, so each request asks again for the scopes listed here that are
+     * already granted, or the other features lose their access.
+     *
+     * Implementations must be registered with tags in the container to be found.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Google
+     */
+    interface ScopesInterface
+    {
+        /**
+         * Get the scopes this feature adds to the shared Google connection.
+         *
+         * @return string[] Fully-qualified Google OAuth scope URLs.
+         */
+        public function get_scopes(): array;
+    }
+    /**
      * Class Settings
      *
      * Container used for:
@@ -6627,6 +7094,25 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Google {
         public const VERIFICATION_STATUS_VERIFIED = 'yes';
         /** @var string */
         public const VERIFICATION_STATUS_UNVERIFIED = 'no';
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Options\MerchantAccountState */
+        protected $merchant_account_state;
+        /**
+         * SiteVerification constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\MerchantAccountState $merchant_account_state
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Options\MerchantAccountState $merchant_account_state)
+        {
+        }
+        /**
+         * Whether the connecting account already has a verified site, without
+         * re-triggering a verification attempt.
+         *
+         * @return bool
+         */
+        public function is_verified(): bool
+        {
+        }
         /**
          * Performs the three-step process of verifying the current site:
          * 1. Retrieves the meta tag with the verification token.
@@ -6685,20 +7171,1617 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API {
         }
     }
 }
-namespace Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure {
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole {
     /**
-     * Registerable interface.
+     * Class AbstractTopPagesService
      *
-     * Used to designate an object that can be registered.
+     * Builds a list of top organic landing pages, ranked by clicks, from the Search Console
+     * `page` dimension. Each report decides how a page URL is grouped and named.
      *
-     * @package Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
      */
-    interface Registerable
+    abstract class AbstractTopPagesService
+    {
+        /** @var int How many times the display limit is requested from Search Console, since some URLs are dropped. */
+        protected const OVER_FETCH_MULTIPLIER = 3;
+        /** @var int Seconds a result is cached for. */
+        protected const CACHE_LIFETIME = HOUR_IN_SECONDS;
+        /** @var int Seconds an empty result is cached for, short so new content shows up soon. */
+        protected const EMPTY_RESULT_CACHE_LIFETIME = 5 * MINUTE_IN_SECONDS;
+        /** @var int Most results kept cached at once, so the shared transient can't grow with every date range tried. */
+        protected const MAX_CACHED_RESULTS = 10;
+        /** @var SearchAnalyticsService */
+        protected $search_analytics;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface */
+        protected $transients;
+        /**
+         * AbstractTopPagesService constructor.
+         *
+         * @param SearchAnalyticsService $search_analytics
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface    $transients
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics, \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface $transients)
+        {
+        }
+        /**
+         * Get the transient the report's results are cached in.
+         *
+         * @return string One of the {@see TransientsInterface} constants.
+         */
+        abstract protected function get_cache_name(): string;
+        /**
+         * Get the key that groups a page URL with the other URLs of the same page.
+         *
+         * @param string $url Absolute page URL as reported by Search Console.
+         *
+         * @return string|null The group key, or null to leave the URL out of the report.
+         */
+        abstract protected function get_page_key(string $url): ?string;
+        /**
+         * Get the fields that identify a page in the report, such as its ID and name.
+         *
+         * Called once per group, with the first URL seen for it.
+         *
+         * @param string $key Group key from {@see self::get_page_key()}.
+         * @param string $url Absolute page URL as reported by Search Console.
+         *
+         * @return array
+         */
+        abstract protected function describe_page(string $key, string $url): array;
+        /**
+         * Get the top pages of a property by clicks for a date range.
+         *
+         * @param string            $property Search Console property identifier (`siteUrl`).
+         * @param \DateTimeInterface $after    First day of the period.
+         * @param \DateTimeInterface $before   Last day of the period.
+         * @param int               $limit    Maximum number of pages, already kept within the API's limits.
+         *
+         * @return array[] Up to the limit of rows, each with the fields from {@see self::describe_page()}
+         *                 followed by `clicks`, `impressions`, `ctr` and `position`, sorted by clicks descending.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        protected function get_top_pages(string $property, \DateTimeInterface $after, \DateTimeInterface $before, int $limit): array
+        {
+        }
+        /**
+         * Group each row with the other rows of the same page, drop the rows that have no page,
+         * and combine the metrics of each group.
+         *
+         * @param array[] $rows Search Analytics rows keyed by page URL.
+         *
+         * @return array[]
+         */
+        protected function group_rows_by_page(array $rows): array
+        {
+        }
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
+    /**
+     * Interface MerchantCenterAwareInterface
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter
+     */
+    interface MerchantCenterAwareInterface
     {
         /**
-         * Register a service.
+         * @param MerchantCenterService $merchant_center
          */
-        public function register(): void;
+        public function set_merchant_center_object(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center): void;
+    }
+    /**
+     * Trait MerchantCenterAwareTrait
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter
+     */
+    trait MerchantCenterAwareTrait
+    {
+        /**
+         * The MerchantCenterService object.
+         *
+         * @var MerchantCenterService
+         */
+        protected $merchant_center;
+        /**
+         * @param MerchantCenterService $merchant_center
+         */
+        public function set_merchant_center_object(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center): void
+        {
+        }
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole {
+    /**
+     * Class Connection
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class Connection implements \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\ScopesInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Internal\Interfaces\ContainerAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Internal\ContainerAwareTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\ExceptionTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\GrantedScopesTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterAwareTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /** @var string The remote connection is active, but no property has been selected/verified yet. */
+        public const STATE_INCOMPLETE = 'incomplete';
+        /** @var string A previously selected property needs replacing — deleted, access revoked, or verification lost. */
+        public const STATE_ACTION_NEEDED = 'action-needed';
+        /** @var string A property is selected and verified. */
+        public const STATE_CONNECTED = 'connected';
+        /** @var string No connection has ever been established, or it was explicitly disconnected. */
+        public const STATE_DISCONNECTED = 'disconnected';
+        /** @var string A previously working connection is no longer authorized. */
+        public const STATE_RECONNECT = 'reconnect';
+        /** @var string The initial connection attempt itself failed. */
+        public const STATE_CONNECTION_FAILED = 'connection-failed';
+        /** @var string The remote status check failed transiently (e.g. a 5xx or network error); the persisted state is left untouched. */
+        public const STATE_TRANSIENT_ERROR = 'transient-error';
+        /**
+         * The OAuth scope Woo Connect Server grants for Search Console API access,
+         * requested as an additional scope on the shared Google connection.
+         *
+         * Must be the fully-qualified Google scope URL — confirmed via a live
+         * request to `google/connection/google-mc` that Woo's `additionalScopes`
+         * validation rejects a bare scope keyword (`webmasters`) with "Invalid
+         * request payload input", and rejects `.../auth/webmasters.readonly`
+         * specifically as "Unsupported additional scopes" (not on Woo's allowlist).
+         *
+         * @var string
+         */
+        public const SCOPE_WEBMASTERS = 'https://www.googleapis.com/auth/webmasters';
+        /**
+         * Default shape of the `search_console` option, mirroring Site Verification's
+         * flat-array shape but with the extra fields this connection needs to track.
+         *
+         * @var array
+         */
+        protected const DEFAULT_CONNECTION_DATA = ['property' => null, 'property_type' => null, 'verified' => \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification::VERIFICATION_STATUS_UNVERIFIED, 'state' => null];
+        /** @var SitesService */
+        protected $sites_service;
+        /** @var VerificationService */
+        protected $verification_service;
+        /**
+         * Whether the stored property still exists at Google, but the connecting account isn't a
+         * verified owner of it yet. Worked out while resolving or re-checking the property during the
+         * current request, and only reported on that request's response.
+         *
+         * @var bool
+         */
+        protected $property_needs_verification = false;
+        /**
+         * Connection constructor.
+         *
+         * @param SitesService        $sites_service
+         * @param VerificationService $verification_service
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SitesService $sites_service, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\VerificationService $verification_service)
+        {
+        }
+        /**
+         * Get the stored Search Console connection data.
+         *
+         * @return array
+         */
+        public function get_connection_data(): array
+        {
+        }
+        /**
+         * Whether the stored connection data shows a connected, verified property.
+         *
+         * Reads only the stored data, so unlike {@see self::get_connection_status()} it never calls
+         * Google or resolves a property.
+         *
+         * @return bool
+         */
+        public function is_connected_from_stored_data(): bool
+        {
+        }
+        /**
+         * Get the stored property for a report, only when it is connected, selected and verified.
+         *
+         * Reads only the stored data, so a report request never triggers property resolution or revalidation.
+         *
+         * @return string
+         * @throws \Exception When Search Console isn't connected to a verified property.
+         */
+        public function get_connected_property(): string
+        {
+        }
+        /**
+         * Update the stored Search Console connection data.
+         *
+         * Merges the given fields onto the existing stored data (or the defaults, if
+         * nothing has been stored yet) so callers can update a subset of fields.
+         *
+         * @param array $data The connection data fields to update.
+         *
+         * @return bool
+         */
+        public function update_connection_data(array $data): bool
+        {
+        }
+        /**
+         * Clear the stored Search Console connection data, returning it to its default state.
+         *
+         * @return bool
+         */
+        public function clear_connection_data(): bool
+        {
+        }
+        /**
+         * Whether the Google authorization prompt can be skipped.
+         *
+         * The merchant already granted WooCommerce Connect Server's OAuth grant during
+         * Merchant Center setup, so if they're already connected to Merchant Center
+         * there's no need to show the prompt again to connect Search Console.
+         *
+         * @return bool
+         */
+        public function should_skip_auth(): bool
+        {
+        }
+        /**
+         * Get the scopes this feature adds to the shared Google connection.
+         *
+         * @return string[] The `webmasters` scope.
+         */
+        public function get_scopes(): array
+        {
+        }
+        /**
+         * Get the connection URL for performing a connection redirect.
+         *
+         * Search Console has no dedicated OAuth connection of its own — it requests
+         * the `webmasters` scope as an additional scope on the shared Google
+         * connection (see {@see self::get_connection_url()}), the same connection
+         * Merchant Center/Ads already establish.
+         *
+         * Sends the given login hint as `loginHint`, sourced from the client's own already-known
+         * connected account, so Google pre-selects it on the consent screen. This only narrows,
+         * never eliminates, the risk of a merchant granting this scope under a different
+         * account than Merchant Center/Ads — Google still allows switching accounts on
+         * that screen.
+         *
+         * @param string $return_url The return URL.
+         * @param string $login_hint Suggested Google account to use for the scope grant.
+         *
+         * @return string
+         * @throws \Exception When a ClientException is caught or the response doesn't contain the oauthUrl.
+         */
+        public function connect(string $return_url, string $login_hint = ''): string
+        {
+        }
+        /**
+         * Disconnect from the Search Console account.
+         *
+         * Purely local — the connection URL is shared with Merchant Center/Ads
+         * (see {@see self::get_connection_url()}), so a remote DELETE here would
+         * tear down that shared connection instead. Marks the state as explicitly
+         * disconnected rather than just clearing the property: the underlying
+         * scope grant stays intact, so without that marker the next status check
+         * would just resolve straight back to the same property.
+         *
+         * @return string
+         */
+        public function disconnect(): string
+        {
+        }
+        /**
+         * Confirm the OAuth setup flow actually completed, clearing a prior local
+         * disconnect (if any) so the next status check resolves normally instead
+         * of staying stuck reporting disconnected. A no-op when there was no prior
+         * disconnect to clear — a first-time connection never sets the disconnected
+         * marker in the first place, so this only ever does something after a
+         * reconnect.
+         *
+         * Deliberately not called from {@see self::connect()} — a merchant can
+         * cancel Google's consent screen, in which case the shared connection
+         * (see {@see self::get_connection_url()}) is left completely unchanged, and
+         * clearing the marker there would let the next status check silently
+         * auto-resolve back to whatever account was connected before the
+         * disconnect. The frontend calls this only once it detects the OAuth
+         * redirect actually confirmed success.
+         *
+         * @return bool
+         */
+        public function complete_setup(): bool
+        {
+        }
+        /**
+         * Get the status of the connection.
+         *
+         * @return array
+         * @throws \Exception When a ClientException is caught or the response contains an error.
+         */
+        public function get_status(): array
+        {
+        }
+        /**
+         * List the candidate properties the merchant can choose between to complete the connection.
+         *
+         * A read-only listing, deliberately separate from {@see self::get_connection_status()} — this
+         * is not connection state, it's the set of properties a merchant could select, independent of
+         * whether one has already been auto-resolved.
+         *
+         * @return array[] Domain-aligned properties, each with `covers_store_url`, `exact_match`,
+         *                  and `usable` booleans added.
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         */
+        public function get_properties(): array
+        {
+        }
+        /**
+         * Resolve the merchant's current connection state.
+         *
+         * Reuses the same remote status check as {@see self::get_status()} but layers
+         * the locally persisted `state` (this connection's history) on top of it to
+         * tell apart the states that produce an identical remote error:
+         * - STATE_RECONNECT: the connection previously reached STATE_CONNECTED and
+         *   has since become unauthorized (expired).
+         * - STATE_CONNECTION_FAILED: the connection never reached STATE_CONNECTED,
+         *   so this is the initial attempt failing.
+         *
+         * Only a 401/403 from the remote status check is treated as an authorization
+         * failure worth persisting as one of the states above. Any other failure (a
+         * 5xx, or a network-level failure with no status at all) is reported as
+         * STATE_TRANSIENT_ERROR without touching the persisted state, so a momentary
+         * outage can't misdiagnose a healthy connection as needing reconnection.
+         *
+         * Because the remote status check hits the shared google-mc connection
+         * (see {@see self::get_connection_url()}), a `connected` status there only
+         * means *some* Google connection is active — it says nothing about
+         * whether Search Console's own `webmasters` scope was ever granted on it.
+         * That scope is checked explicitly against the response's `scope` array.
+         *
+         * Once a property is already stored, this re-checks it against the Sites API on
+         * every call (see {@see self::revalidate_stored_property()}) rather than trusting
+         * the locally stored data indefinitely — otherwise a property deleted, or whose
+         * owning account loses access, at Google would never be noticed.
+         *
+         * An explicit local disconnect short-circuits all of the above until
+         * {@see self::complete_setup()} confirms a new attempt actually
+         * succeeded — see that method's own comment.
+         *
+         * @return array
+         */
+        public function get_connection_status(): array
+        {
+        }
+        /**
+         * Persist a merchant's explicit property choice — either selecting one of the
+         * candidates most recently returned as `matches` (a genuine multi-match, where
+         * auto-selection couldn't resolve to one), or explicitly creating a new
+         * property (a "Create new" option offered alongside a multi-match selector —
+         * distinct from the silent zero-match auto-create already handled by
+         * {@see self::resolve_property_and_verification()}).
+         *
+         * Never trusts a submitted `$site_url` on its own: re-fetches the current
+         * match list and requires the submitted URL to still appear there as usable,
+         * since the merchant's own Sites API access could have changed since the
+         * `matches` list was last returned.
+         *
+         * @param string|null $site_url The chosen property's `siteUrl`, or null to create a new one.
+         *
+         * @return array
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         * @throws \Exception When `$site_url` is no longer a usable match.
+         */
+        public function select_property(?string $site_url = null): array
+        {
+        }
+        /**
+         * Verify the selected property through the site verification META-tag flow: request a
+         * verification tag from Google, add it to the site, and ask Google to verify the site.
+         *
+         * Unlike {@see self::select_property()}, which only reuses an existing site verification, this
+         * starts a new one, so a store whose site was never verified through Merchant Center can
+         * still finish connecting.
+         *
+         * @return array
+         * @throws \Exception When no property has been selected yet, or verification fails.
+         */
+        public function verify_property(): array
+        {
+        }
+        /**
+         * Match, auto-select, or auto-create a property and resolve its verification
+         * status, persisting the outcome onto the stored connection data.
+         *
+         * Skipped entirely once `property` is already set, whether that came from
+         * this method's own auto-resolution or from a merchant's explicit
+         * multi-match selection (see {@see self::select_property()}). Until then,
+         * this re-runs on every status check — including the unresolved multi-match
+         * and API-failure cases below.
+         *
+         * A genuine, unresolved multi-match is a no-op here — the merchant must choose one, and
+         * the candidates themselves are read separately via {@see self::get_properties()}, not
+         * carried on the connection status.
+         */
+        protected function resolve_property_and_verification(): void
+        {
+        }
+        /**
+         * Re-check an already-selected property against the Sites API, refreshing the
+         * stored connection data to match its current state at Google.
+         *
+         * Unlike {@see self::resolve_property_and_verification()}, which only ever runs
+         * once — before a property is selected at all — this runs on every status check
+         * once a property is already stored. Without it, a property that's later deleted,
+         * or whose owning account loses verified access to it, would never be noticed:
+         * the connection would keep reporting itself from stale local data indefinitely.
+         *
+         * A Sites API failure fetching the match list is treated as transient and leaves
+         * the stored data untouched, so a momentary outage can't demote a healthy
+         * connection — the same property is simply re-checked again on the next call.
+         *
+         * Deliberately avoids {@see VerificationService::resolve_verification()}'s own
+         * same-account inheritance handshake for a property that's already connected: that
+         * handshake makes a real, fallible network call, and {@see VerificationService}'s
+         * own docblock notes the Sites API's permission record for a property never picks
+         * up that inheritance on its own — so an already-verified inheritance-based property
+         * would otherwise look permanently "not an owner" here, and a transient failure on
+         * that live call would wrongly demote a working connection to a momentary blip. Once a
+         * property is already connected, only the two local, no-network-call signals below
+         * ({@see VerificationService::is_owner_verified()} and {@see VerificationService::is_verified()})
+         * are used to decide whether to keep it connected. That handshake is only attempted
+         * again once the connection is already in `action-needed` — there, a transient
+         * failure just means it stays in `action-needed`, which isn't a regression.
+         */
+        private function revalidate_stored_property(): void
+        {
+        }
+        /**
+         * Persist a resolved (auto-selected, auto-created, or merchant-chosen)
+         * property and its verification status onto the stored connection data.
+         *
+         * @param array $resolved A `siteEntry`-shaped resource (`siteUrl`, `permissionLevel`).
+         */
+        private function persist_resolved_property(array $resolved): void
+        {
+        }
+        /**
+         * Find a still-usable match by `siteUrl` within a freshly-fetched match list.
+         *
+         * @param array[] $matches  Match entries, each with `siteUrl` and `usable`.
+         * @param string  $site_url The `siteUrl` the merchant chose.
+         *
+         * @return array The matching, usable entry.
+         * @throws \Exception When no usable match with that `siteUrl` is found.
+         */
+        private function find_usable_match(array $matches, string $site_url): array
+        {
+        }
+        /**
+         * Resolve this connection's state from locally stored connection data alone
+         * (no remote WCS status call), persisting the outcome.
+         *
+         * Used both by {@see self::get_connection_status()} (after a remote status
+         * check already confirmed the connection itself is active) and by
+         * {@see self::select_property()}, which has no reason to re-check remote
+         * connection status just to report the effect of a property/verification
+         * change it already made locally.
+         *
+         * This is the one place shared by every completion path (auto-resolution,
+         * explicit property selection, and manual META-tag verification), so a
+         * genuine transition into `STATE_CONNECTED` is detected and reported here
+         * rather than at any one call site.
+         *
+         * @return string
+         */
+        private function resolve_local_state(): string
+        {
+        }
+        /**
+         * Build the `{ status }` response payload, adding `site_url` (the connected
+         * property's raw Sites API identifier — a URL-prefix URL or a `sc-domain:`
+         * value) once the connection is fully connected, so the frontend can link
+         * out to the property in Search Console itself without needing a separate call.
+         *
+         * Adds `needs_verification` when action is needed only because the connecting account isn't
+         * a verified owner of a property that still exists, so the frontend can offer to verify the
+         * site instead of asking for a different property.
+         *
+         * @param string $state One of the self::STATE_* constants.
+         *
+         * @return array
+         */
+        private function build_status_payload(string $state): array
+        {
+        }
+        /**
+         * Get the Search Console connection URL.
+         *
+         * Unlike YouTube (`google/connection/youtube`), Search Console has no
+         * dedicated connection endpoint of its own — Woo shares the Merchant
+         * Center/Ads connection endpoint here, and Search Console's `webmasters`
+         * scope is layered onto it as an additional OAuth scope instead.
+         *
+         * @return string
+         */
+        protected function get_connection_url(): string
+        {
+        }
+    }
+    /**
+     * Class PagePostResolver
+     *
+     * Resolves a Search Console page URL to the post it belongs to, or to the product category whose page it is.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class PagePostResolver
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\PluginHelper;
+        /** @var string Post meta key WordPress uses to remember a post's previous slugs. */
+        protected const OLD_SLUG_META_KEY = '_wp_old_slug';
+        /** @var string[] Statuses of a post a URL can resolve to. Attachment pages, which use `inherit`, are allowed separately. */
+        protected const RESOLVABLE_POST_STATUSES = ['publish', 'private'];
+        /** @var int Most posts checked for a former slug, since only those under the URL's parent path match. */
+        protected const MAX_OLD_SLUG_CANDIDATES = 10;
+        /** @var string Taxonomy of WooCommerce product categories. */
+        protected const PRODUCT_CATEGORY_TAXONOMY = 'product_cat';
+        /** @var string[] Query variables that name a post by its ID. */
+        protected const POST_ID_QUERY_VARS = ['p', 'page_id', 'attachment_id'];
+        /** @var \wpdb */
+        protected $wpdb;
+        /** @var array<string, array<string, array{post_id: int, post_type: string}[]>> Former-slug maps built by {@see self::get_old_slug_map()}, keyed by their post types. */
+        protected $old_slug_maps = [];
+        /**
+         * PagePostResolver constructor.
+         *
+         * @param \wpdb $wpdb
+         */
+        public function __construct(\wpdb $wpdb)
+        {
+        }
+        /**
+         * Resolve a page URL to a post ID.
+         *
+         * A URL whose slug has since changed still resolves to the post that used to have it, and a
+         * plain-permalink URL such as `/?product=blue-shirt` resolves to the post its query names,
+         * by its current or a former slug.
+         *
+         * @param string   $url                 Absolute page URL as reported by Search Console.
+         * @param string[] $old_slug_post_types Post types searched for a post that used to have the URL's slug.
+         *
+         * @return int The post ID, or 0 when the URL isn't a post on this site.
+         */
+        public function resolve_post_id(string $url, array $old_slug_post_types): int
+        {
+        }
+        /**
+         * Resolve a page URL to the product category whose page it is.
+         *
+         * A URL at the category page's path, such as `/product-category/shoes/`, or a plain-permalink
+         * query at the home path, such as `/?product_cat=shoes`, resolves to the category. A search
+         * results page, or a query that also names a post, doesn't.
+         *
+         * @param string $url Absolute page URL as reported by Search Console.
+         *
+         * @return \WP_Term|null The category, or null when the URL isn't a product category page on this site.
+         */
+        public function resolve_product_category(string $url): ?\WP_Term
+        {
+        }
+        /**
+         * Find the product category a plain-permalink query names, such as `?product_cat=shoes`.
+         *
+         * A query that also names a post, such as `?product=blue-shirt&product_cat=shoes`, shows that post, so it
+         * isn't a category page.
+         *
+         * @param string $url        A URL at the home path.
+         * @param array  $query_vars The URL's query variables.
+         *
+         * @return \WP_Term|null The category, or null when the query names none.
+         */
+        protected function find_product_category_by_query_var(string $url, array $query_vars): ?\WP_Term
+        {
+        }
+        /**
+         * Whether a URL can resolve to the post: it's published or private, or it's an attachment page.
+         *
+         * Revisions share the attachments' `inherit` status, so the post type is checked too.
+         *
+         * @param int $post_id
+         *
+         * @return bool
+         */
+        protected function is_resolvable_post(int $post_id): bool
+        {
+        }
+        /**
+         * Whether the URL is an archive query, such as `/?product_cat=shoes` or `/?s=shoes`, that `url_to_postid()`
+         * mapped to the static front page.
+         *
+         * @param string $url
+         * @param int    $post_id Post ID from `url_to_postid()`.
+         *
+         * @return bool
+         */
+        protected function is_front_page_archive_query(string $url, int $post_id): bool
+        {
+        }
+        /**
+         * Whether the URL's path is the archive of a public post type, such as the WooCommerce shop page.
+         *
+         * @param string $url
+         *
+         * @return bool
+         */
+        protected function is_post_type_archive_url(string $url): bool
+        {
+        }
+        /**
+         * Whether the URL is the store's own: the same host, ignoring a leading "www.", under the store's path.
+         *
+         * Compared against the plugin's canonical site URL, the same one Search Console properties are matched on.
+         * The path matters for a store installed in a subdirectory, since a domain property covers the whole host.
+         *
+         * @param string $url
+         *
+         * @return bool
+         */
+        public function is_store_url(string $url): bool
+        {
+        }
+        /**
+         * Whether the URL's path is the store's home path, ignoring its query string.
+         *
+         * @param string $url
+         *
+         * @return bool
+         */
+        public function is_home_path(string $url): bool
+        {
+        }
+        /**
+         * Whether a URL is on the same host as a base URL, ignoring a leading "www.", and under its path.
+         *
+         * @param string $url
+         * @param string $base_url
+         *
+         * @return bool
+         */
+        protected function is_under_url(string $url, string $base_url): bool
+        {
+        }
+        /**
+         * Rewrite a store URL onto `home_url()`, which `url_to_postid()` and permalinks are built on.
+         *
+         * The store URL comes from the plugin's filterable site URL, so it can differ from `home_url()` in its
+         * scheme, host or path, and `url_to_postid()` matches nothing on a URL outside `home_url()`. A URL that's
+         * already under `home_url()` is kept as it is.
+         *
+         * @param string $url A URL that {@see self::is_store_url()} accepted.
+         *
+         * @return string
+         */
+        protected function to_home_url(string $url): string
+        {
+        }
+        /**
+         * Find the page that shows the latest posts, which `url_to_postid()` doesn't map since it isn't a singular view.
+         *
+         * @param string $url
+         *
+         * @return int The page ID, or 0 when the URL isn't the posts page.
+         */
+        protected function find_posts_page_id(string $url): int
+        {
+        }
+        /**
+         * Get a page's ID when it can resolve to a post and its permalink is at the URL's path.
+         *
+         * Used for pages that `url_to_postid()` doesn't map, such as the posts page and the WooCommerce Shop page,
+         * whose URL the product archive answers.
+         *
+         * @param int    $page_id The page to check, or a value below 1 when the store has none.
+         * @param string $url
+         *
+         * @return int The page ID, or 0 when the URL isn't the page's.
+         */
+        protected function find_page_id_by_permalink(int $page_id, string $url): int
+        {
+        }
+        /**
+         * Get the post slugs a plain-permalink query names, such as `?product=blue-shirt`.
+         *
+         * `url_to_postid()` drops the query string, so it only sees ID queries such as `?p=` and `?page_id=`.
+         *
+         * @param string $url
+         *
+         * @return array[] Each `{ post_type: string, slug: string }`, in the order WordPress reads the query.
+         */
+        protected function get_query_slugs(string $url): array
+        {
+        }
+        /**
+         * Find the post a plain-permalink query names by its current slug, when a URL can resolve to it.
+         *
+         * @param array[] $query_slugs From {@see self::get_query_slugs()}.
+         *
+         * @return int The post ID, or 0 when the query names no post.
+         */
+        protected function find_post_id_by_query_slug(array $query_slugs): int
+        {
+        }
+        /**
+         * Find the published or private post that previously used the slug a plain-permalink query names,
+         * such as `?product=old-slug`, which WordPress redirects to the renamed post.
+         *
+         * The query names the post type, so only that type is searched, and only when it's one of the given types.
+         *
+         * @param array[]  $query_slugs From {@see self::get_query_slugs()}.
+         * @param string[] $post_types
+         *
+         * @return int The post ID, or 0 when no post used that slug.
+         */
+        protected function find_post_id_by_old_query_slug(array $query_slugs, array $post_types): int
+        {
+        }
+        /**
+         * Find the published or private post that previously used the slug at the end of the URL.
+         *
+         * Private posts are matched so both lookups agree: `url_to_postid()` matches them for a
+         * user who can read them, and their clicks still count in the report.
+         *
+         * Only a post whose permalink sits under the same parent path matches, so a term archive that
+         * happens to share a former slug, such as `/product-category/sale/`, isn't credited to it. A term
+         * archive under the same parent path as the post, such as a category base set to the root, still can be.
+         *
+         * @param string   $url
+         * @param string[] $post_types
+         *
+         * @return int The post ID, or 0 when no post used that slug.
+         */
+        protected function find_post_id_by_old_slug(string $url, array $post_types): int
+        {
+        }
+        /**
+         * Get every former slug of a published or private post of the given types, as one query per distinct
+         * set of post types, instead of one query per slug looked up.
+         *
+         * Memoized on the shared resolver for the rest of the request, so every URL resolved against the same
+         * post types reuses this map.
+         *
+         * @param string[] $post_types
+         *
+         * @return array<string, array{post_id: int, post_type: string}[]> Former slug => every post that ever used it,
+         *                                                                  most recently published first.
+         */
+        protected function get_old_slug_map(array $post_types): array
+        {
+        }
+        /**
+         * Get a URL's path, decoded and without a trailing slash, so two URLs of the same page compare equal.
+         *
+         * @param string $url
+         *
+         * @return string
+         */
+        protected static function get_comparable_path(string $url): string
+        {
+        }
+        /**
+         * Get a URL path without its last segment, decoded so encoded and plain slugs compare equal.
+         *
+         * @param string $path
+         *
+         * @return string
+         */
+        protected static function get_parent_path(string $path): string
+        {
+        }
+    }
+    /**
+     * Class PageProductResolver
+     *
+     * Resolves a Search Console page URL to the WooCommerce product it belongs to.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class PageProductResolver
+    {
+        /** @var PagePostResolver */
+        protected $post_resolver;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper */
+        protected $product_helper;
+        /**
+         * PageProductResolver constructor.
+         *
+         * @param PagePostResolver $post_resolver
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper    $product_helper
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\PagePostResolver $post_resolver, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper $product_helper)
+        {
+        }
+        /**
+         * Resolve a page URL to a product ID.
+         *
+         * A URL that belongs to a variation resolves to the parent product. A URL whose
+         * slug has since changed still resolves to the product that used to have it.
+         *
+         * @param string $url Absolute page URL as reported by Search Console.
+         *
+         * @return int|null The product ID, or null when the URL isn't a product on this site.
+         */
+        public function resolve_product_id(string $url): ?int
+        {
+        }
+    }
+    /**
+     * Class SearchAnalyticsService
+     *
+     * Reads organic search performance data from the Search Console Search Analytics API.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class SearchAnalyticsService implements \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /** @var int Default number of top queries returned. */
+        public const DEFAULT_TOP_QUERIES_LIMIT = 100;
+        /** @var int Maximum rows the Search Analytics API returns per request. */
+        public const API_MAX_ROW_LIMIT = 25000;
+        /** @var int How long a property's latest data date is reused before Google is asked again. */
+        public const DATA_LAST_UPDATED_CACHE_TIME = 6 * HOUR_IN_SECONDS;
+        /** @var int How many days back to look for the latest day with data. */
+        public const DATA_LAST_UPDATED_LOOKBACK_DAYS = 30;
+        /** @var int Seconds an organic overview is cached for. */
+        protected const OVERVIEW_CACHE_TIME = HOUR_IN_SECONDS;
+        /** @var int Seconds an empty organic overview is cached for, short so data that arrives later shows up soon. */
+        protected const EMPTY_OVERVIEW_CACHE_TIME = 5 * MINUTE_IN_SECONDS;
+        /** @var SearchConsoleApiClient */
+        protected $client;
+        /**
+         * SearchAnalyticsService constructor.
+         *
+         * @param SearchConsoleApiClient $client
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchConsoleApiClient $client)
+        {
+        }
+        /**
+         * Get the number of top queries to return.
+         *
+         * The default is a hard limit that protects performance; a developer can raise it with the
+         * `woocommerce_gla_search_console_top_queries_limit` filter.
+         *
+         * @return int Between 1 and the API's maximum row limit.
+         */
+        public function get_top_queries_limit(): int
+        {
+        }
+        /**
+         * Turn the value a report's limit filter returned into a usable row limit.
+         *
+         * Shared by every report so the same filter value means the same thing in each: a value that
+         * isn't a number falls back to the default, and any other value is kept between 1 and the
+         * API's maximum row limit.
+         *
+         * @param mixed $filtered Value returned by the filter.
+         * @param int   $fallback Limit used when the value isn't a number.
+         *
+         * @return int Between 1 and the API's maximum row limit.
+         */
+        public static function validate_filtered_limit($filtered, int $fallback): int
+        {
+        }
+        /**
+         * Keep a row limit within what the Search Analytics API accepts.
+         *
+         * @param int $limit
+         *
+         * @return int Between 1 and the API's maximum row limit.
+         */
+        public static function clamp_limit(int $limit): int
+        {
+        }
+        /**
+         * Get the top search queries of a property, ranked by clicks.
+         *
+         * @param string            $property Search Console property identifier (`siteUrl`).
+         * @param \DateTimeInterface $after    First day of the period.
+         * @param \DateTimeInterface $before   Last day of the period.
+         * @param int|null          $limit    Maximum number of rows, kept within the API's limits. Defaults to {@see self::get_top_queries_limit()}.
+         *
+         * @return array[] Up to the limit of rows, each with `query`, `clicks`,
+         *                 `impressions`, `ctr` and `position`, sorted by clicks descending.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        public function get_top_queries(string $property, \DateTimeInterface $after, \DateTimeInterface $before, ?int $limit = null): array
+        {
+        }
+        /**
+         * Get the organic search overview of a property: totals for a date range, plus the same
+         * range broken down by day, so a caller can plot both a summary and a trend from one request.
+         *
+         * Repeat requests for the same property and date range are served from a transient for
+         * {@see self::OVERVIEW_CACHE_TIME}, or {@see self::EMPTY_OVERVIEW_CACHE_TIME} when the result is empty.
+         *
+         * This method does not write the "data last updated" option. The requested range can be any
+         * past period, so it says nothing about how fresh the data is. {@see self::get_data_last_updated()}
+         * writes that value from its own lookback, and the connection status endpoint calls it.
+         *
+         * @param string            $property Search Console property identifier (`siteUrl`).
+         * @param \DateTimeInterface $after    First day of the period.
+         * @param \DateTimeInterface $before   Last day of the period.
+         *
+         * @return array{totals: array, intervals: array[]} `totals` has `clicks`, `impressions`, `ctr`
+         *                 and `position` for the whole range. `intervals` has one entry per day with
+         *                 data, each `{ interval: string, subtotals: array }`, sorted oldest first; a
+         *                 day with no data is omitted rather than filled with zeros.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        public function get_overview(string $property, \DateTimeInterface $after, \DateTimeInterface $before): array
+        {
+        }
+        /**
+         * Map a Search Analytics API row to its clicks, impressions, CTR and position.
+         *
+         * CTR and position are meaningless with no impressions — Search Console itself has nothing to
+         * report for them, not a real zero — so both come back `null` rather than `0`. A real `0` would
+         * read as "rank 0" or "0% CTR", both misleadingly better than having no data at all.
+         *
+         * @param array $row A row from a Search Analytics API response.
+         *
+         * @return array `clicks`, `impressions`, and `ctr`/`position` (`null` when there are no impressions).
+         */
+        private static function map_performance_row(array $row): array
+        {
+        }
+        /**
+         * Get the most recent day Search Console has data for a property.
+         *
+         * Search Console reports data a few days late and has no endpoint that says how far it has
+         * got, so this is the newest day in a recent daily report. The result is cached per property
+         * for {@see self::DATA_LAST_UPDATED_CACHE_TIME}, so a status request rarely reaches Google.
+         *
+         * @param string $property Search Console property identifier (`siteUrl`).
+         *
+         * @return string|null Date only as `Y-m-d` (UTC), not a timestamp, or null when there is no data or it can't be read.
+         */
+        public function get_data_last_updated(string $property): ?string
+        {
+        }
+        /**
+         * Run a Search Analytics query for a property.
+         *
+         * Public so reports that need their own row handling can still share it.
+         *
+         * @param string $property Search Console property identifier (`siteUrl`).
+         * @param array  $body     Search Analytics query request body.
+         *
+         * @return array The API response.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        public function query_search_analytics(string $property, array $body): array
+        {
+        }
+    }
+    /**
+     * Class SearchConsoleApiClient
+     *
+     * Small wrapper over Guzzle for talking to the Search Console Sites API. Routes
+     * through the Connect Server proxy, throws {@see SearchConsoleApiException} on non-2xx.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class SearchConsoleApiClient
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface */
+        protected $http;
+        /** @var string */
+        protected $base_url;
+        /**
+         * SearchConsoleApiClient constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface $http     Guzzle HTTP client.
+         * @param string          $base_url Connect Server Search Console proxy root.
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface $http, string $base_url)
+        {
+        }
+        /**
+         * Send a request and decode the JSON response.
+         *
+         * @param string     $method HTTP method.
+         * @param string     $path   Resource path appended to the base URL.
+         * @param array|null $body   Optional body to be JSON-encoded.
+         *
+         * @return array Decoded response body.
+         * @throws SearchConsoleApiException On non-2xx response.
+         */
+        public function request(string $method, string $path, ?array $body = null): array
+        {
+        }
+        /**
+         * @param string $path
+         *
+         * @return array
+         * @throws SearchConsoleApiException On non-2xx response.
+         */
+        public function get(string $path): array
+        {
+        }
+        /**
+         * @param string $path
+         * @param array  $body Request body, JSON-encoded.
+         *
+         * @return array
+         * @throws SearchConsoleApiException On non-2xx response.
+         */
+        public function post(string $path, array $body): array
+        {
+        }
+        /**
+         * @param string     $path
+         * @param array|null $body Defaults to no request body — `sites.add` takes none.
+         *
+         * @return array
+         * @throws SearchConsoleApiException On non-2xx response.
+         */
+        public function put(string $path, ?array $body = null): array
+        {
+        }
+        /**
+         * @param string $path
+         *
+         * @return array
+         * @throws SearchConsoleApiException On non-2xx response.
+         */
+        public function delete(string $path): array
+        {
+        }
+        /**
+         * Decode a JSON response body to an array.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response
+         *
+         * @return array
+         */
+        protected function decode_response(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response): array
+        {
+        }
+    }
+    /**
+     * Class SearchConsoleApiException
+     *
+     * Wraps a non-2xx response from the Search Console Sites API.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class SearchConsoleApiException extends \Exception implements \Automattic\WooCommerce\GoogleListingsAndAds\Exception\GoogleListingsAndAdsException
+    {
+        /** @var int $http_status */
+        protected $http_status;
+        /** @var array $response_body */
+        protected $response_body = [];
+        /** @var array $errors */
+        protected $errors = [];
+        /**
+         * SearchConsoleApiException constructor.
+         *
+         * @param int            $http_status   HTTP status code from the Sites API response.
+         * @param array          $response_body Decoded response body.
+         * @param string         $method        Calling method (passed to the logging action).
+         * @param \Throwable|null $previous      Optional previous throwable.
+         */
+        public function __construct(int $http_status, array $response_body, string $method, ?\Throwable $previous = null)
+        {
+        }
+        /**
+         * @return int
+         */
+        public function get_http_status(): int
+        {
+        }
+        /**
+         * @return array
+         */
+        public function get_response_body(): array
+        {
+        }
+        /**
+         * @return array
+         */
+        public function get_errors(): array
+        {
+        }
+    }
+    /**
+     * Class SitesService
+     *
+     * Matches, creates, and resolves Search Console Sites API properties against the
+     * store's own URL. Domain-alignment, URL-covering, and exact-match matching are
+     * pure functions over already-fetched Sites API data (no side effects) so they
+     * can be tested independently of the API client.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class SitesService
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\PluginHelper;
+        /** @var string A URL-prefix property, e.g. `https://example.com/`. */
+        public const PROPERTY_TYPE_URL_PREFIX = 'url_prefix';
+        /** @var string A domain property, e.g. `sc-domain:example.com`. */
+        public const PROPERTY_TYPE_DOMAIN = 'domain';
+        /** @var string Sites API permissionLevel value meaning the account has no verified ownership of the property. */
+        public const PERMISSION_UNVERIFIED = 'siteUnverifiedUser';
+        /**
+         * @var string Sites API permissionLevel value meaning another account already owns the
+         * property and this account only has limited, non-owner access. Unlike PERMISSION_UNVERIFIED
+         * (no relationship yet, resolvable via this plugin's own META-tag flow), this plugin has no
+         * path to complete or request verification for a restricted property — that requires Google's
+         * own "request access from an existing owner" flow, which this plugin doesn't build. Such
+         * properties are excluded entirely from matching rather than surfaced as an unusable option.
+         */
+        public const PERMISSION_RESTRICTED = 'siteRestrictedUser';
+        /** @var string Sites API siteUrl prefix identifying a domain property. */
+        private const DOMAIN_PROPERTY_PREFIX = 'sc-domain:';
+        /** @var SearchConsoleApiClient */
+        protected $client;
+        /**
+         * SitesService constructor.
+         *
+         * @param SearchConsoleApiClient $client
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchConsoleApiClient $client)
+        {
+        }
+        /**
+         * List every Search Console property the connecting account can access.
+         *
+         * @return array[] Sites API `siteEntry` resources (each with `siteUrl`, `permissionLevel`).
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         */
+        public function list_sites(): array
+        {
+        }
+        /**
+         * Create a URL-prefix property for the store URL.
+         *
+         * The plugin never creates, or offers to create, a domain property — domain
+         * properties require DNS-level verification, which this plugin's META-tag-only
+         * verification flow can never complete.
+         *
+         * @param string|null $site_url The URL-prefix property to create (a full, trailing-slashed
+         *                               URL). Defaults to the plugin's own canonical site URL, same
+         *                               default as {@see self::resolve_property()}.
+         *
+         * @return array A `siteEntry`-shaped resource for the newly created property. The Sites API's
+         *               own `sites.add` response body is empty on success, so this is constructed
+         *               locally rather than read from the response. Deliberately constructed as
+         *               unverified: creating a property does not by itself grant verified ownership —
+         *               a newly created property still needs to resolve through the same
+         *               same-account-inheritance-or-META-tag verification path as any other property.
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         */
+        public function create_site(?string $site_url = null): array
+        {
+        }
+        /**
+         * List every domain-aligned property the connecting account can select from, each annotated
+         * with the `covers_store_url`/`exact_match`/`usable` booleans the frontend property selector
+         * renders from.
+         *
+         * Purely a read — unlike {@see self::resolve_property()}, never creates a property as a side
+         * effect. Backs the standalone `GET search-console/properties` listing endpoint, which is not
+         * itself part of the connection status.
+         *
+         * @param string|null $store_url Defaults to the plugin's own canonical site URL.
+         *
+         * @return array[] Every domain-aligned property, each with `covers_store_url`, `exact_match`,
+         *                  and `usable` booleans added.
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         */
+        public function get_matches(?string $store_url = null): array
+        {
+        }
+        /**
+         * Resolve which property the store should connect to.
+         *
+         * Fetches every accessible property and narrows to the ones aligned to the store's domain.
+         * Only a single exact match (see {@see self::is_exact_match()}) is silently auto-resolved —
+         * any other usable property (a domain match, or a URL-prefix property covering a different
+         * path) is left for the merchant to choose from, alongside the option to create a new one, so
+         * a store is never silently connected to a property that might not be the right one. Never
+         * assumes verified ownership even for an exact match — `resolved` may still need to go through
+         * the normal verification flow.
+         *
+         * @param string|null $store_url Defaults to the plugin's own canonical site URL.
+         *
+         * @return array {
+         *     @type array|null $resolved Single `siteEntry`-shaped resource this method auto-selected
+         *                                or created, or null if the merchant must choose.
+         *     @type array[]    $matches  Every domain-aligned property, each with `covers_store_url`,
+         *                                `exact_match`, and `usable` booleans added — used by the
+         *                                frontend property selector to render its options.
+         *     @type bool       $created  Whether `resolved` came from silently auto-creating a property.
+         * }
+         * @throws SearchConsoleApiException On a non-2xx Sites API response.
+         */
+        public function resolve_property(?string $store_url = null): array
+        {
+        }
+        /**
+         * Determine a site entry's property type from its `siteUrl` shape.
+         *
+         * @param string $site_url
+         *
+         * @return string self::PROPERTY_TYPE_URL_PREFIX or self::PROPERTY_TYPE_DOMAIN
+         */
+        public function get_property_type(string $site_url): string
+        {
+        }
+        /**
+         * Whether a property belongs to the store's own domain at all (regardless of
+         * whether it covers the specific store URL) — decides whether a property is
+         * shown at all, before the narrower covering check below decides selectability.
+         *
+         * @param string $site_url  The property's `siteUrl`.
+         * @param string $store_url The store's canonical URL.
+         *
+         * @return bool
+         */
+        private function is_domain_aligned(string $site_url, string $store_url): bool
+        {
+        }
+        /**
+         * Whether a property actually covers the store's specific URL — a narrower
+         * check than domain alignment, since a URL-prefix property can share the
+         * store's domain but scope only a different path (e.g. `/blog`), or use a
+         * different scheme (Search Console treats http:// and https:// as separate
+         * properties with separate data).
+         *
+         * Deliberately does not use a naive string-prefix check: `example.com/store`
+         * would otherwise incorrectly "cover" `example.com/storefront`, since the
+         * latter starts with the same characters without actually being a subpath.
+         *
+         * @param string $site_url  The property's `siteUrl`.
+         * @param string $store_url The store's canonical URL.
+         *
+         * @return bool
+         */
+        private function covers_store_url(string $site_url, string $store_url): bool
+        {
+        }
+        /**
+         * Whether a property's `siteUrl` is identical to the store's own URL — the narrowest
+         * possible match, and the only one safe to auto-connect without merchant input.
+         *
+         * A domain property never qualifies: it represents a whole domain, not a specific
+         * store URL, so there's no "exact" version of one to compare against.
+         *
+         * @param string $site_url  The property's `siteUrl`.
+         * @param string $store_url The store's canonical URL.
+         *
+         * @return bool
+         */
+        private function is_exact_match(string $site_url, string $store_url): bool
+        {
+        }
+        /**
+         * Whether a covering property is a legitimate candidate at all — selectable by the merchant,
+         * and (only when it's also an exact match, see {@see self::is_exact_match()}) eligible for
+         * silent auto-connection.
+         *
+         * Deliberately asymmetric: a URL-prefix property is always usable if it
+         * covers the store URL — if it later turns out unverified, the normal META-tag
+         * verification flow (owned by VerificationService) still completes it. A domain
+         * property is usable only when the Sites API already reports verified ownership,
+         * because domain properties require DNS-level verification, which this plugin's
+         * META-tag-only flow can never complete — an unverified domain property would be
+         * a dead end if selected, so it's treated as not usable at all instead.
+         *
+         * @param array $site_entry A `siteEntry` resource (`siteUrl`, `permissionLevel`).
+         *
+         * @return bool
+         */
+        private function is_usable(array $site_entry): bool
+        {
+        }
+    }
+    /**
+     * Class TopProductPagesService
+     *
+     * Builds the list of top organic product landing pages, ranked by clicks, with each
+     * Search Console page URL resolved to its WooCommerce product.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class TopProductPagesService extends \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\AbstractTopPagesService
+    {
+        /** @var int Default number of products returned. */
+        public const DEFAULT_LIMIT = 100;
+        /** @var PageProductResolver */
+        protected $resolver;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper */
+        protected $product_helper;
+        /**
+         * TopProductPagesService constructor.
+         *
+         * @param SearchAnalyticsService $search_analytics
+         * @param PageProductResolver    $resolver
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper          $product_helper
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface    $transients
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\PageProductResolver $resolver, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper $product_helper, \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface $transients)
+        {
+        }
+        /**
+         * Get the top products of a property by clicks for a date range.
+         *
+         * @param string            $property Search Console property identifier (`siteUrl`).
+         * @param \DateTimeInterface $after    First day of the period.
+         * @param \DateTimeInterface $before   Last day of the period.
+         * @param int|null          $limit    Maximum number of products, kept between 1 and the API's maximum. Defaults to {@see self::get_top_product_pages_limit()}.
+         *
+         * @return array[] Up to the limit of rows, each with `product_id`, `name`, `clicks`,
+         *                 `impressions`, `ctr` and `position`, sorted by clicks descending.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        public function get_top_product_pages(string $property, \DateTimeInterface $after, \DateTimeInterface $before, ?int $limit = null): array
+        {
+        }
+        /**
+         * Get the transient the report's results are cached in.
+         *
+         * @return string
+         */
+        protected function get_cache_name(): string
+        {
+        }
+        /**
+         * Group the pages of a product, including those of its variations, under the product's ID.
+         *
+         * @param string $url
+         *
+         * @return string|null The product ID, or null when the URL isn't a product on this site.
+         */
+        protected function get_page_key(string $url): ?string
+        {
+        }
+        /**
+         * Identify a product by its ID and name.
+         *
+         * @param string $key Product ID.
+         * @param string $url
+         *
+         * @return array
+         */
+        protected function describe_page(string $key, string $url): array
+        {
+        }
+        /**
+         * Get the number of top products to return.
+         *
+         * The default is a hard limit that protects performance; a developer can raise it with the
+         * `woocommerce_gla_search_console_top_product_pages_limit` filter.
+         *
+         * Raising the limit increases how many Search Console URLs are resolved to a product per report load, up to
+         * `limit * 3` (see {@see AbstractTopPagesService::OVER_FETCH_MULTIPLIER}), so a very high value should be
+         * a deliberate choice rather than a default.
+         *
+         * @return int Between 1 and the API's maximum row limit, or the default when the filtered value isn't a number.
+         */
+        public function get_top_product_pages_limit(): int
+        {
+        }
+    }
+    /**
+     * Class TopStorePagesService
+     *
+     * Builds the list of top organic landing pages that aren't products, ranked by clicks, with
+     * each Search Console page URL resolved to its page name.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class TopStorePagesService extends \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\AbstractTopPagesService
+    {
+        /** @var int Default number of pages returned. */
+        public const DEFAULT_LIMIT = 100;
+        /** @var string[] Post types left out of the report, since their pages belong to the top product pages report. */
+        protected const PRODUCT_POST_TYPES = ['product', 'product_variation'];
+        /** @var PagePostResolver */
+        protected $resolver;
+        /**
+         * TopStorePagesService constructor.
+         *
+         * @param SearchAnalyticsService $search_analytics
+         * @param PagePostResolver       $resolver
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface    $transients
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\PagePostResolver $resolver, \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface $transients)
+        {
+        }
+        /**
+         * Get the top store pages of a property by clicks for a date range.
+         *
+         * @param string            $property Search Console property identifier (`siteUrl`).
+         * @param \DateTimeInterface $after    First day of the period.
+         * @param \DateTimeInterface $before   Last day of the period.
+         * @param int|null          $limit    Maximum number of pages, kept between 1 and the API's maximum. Defaults to {@see self::get_top_store_pages_limit()}.
+         *
+         * @return array[] Up to the limit of rows, each with `post_id`, `name`, `url`, `clicks`,
+         *                 `impressions`, `ctr` and `position`, sorted by clicks descending. `post_id`
+         *                 is null for a page that isn't a post, such as an archive.
+         * @throws SearchConsoleApiException On a non-2xx Search Analytics API response.
+         */
+        public function get_top_store_pages(string $property, \DateTimeInterface $after, \DateTimeInterface $before, ?int $limit = null): array
+        {
+        }
+        /**
+         * Get the number of top store pages to return.
+         *
+         * The default is a hard limit that protects performance; a developer can raise it with the
+         * `woocommerce_gla_search_console_top_store_pages_limit` filter.
+         *
+         * Raising the limit increases how many Search Console URLs are resolved to a page per report load, up to
+         * `limit * 3` (see {@see AbstractTopPagesService::OVER_FETCH_MULTIPLIER}), so a very high value should be
+         * a deliberate choice rather than a default.
+         *
+         * @return int Between 1 and the API's maximum row limit, or the default when the filtered value isn't a number.
+         */
+        public function get_top_store_pages_limit(): int
+        {
+        }
+        /**
+         * Get the transient the report's results are cached in.
+         *
+         * @return string
+         */
+        protected function get_cache_name(): string
+        {
+        }
+        /**
+         * Group the URLs of a post under its ID, and those of a product category page under the category, and
+         * keep any other store URL on its own.
+         *
+         * Products are searched for a former slug too, so an old product URL is left out
+         * rather than kept as a page of its own.
+         *
+         * @param string $url
+         *
+         * @return string|null The group key, or null for a product or a URL on another host.
+         */
+        protected function get_page_key(string $url): ?string
+        {
+        }
+        /**
+         * Identify a page by its post ID, name and current URL.
+         *
+         * A post is named by its title, a product category page by the category's name, and a home page that isn't
+         * a post is named "Home page". Any other page, or a post without a title, is named by its URL path and query
+         * string, so a plain-permalink archive such as `/?post_type=product` isn't just "/".
+         *
+         * @param string $key Group key from {@see self::get_page_key()}.
+         * @param string $url
+         *
+         * @return array
+         */
+        protected function describe_page(string $key, string $url): array
+        {
+        }
+        /**
+         * Whether a URL is the store's home page, with no query that selects another page.
+         *
+         * @param string $url
+         *
+         * @return bool
+         */
+        protected function is_home_page_url(string $url): bool
+        {
+        }
+        /**
+         * Get a URL's decoded path and the query that selects its page, such as `/shop/?orderby=price`.
+         *
+         * @param string $url
+         *
+         * @return string
+         */
+        protected static function get_path_name(string $url): string
+        {
+        }
+        /**
+         * Get the part of a URL's query that WordPress reads, sorted, such as `?orderby=price&product_cat=shoes`.
+         *
+         * Parameters WordPress ignores, such as `srsltid` or `utm_source`, don't change the page, so they're left out.
+         *
+         * @param string $url
+         *
+         * @return string The query with a leading `?`, or an empty string when nothing in it selects the page.
+         */
+        protected static function get_page_query(string $url): string
+        {
+        }
+    }
+    /**
+     * Class VerificationService
+     *
+     * Orchestrates Search Console site-ownership verification: the same-account
+     * inheritance check, delegating the META-tag flow to the existing Site
+     * Verification service, and reading a resolved property's own verification
+     * status directly from data already fetched by SitesService.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole
+     */
+    class VerificationService
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification */
+        protected $site_verification;
+        /**
+         * VerificationService constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification $site_verification
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification $site_verification)
+        {
+        }
+        /**
+         * Resolve whether a matched or created property is a verified owner.
+         *
+         * Never assumes verification from selection or creation alone. Checks the
+         * property's own reported permission level first — the Sites API's most
+         * direct, per-property signal. Failing that, a same-account Merchant
+         * Center verification means the same META tag is already present on the
+         * site, so the handshake for this specific property is completed now
+         * rather than merely inferred — Sites API's own permission record for a
+         * just-created/just-matched property doesn't pick up that inheritance on
+         * its own.
+         *
+         * Note: on that inheritance path, this performs a real verification API call and
+         * writes site-verification options — not a pure status lookup. Don't call it more
+         * than once for the same resolution.
+         *
+         * @param array $site_entry A `siteEntry` resource (`siteUrl`, `permissionLevel`).
+         *
+         * @return string SiteVerification::VERIFICATION_STATUS_VERIFIED or ::VERIFICATION_STATUS_UNVERIFIED.
+         */
+        public function resolve_verification(array $site_entry): string
+        {
+        }
+        /**
+         * Whether the Sites API itself already reports the connecting account as a
+         * verified owner of this specific property — distinct from, and checked
+         * before, the same-account Merchant Center inheritance fallback.
+         *
+         * Treats both `siteUnverifiedUser` and `siteRestrictedUser` as not verified.
+         * `SitesService` is expected to exclude `siteRestrictedUser` properties from
+         * matching entirely before they ever reach here, but this check doesn't rely
+         * on that — a restricted-access property is never a verified owner regardless
+         * of what filtering happened upstream.
+         *
+         * @param array $site_entry A `siteEntry` resource (`siteUrl`, `permissionLevel`).
+         *
+         * @return bool
+         */
+        public function is_owner_verified(array $site_entry): bool
+        {
+        }
+        /**
+         * Whether the general Site Verification service already has this site verified via its own
+         * META-tag process — the same signal {@see self::resolve_verification()} checks before
+         * attempting the same-account inheritance handshake, exposed here as a local, no-network-call
+         * check for callers that need to tell a genuine loss of verification apart from a live API
+         * call simply failing.
+         *
+         * @return bool
+         */
+        public function is_verified(): bool
+        {
+        }
+        /**
+         * Trigger the normal META-tag verification flow for a site.
+         *
+         * @param string $site_url
+         *
+         * @throws \Exception When any step of the site verification process fails.
+         */
+        public function verify(string $site_url): void
+        {
+        }
     }
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers {
@@ -8175,6 +10258,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers {
          *
          * @param \WP_REST_Request $request REST Request.
          * @return array
+         *
+         * @throws \Exception When a date parameter is invalid or `after` is later than `before`.
          */
         protected function prepare_query_arguments(\WP_REST_Request $request): array
         {
@@ -8183,8 +10268,20 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers {
          * Converts input datetime parameters to local timezone.
          *
          * @param array $query_args Array of query arguments.
+         *
+         * @throws \Exception When a date parameter cannot be parsed.
          */
         protected function normalize_timezones(&$query_args)
+        {
+        }
+        /**
+         * Checks that the start of the date range is not later than its end.
+         *
+         * @param array $query_args Array of query arguments, after normalizing the timezones.
+         *
+         * @throws \Exception When `after` is later than `before`.
+         */
+        protected function validate_date_range(array $query_args): void
         {
         }
     }
@@ -11291,6 +13388,589 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers {
         {
         }
     }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\SearchConsole {
+    /**
+     * Class AccountController
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\SearchConsole
+     */
+    class AccountController extends \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\BaseController
+    {
+        /**
+         * Query arg tagging an OAuth return URL with which service's connect flow it belongs to.
+         * Shared across services riding the same underlying Google connection (see
+         * {@see Connection::get_connection_url()}) — e.g. a future YouTube/GTM/Business Profile
+         * controller would tag its own return URL with this same param, its own service id as the value.
+         */
+        protected const GOOGLE_SERVICE_OAUTH_PARAM = 'google-service';
+        /** This service's id as a `GOOGLE_SERVICE_OAUTH_PARAM` value. */
+        protected const SERVICE_ID = 'search-console';
+        /** Query arg naming the account card to scroll into view on Settings > Accounts. */
+        protected const FOCUS_ACCOUNT_CARD_PARAM = 'focus-account-card';
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection */
+        protected $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService */
+        protected $search_analytics;
+        /**
+         * AccountController constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer             $server
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection             $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer $server, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics)
+        {
+        }
+        /**
+         * Register rest routes with WordPress.
+         */
+        public function register_routes(): void
+        {
+        }
+        /**
+         * Get the callback function for the connection request.
+         *
+         * Tags the return URL with `google-service=search-console`, a plain flow identifier (not
+         * an outcome — the shared Google connection's own `google-mc=connected`/error state on
+         * return is what actually says whether the OAuth succeeded). The shared Google connection
+         * (see {@see Connection::get_connection_url()}) is also used by Merchant Center's own
+         * connect flow, so without this marker the frontend can't tell which flow a return belongs to.
+         * Also tags it with `focus-account-card=search-console`, so the Search Console card scrolls
+         * into view on return.
+         *
+         * @return callable
+         */
+        protected function get_connect_callback(): callable
+        {
+        }
+        /**
+         * Get the query params for the connection request.
+         *
+         * @return array
+         */
+        protected function get_connect_params(): array
+        {
+        }
+        /**
+         * Get the callback function for the disconnection request.
+         *
+         * @return callable
+         */
+        protected function get_disconnect_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function to determine if Search Console is currently connected.
+         *
+         * @return callable
+         */
+        protected function get_connected_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for confirming a Search Console OAuth setup actually completed.
+         *
+         * @return callable
+         */
+        protected function get_setup_complete_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for listing the candidate properties the merchant can choose
+         * between to complete the connection.
+         *
+         * @return callable
+         */
+        protected function get_properties_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for submitting a merchant's property choice —
+         * either selecting one of the properties listed by `GET search-console/properties`, or,
+         * when `site_url` is omitted, explicitly creating a new property.
+         *
+         * @return callable
+         */
+        protected function get_select_property_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for verifying the selected property through the site
+         * verification META-tag flow.
+         *
+         * @return callable
+         */
+        protected function get_verify_callback(): callable
+        {
+        }
+        /**
+         * Get the item schema for the controller.
+         *
+         * @return array
+         */
+        protected function get_schema_properties(): array
+        {
+        }
+        /**
+         * Get the item schema name for the controller.
+         *
+         * Used for building the API response schema.
+         *
+         * @return string
+         */
+        protected function get_schema_title(): string
+        {
+        }
+    }
+    /**
+     * Class ReportsController
+     *
+     * ContainerAware used for:
+     * - WP (in parent class)
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\SearchConsole
+     */
+    class ReportsController extends \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\BaseReportsController
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection */
+        protected $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService */
+        protected $search_analytics;
+        /**
+         * ReportsController constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer             $server
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection             $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer $server, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchAnalyticsService $search_analytics)
+        {
+        }
+        /**
+         * Register rest routes with WordPress.
+         */
+        public function register_routes(): void
+        {
+        }
+        /**
+         * Get the callback function for the top queries report request.
+         *
+         * @return callable
+         */
+        protected function get_queries_report_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for the organic overview report request.
+         *
+         * @return callable
+         */
+        protected function get_overview_report_callback(): callable
+        {
+        }
+        /**
+         * Prepare a report response that contains only the fields the route returns.
+         *
+         * Both routes share one schema, so `prepare_item_for_response()` fills the fields of the other
+         * route with `null`. This removes them from the response body.
+         *
+         * @param array   $item    Report data.
+         * @param \WP_REST_Request $request Request object.
+         * @param array   $keys    Response fields the route returns.
+         */
+        protected function prepare_report_response(array $item, \WP_REST_Request $request, array $keys): \WP_REST_Response
+        {
+        }
+        /**
+         * Get the query params for collections.
+         *
+         * @return array
+         */
+        public function get_collection_params(): array
+        {
+        }
+        /**
+         * Query params for the overview route, which also accepts `interval`.
+         *
+         * @return array
+         */
+        protected function get_overview_collection_params(): array
+        {
+        }
+        /**
+         * Get the item schema for the controller.
+         *
+         * @return array
+         */
+        protected function get_schema_properties(): array
+        {
+        }
+        /**
+         * Get the shared schema for a Search Analytics performance measurement: clicks, impressions,
+         * CTR and average position.
+         *
+         * `ctr` and `position` are `null` with no impressions (see `SearchAnalyticsService::map_performance_row()`).
+         *
+         * @return array
+         */
+        protected function get_performance_schema(): array
+        {
+        }
+        /**
+         * Get the item schema name for the controller.
+         *
+         * Used for building the API response schema.
+         *
+         * @return string
+         */
+        protected function get_schema_title(): string
+        {
+        }
+    }
+    /**
+     * Class TopProductPagesController
+     *
+     * ContainerAware used for:
+     * - WP (in parent class)
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\SearchConsole
+     */
+    class TopProductPagesController extends \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\BaseReportsController implements \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection */
+        protected $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopProductPagesService */
+        protected $service;
+        /**
+         * TopProductPagesController constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer             $server
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection             $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopProductPagesService $service
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer $server, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopProductPagesService $service)
+        {
+        }
+        /**
+         * Register rest routes with WordPress.
+         */
+        public function register_routes(): void
+        {
+        }
+        /**
+         * Get the callback function for the top product pages request.
+         *
+         * Product pages are matched to the store's products, so the data is only available once a Merchant Center account is connected. The tab on the Reports page applies the same rule.
+         *
+         * @return callable
+         */
+        protected function get_top_product_pages_callback(): callable
+        {
+        }
+        /**
+         * Get the query params for collections.
+         *
+         * @return array
+         */
+        public function get_collection_params(): array
+        {
+        }
+        /**
+         * Get the item schema for the controller.
+         *
+         * @return array
+         */
+        protected function get_schema_properties(): array
+        {
+        }
+        /**
+         * Get the item schema name for the controller.
+         *
+         * Used for building the API response schema.
+         *
+         * @return string
+         */
+        protected function get_schema_title(): string
+        {
+        }
+    }
+    /**
+     * Class TopStorePagesController
+     *
+     * ContainerAware used for:
+     * - WP (in parent class)
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\SearchConsole
+     */
+    class TopStorePagesController extends \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\BaseReportsController
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection */
+        protected $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopStorePagesService */
+        protected $service;
+        /**
+         * TopStorePagesController constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer           $server
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection           $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopStorePagesService $service
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer $server, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopStorePagesService $service)
+        {
+        }
+        /**
+         * Register rest routes with WordPress.
+         */
+        public function register_routes(): void
+        {
+        }
+        /**
+         * Get the callback function for the top store pages request.
+         *
+         * Available to every merchant, including service-based merchants, since a store without
+         * products still has pages.
+         *
+         * @return callable
+         */
+        protected function get_top_store_pages_callback(): callable
+        {
+        }
+        /**
+         * Get the query params for collections.
+         *
+         * @return array
+         */
+        public function get_collection_params(): array
+        {
+        }
+        /**
+         * Get the item schema for the controller.
+         *
+         * @return array
+         */
+        protected function get_schema_properties(): array
+        {
+        }
+        /**
+         * Get the item schema name for the controller.
+         *
+         * Used for building the API response schema.
+         *
+         * @return string
+         */
+        protected function get_schema_title(): string
+        {
+        }
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\TagManager {
+    /**
+     * Class AccountController
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\TagManager
+     */
+    class AccountController extends \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\BaseController
+    {
+        /**
+         * Query arg tagging an OAuth return URL with which service's connect flow it belongs to.
+         * Shared across services riding the same underlying Google connection (see
+         * {@see Connection::get_connection_url()}) — Search Console's own controller tags its
+         * return URL with this same param, its own service id as the value.
+         */
+        protected const GOOGLE_SERVICE_OAUTH_PARAM = 'google-service';
+        /** Query arg naming the account card to scroll into view on Settings > Accounts. */
+        protected const FOCUS_ACCOUNT_CARD_PARAM = 'focus-account-card';
+        /** This service's id as a `GOOGLE_SERVICE_OAUTH_PARAM` value. */
+        protected const SERVICE_ID = 'tag-manager';
+        /** Failure reasons reported when creating a container fails. */
+        protected const REASON_ALREADY_CONNECTED = 'already_connected';
+        protected const REASON_INSUFFICIENT_SCOPE = 'insufficient_scope';
+        protected const REASON_PERMISSION_DENIED = 'permission_denied';
+        protected const REASON_QUOTA_EXCEEDED = 'quota_exceeded';
+        protected const REASON_API_ERROR = 'api_error';
+        /** Tag Manager account and container IDs are numeric strings. Not `$`, which also accepts a trailing newline. */
+        protected const NUMERIC_ID_PATTERN = '^\d+(?![\s\S])';
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection */
+        protected $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Google\TagManagerSiteTag */
+        protected $site_tag;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\JobRepository */
+        protected $job_repository;
+        /**
+         * AccountController constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer        $server
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection        $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Google\TagManagerSiteTag $site_tag
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\JobRepository     $job_repository
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Proxies\RESTServer $server, \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\Google\TagManagerSiteTag $site_tag, \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\JobRepository $job_repository)
+        {
+        }
+        /**
+         * Register rest routes with WordPress.
+         */
+        public function register_routes(): void
+        {
+        }
+        /**
+         * Get the callback function for the connection request.
+         *
+         * Tags the return URL with `google-service=tag-manager`, a plain flow identifier (not
+         * an outcome — the shared Google connection's own `google-mc=connected`/error state on
+         * return is what actually says whether the OAuth succeeded). The shared Google connection
+         * (see {@see Connection::get_connection_url()}) is also used by Merchant Center's own
+         * connect flow, so without this marker the frontend can't tell which flow a return belongs to.
+         *
+         * Also tags it with `focus-account-card=tag-manager`, so the Tag Manager card scrolls into
+         * view on return.
+         *
+         * @return callable
+         */
+        protected function get_connect_callback(): callable
+        {
+        }
+        /**
+         * Get the query params for the connection request.
+         *
+         * @return array
+         */
+        protected function get_connect_params(): array
+        {
+        }
+        /**
+         * Get the callback function for the connection status request.
+         *
+         * @return callable
+         */
+        protected function get_connected_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for the disconnection request.
+         *
+         * @return callable
+         */
+        protected function get_disconnect_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for listing the connected Google user's accounts.
+         *
+         * @return callable
+         */
+        protected function get_accounts_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for selecting an account.
+         *
+         * @return callable
+         */
+        protected function get_select_account_callback(): callable
+        {
+        }
+        /**
+         * Shape a Tag Manager API error into the API_ERROR response the connect UI surfaces.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiException $e
+         * @param array                  $extra_data Further fields to include in the response's `data`.
+         *
+         * @return \WP_REST_Response
+         */
+        private function response_from_tag_manager_exception(\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiException $e, array $extra_data = []): \WP_REST_Response
+        {
+        }
+        /**
+         * Get the callback function for listing the selected account's containers.
+         *
+         * @return callable
+         */
+        protected function get_containers_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for selecting a container.
+         *
+         * @return callable
+         */
+        protected function get_select_container_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for selecting an existing container or creating a new one.
+         *
+         * An `id` selects an existing container; a `name` creates one. Exactly one of the two is expected.
+         *
+         * @return callable
+         */
+        protected function get_select_or_create_container_callback(): callable
+        {
+        }
+        /**
+         * Get the callback function for creating a container and connecting it.
+         *
+         * A failure response carries a `reason` in its `data` so the connect UI can say why it failed:
+         * `already_connected` (409) when a container is already connected, since creating another would
+         * replace it, `insufficient_scope` when the connection can't create containers at all,
+         * `permission_denied` when the merchant's Tag Manager access doesn't allow it (remembered for the
+         * selected account, so the connection status then reports that it can't create containers),
+         * `quota_exceeded`, or `api_error`.
+         *
+         * @return callable
+         */
+        protected function get_create_container_callback(): callable
+        {
+        }
+        /**
+         * Name the cause of a failed Tag Manager API request.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiException $e
+         *
+         * @return string One of the `REASON_*` constants.
+         */
+        private static function get_failure_reason(\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiException $e): string
+        {
+        }
+        /**
+         * Get the params for the select-or-create container request.
+         *
+         * @return array
+         */
+        protected function get_select_or_create_container_params(): array
+        {
+        }
+        /**
+         * Get the job that periodically re-checks the connected container for a Google Ads conversion tag.
+         *
+         * @return \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\RefreshTagManagerAdsConversionConflict
+         */
+        private function get_ads_conversion_conflict_job(): \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\RefreshTagManagerAdsConversionConflict
+        {
+        }
+        /**
+         * Get the item schema for the controller.
+         *
+         * @return array
+         */
+        protected function get_schema_properties(): array
+        {
+        }
+        /**
+         * Get the item schema name for the controller.
+         *
+         * Used for building the API response schema.
+         *
+         * @return string
+         */
+        protected function get_schema_title(): string
+        {
+        }
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers {
     /**
      * Class for handling API requests for getting and update the tour visualizations.
      *
@@ -11444,19 +14124,6 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site\Controllers\YouTu
         }
     }
 }
-namespace Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure {
-    /**
-     * Service interface.
-     *
-     * A services is one piece of functionality within the plugin as a whole. It aims to encapsulate
-     * a particular functionality within a single class.
-     *
-     * @package Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure
-     */
-    interface Service
-    {
-    }
-}
 namespace Automattic\WooCommerce\GoogleListingsAndAds\Exception {
     /**
      * Trait ValidateInterface
@@ -11530,6 +14197,555 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\API\Site {
          * failure on a single page render from taking down the whole admin.
          */
         protected function register_controllers(): void
+        {
+        }
+    }
+}
+namespace Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager {
+    /**
+     * Class Connection
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager
+     */
+    class Connection implements \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\ScopesInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Internal\Interfaces\ContainerAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Internal\ContainerAwareTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\ExceptionTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\GrantedScopesTrait;
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
+        /** @var string An account has been selected, but its container hasn't been chosen yet. */
+        public const STATUS_INCOMPLETE = 'incomplete';
+        /** @var string An account and container are both selected. */
+        public const STATUS_CONNECTED = 'connected';
+        /** @var string No account has been selected yet, or the connection was explicitly disconnected. */
+        public const STATUS_DISCONNECTED = 'disconnected';
+        /**
+         * The OAuth scope that grants read access to Tag Manager accounts and containers,
+         * requested as an additional scope on the shared Google connection.
+         *
+         * @var string
+         */
+        public const SCOPE_TAG_MANAGER = 'https://www.googleapis.com/auth/tagmanager.readonly';
+        /**
+         * The OAuth scope Google requires to create a container, requested alongside the read scope.
+         * Whether it has been granted is what tells the plugin if creating a container can work at all.
+         *
+         * @var string
+         */
+        public const SCOPE_TAG_MANAGER_EDIT = 'https://www.googleapis.com/auth/tagmanager.edit.containers';
+        /**
+         * Default shape of the `tag_manager` option.
+         *
+         * - `account_id`, `account_name`: the selected Tag Manager account.
+         * - `container_id`, `container_name`, `container_public_id`: the connected container.
+         * - `ads_conversion_conflict`: whether the connected container holds a Google Ads conversion tag.
+         * - `pending_container_id`: a container that was created but couldn't be connected yet.
+         * - `create_denied_account_id`: the account in which Tag Manager refused to create a container for
+         *   the connected Google user, remembered so the card can explain it instead of offering to create
+         *   again. Set when a create is refused. Cleared when an account is selected, and removed with the
+         *   option on disconnect.
+         * - `disconnected`: whether the merchant has explicitly disconnected, as distinct from never having
+         *   connected at all. Set by {@see self::disconnect()}; cleared by {@see self::select_account()}.
+         *
+         * @var array
+         */
+        protected const DEFAULT_CONNECTION_DATA = ['account_id' => null, 'account_name' => null, 'container_id' => null, 'container_name' => null, 'container_public_id' => null, 'ads_conversion_conflict' => null, 'pending_container_id' => null, 'create_denied_account_id' => null, 'disconnected' => false];
+        /**
+         * GTM tag type of a Google Ads Conversion Tracking tag.
+         *
+         * @var string
+         */
+        protected const ADS_CONVERSION_TAG_TYPE = 'awct';
+        /**
+         * Usage context of the containers created from the plugin, which are always Web.
+         *
+         * @var string
+         */
+        protected const CONTAINER_USAGE_CONTEXT = 'web';
+        /**
+         * The shape of {@see self::get_status()}, with `null` for what doesn't apply to the current state.
+         *
+         * @var array
+         */
+        protected const EMPTY_STATUS = ['status' => null, 'canCreateContainer' => null, 'createContainerDenied' => null, 'pendingContainerId' => null, 'id' => null, 'name' => null, 'containerId' => null, 'containerName' => null, 'containerPublicId' => null, 'adsConversionConflict' => null];
+        /**
+         * The shape of a container's public ID, e.g. `GTM-ABCDEFG`.
+         *
+         * @var string
+         */
+        protected const CONTAINER_PUBLIC_ID_PATTERN = '/^GTM-[A-Z0-9]+$/D';
+        /**
+         * What the Connect Server's error message contains when it doesn't support a requested additional scope.
+         * The fallback in {@see self::connect()} depends on this wording.
+         *
+         * @var string
+         */
+        protected const UNSUPPORTED_SCOPES_MESSAGE = 'unsupported additional scopes';
+        /** @var TagManagerApiClient */
+        protected $client;
+        /**
+         * Connection constructor.
+         *
+         * @param TagManagerApiClient $client
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiClient $client)
+        {
+        }
+        /**
+         * Get the stored Tag Manager connection data.
+         *
+         * @return array
+         */
+        public function get_connection_data(): array
+        {
+        }
+        /**
+         * Whether the connected container has a public ID, so its snippet can actually be injected
+         * and the native Ads tag can give way to it.
+         *
+         * @return bool
+         */
+        public function has_container_public_id(): bool
+        {
+        }
+        /**
+         * Update the stored Tag Manager connection data.
+         *
+         * Merges the given fields onto the existing stored data (or the defaults, if
+         * nothing has been stored yet) so callers can update a subset of fields.
+         *
+         * @param array $data The connection data fields to update.
+         *
+         * @return bool
+         */
+        public function update_connection_data(array $data): bool
+        {
+        }
+        /**
+         * Whether the last completed check found a Google Ads conversion tag in the connected container.
+         *
+         * @return bool
+         */
+        public function has_ads_conversion_conflict(): bool
+        {
+        }
+        /**
+         * Re-check the connected container's published version for an active Google Ads conversion
+         * tag, store the result, and announce when a conflict the previous check found has cleared.
+         *
+         * @return bool Whether a conflict was found.
+         * @throws \Exception When no container is selected, or the check can't complete.
+         */
+        public function refresh_ads_conversion_conflict(): bool
+        {
+        }
+        /**
+         * Announce that the Google Ads conversion tag conflict found earlier no longer applies.
+         */
+        private function announce_ads_conversion_conflict_cleared(): void
+        {
+        }
+        /**
+         * Get the scopes this feature adds to the shared Google connection.
+         *
+         * @return string[] The read scope, and the edit scope needed to create containers.
+         */
+        public function get_scopes(): array
+        {
+        }
+        /**
+         * Get the connection URL for performing a connection redirect.
+         *
+         * Tag Manager has no dedicated OAuth connection of its own — it requests the
+         * `tagmanager.readonly` scope, and the edit scope needed to create containers, as
+         * additional scopes on the shared Google connection, the same connection Merchant
+         * Center/Ads already establish. If the Connect Server doesn't support the edit scope,
+         * the request is repeated with the read scope alone, so connecting keeps working.
+         *
+         * Accepts a `loginHint`, sourced from the client's own already-known connected
+         * account, so Google pre-selects it on the consent screen. This only narrows,
+         * never eliminates, the risk of a merchant granting this scope under a different
+         * account than Merchant Center/Ads — Google still allows switching accounts on
+         * that screen. Mirrors the general Google connection's own `connect()` signature
+         * exactly — see {@see \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection::connect()}.
+         *
+         * @param string $return_url The return URL.
+         * @param string $login_hint Suggested Google account to use for the scope grant.
+         *
+         * @return string
+         * @throws \Exception When a ClientException is caught or the response doesn't contain the oauthUrl.
+         */
+        public function connect(string $return_url, string $login_hint = ''): string
+        {
+        }
+        /**
+         * Ask the Connect Server for the OAuth URL that grants the given additional scopes.
+         *
+         * @param string   $return_url The return URL.
+         * @param string   $login_hint Suggested Google account to use for the scope grant.
+         * @param string[] $scopes     The additional scopes to request.
+         *
+         * @return \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Client\ClientExceptionInterface When the request itself fails, or the Connect Server answers with an error status.
+         */
+        private function request_connection_url(string $return_url, string $login_hint, array $scopes): \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface
+        {
+        }
+        /**
+         * Whether a failed Connect Server request was rejected because an additional scope isn't supported.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Exception\RequestException $e
+         *
+         * @return bool
+         */
+        private static function is_unsupported_scope_error(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Exception\RequestException $e): bool
+        {
+        }
+        /**
+         * Disconnect from the Tag Manager account.
+         *
+         * Purely local. The connection URL is shared with Merchant Center/Ads (see
+         * {@see self::get_connection_url()}), so a remote DELETE here would tear
+         * down that shared connection instead of just Tag Manager's own state.
+         * Revoking the shared scope grant would do the same, so an explicit
+         * disconnect marker is persisted instead of deleting the option. Everything
+         * stored locally is cleared: the account/container selection and the
+         * recurring conflict check.
+         *
+         * @return string
+         */
+        public function disconnect(): string
+        {
+        }
+        /**
+         * Get the status of the connection.
+         *
+         * No account selected yet is reported the same as no connection at all
+         * (`STATUS_DISCONNECTED`), never `STATUS_INCOMPLETE` — the account-card UI
+         * that renders on `STATUS_INCOMPLETE` assumes an account is already chosen
+         * and only prompts for a container; routing "nothing chosen yet" there
+         * would drop the merchant straight into container selection with no
+         * account behind it.
+         *
+         * An explicit local disconnect short-circuits all of the above until
+         * {@see self::select_account()} is called again — see that method's own comment.
+         *
+         * @return array {
+         *     Every key is always present, `null` when it doesn't apply to the current state.
+         *
+         *     @type string      $status                One of the self::STATUS_* constants.
+         *     @type bool|null   $canCreateContainer    Whether a container can be created: the granted scopes allow it, and
+         *                                              Tag Manager hasn't refused it for the selected account. Only set while
+         *                                              the status is incomplete, the one state a container can be created from.
+         *                                              `$createContainerDenied` tells the two reasons apart when it's false.
+         *     @type bool|null   $createContainerDenied Whether Tag Manager refused to create a container in the selected
+         *                                              account, while the granted scopes allow it. Only set while the status
+         *                                              is incomplete.
+         *     @type string|null $pendingContainerId    The ID of a container that was created but not connected yet. Only set
+         *                                              while the status is incomplete and such a container exists.
+         *     @type string|null $id                    The selected account's ID, once one has been chosen.
+         *     @type string|null $name                  The selected account's name, once one has been chosen.
+         *     @type string|null $containerId           The selected container's ID, once one has been chosen.
+         *     @type string|null $containerName         The selected container's name, once one has been chosen.
+         *     @type string|null $containerPublicId     The selected container's merchant-facing ID, once one has been chosen.
+         *     @type bool|null   $adsConversionConflict Whether the container's published version contains an active Google Ads
+         *                                              conversion tag, as of the last completed check.
+         * }
+         * @throws \Exception When a ClientException is caught or the response contains an error.
+         */
+        public function get_status(): array
+        {
+        }
+        /**
+         * List the connected Google user's Tag Manager accounts.
+         *
+         * @return array Each entry shaped `{ id, name }`.
+         * @throws TagManagerApiException On a non-2xx Tag Manager API response.
+         */
+        public function list_accounts(): array
+        {
+        }
+        /**
+         * Select an account, storing it as this connection's account_id.
+         *
+         * Clears any previously selected container and a prior explicit disconnect —
+         * reconnecting after a disconnect comes straight through here, not {@see self::connect()}.
+         *
+         * @param string $account_id The Tag Manager account ID.
+         *
+         * @return bool
+         * @throws TagManagerApiException On a non-2xx Tag Manager API response.
+         */
+        public function select_account(string $account_id): bool
+        {
+        }
+        /**
+         * List the selected account's existing containers.
+         *
+         * @return array Each entry shaped `{ id, publicId, name }`.
+         * @throws \Exception When no account has been selected yet.
+         * @throws TagManagerApiException On a non-2xx Tag Manager API response.
+         */
+        public function list_containers(): array
+        {
+        }
+        /**
+         * Select a container, completing the connection.
+         *
+         * @param string $container_id The Tag Manager container ID.
+         *
+         * @return bool
+         * @throws \Exception When no account has been selected yet.
+         * @throws TagManagerApiException On a non-2xx Tag Manager API response.
+         */
+        public function select_container(string $container_id): bool
+        {
+        }
+        /**
+         * Whether the shared Google connection carries the scope needed to create a container.
+         *
+         * @return bool
+         * @throws \Exception When a ClientException is caught or the response contains an error.
+         */
+        public function can_create_containers(): bool
+        {
+        }
+        /**
+         * Remember that Tag Manager refused to create a container in the selected account.
+         *
+         * @return bool Whether it was stored. False when no account is selected.
+         */
+        public function remember_create_denied(): bool
+        {
+        }
+        /**
+         * Create a Web container in the selected account and connect it.
+         *
+         * The created container's ID is stored before connecting, so a retry after a failed
+         * connect connects that container rather than creating a second one.
+         *
+         * @param string $name The new container's name.
+         *
+         * @return bool
+         * @throws \Exception When no account has been selected yet, a container is already connected,
+         *                   or the created container's ID isn't returned.
+         * @throws TagManagerApiException On a non-2xx Tag Manager API response.
+         */
+        public function create_container(string $name): bool
+        {
+        }
+        /**
+         * Whether a container version's tags include an unpaused Google Ads Conversion Tracking tag.
+         *
+         * @param array $tags Tag resources from a container version.
+         *
+         * @return bool
+         */
+        private static function has_active_ads_conversion_tag(array $tags): bool
+        {
+        }
+        /**
+         * Get the currently selected account ID.
+         *
+         * @return string
+         * @throws \Exception When no account has been selected yet.
+         */
+        private function get_selected_account_id_or_throw(): string
+        {
+        }
+        /**
+         * Get the scopes the shared Google connection currently carries.
+         *
+         * @return string[]
+         * @throws \Exception When a ClientException is caught or the response contains an error.
+         */
+        protected function get_granted_scopes(): array
+        {
+        }
+        /**
+         * Map the stored connection data onto the response shape the account card expects.
+         *
+         * @param array $data Stored connection data (`self::DEFAULT_CONNECTION_DATA` shape).
+         *
+         * @return array
+         */
+        protected function format_connection_data(array $data): array
+        {
+        }
+        /**
+         * Map a Tag Manager API account resource onto the shape the account card expects.
+         *
+         * @param array $account Raw `account` resource (`accountId`, `name`, ...).
+         *
+         * @return array Shaped `{ id, name }`.
+         */
+        protected function format_account(array $account): array
+        {
+        }
+        /**
+         * Map a Tag Manager API container resource onto the shape the account card expects.
+         *
+         * @param array $container Raw `container` resource (`containerId`, `publicId`, `name`, ...).
+         *
+         * @return array Shaped `{ id, publicId, name }`.
+         */
+        protected function format_container(array $container): array
+        {
+        }
+        /**
+         * Get the shared Google connection URL.
+         *
+         * @return string
+         */
+        protected function get_connection_url(): string
+        {
+        }
+    }
+    /**
+     * Class TagManagerApiClient
+     *
+     * Small wrapper over Guzzle for talking to the Tag Manager API. Routes through
+     * the Connect Server proxy, throws {@see TagManagerApiException} on non-2xx.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager
+     */
+    class TagManagerApiClient
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface */
+        private $http;
+        /** @var string */
+        private $base_url;
+        /**
+         * TagManagerApiClient constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface $http     Guzzle HTTP client.
+         * @param string          $base_url Connect Server Tag Manager proxy root.
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\ClientInterface $http, string $base_url)
+        {
+        }
+        /**
+         * Send a GET request and decode the JSON response.
+         *
+         * @param string $path Resource path appended to the base URL.
+         *
+         * @return array Decoded response body.
+         * @throws TagManagerApiException On non-2xx response.
+         */
+        public function get(string $path): array
+        {
+        }
+        /**
+         * Send a POST request with a JSON body and decode the JSON response.
+         *
+         * @param string $path Resource path appended to the base URL.
+         * @param array  $body Request payload, sent JSON-encoded.
+         *
+         * @return array Decoded response body.
+         * @throws TagManagerApiException On non-2xx response.
+         */
+        public function post(string $path, array $body): array
+        {
+        }
+        /**
+         * @param string $path Resource path appended to the base URL.
+         *
+         * @return string
+         */
+        private function build_url(string $path): string
+        {
+        }
+        /**
+         * Send a request and decode the JSON response.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Psr7\Request $request
+         * @param string  $method  Calling method (passed to the exception's logging action).
+         *
+         * @return array Decoded response body.
+         * @throws TagManagerApiException On non-2xx response.
+         */
+        private function send(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Psr7\Request $request, string $method): array
+        {
+        }
+        /**
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response
+         *
+         * @return array
+         */
+        private function decode_response(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response): array
+        {
+        }
+    }
+    /**
+     * Class TagManagerApiException
+     *
+     * Wraps a non-2xx response from the Tag Manager API proxy.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager
+     */
+    class TagManagerApiException extends \Exception implements \Automattic\WooCommerce\GoogleListingsAndAds\Exception\GoogleListingsAndAdsException
+    {
+        /**
+         * Reasons Google gives in an error body when a request fails because of a quota or rate limit.
+         *
+         * @var string[]
+         */
+        protected const QUOTA_ERROR_REASONS = ['rateLimitExceeded', 'userRateLimitExceeded', 'quotaExceeded', 'dailyLimitExceeded'];
+        /** @var int $http_status */
+        protected $http_status;
+        /** @var array $response_body */
+        protected $response_body = [];
+        /** @var array $errors */
+        protected $errors = [];
+        /**
+         * TagManagerApiException constructor.
+         *
+         * @param int            $http_status   HTTP status code from the Tag Manager API response.
+         * @param array          $response_body Decoded response body.
+         * @param string         $method        Calling method (passed to the logging action).
+         * @param \Throwable|null $previous      Optional previous throwable.
+         */
+        public function __construct(int $http_status, array $response_body, string $method, ?\Throwable $previous = null)
+        {
+        }
+        /**
+         * @return int
+         */
+        public function get_http_status(): int
+        {
+        }
+        /**
+         * @return array
+         */
+        public function get_response_body(): array
+        {
+        }
+        /**
+         * @return array
+         */
+        public function get_errors(): array
+        {
+        }
+        /**
+         * Whether the request failed because of a quota or rate limit.
+         *
+         * Google reports an exceeded quota as a 403, the same status as a missing permission, so a 403
+         * is told apart by the reason in its error body, or the quota wording in its message.
+         *
+         * @return bool
+         */
+        public function is_quota_error(): bool
+        {
+        }
+        /**
+         * Whether Tag Manager refused the request because the user lacks the permission for it.
+         *
+         * Google answers with a 403, or with a 404 whose message says "Not found or permission denied"
+         * so it doesn't reveal whether an inaccessible resource exists.
+         *
+         * @return bool
+         */
+        public function is_permission_denied(): bool
         {
         }
     }
@@ -12063,6 +15279,10 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Admin {
          */
         protected $market_service;
         /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection
+         */
+        protected $search_console_connection;
+        /**
          * Admin constructor.
          *
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface    $assets_handler
@@ -12072,8 +15292,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Admin {
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted       $onboarding_completed
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantState $service_based_merchant_state
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MarketService             $market_service
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection   $search_console_connection
          */
-        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface $assets_handler, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\ViewFactory $view_factory, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService $ads, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted $onboarding_completed, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantState $service_based_merchant_state, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MarketService $market_service)
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface $assets_handler, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\ViewFactory $view_factory, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService $ads, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted $onboarding_completed, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantState $service_based_merchant_state, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MarketService $market_service, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $search_console_connection)
         {
         }
         /**
@@ -12141,6 +15362,16 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Admin {
          * @return bool Whether reports should be enabled .
          */
         protected function enableReports(): bool
+        {
+        }
+        /**
+         * Get the fixed part of the product permalink structure, which every product page URL contains.
+         *
+         * Anything from the first placeholder on (e.g. `%product_cat%`) varies per product, so it is left out.
+         *
+         * @return string The path wrapped in slashes (e.g. `/product/`), or an empty string when the structure starts with a placeholder.
+         */
+        private function get_product_url_base(): string
         {
         }
         /**
@@ -14704,6 +17935,45 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\Attributes {
         }
     }
 }
+namespace Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product {
+    /**
+     * Class BackorderAvailabilityDateNotice
+     *
+     * Displays a notice on the product Inventory tab when the product is on backorder
+     * and no Google availability date is set, directing the user to the Google for WooCommerce tab.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product
+     */
+    class BackorderAvailabilityDateNotice implements \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Registerable, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Conditional
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\AdminConditional;
+        /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService
+         */
+        protected $merchant_center;
+        /**
+         * BackorderAvailabilityDateNotice constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center)
+        {
+        }
+        /**
+         * Register a service.
+         */
+        public function register(): void
+        {
+        }
+        /**
+         * Output the notice container. React mounts inside and controls visibility
+         * based on backorder/date selection; the empty container collapses to 0 height when hidden.
+         */
+        public function render_notice(): void
+        {
+        }
+    }
+}
 namespace Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure {
     /**
      * Something that can be activated.
@@ -14816,6 +18086,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Ads {
      * - Merchant
      * - MerchantAccountState
      * - Middleware
+     * - TagManager\Connection
      * - TransientsInterface
      *
      * @since 1.11.0
@@ -14852,6 +18123,15 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Ads {
          * @return array
          */
         public function get_connected_account(): array
+        {
+        }
+        /**
+         * Get the plugin's own Google Ads conversion tag, disabled when the connected Tag Manager
+         * container's own snippet is actually live and already tracks the same conversion.
+         *
+         * @return array
+         */
+        private function get_conversion_tag(): array
         {
         }
         /**
@@ -14933,9 +18213,10 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Ads {
         /**
          * Create the generic GLA conversion action and store the details as an option.
          *
+         * @return bool True when a conversion action is stored, false when another request is creating it.
          * @throws \Exception If the conversion action can't be created.
          */
-        private function create_conversion_action(): void
+        private function create_conversion_action(): bool
         {
         }
     }
@@ -16397,17 +19678,23 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds {
         {
         }
         /**
+         * Summarise a "Delete All Synced Products" result. Products Google reports as not found
+         * (e.g. removed with a deleted data source) are listed apart from real errors: the delete
+         * flow already removed their stale locally stored Google IDs, so they are not failures.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductResponse $result The delete result.
+         *
+         * @return string A human-readable summary of the delete.
+         */
+        private static function describe_delete_result(\Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductResponse $result): string
+        {
+        }
+        /**
          * Retrieve an authorization header containing a Jetpack token.
          *
          * @return string Authorization header.
          */
         private function get_auth_header(): string
-        {
-        }
-        /**
-         * Flatten a MAPI Product DTO
-         */
-        private function dump_product(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\Product $product): array
         {
         }
         /**
@@ -19084,6 +22371,36 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\DB\Table {
         {
         }
         /**
+         * Get the codes of the stored account issues from the given source.
+         *
+         * @since x.x.x
+         *
+         * @param string $source Issue source, e.g. 'filter'.
+         *
+         * @return string[]|null The codes, or null when the query fails.
+         */
+        public function get_account_issue_codes(string $source): ?array
+        {
+        }
+        /**
+         * Get the most common product issue codes from the given source, with the number of products having each.
+         *
+         * A variation is counted as its parent product. Codes are normalized before grouping: an
+         * `[n]` index suffix is dropped, and md5 fallback pre-sync codes share one
+         * `presync_error_other` bucket.
+         *
+         * @since x.x.x
+         *
+         * @param string   $source              Issue source, e.g. 'mc' or 'pre-sync'.
+         * @param string[] $excluded_severities Severities to leave out.
+         * @param int      $limit               Maximum number of codes to return.
+         *
+         * @return int[]|null Product counts keyed by code, most common first (ties by code), or null when the query fails.
+         */
+        public function get_top_issue_codes(string $source, array $excluded_severities = [], int $limit = 5): ?array
+        {
+        }
+        /**
          * Convert a COUNT query result to an int, or null when the query failed (COUNT always returns a row).
          *
          * @param mixed $result The get_var() result.
@@ -19395,6 +22712,26 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Exception {
          * @return static
          */
         public static function google_disconnected(): \Automattic\WooCommerce\GoogleListingsAndAds\Exception\AccountReconnect
+        {
+        }
+        /**
+         * Create a new instance of the exception when the connected Google account has no access to the
+         * Merchant Center account. The Google account stays connected.
+         *
+         * Uses the GOOGLE_DISCONNECTED code so the admin pages redirect to the Google account
+         * reconnect page, where the merchant can connect a different account or disconnect.
+         *
+         * @return static
+         */
+        public static function google_account_no_access(): \Automattic\WooCommerce\GoogleListingsAndAds\Exception\AccountReconnect
+        {
+        }
+        /**
+         * Whether the exception says the connected Google account has no access to the Merchant Center account.
+         *
+         * @return bool
+         */
+        public function is_google_account_no_access(): bool
         {
         }
     }
@@ -20650,6 +23987,25 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         }
     }
     /**
+     * Class ConsentModeSnippet
+     *
+     * The default gtag consent mode configuration, shared by the tags that need consent defaults published
+     * before they load: the Google Ads tag and the Google Tag Manager container snippet.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Google
+     */
+    final class ConsentModeSnippet
+    {
+        /**
+         * Get the default consent mode configuration.
+         *
+         * @return string
+         */
+        public static function get_config(): string
+        {
+        }
+    }
+    /**
      * Class DeleteCouponEntry
      *
      * @package Automattic\WooCommerce\GoogleListingsAndAds\Google
@@ -20940,6 +24296,10 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
          */
         protected $wp;
         /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection
+         */
+        protected $tag_manager_connection;
+        /**
          * Additional product data used for tracking add_to_cart events.
          *
          * @var array
@@ -20952,8 +24312,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         /** @var bool|null Whether Ads configuration was attached to Woo Analytics; null before activation. */
         private $use_wcga_handle = null;
         /**
-         * Whether this request printed GLA's own gtag.js snippet, including its consent default.
-         * Set where display_global_site_tag() is called, so an override that skips the parent keeps the consent bridge.
+         * Whether this request printed GLA's own consent default or gtag.js snippet.
+         * Set in activate_consent_defaults() and where display_global_site_tag() is called,
+         * so an override that skips the parent keeps the consent bridge.
          *
          * @var bool
          */
@@ -20966,14 +24327,39 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper          $product_helper
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WC                     $wc
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WP                     $wp
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection   $tag_manager_connection
          */
-        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface $assets_handler, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\GoogleGtagJs $gtag_js, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper $product_helper, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WC $wc, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WP $wp)
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface $assets_handler, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\GoogleGtagJs $gtag_js, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper $product_helper, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WC $wc, \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WP $wp, \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $tag_manager_connection)
         {
         }
         /**
          * Register the service.
          */
         public function register(): void
+        {
+        }
+        /**
+         * Whether a Google Ads conversion action is configured and should fire — false when the
+         * connected Tag Manager container's own snippet already tracks the same conversion.
+         *
+         * @return bool
+         */
+        private function is_native_ads_tag_enabled(): bool
+        {
+        }
+        /**
+         * Whether a configured native Ads conversion tag should fire. The single source of truth for
+         * this, shared with {@see \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AccountService},
+         * so the Ads connection card's indicator never disagrees with what actually fires.
+         *
+         * @param string|null $conversion_id The stored `ADS_CONVERSION_ACTION` option's conversion ID.
+         * @param string|null $conversion_label The stored `ADS_CONVERSION_ACTION` option's conversion label.
+         * @param bool        $container_tracks_same_conversion Whether the connected Tag Manager container's own snippet is
+         *   live on the storefront and already tracks the same conversion.
+         *
+         * @return bool
+         */
+        public static function should_fire_native_ads_tag(?string $conversion_id, ?string $conversion_label, bool $container_tracks_same_conversion): bool
         {
         }
         /**
@@ -20984,8 +24370,12 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         }
         /**
          * Register and enqueue assets for gtag events in blocks.
+         *
+         * @param bool $is_native_ads_tag_enabled The value register() already computed, so this request
+         *             uses one consistent decision instead of re-reading a filter that may have since
+         *             changed (e.g. a theme adding it conditionally after plugins_loaded).
          */
-        protected function register_assets()
+        protected function register_assets(bool $is_native_ads_tag_enabled)
         {
         }
         /**
@@ -20999,7 +24389,29 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         {
         }
         /**
-         * Display the JavaScript code to load the Global Site Tag framework.
+         * Publish the shared `window.dataLayer`/`gtag()` shim and default consent state, ahead of
+         * anything that reads either. Tag Manager's own container snippet (`TagManagerSiteTag`,
+         * a separate service) and, when configured, the Ads conversion tag both depend on this
+         * having already run.
+         */
+        protected function activate_consent_defaults(): void
+        {
+        }
+        /**
+         * Whether Google Analytics for WooCommerce prints the Google tag and shim itself, and
+         * `activate_global_site_tag()` hands the Ads config over to it. That's the case for
+         * version 2.0 and later with its script enqueued, and for any version before 2.0.
+         * When its script isn't on the page, this plugin prints the shim and consent default.
+         *
+         * @return bool
+         */
+        private function is_google_analytics_printing_google_tag(): bool
+        {
+        }
+        /**
+         * Display the JavaScript code to load the Global Site Tag framework. The `window.dataLayer`/
+         * `gtag()` shim and consent defaults are already published by `activate_consent_defaults()`
+         * by the time this runs — this only adds the Ads-specific config on top of it.
          *
          * @param string $ads_conversion_id Google Ads account conversion ID.
          */
@@ -21042,8 +24454,10 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         /**
          * Display the JavaScript code to track purchase on the order confirmation page.
          *
-         * @param string $ads_conversion_id Google Ads account conversion ID.
-         * @param string $ads_conversion_label Google Ads conversion label.
+         * @param string $ads_conversion_id Google Ads account conversion ID, or an empty string when
+         *   no conversion action is configured (registered purely for a Tag Manager connection instead).
+         * @param string $ads_conversion_label Google Ads conversion label, or an empty string — see
+         *   $ads_conversion_id.
          * @param int    $order_id The order id.
          */
         public function maybe_display_purchase_event_snippet(string $ads_conversion_id, string $ads_conversion_label, int $order_id): void
@@ -21051,8 +24465,12 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         }
         /**
          * Display the JavaScript code to track the product view page.
+         *
+         * @param bool $is_native_ads_tag_enabled The value register() already computed, so this request
+         *             uses one consistent decision instead of re-reading a filter that may have since
+         *             changed (e.g. a theme adding it conditionally after plugins_loaded).
          */
-        private function display_view_item_event_snippet(): void
+        private function display_view_item_event_snippet(bool $is_native_ads_tag_enabled): void
         {
         }
         /**
@@ -21072,9 +24490,49 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         {
         }
         /**
-         * Controls whether the Google Ads tag and event snippets should be included on the page.
+         * Get the category value the tracking events report for a product: its category names as
+         * plain text, joined with ` & `.
          *
-         * @return bool True if the Global Site Tag framework should be included.
+         * @param \WC_Product $product
+         *
+         * @return string
+         */
+        private function get_item_category(\WC_Product $product): string
+        {
+        }
+        /**
+         * Decode the HTML entities WordPress may store in product and category names, such as
+         * `&amp;`, so the tracking events report them as plain text.
+         *
+         * @param string $value
+         *
+         * @return string
+         */
+        private static function to_plain_text(string $value): string
+        {
+        }
+        /**
+         * Encode a value as a quoted JS string for an inline event script. `<` and `>` are encoded too,
+         * so text entered for a product can't end or alter the surrounding `<script>` element.
+         *
+         * @param string $value
+         *
+         * @return string
+         */
+        private static function to_js_string(string $value): string
+        {
+        }
+        /**
+         * Whether a Tag Manager container is connected. Checks the public ID, since that's what the storefront snippet needs.
+         *
+         * @return bool
+         */
+        private function is_tag_manager_connected(): bool
+        {
+        }
+        /**
+         * @return bool True — gating happens inside register(), not here. See
+         *              {@see self::should_fire_native_ads_tag()} for the Ads-tag-specific filter.
          */
         public static function is_needed(): bool
         {
@@ -21158,6 +24616,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
             'BE' => ['code' => 'BE', 'currency' => 'EUR', 'id' => 2056],
             // Brazil
             'BR' => ['code' => 'BR', 'currency' => 'BRL', 'id' => 2076],
+            // Bulgaria
+            'BG' => ['code' => 'BG', 'currency' => 'EUR', 'id' => 2100],
             // Cambodia
             'KH' => ['code' => 'KH', 'currency' => 'KHR', 'id' => 2116],
             // Cameroon
@@ -21174,6 +24634,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
             'CI' => ['code' => 'CI', 'currency' => 'XOF', 'id' => 2384],
             // Croatia
             'HR' => ['code' => 'HR', 'currency' => 'EUR', 'id' => 2191],
+            // Cyprus
+            'CY' => ['code' => 'CY', 'currency' => 'EUR', 'id' => 2196],
             // Czechia
             'CZ' => ['code' => 'CZ', 'currency' => 'CZK', 'id' => 2203],
             // Denmark
@@ -21186,6 +24648,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
             'EG' => ['code' => 'EG', 'currency' => 'EGP', 'id' => 2818],
             // El Salvador
             'SV' => ['code' => 'SV', 'currency' => 'USD', 'id' => 2222],
+            // Estonia
+            'EE' => ['code' => 'EE', 'currency' => 'EUR', 'id' => 2233],
             // Ethiopia
             'ET' => ['code' => 'ET', 'currency' => 'ETB', 'id' => 2231],
             // Finland
@@ -21226,12 +24690,20 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
             'KE' => ['code' => 'KE', 'currency' => 'KES', 'id' => 2404],
             // Kuwait
             'KW' => ['code' => 'KW', 'currency' => 'KWD', 'id' => 2414],
+            // Latvia
+            'LV' => ['code' => 'LV', 'currency' => 'EUR', 'id' => 2428],
             // Lebanon
             'LB' => ['code' => 'LB', 'currency' => 'LBP', 'id' => 2422],
+            // Lithuania
+            'LT' => ['code' => 'LT', 'currency' => 'EUR', 'id' => 2440],
+            // Luxembourg
+            'LU' => ['code' => 'LU', 'currency' => 'EUR', 'id' => 2442],
             // Madagascar
             'MG' => ['code' => 'MG', 'currency' => 'MGA', 'id' => 2450],
             // Malaysia
             'MY' => ['code' => 'MY', 'currency' => 'MYR', 'id' => 2458],
+            // Malta
+            'MT' => ['code' => 'MT', 'currency' => 'EUR', 'id' => 2470],
             // Mauritius
             'MU' => ['code' => 'MU', 'currency' => 'MUR', 'id' => 2480],
             // Mexico
@@ -21284,6 +24756,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
             'SG' => ['code' => 'SG', 'currency' => 'SGD', 'id' => 2702],
             // Slovakia
             'SK' => ['code' => 'SK', 'currency' => 'EUR', 'id' => 2703],
+            // Slovenia
+            'SI' => ['code' => 'SI', 'currency' => 'EUR', 'id' => 2705],
             // South Africa
             'ZA' => ['code' => 'ZA', 'currency' => 'ZAR', 'id' => 2710],
             // Spain
@@ -21985,6 +25459,65 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Google {
         {
         }
     }
+    /**
+     * Injects the Google Tag Manager container snippet on the storefront once a container is connected.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Google
+     */
+    class TagManagerSiteTag implements \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Registerable, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Conditional
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection */
+        protected $connection;
+        /**
+         * TagManagerSiteTag constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $connection
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $connection)
+        {
+        }
+        /**
+         * Register the service.
+         */
+        public function register(): void
+        {
+        }
+        /**
+         * Whether the connected container is missing a usable public ID at render time.
+         *
+         * Does not detect a failed connect attempt itself — this plugin has no stored
+         * connection-recovery state to check yet, only what's derivable from the stored
+         * connection data.
+         *
+         * @return bool
+         */
+        public function has_injection_failed(): bool
+        {
+        }
+        /**
+         * Display the JavaScript code to load the Google Tag Manager container.
+         *
+         * @param string $container_public_id The connected container's public ID (e.g. `GTM-XXXXXXX`).
+         */
+        protected function display_snippet(string $container_public_id)
+        {
+        }
+        /**
+         * Display the `<noscript>` iframe fallback required for non-JS clients.
+         *
+         * @param string $container_public_id The connected container's public ID (e.g. `GTM-XXXXXXX`).
+         */
+        protected function display_noscript_fallback(string $container_public_id)
+        {
+        }
+        /**
+         * @return bool True — real gating happens inside register(), not at the Conditional level,
+         *              since a merchant's connection data isn't cheaply checkable statically.
+         */
+        public static function is_needed(): bool
+        {
+        }
+    }
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\HelperTraits {
     /**
@@ -22310,6 +25843,18 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Integration {
     class WPML implements \Automattic\WooCommerce\GoogleListingsAndAds\Integration\IntegrationInterface
     {
         /**
+         * Query arg that carries the active language codes a product query is restricted to.
+         *
+         * @var string
+         */
+        private const ALL_LANGUAGES_QUERY_ARG = 'gla_wpml_all_languages';
+        /**
+         * Product post types whose WPML language decides whether a query returns them.
+         *
+         * @var string[]
+         */
+        private const PRODUCT_POST_TYPES = ['product', 'product_variation'];
+        /**
          * Returns whether the integration is active or not.
          *
          * @return bool
@@ -22342,20 +25887,103 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Integration {
          *
          * WPML restricts every post query to the current language, so any product query
          * the plugin runs in a background job (sync, delete, cleanup, stale detection,
-         * disconnect) would otherwise only ever see one language's products. Switching to
-         * the reserved `all` language code makes WPML emit an all-languages WHERE clause
-         * and stop translating queried IDs, so the plugin operates on every translation.
+         * disconnect) would otherwise only ever see one language's products.
          *
-         * When WPML is not active the callback is simply invoked, leaving single-language
-         * and non-multilingual sites behaving exactly as before.
+         * WPML honors the reserved `all` language code only in some requests (wp-admin and
+         * WP-CLI). Elsewhere, such as WP-Cron, it ignores it and keeps the current language, so
+         * the callback receives query args to add to every query that must see every language.
+         * While the callback runs, those queries get a WHERE condition that keeps products in
+         * WPML's active languages, the same result WPML's own `all` context gives in wp-admin.
+         *
+         * When WPML is not active the callback gets no args, leaving single-language and
+         * non-multilingual sites behaving exactly as before.
          *
          * @template T
          *
-         * @param callable():T $callback The work to run in the all-languages context.
+         * @param callable(mixed[]):T $callback The work to run in the all-languages context. It
+         *                                      receives the query args described in
+         *                                      get_all_languages_query_args(), or an empty array
+         *                                      when the query needs none.
          *
          * @return T The callback's return value.
          */
         public function run_in_all_languages(callable $callback)
+        {
+        }
+        /**
+         * Returns the extra query args a product query needs to see every active WPML language.
+         *
+         * The run_in_all_languages() callback receives them, and that method adds the
+         * active-languages WHERE condition these args turn on while the callback runs.
+         *
+         * - `suppress_wpml_where_and_join_filter` turns off WPML's own language JOIN and WHERE
+         *   clauses, which use the current language outside wp-admin and WP-CLI.
+         * - `lang` set to `all`: WPML 5.x's query filter reads a `lang` query arg ahead of the
+         *   current language, and `all` keeps it from restricting the query to one language in
+         *   any request. WPML 4.x ignores the arg.
+         * - `wpml_lang` set to the default language stops WPML's query parser from swapping
+         *   requested product IDs for their translations in the current language.
+         * - `gla_wpml_all_languages` carries the active language codes for the WHERE condition.
+         *
+         * @return array Query args, or an empty array when WPML is inactive, not set up yet, or
+         *               reports no active languages (the query then keeps WPML's own behavior).
+         */
+        protected function get_all_languages_query_args(): array
+        {
+        }
+        /**
+         * Whether WPML nests language switches, so that only a `null` switch closes one (WPML 5.0+).
+         *
+         * @return bool
+         */
+        protected function has_scoped_language_switch(): bool
+        {
+        }
+        /**
+         * Returns the installed WPML Multilingual CMS version.
+         *
+         * @return string Version string, or empty when WPML is not loaded.
+         */
+        protected function get_wpml_version(): string
+        {
+        }
+        /**
+         * Whether the WPML setup wizard has been completed.
+         *
+         * @return bool
+         */
+        protected function is_setup_complete(): bool
+        {
+        }
+        /**
+         * Returns the codes of WPML's active languages.
+         *
+         * Reads the same list WPML's own all-languages query uses, rather than the
+         * `wpml_active_languages` filter, which returns the language switcher's languages and
+         * runs the switcher's query and cache handling. As in WPML's own query, hidden
+         * languages are only included when the current user may see them.
+         *
+         * @return string[]
+         */
+        protected function get_active_language_codes(): array
+        {
+        }
+        /**
+         * Returns the product post types WPML translates.
+         *
+         * @return string[]
+         */
+        protected function get_translated_product_post_types(): array
+        {
+        }
+        /**
+         * Builds the WHERE condition that keeps translated products in the given WPML languages.
+         *
+         * @param string[] $languages Language codes to keep.
+         *
+         * @return string SQL starting with ` AND`, or an empty string when there is nothing to restrict.
+         */
+        private function get_active_languages_where_condition(array $languages): string
         {
         }
         /**
@@ -23064,7 +26692,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Internal\DependencyManagem
         /**
          * @var array
          */
-        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Installer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\AddressUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ContactInformation::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\TaskList\CompleteSetupTask::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\CompleteSetup::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponMetaHandler::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponSyncer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\DateTimeUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\EventTracking::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\GlobalSiteTag::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\EstimatedDeliveryTimeResolver::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\ReviewsOptIn::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\BadgeWidget::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\ISOUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteVerificationEvents::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ReconnectWordPress::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ReviewAfterClicks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\RESTControllers::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCampaign::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCampaignTwoWeeks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCouponSharing::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\WcInstallTimestamp::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\DB\TableManager::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\TrackerSnapshot::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Tracks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\TracksInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductImageSizeAudit::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductMetaHandler::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\SiteVerificationMeta::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\BatchProductHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductFilter::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductRepository::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\ViewFactory::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Logging\DebugLogger::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantStatuses::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\PriceBenchmarks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\PolicyComplianceCheck::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\ContactInformation::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MarketService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\TargetAudience::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\MerchantAccountState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\AdsAccountState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\DB\Installer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\Attributes\AttributeManager::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductFactory::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\Attributes\AttributesTab::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\Attributes\VariationsAttributes::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Internal\DeprecatedFilters::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ZoneLocationsParser::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ZoneMethodsParser::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\LocationRatesProcessor::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingZone::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsRecommendationsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AccountService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\AccountService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MultichannelMarketing\MarketingChannelRegistrar::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\WPCLIMigrationGTIN::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantHooks::class => true];
+        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Installer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\AddressUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Assets\AssetsHandlerInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\BackorderAvailabilityDateNotice::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ContactInformation::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\TaskList\CompleteSetupTask::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\CompleteSetup::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponMetaHandler::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Coupon\CouponSyncer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\DateTimeUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\EventTracking::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\GlobalSiteTag::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\TagManagerSiteTag::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\ScopesInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\EstimatedDeliveryTimeResolver::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\ReviewsOptIn::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\BadgeWidget::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\ISOUtility::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteVerificationEvents::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SearchConsoleConnectionEvents::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\TransientsInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ReconnectWordPress::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\ReviewAfterClicks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Site\RESTControllers::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCampaign::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCampaignTwoWeeks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notes\SetupCouponSharing::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\WcInstallTimestamp::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\DB\TableManager::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\TrackerSnapshot::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Tracks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\TracksInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductImageSizeAudit::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductMetaHandler::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\SiteVerificationMeta::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\BatchProductHelper::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductFilter::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductRepository::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\ViewFactory::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Logging\DebugLogger::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantStatuses::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\PriceBenchmarks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\PolicyComplianceCheck::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\ContactInformation::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\MerchantAccessCircuitBreaker::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MarketService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\TargetAudience::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\MerchantAccountState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\AdsAccountState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\DB\Installer::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\Attributes\AttributeManager::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductFactory::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\Attributes\AttributesTab::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Admin\Product\Attributes\VariationsAttributes::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Internal\DeprecatedFilters::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ZoneLocationsParser::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ZoneMethodsParser::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\LocationRatesProcessor::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingZone::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsRecommendationsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AccountService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\AccountService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\MultichannelMarketing\MarketingChannelRegistrar::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\WPCLIMigrationGTIN::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantState::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Options\ServiceBasedMerchantHooks::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SitesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\VerificationService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\PagePostResolver::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\PageProductResolver::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopProductPagesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\TopStorePagesService::class => true];
         /**
          * Use the register method to register items with the container via the
          * protected $this->container property or the `getContainer` method
@@ -23168,7 +26796,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Internal\DependencyManagem
          *
          * @var array
          */
-        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Google\Client::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\Ads\GoogleAdsClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Client::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\JetpackAuthCircuitBreaker::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Middleware::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Merchant::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\MerchantMetrics::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Ads::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsIncentives::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAssetGroup::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaign::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignBudget::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignLabel::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsConversionAction::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsReport::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsRecommendationsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsAssetGenerationService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAssetGroupAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\BudgetMetrics::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\BudgetRecommendations::class => true, 'connect_server_root' => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiProductsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiDataSourcesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiProductInputsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiPromotionsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountIssuesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiIssueResolutionService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountHomepageService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountBusinessInfoService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountUsersService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountShippingSettingsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountRegionsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountServicesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Settings::class => true];
+        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Google\Client::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Google\Ads\GoogleAdsClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\GuzzleHttp\Client::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\JetpackAuthCircuitBreaker::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Middleware::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Merchant::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\MerchantMetrics::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Ads::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsIncentives::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAssetGroup::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaign::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignBudget::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsCampaignLabel::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsConversionAction::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsReport::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsRecommendationsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsAssetGenerationService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAssetGroupAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\AdsAsset::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\BudgetMetrics::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\BudgetRecommendations::class => true, 'connect_server_root' => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\SearchConsoleApiClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\TagManagerApiClient::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiProductsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiDataSourcesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiProductInputsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiPromotionsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountIssuesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiIssueResolutionService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountHomepageService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountBusinessInfoService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountUsersService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountShippingSettingsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountRegionsService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Services\MapiAccountServicesService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\SiteVerification::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Settings::class => true];
         /**
          * Use the register method to register items with the container via the
          * protected $this->container property or the `getContainer` method
@@ -23263,6 +26891,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Internal\DependencyManagem
          * Marks either the Jetpack or the Google account as disconnected. A Jetpack
          * authentication failure also pauses syncing (see JetpackAuthCircuitBreaker);
          * a Google one already stops it through the GOOGLE_CONNECTED option.
+         * A Merchant API reply saying the Google account has no access to the Merchant Center
+         * account is not a sign-in failure: the Google account stays connected, and syncing is
+         * paused instead (see MerchantAccessCircuitBreaker).
          *
          * @since 1.12.5
          *
@@ -23272,6 +26903,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Internal\DependencyManagem
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Exception\AccountReconnect When an account must be reconnected.
          */
         protected function handle_unauthorized_error(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\RequestInterface $request, \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response)
+        {
+        }
+        /**
+         * Whether a 401 response is the Merchant API saying the Google account has no access to the
+         * Merchant Center account. Any body that can't be read or decoded counts as a different error.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response
+         *
+         * @return bool
+         */
+        protected function is_merchant_account_access_denied(\Automattic\WooCommerce\GoogleListingsAndAds\Vendor\Psr\Http\Message\ResponseInterface $response): bool
         {
         }
         /**
@@ -23461,7 +27103,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Internal\DependencyManagem
         /**
          * @var array
          */
-        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationCacheInvalidator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\AbandonedOnboardingEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\BadgeWidgetEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CampaignNoSalesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CollectReviewsEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CouponsNotSyncedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CyoSurveyNoSpendEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CyoSurveySpendEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\EnhancedConversionsOffEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\NotOnboardedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\PausedCampaignEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\ProductIssuesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\ReadyButNoSalesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\RecommendationsAvailableEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SalesNotGrowingEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SkippedCampaignCreationEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SmallProductImagesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\PaidOrdersEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\TrackingOffEvaluator::class => true];
+        protected $provides = [\Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationService::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationCacheInvalidator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\AbandonedOnboardingEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\BadgeWidgetEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CampaignNoSalesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CollectReviewsEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CouponsNotSyncedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CyoSurveyNoSpendEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\CyoSurveySpendEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\EnhancedConversionsOffEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\GoogleAccountDisconnectedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\GoogleAccountNoAccessEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\NotOnboardedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\PausedCampaignEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\ProductIssuesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\ReadyButNoSalesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\RecommendationsAvailableEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SalesNotGrowingEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SearchConsoleNotConnectedEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SkippedCampaignCreationEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\SmallProductImagesEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\PaidOrdersEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\TagManagerAvailableEvaluator::class => true, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators\TrackingOffEvaluator::class => true];
         /**
          * Registers the notification services with the container.
          */
@@ -24723,6 +28365,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @param array $context Contains `keys` and `removed_languages`, as passed to `schedule()`.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If the Merchant Center delete call fails.
+         * @throws NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         protected function process_items(array $items, array $context = [])
         {
@@ -24807,6 +28450,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @param array $context Contains `feed_labels`, as passed to `schedule()`.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         * @throws NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         protected function process_items(array $items, array $context = [])
         {
@@ -24848,6 +28492,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @param int[] $items A single batch of WooCommerce product IDs from the get_batch() method.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         * @throws NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         protected function process_items(array $items)
         {
@@ -25192,6 +28837,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @param int[] $items A single batch of WooCommerce product IDs from the get_batch() method.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         * @throws NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         protected function process_items(array $items)
         {
@@ -25282,6 +28928,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @param string[] $product_id_map An array of Google product IDs mapped to WooCommerce product IDs as their key.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         * @throws NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         public function process_items(array $product_id_map)
         {
@@ -25528,6 +29175,50 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @return void
          */
         protected function debug(string $message): void
+        {
+        }
+    }
+    /**
+     * Class NonRetryableJobException
+     *
+     * Thrown when a job action failed in a way that running it again with the same
+     * arguments would fail the same way. The job marks the action as failed without
+     * rescheduling it.
+     *
+     * @since x.x.x
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Jobs
+     */
+    class NonRetryableJobException extends \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\JobException
+    {
+        /**
+         * The maximum number of failed products listed in the exception message.
+         */
+        protected const MAX_LISTED_ENTRIES = 10;
+        /**
+         * Throw if a delete response contains failures that will not be retried.
+         *
+         * Not-found failures are skipped because the product is already gone from Google Merchant Center.
+         * Internal-error failures are skipped because the product syncer handles them: it schedules a
+         * retry only while the product is under the delete failure threshold, is still found as ready to
+         * delete, and the `woocommerce_gla_products_delete_retry_on_failure` filter allows it. Otherwise
+         * nothing retries it, and the action still completes.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductResponse $response The response of a product delete request.
+         *
+         * @throws NonRetryableJobException If any product failed to delete for a non-retryable reason.
+         */
+        public static function throw_if_delete_failed(\Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductResponse $response): void
+        {
+        }
+        /**
+         * Create a new exception instance for products that failed to delete from Google Merchant Center.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchInvalidProductEntry[] $failed_entries The failed delete entries.
+         *
+         * @return static
+         */
+        public static function delete_failed(array $failed_entries): \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\NonRetryableJobException
         {
         }
     }
@@ -25801,6 +29492,97 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
         }
     }
     /**
+     * Class RefreshTagManagerAdsConversionConflict
+     *
+     * Re-checks the connected Google Tag Manager container for a Google Ads conversion tag, so a tag
+     * added or removed after connecting is picked up without the merchant visiting the settings.
+     *
+     * Note: The job only runs while a container is connected.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Jobs
+     */
+    class RefreshTagManagerAdsConversionConflict extends \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\AbstractActionSchedulerJob implements \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\RecurringJobInterface
+    {
+        /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection
+         */
+        protected $connection;
+        /**
+         * RefreshTagManagerAdsConversionConflict constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\ActionScheduler\ActionSchedulerInterface  $action_scheduler
+         * @param ActionSchedulerJobMonitor $monitor
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection      $connection
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\ActionScheduler\ActionSchedulerInterface $action_scheduler, \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\ActionSchedulerJobMonitor $monitor, \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $connection)
+        {
+        }
+        /**
+         * Get the name of an action hook to attach the job's start method to.
+         *
+         * @return StartHook
+         */
+        public function get_start_hook(): \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\StartHook
+        {
+        }
+        /**
+         * Return the recurring job's interval in seconds.
+         *
+         * @return int
+         */
+        public function get_interval(): int
+        {
+        }
+        /**
+         * Get the name of the job.
+         *
+         * @return string
+         */
+        public function get_name(): string
+        {
+        }
+        /**
+         * Can the job be scheduled.
+         *
+         * @param array|null $args
+         *
+         * @return bool Returns true if the job can be scheduled.
+         */
+        public function can_schedule($args = []): bool
+        {
+        }
+        /**
+         * Re-check the container. A failed check keeps the last result.
+         *
+         * @param array $items An array of job arguments.
+         */
+        public function process_items(array $items)
+        {
+        }
+        /**
+         * Schedule the job, starting one interval from now since the container was just checked.
+         *
+         * @param array $args Job arguments.
+         */
+        public function schedule(array $args = [])
+        {
+        }
+        /**
+         * Stop the recurring checks.
+         */
+        public function unschedule(): void
+        {
+        }
+        /**
+         * The job is considered to be scheduled if the "process_item" action is currently pending or in-progress regardless of the arguments.
+         *
+         * @return bool
+         */
+        public function is_scheduled(): bool
+        {
+        }
+    }
+    /**
      * Class ResubmitExpiringProducts
      *
      * Resubmits all WooCommerce products that are nearly expired to Google Merchant Center.
@@ -25881,6 +29663,68 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs {
          * @return StartHook
          */
         public function get_start_hook(): \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\StartHook
+        {
+        }
+    }
+    /**
+     * Re-syncs the products whose last sync failed because image URL validation rejected an image name.
+     *
+     * Image names with characters such as ™, × or € used to fail validation. Image URLs are now
+     * encoded so they pass, but the products that failed carry errors, which keeps them out of the
+     * expiring products resubmission. Run once on upgrade, this syncs them again without a full
+     * product sync.
+     *
+     * Batches are keyed by product ID rather than batch number: a product that syncs has its errors
+     * cleared and drops out of the query, which would make an offset skip products.
+     *
+     * @since x.x.x
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Jobs
+     */
+    class ResyncImageNameErrorProducts extends \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\AbstractProductSyncerBatchedJob
+    {
+        /**
+         * Get the name of the job.
+         *
+         * @return string
+         */
+        public function get_name(): string
+        {
+        }
+        /**
+         * Handles batch creation action hook.
+         *
+         * The first batch starts at ID 1, the argument every batched job starts with (see
+         * AbstractBatchedActionSchedulerJob::schedule()). Each next batch starts after the highest
+         * ID of the previous one.
+         *
+         * @param int $from_id The lowest product ID to include in this batch.
+         */
+        public function handle_create_batch_action(int $from_id)
+        {
+        }
+        /**
+         * Get a batch of product IDs, starting at the given ID.
+         *
+         * @param int $from_id The lowest product ID to include.
+         *
+         * @return int[]
+         */
+        public function get_batch(int $from_id): array
+        {
+        }
+        /**
+         * Sync the products in a batch that are ready to sync.
+         *
+         * Uses the same lookup as product updates, so the sync-ready filters, channel visibility and
+         * publish status apply as on any other sync. Variable parents are left out: their failing
+         * variations are matched directly, and syncing a parent would sync its variations again.
+         *
+         * @param int[] $items A batch of WooCommerce product IDs from get_batch().
+         *
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         */
+        protected function process_items(array $items)
         {
         }
     }
@@ -26012,6 +29856,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update {
          * @param int[] $items A single batch of WooCommerce product IDs from the get_batch() method.
          *
          * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Product\ProductSyncerException If an error occurs. The exception will be logged by ActionScheduler.
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\NonRetryableJobException If a product fails to delete for a reason that will not be retried.
          */
         protected function process_items(array $items)
         {
@@ -26126,42 +29971,6 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update {
         {
         }
     }
-}
-namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
-    /**
-     * Interface MerchantCenterAwareInterface
-     *
-     * @package Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter
-     */
-    interface MerchantCenterAwareInterface
-    {
-        /**
-         * @param MerchantCenterService $merchant_center
-         */
-        public function set_merchant_center_object(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center): void;
-    }
-    /**
-     * Trait MerchantCenterAwareTrait
-     *
-     * @package Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter
-     */
-    trait MerchantCenterAwareTrait
-    {
-        /**
-         * The MerchantCenterService object.
-         *
-         * @var MerchantCenterService
-         */
-        protected $merchant_center;
-        /**
-         * @param MerchantCenterService $merchant_center
-         */
-        public function set_merchant_center_object(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center): void
-        {
-        }
-    }
-}
-namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update {
     /**
      * Runs update jobs when the plugin is updated.
      *
@@ -26213,6 +30022,11 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update {
                 // price and are excluded from the expiring-products resync; re-sync them once.
                 \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\UpdateAllProducts::class,
             ],
+            // Image names with symbols such as ™ or € failed image URL validation; re-sync the
+            // products that failed, now that image URLs are encoded. Countries covered only by the
+            // "Rest of the World" shipping zone had no shipping synced; sync the shipping settings
+            // once for stores where that zone now adds rates.
+            '3.12.0' => [\Automattic\WooCommerce\GoogleListingsAndAds\Jobs\ResyncImageNameErrorProducts::class, \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update\SyncRestOfWorldShipping::class],
         ];
         /**
          * Register a service.
@@ -26389,6 +30203,75 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update {
          * @param string $method  The method logging the message.
          */
         protected function log(string $message, string $method): void
+        {
+        }
+    }
+    /**
+     * Class SyncRestOfWorldShipping
+     *
+     * Syncs the shipping settings once for stores whose "Rest of the World" shipping zone now adds rates, so countries
+     * covered only by that zone get their shipping without waiting for the next shipping settings change.
+     *
+     * The job itself can always be scheduled, so a store that doesn't sync shipping from WooCommerce isn't kept waiting
+     * for it. When it runs, it only schedules the shipping settings sync if that sync can run and reads WooCommerce's
+     * shipping zones.
+     *
+     * @since x.x.x
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Jobs\Update
+     */
+    class SyncRestOfWorldShipping extends \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\AbstractActionSchedulerJob
+    {
+        /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Settings
+         */
+        protected $google_settings;
+        /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingZone
+         */
+        protected $shipping_zone;
+        /**
+         * @var \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\UpdateShippingSettings
+         */
+        protected $update_shipping_settings;
+        /**
+         * SyncRestOfWorldShipping constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\ActionScheduler\ActionSchedulerInterface  $action_scheduler
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\ActionSchedulerJobMonitor $monitor
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Settings            $google_settings
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingZone              $shipping_zone
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\UpdateShippingSettings    $update_shipping_settings
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\ActionScheduler\ActionSchedulerInterface $action_scheduler, \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\ActionSchedulerJobMonitor $monitor, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Settings $google_settings, \Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingZone $shipping_zone, \Automattic\WooCommerce\GoogleListingsAndAds\Jobs\UpdateShippingSettings $update_shipping_settings)
+        {
+        }
+        /**
+         * Get the name of the job.
+         *
+         * @return string
+         */
+        public function get_name(): string
+        {
+        }
+        /**
+         * Schedule the job.
+         *
+         * @param array $args - arguments.
+         */
+        public function schedule(array $args = [])
+        {
+        }
+        /**
+         * Schedules the shipping settings sync when the "Rest of the World" zone adds rates.
+         *
+         * Stores whose shipping rates don't come from WooCommerce are left alone, since their synced rates don't
+         * change. The shipping settings sync can only be scheduled when Merchant Center is connected and shipping is
+         * synced. A sync that is already queued, including a retry of a failed one, runs with the updated code, so it
+         * isn't queued again.
+         *
+         * @param array $items Unused.
+         */
+        protected function process_items(array $items)
         {
         }
     }
@@ -28976,6 +32859,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
      * - TargetAudience
      * - GoogleHelper
      * - JetpackAuthCircuitBreaker
+     * - MerchantAccessCircuitBreaker
      *
      * @package Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter
      */
@@ -29188,6 +33072,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
      *
      * ContainerAware used to retrieve
      * - JobRepository
+     * - MarketService
      * - Merchant
      * - MerchantCenterService
      * - MerchantIssueQuery
@@ -29238,6 +33123,39 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
          */
         public const FEED_ISSUE_SUMMARY_FIELDS = ['blocking_account_issue_count', 'disapproved_product_count', 'error_issue_product_count', 'presync_error_product_count', 'synced_product_count'];
         /**
+         * Keys of the issue codes and counts saved beside FEED_ISSUE_SUMMARY_FIELDS when a status check completes.
+         *
+         * @since x.x.x
+         */
+        public const FEED_ISSUE_DETAIL_FIELDS = ['feed_issue_summary_checked_at', 'approved_product_count', 'critical_account_issue_count', 'account_issue_codes', 'critical_covers_all_targets', 'plugin_issue_codes', 'top_product_issue_codes', 'top_presync_issue_codes'];
+        /**
+         * GLA's own account issue codes, added through the `woocommerce_gla_custom_merchant_issues` filter,
+         * that the feed issue summary reports when present. Codes other extensions add stay out.
+         *
+         * @since x.x.x
+         */
+        public const PLUGIN_ACCOUNT_ISSUE_CODES = ['missing_contact_information', 'shipping_settings_sync_failed', 'incompatible_google_product_feed'];
+        /**
+         * Reporting contexts (programs) whose issues and statuses the feed issue summary counts. The
+         * Merchant API also returns them for programs such as Display ads and YouTube, which would skew it.
+         * An issue or status that names no reporting context is counted, since it can't be ruled out.
+         *
+         * @since x.x.x
+         */
+        private const FEED_ISSUE_REPORTING_CONTEXTS = ['SHOPPING_ADS', 'FREE_LISTINGS'];
+        /**
+         * Account issue severities from lowest to highest, for picking the highest one.
+         *
+         * @since x.x.x
+         */
+        private const ACCOUNT_ISSUE_SEVERITY_RANK = ['suggestion' => 1, self::SEVERITY_ERROR => 2, 'critical' => 3];
+        /**
+         * CLDR region code for the World, which the Merchant API uses for an issue that applies to every country.
+         *
+         * @since x.x.x
+         */
+        private const WORLD_REGION_CODE = '001';
+        /**
          * @var \DateTime $cache_created_time For cache age operations.
          */
         protected $cache_created_time;
@@ -29269,6 +33187,20 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
          * @var int[] WooCommerce IDs of the products on the current page with a disapproved offer.
          */
         protected $page_disapproved_product_ids = [];
+        /**
+         * @var int[] WooCommerce IDs of the products on the current page with an approved or partially approved offer.
+         */
+        protected $page_approved_product_ids = [];
+        /**
+         * @var array[] Codes of the current page's blocking Shopping ads and free listings issues, as
+         *              `[ top-level product ID => [ code => true ] ]`.
+         */
+        protected $page_issue_codes = [];
+        /**
+         * @var array[]|null Merchant Center account issues for Shopping ads and free listings from the
+         *                   last account issue refresh in this request, or null when none ran.
+         */
+        protected $feed_account_issues = null;
         /**
          * MerchantStatuses constructor.
          */
@@ -29404,6 +33336,30 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
         {
         }
         /**
+         * Whether a product issue blocks Shopping ads or free listings, so the feed issue summary counts it.
+         *
+         * @since x.x.x
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ItemLevelIssue $issue
+         *
+         * @return bool
+         */
+        protected function is_feed_product_issue(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ItemLevelIssue $issue): bool
+        {
+        }
+        /**
+         * Drop an `[n]` index suffix from an issue code, as MerchantIssueTable::get_top_issue_codes() does.
+         *
+         * @since x.x.x
+         *
+         * @param string $code
+         *
+         * @return string
+         */
+        protected function get_feed_issue_base_code(string $code): string
+        {
+        }
+        /**
          * Refresh the account , pre-sync product validation and custom merchant issues.
          *
          * @since 2.6.4
@@ -29419,6 +33375,49 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
          * @throws \Exception If the account state can't be retrieved from Google.
          */
         protected function refresh_account_issues(): void
+        {
+        }
+        /**
+         * Get the severity an account issue has for Shopping ads and free listings, and the countries where it is critical.
+         *
+         * Only the impacted destinations in FEED_ISSUE_REPORTING_CONTEXTS count. A country is critical only
+         * when its own impact is critical, so an issue that is critical in one country and an error in
+         * another is critical in the first only. A critical impact with no country, or a critical issue
+         * that lists no destinations, is critical in the World region (every country). When no impact
+         * gives a severity, the issue's overall severity applies to every country its impacts list.
+         *
+         * @since x.x.x
+         *
+         * @param array $issue AccountIssue resource, decoded as an array.
+         *
+         * @return array|null `severity` and `critical_countries`, or null when the issue impacts only other programs.
+         */
+        protected function get_feed_account_issue_impact(array $issue): ?array
+        {
+        }
+        /**
+         * Get the higher of two account issue severities.
+         *
+         * @since x.x.x
+         *
+         * @param string $a Severity, or '' for none.
+         * @param string $b Severity, or '' for none.
+         *
+         * @return string
+         */
+        protected function get_higher_account_issue_severity(string $a, string $b): string
+        {
+        }
+        /**
+         * Apply the issue overrides to a Shopping ads and free listings account issue and keep only what the feed issue summary reads.
+         *
+         * @since x.x.x
+         *
+         * @param array $issue `code`, `issue`, `severity` and `critical_countries`.
+         *
+         * @return array `code`, `severity` and the sorted, unique `critical_countries`, which is empty unless the severity is still critical.
+         */
+        protected function finalize_feed_account_issue(array $issue): array
         {
         }
         /**
@@ -29559,10 +33558,11 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
         {
         }
         /**
-         * Record disapproved products only after a page has been processed successfully.
+         * Record the page's feed issue tracking only after it has been processed successfully.
          *
          * Keep this state separate from the statistics consumed by older plugin versions.
-         * The token chain ensures a check started before an upgrade cannot publish partial counts.
+         * The token chain, and the keys a check started by an older version lacks, ensure such
+         * a check cannot publish partial counts.
          *
          * @since 3.11.0
          *
@@ -29573,13 +33573,29 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
         {
         }
         /**
-         * Get the top-level product IDs of the current page's disapproved offers, counting a variation as its parent.
+         * Whether a value is feed issue tracking with every key this version records.
+         *
+         * Tracking started by an older version lacks some keys, so its check is not summarized.
          *
          * @since 3.11.0
          *
+         * @param mixed $tracking
+         *
+         * @return bool
+         */
+        private function is_feed_issue_tracking($tracking): bool
+        {
+        }
+        /**
+         * Get the top-level product IDs of the given products on the current page, counting a variation as its parent.
+         *
+         * @since x.x.x
+         *
+         * @param int[] $product_ids WooCommerce product IDs.
+         *
          * @return int[]
          */
-        protected function get_page_disapproved_top_level_product_ids(): array
+        protected function get_page_top_level_product_ids(array $product_ids): array
         {
         }
         /**
@@ -29618,11 +33634,86 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter {
         /**
          * Save the feed-blocking issue counts of the completed status check, for the WC Tracker snapshot.
          *
+         * Merchant Center issue counts and codes cover Shopping ads and free listings only
+         * (FEED_ISSUE_REPORTING_CONTEXTS). Product counts count a variable product once.
+         *
          * @since 3.11.0
          *
-         * @param int $disapproved_product_count Products with an offer disapproved in any market during this check.
+         * @param array $tracking Feed issue tracking of the completed check, from record_feed_issue_page().
          */
-        protected function save_feed_issue_summary(int $disapproved_product_count): void
+        protected function save_feed_issue_summary(array $tracking): void
+        {
+        }
+        /**
+         * Get the issue codes and approved product count of the completed status check, saved beside the feed issue counts.
+         *
+         * Only codes, counts, an enum and a timestamp are returned. A failed read leaves its own keys null,
+         * and any error leaves every key null, so a failure here never discards the feed issue counts.
+         *
+         * @since x.x.x
+         *
+         * @param array              $tracking       Feed issue tracking of the completed check.
+         * @param array[]            $account_issues Shopping ads and free listings account issues of the check.
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\DB\Table\MerchantIssueTable $issue_table
+         *
+         * @return array
+         */
+        private function get_feed_issue_details(array $tracking, array $account_issues, \Automattic\WooCommerce\GoogleListingsAndAds\DB\Table\MerchantIssueTable $issue_table): array
+        {
+        }
+        /**
+         * Get the most common product issue codes, with the number of products having each.
+         *
+         * @since x.x.x
+         *
+         * @param array[] $issue_codes Issue codes keyed by top-level product ID, as `[ product ID => [ code => true ] ]`.
+         * @param int     $limit       Maximum number of codes to return.
+         *
+         * @return int[] Product counts keyed by code, most common first (ties by code).
+         */
+        private function get_top_feed_product_issue_codes(array $issue_codes, int $limit): array
+        {
+        }
+        /**
+         * Summarize the Shopping ads and free listings account issues for the feed issue summary.
+         *
+         * Gives the critical count, the blocking codes and the critical coverage of the target countries.
+         *
+         * @since x.x.x
+         *
+         * @param array[] $issues Issues with `code`, `severity` and `critical_countries`, from finalize_feed_account_issue().
+         *
+         * @return array
+         */
+        private function summarize_account_issues(array $issues): array
+        {
+        }
+        /**
+         * Get how much of the target countries the critical account issues cover.
+         *
+         * The target countries are those of every market that syncs products: the primary market's
+         * target audience and each participating secondary market's country.
+         *
+         * @since x.x.x
+         *
+         * @param bool     $covers_all        Whether a critical issue applies to every country.
+         * @param string[] $covered_countries Countries where the critical issues are critical.
+         *
+         * @return string 'yes' when every target country is covered, 'partial' when some are, otherwise 'no'.
+         */
+        private function get_critical_target_coverage(bool $covers_all, array $covered_countries): string
+        {
+        }
+        /**
+         * Replace any character outside [A-Za-z0-9_] in an issue code with `_` and cap it at 64 characters.
+         *
+         * @since x.x.x
+         *
+         * @param string $code
+         *
+         * @return string
+         */
+        private function sanitize_feed_issue_code(string $code): string
         {
         }
         /**
@@ -30938,6 +35029,27 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
         {
         }
     }
+    /**
+     * Interface ClearableNotificationEvaluatorInterface
+     *
+     * Opt-in for evaluators that keep their own cached data outside the CachedNotificationEvaluatorTrait
+     * result, such as an Ads report read. NotificationService::clear_cached_results() calls
+     * clear_cached_result() when a Google account is disconnected, so the next evaluation starts
+     * from current data.
+     *
+     * @since x.x.x
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification
+     */
+    interface ClearableNotificationEvaluatorInterface extends \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface
+    {
+        /**
+         * Delete the evaluator's cached data.
+         *
+         * @return void
+         */
+        public function clear_cached_result(): void;
+    }
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
     /**
@@ -31030,7 +35142,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
      *
      * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators
      */
-    abstract class AbstractCyoSurveyEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\SiteScopedNotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    abstract class AbstractCyoSurveyEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\SiteScopedNotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\ClearableNotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
     {
         use \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsAwareTrait;
         use \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsAwareTrait;
@@ -31112,6 +35224,16 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
          * @return bool
          */
         private function is_any_survey_dismissed(): bool
+        {
+        }
+        /**
+         * Delete the cached spend status, so it is looked up again for the current Ads account.
+         *
+         * @since x.x.x
+         *
+         * @return void
+         */
+        public function clear_cached_result(): void
         {
         }
         /**
@@ -31355,9 +35477,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
     /**
      * Class CouponsNotSyncedEvaluator
      *
-     * Fires when the merchant has at least one supported WooCommerce coupon but has
-     * not synced any coupons to Google, and the target market supports coupon channel
-     * visibility.
+     * Fires when Merchant Center is connected, the merchant has at least one
+     * supported WooCommerce coupon but has not synced any coupons to Google, and the
+     * target market supports coupon channel visibility.
      *
      * Only coupons that can actually be synced are considered (see
      * CouponSyncer::is_coupon_supported() — excludes virtual, email-restricted, and
@@ -31433,7 +35555,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
         /**
          * The set of unsynced coupons changes both when a coupon is created or edited (a new
          * supported coupon can make the notification appear) and when one is synced to Google
-         * (which can make it disappear), so all three transitions must bust the cache.
+         * (which can make it disappear), so all three transitions must bust the cache. Completing
+         * the Merchant Center setup can make it appear too.
          *
          * @return string[]
          */
@@ -31444,7 +35567,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
          * Whether the merchant has at least one coupon that is supported for syncing.
          *
          * Pages through published coupons and returns true as soon as a supported one
-         * is found (see CouponSyncer::is_coupon_supported()).
+         * is found (see CouponSyncer::is_coupon_supported()). The number of pages is
+         * computed up front so the loop is always bounded — pagination uses a stable
+         * ID ordering so pages never overlap or skip candidates.
          *
          * @return bool
          */
@@ -31452,7 +35577,23 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
         {
         }
         /**
+         * Number of pages of published coupons to scan.
+         *
+         * The count comes from wp_count_posts(), which reads cached post counts. If the
+         * cache lags the database, the last partial page may be undercounted and a
+         * supported coupon on it missed; the result self-heals once the count cache is
+         * refreshed and the evaluator cache is invalidated (see get_invalidation_hooks()).
+         *
+         * @return int
+         */
+        protected function get_coupon_page_count(): int
+        {
+        }
+        /**
          * Get a page of published coupon post IDs.
+         *
+         * Ordered by ID ascending so pagination is deterministic: pages return the
+         * same IDs in the same order on every query, with no overlaps or gaps.
          *
          * @param int $page Page number for paginated queries.
          *
@@ -31573,6 +35714,182 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
          * @return int|null
          */
         public function get_snooze_duration(): ?int
+        {
+        }
+    }
+    /**
+     * Class GoogleAccountDisconnectedEvaluator
+     *
+     * Fires when Merchant Center or Google Ads setup is complete but no Google account is connected,
+     * so product sync and campaign management have stopped until the merchant reconnects. Stores that
+     * set up Google Ads only are included.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators
+     */
+    class GoogleAccountDisconnectedEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService */
+        private $merchant_center;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService */
+        private $ads;
+        /**
+         * GoogleAccountDisconnectedEvaluator constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService            $ads
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService $ads)
+        {
+        }
+        /**
+         * Get the notification's unique ID.
+         *
+         * @return string
+         */
+        public function get_id(): string
+        {
+        }
+        /**
+         * Whether the notification's condition is currently met.
+         *
+         * @return bool
+         */
+        public function should_show(): bool
+        {
+        }
+        /**
+         * Get the notification's priority.
+         *
+         * @return int
+         */
+        public function get_priority(): int
+        {
+        }
+        /**
+         * Get the snooze duration in seconds for temporary dismissals.
+         *
+         * @return int|null
+         */
+        public function get_snooze_duration(): ?int
+        {
+        }
+    }
+    /**
+     * Class GoogleAccountNoAccessEvaluator
+     *
+     * Fires when the connected Google account has no access to the connected Merchant Center
+     * and/or Google Ads account, so product sync and campaign management don't work. Stores that
+     * set up Google Ads only are included.
+     *
+     * Only a missing permission counts as no access: an access check that fails for another
+     * reason (a timeout, a rate limit, a Google outage) doesn't show the notification.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators
+     */
+    class GoogleAccountNoAccessEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\CachedNotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Notification\InvalidatableNotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    {
+        use \Automattic\WooCommerce\GoogleListingsAndAds\Notification\CachedNotificationEvaluatorTrait {
+            should_show as protected get_stored_result;
+            needs_refresh as protected stored_result_needs_refresh;
+        }
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService */
+        private $merchant_center;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService */
+        private $ads;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection */
+        private $connection;
+        /**
+         * GoogleAccountNoAccessEvaluator constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService            $ads
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection            $connection
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\MerchantCenter\MerchantCenterService $merchant_center, \Automattic\WooCommerce\GoogleListingsAndAds\Ads\AdsService $ads, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Connection $connection)
+        {
+        }
+        /**
+         * Get the notification's unique ID.
+         *
+         * @return string
+         */
+        public function get_id(): string
+        {
+        }
+        /**
+         * Whether the notification's condition is currently met.
+         *
+         * Checked before the stored result, so the notification hides as soon as the store
+         * disconnects, without waiting for a refresh. A result invalidated since it was computed
+         * describes the previous accounts, so it stays hidden until the refresh checks the new ones.
+         *
+         * @return bool
+         */
+        public function should_show(): bool
+        {
+        }
+        /**
+         * Whether the stored result is missing or stale and should be recalculated.
+         *
+         * A store that isn't set up and connected never needs the remote access check.
+         *
+         * @return bool
+         */
+        public function needs_refresh(): bool
+        {
+        }
+        /**
+         * Whether the stored result was invalidated at or after the time it was computed.
+         *
+         * @return bool
+         */
+        private function is_invalidated_since_computed(): bool
+        {
+        }
+        /**
+         * Evaluate whether the notification condition is met.
+         *
+         * @return bool
+         */
+        protected function evaluate_condition(): bool
+        {
+        }
+        /**
+         * Get the notification's priority.
+         *
+         * @return int
+         */
+        public function get_priority(): int
+        {
+        }
+        /**
+         * Get the snooze duration in seconds for temporary dismissals.
+         *
+         * @return int|null
+         */
+        public function get_snooze_duration(): ?int
+        {
+        }
+        /**
+         * Connecting, disconnecting or switching the Google account, the Merchant Center account or
+         * the Google Ads account changes which accounts the access check applies to.
+         *
+         * Uses core's option hooks because update_option_{$option} only fires when the value changes;
+         * Connection::get_status() rewrites the same Google connection value on every status check.
+         * The hook names include the stored option name, so the "gla_" prefix here must match the one
+         * Options::prefix_name() builds from the plugin slug.
+         *
+         * @return string[]
+         */
+        public function get_invalidation_hooks(): array
+        {
+        }
+        /**
+         * Whether Merchant Center or Google Ads setup is complete and a Google account is connected.
+         *
+         * @return bool
+         */
+        private function is_set_up_and_connected(): bool
         {
         }
     }
@@ -32124,6 +36441,61 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
         }
     }
     /**
+     * Class SearchConsoleNotConnectedEvaluator
+     *
+     * Fires once setup is finished, until the Search Console connection is fully configured and verified.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators
+     */
+    class SearchConsoleNotConnectedEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection */
+        private $connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted */
+        private $onboarding_completed;
+        /**
+         * SearchConsoleNotConnectedEvaluator constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection          $connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted $onboarding_completed
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $connection, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted $onboarding_completed)
+        {
+        }
+        /**
+         * Get the notification's unique ID.
+         *
+         * @return string
+         */
+        public function get_id(): string
+        {
+        }
+        /**
+         * Whether the notification's condition is currently met.
+         *
+         * @return bool
+         */
+        public function should_show(): bool
+        {
+        }
+        /**
+         * Get the notification's priority.
+         *
+         * @return int
+         */
+        public function get_priority(): int
+        {
+        }
+        /**
+         * Get the snooze duration in seconds for temporary dismissals.
+         *
+         * @return int|null
+         */
+        public function get_snooze_duration(): ?int
+        {
+        }
+    }
+    /**
      * Class SkippedCampaignCreationEvaluator
      *
      * Fires when the merchant finished onboarding but skipped campaign creation: onboarding
@@ -32255,6 +36627,64 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators {
         }
         /**
          * Whether the notification's condition is currently met.
+         *
+         * @return bool
+         */
+        public function should_show(): bool
+        {
+        }
+        /**
+         * Get the notification's priority.
+         *
+         * @return int
+         */
+        public function get_priority(): int
+        {
+        }
+        /**
+         * Get the snooze duration in seconds for temporary dismissals.
+         *
+         * @return int|null
+         */
+        public function get_snooze_duration(): ?int
+        {
+        }
+    }
+    /**
+     * Class TagManagerAvailableEvaluator
+     *
+     * Fires when onboarding is complete and Google Tag Manager is not fully connected.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification\Evaluators
+     */
+    class TagManagerAvailableEvaluator implements \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    {
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection */
+        private $tag_manager_connection;
+        /** @var \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted */
+        private $onboarding_completed;
+        /**
+         * TagManagerAvailableEvaluator constructor.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $tag_manager_connection
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted  $onboarding_completed
+         */
+        public function __construct(\Automattic\WooCommerce\GoogleListingsAndAds\API\TagManager\Connection $tag_manager_connection, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OnboardingCompleted $onboarding_completed)
+        {
+        }
+        /**
+         * Get the notification's unique ID.
+         *
+         * @return string
+         */
+        public function get_id(): string
+        {
+        }
+        /**
+         * Whether the notification's condition is currently met.
+         *
+         * Reads the stored connection rather than the connection status, which
+         * makes a remote request on every call.
          *
          * @return bool
          */
@@ -32454,6 +36884,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
      */
     class NotificationPriorities
     {
+        public const GOOGLE_ACCOUNT_DISCONNECTED = 5;
+        public const GOOGLE_ACCOUNT_NO_ACCESS = 6;
         public const PRODUCT_ISSUES = 10;
         public const SMALL_PRODUCT_IMAGES = 15;
         public const SKIPPED_CAMPAIGN_CREATION = 20;
@@ -32470,7 +36902,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
         public const RECOMMENDATIONS_AVAILABLE = 130;
         public const COLLECT_REVIEWS = 140;
         public const BADGE_WIDGET = 150;
-        public const CYO_SURVEY = 160;
+        public const TAG_MANAGER_AVAILABLE = 160;
+        public const SEARCH_CONSOLE_NOT_CONNECTED = 165;
+        public const CYO_SURVEY = 170;
     }
     /**
      * Class NotificationService
@@ -32550,6 +36984,24 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
         {
         }
         /**
+         * Replace every cached result with a hidden, stale placeholder, so each notification is
+         * recalculated.
+         *
+         * Called when a Google account is disconnected. Invalidating would keep the stale result
+         * visible until the background refresh runs, so the placeholder hides the notification right
+         * away and the next get_notifications() call schedules a refresh. It is stored rather than
+         * deleted so a refresh already running when the disconnect lands keeps it stale: deleting it
+         * would let that refresh write back the pre-disconnect result as fresh.
+         * Evaluators that keep their own cached data clear it too.
+         *
+         * @since x.x.x
+         *
+         * @return void
+         */
+        public function clear_cached_results(): void
+        {
+        }
+        /**
          * Whether the given ID belongs to a registered notification evaluator.
          *
          * @param string $id The notification ID.
@@ -32571,6 +37023,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
          * @return void
          */
         public function dismiss(string $id): void
+        {
+        }
+        /**
+         * Clear a notification's stored state for every user, or for the site when it's site-scoped,
+         * so it shows again as a new notification the next time its condition is met.
+         *
+         * @param string $id The notification ID to reset.
+         *
+         * @return void
+         */
+        public function reset(string $id): void
         {
         }
         /**
@@ -32703,6 +37166,25 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Notification {
         public const BADGE_WIDGET = 7 * DAY_IN_SECONDS;
         public const SMALL_PRODUCT_IMAGES = 7 * DAY_IN_SECONDS;
     }
+    /**
+     * Interface ResettableNotificationEvaluatorInterface
+     *
+     * Opt-in for evaluators whose notification should show again, even after being dismissed, once
+     * its condition has cleared and later returns. An implementing evaluator declares the action hooks
+     * that mean its condition has cleared; NotificationService binds each hook and resets the
+     * notification's stored state when the hook fires.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Notification
+     */
+    interface ResettableNotificationEvaluatorInterface extends \Automattic\WooCommerce\GoogleListingsAndAds\Notification\NotificationEvaluatorInterface
+    {
+        /**
+         * Action hook names that should reset this notification's stored state.
+         *
+         * @return string[]
+         */
+        public function get_reset_hooks(): array;
+    }
 }
 namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
     /**
@@ -32742,11 +37224,50 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
         {
         }
         /**
+         * Retrieve the account state option, bypassing the request caches.
+         *
+         * The whole state array is written back on every update, so any write must
+         * start from the current database value rather than a copy cached earlier
+         * in the request; otherwise steps completed by concurrent requests are
+         * silently reverted.
+         *
+         * @return array The account creation steps and statuses.
+         */
+        public function get_fresh(): array
+        {
+        }
+        /**
+         * Drop entries for steps that are no longer in account_creation_steps().
+         *
+         * They can linger in the stored option after a plugin update, so no caller
+         * should report or throw on a step that no longer exists.
+         *
+         * @param mixed $state The stored account state.
+         *
+         * @return array
+         */
+        private function filter_known_steps($state): array
+        {
+        }
+        /**
          * Update the account state option.
          *
          * @param array $state
          */
         public function update(array $state)
+        {
+        }
+        /**
+         * Write the given steps onto the stored state, leaving every other step as stored.
+         *
+         * Steps missing from the stored state are skipped, so a state deleted by a
+         * concurrent disconnect is not partially recreated. A completed step is never
+         * written back as incomplete, since a concurrent request may have completed it
+         * after this request read its copy.
+         *
+         * @param array $steps Step data keyed by step name.
+         */
+        public function update_steps(array $steps)
         {
         }
         /**
@@ -32823,6 +37344,155 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
         protected function set_completed_timestamp()
         {
         }
+    }
+    /**
+     * Interface OptionsInterface
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Options
+     */
+    interface OptionsInterface
+    {
+        public const ADS_ACCOUNT_CURRENCY = 'ads_account_currency';
+        public const ADS_ACCOUNT_OCID = 'ads_account_ocid';
+        public const ADS_ACCOUNT_STATE = 'ads_account_state';
+        public const ADS_ENHANCED_CONVERSIONS_ENABLED = 'enhanced_conversions_enabled';
+        public const ADS_BILLING_URL = 'ads_billing_url';
+        public const ADS_HAS_UNCLAIMED_INCENTIVE = 'ads_has_unclaimed_incentive';
+        public const ADS_ID = 'ads_id';
+        public const ADS_INCENTIVE_APPLIED = 'ads_incentive_applied';
+        public const ADS_INCENTIVE_APPLY_ERROR = 'ads_incentive_apply_error';
+        public const ADS_CONVERSION_ACTION = 'ads_conversion_action';
+        public const ADS_EU_POLITICAL_DECLARATIONS_COMPLETE = 'ads_eu_political_declarations_complete';
+        public const ADS_SETUP_COMPLETED_AT = 'ads_setup_completed_at';
+        public const CAMPAIGN_CONVERT_STATUS = 'campaign_convert_status';
+        public const CLAIMED_URL_HASH = 'claimed_url_hash';
+        public const CONTACT_INFO_SETUP = 'contact_info_setup';
+        public const CURRENCY_CONVERSION_AVAILABLE = 'currency_conversion_available';
+        public const DELAYED_ACTIVATE = 'delayed_activate';
+        public const DB_VERSION = 'db_version';
+        public const FILE_VERSION = 'file_version';
+        public const GOOGLE_CONNECTED = 'google_connected';
+        public const GOOGLE_CUSTOMER_REVIEWS = 'google_customer_reviews';
+        public const INSTALL_TIMESTAMP = 'install_timestamp';
+        public const INSTALL_VERSION = 'install_version';
+        public const JETPACK_CONNECTED = 'jetpack_connected';
+        public const JETPACK_AUTH_FAILED_AT = 'jetpack_auth_failed_at';
+        public const MAPI_DATA_SOURCES = 'mapi_data_sources';
+        public const MAPI_FAILED_DATA_SOURCES = 'mapi_failed_data_sources';
+        public const MAPI_RECREATED_DATA_SOURCES = 'mapi_recreated_data_sources';
+        public const MC_SETUP_COMPLETED_AT = 'mc_setup_completed_at';
+        public const MERCHANT_ACCESS_DENIED_AT = 'merchant_access_denied_at';
+        public const MERCHANT_ACCOUNT_STATE = 'merchant_account_state';
+        public const MERCHANT_CENTER = 'merchant_center';
+        public const MERCHANT_ID = 'merchant_id';
+        public const MARKETS = 'markets';
+        public const REDIRECT_TO_ONBOARDING = 'redirect_to_onboarding';
+        public const SEARCH_CONSOLE = 'search_console';
+        public const SEARCH_CONSOLE_DATA_LAST_UPDATED = 'search_console_data_last_updated';
+        public const SHIPPING_RATES = 'shipping_rates';
+        public const SHIPPING_SYNC_FAILURE = 'shipping_sync_failure';
+        public const SHIPPING_TIMES = 'shipping_times';
+        public const SITE_VERIFICATION = 'site_verification';
+        public const SYNCABLE_PRODUCTS_COUNT = 'syncable_products_count';
+        public const SYNCABLE_PRODUCTS_COUNT_INTERMEDIATE_DATA = 'syncable_products_count_intermediate_data';
+        public const PRODUCT_STATUSES_COUNT_INTERMEDIATE_DATA = 'product_statuses_count_intermediate_data';
+        public const TAG_MANAGER = 'tag_manager';
+        public const FEED_ISSUE_TRACKING = 'feed_issue_tracking';
+        public const FEED_ISSUE_SUMMARY = 'feed_issue_summary';
+        public const TARGET_AUDIENCE = 'target_audience';
+        public const TOURS = 'tours';
+        public const UPDATE_ALL_PRODUCTS_LAST_SYNC = 'update_all_products_last_sync';
+        public const WP_TOS_ACCEPTED = 'wp_tos_accepted';
+        public const GTIN_MIGRATION_STATUS = 'gtin_migration_status';
+        public const YOUTUBE_ORDER_IDS_CACHE = 'youtube_export_order_ids';
+        public const YOUTUBE_EXPORT_FILES = 'youtube_export_files';
+        public const YOUTUBE_THIRD_PARTY_LINK = 'youtube_third_party_link';
+        public const YOUTUBE_REPORT_CLEANUP_FILES = 'youtube_report_cleanup_files';
+        public const ONBOARDING_COMPLETED_AT = 'onboarding_completed_at';
+        public const NOTIFICATIONS_SITE_STATE = 'notifications_site_state';
+        public const WC_INSTALL_TIMESTAMP = 'wc_install_timestamp';
+        public const IS_SERVICE_BASED_MERCHANT = 'is_service_based_merchant';
+        public const SUPPORTED_PRODUCTS_CONFIRMED = 'supported_products_confirmed';
+        public const PLUGIN_UPDATE_PENDING_JOBS = 'plugin_update_pending_jobs';
+        public const VALID_OPTIONS = [self::ADS_ACCOUNT_CURRENCY => true, self::ADS_ACCOUNT_OCID => true, self::ADS_ACCOUNT_STATE => true, self::ADS_ENHANCED_CONVERSIONS_ENABLED => true, self::ADS_BILLING_URL => true, self::ADS_HAS_UNCLAIMED_INCENTIVE => true, self::ADS_ID => true, self::ADS_INCENTIVE_APPLIED => true, self::ADS_INCENTIVE_APPLY_ERROR => true, self::ADS_CONVERSION_ACTION => true, self::ADS_EU_POLITICAL_DECLARATIONS_COMPLETE => true, self::ADS_SETUP_COMPLETED_AT => true, self::CAMPAIGN_CONVERT_STATUS => true, self::CLAIMED_URL_HASH => true, self::CONTACT_INFO_SETUP => true, self::CURRENCY_CONVERSION_AVAILABLE => true, self::DB_VERSION => true, self::FILE_VERSION => true, self::GOOGLE_CONNECTED => true, self::GOOGLE_CUSTOMER_REVIEWS => true, self::INSTALL_TIMESTAMP => true, self::INSTALL_VERSION => true, self::JETPACK_CONNECTED => true, self::JETPACK_AUTH_FAILED_AT => true, self::MAPI_DATA_SOURCES => true, self::MAPI_FAILED_DATA_SOURCES => true, self::MAPI_RECREATED_DATA_SOURCES => true, self::MC_SETUP_COMPLETED_AT => true, self::MERCHANT_ACCESS_DENIED_AT => true, self::MERCHANT_ACCOUNT_STATE => true, self::MERCHANT_CENTER => true, self::MERCHANT_ID => true, self::MARKETS => true, self::DELAYED_ACTIVATE => true, self::SHIPPING_RATES => true, self::SHIPPING_SYNC_FAILURE => true, self::SHIPPING_TIMES => true, self::REDIRECT_TO_ONBOARDING => true, self::SEARCH_CONSOLE => true, self::SEARCH_CONSOLE_DATA_LAST_UPDATED => true, self::SITE_VERIFICATION => true, self::SYNCABLE_PRODUCTS_COUNT => true, self::SYNCABLE_PRODUCTS_COUNT_INTERMEDIATE_DATA => true, self::PRODUCT_STATUSES_COUNT_INTERMEDIATE_DATA => true, self::TAG_MANAGER => true, self::FEED_ISSUE_TRACKING => true, self::FEED_ISSUE_SUMMARY => true, self::TARGET_AUDIENCE => true, self::TOURS => true, self::UPDATE_ALL_PRODUCTS_LAST_SYNC => true, self::WP_TOS_ACCEPTED => true, self::GTIN_MIGRATION_STATUS => true, self::YOUTUBE_ORDER_IDS_CACHE => true, self::YOUTUBE_EXPORT_FILES => true, self::YOUTUBE_THIRD_PARTY_LINK => true, self::YOUTUBE_REPORT_CLEANUP_FILES => true, self::ONBOARDING_COMPLETED_AT => true, self::NOTIFICATIONS_SITE_STATE => true, self::WC_INSTALL_TIMESTAMP => true, self::IS_SERVICE_BASED_MERCHANT => true, self::SUPPORTED_PRODUCTS_CONFIRMED => true, self::PLUGIN_UPDATE_PENDING_JOBS => true];
+        public const OPTION_TYPES = [self::ADS_ID => \Automattic\WooCommerce\GoogleListingsAndAds\Value\PositiveInteger::class, self::MERCHANT_ID => \Automattic\WooCommerce\GoogleListingsAndAds\Value\PositiveInteger::class];
+        /**
+         * Get an option.
+         *
+         * @param string $name          The option name.
+         * @param mixed  $default_value A default value for the option.
+         *
+         * @return mixed
+         */
+        public function get(string $name, $default_value = null);
+        /**
+         * Add an option.
+         *
+         * @param string $name  The option name.
+         * @param mixed  $value The option value.
+         *
+         * @return bool
+         */
+        public function add(string $name, $value): bool;
+        /**
+         * Update an option.
+         *
+         * @param string $name  The option name.
+         * @param mixed  $value The option value.
+         *
+         * @return bool
+         */
+        public function update(string $name, $value): bool;
+        /**
+         * Delete an option.
+         *
+         * @param string $name The option name.
+         *
+         * @return bool
+         */
+        public function delete(string $name): bool;
+        /**
+         * Helper function to retrieve the Merchant Account ID.
+         *
+         * @return int
+         */
+        public function get_merchant_id(): int;
+        /**
+         * Returns all available option keys.
+         *
+         * @return array
+         */
+        public static function get_all_option_keys(): array;
+        /**
+         * Helper function to retrieve the Ads Account ID.
+         *
+         * @return int
+         */
+        public function get_ads_id(): int;
+    }
+    /**
+     * Interface FreshReadOptionsInterface
+     *
+     * Options that can be read directly from the database, bypassing request caches.
+     *
+     * @since n.e.x.t
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Options
+     */
+    interface FreshReadOptionsInterface extends \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsInterface
+    {
+        /**
+         * Get an option, bypassing the plugin's request cache and the WordPress object cache.
+         *
+         * Use this before modifying and re-saving an option that other requests may
+         * have updated after this request first read it.
+         *
+         * @param string $name          The option name.
+         * @param mixed  $default_value A default value for the option.
+         *
+         * @return mixed
+         */
+        public function get_fresh(string $name, $default_value = null);
     }
     /**
      * Class MerchantAccountState
@@ -32930,131 +37600,11 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
         }
     }
     /**
-     * Interface OptionsInterface
-     *
-     * @package Automattic\WooCommerce\GoogleListingsAndAds\Options
-     */
-    interface OptionsInterface
-    {
-        public const ADS_ACCOUNT_CURRENCY = 'ads_account_currency';
-        public const ADS_ACCOUNT_OCID = 'ads_account_ocid';
-        public const ADS_ACCOUNT_STATE = 'ads_account_state';
-        public const ADS_ENHANCED_CONVERSIONS_ENABLED = 'enhanced_conversions_enabled';
-        public const ADS_BILLING_URL = 'ads_billing_url';
-        public const ADS_HAS_UNCLAIMED_INCENTIVE = 'ads_has_unclaimed_incentive';
-        public const ADS_ID = 'ads_id';
-        public const ADS_INCENTIVE_APPLIED = 'ads_incentive_applied';
-        public const ADS_INCENTIVE_APPLY_ERROR = 'ads_incentive_apply_error';
-        public const ADS_CONVERSION_ACTION = 'ads_conversion_action';
-        public const ADS_EU_POLITICAL_DECLARATIONS_COMPLETE = 'ads_eu_political_declarations_complete';
-        public const ADS_SETUP_COMPLETED_AT = 'ads_setup_completed_at';
-        public const CAMPAIGN_CONVERT_STATUS = 'campaign_convert_status';
-        public const CLAIMED_URL_HASH = 'claimed_url_hash';
-        public const CONTACT_INFO_SETUP = 'contact_info_setup';
-        public const CURRENCY_CONVERSION_AVAILABLE = 'currency_conversion_available';
-        public const DELAYED_ACTIVATE = 'delayed_activate';
-        public const DB_VERSION = 'db_version';
-        public const FILE_VERSION = 'file_version';
-        public const GOOGLE_CONNECTED = 'google_connected';
-        public const GOOGLE_CUSTOMER_REVIEWS = 'google_customer_reviews';
-        public const INSTALL_TIMESTAMP = 'install_timestamp';
-        public const INSTALL_VERSION = 'install_version';
-        public const JETPACK_CONNECTED = 'jetpack_connected';
-        public const JETPACK_AUTH_FAILED_AT = 'jetpack_auth_failed_at';
-        public const MAPI_DATA_SOURCES = 'mapi_data_sources';
-        public const MAPI_RECREATED_DATA_SOURCES = 'mapi_recreated_data_sources';
-        public const MC_SETUP_COMPLETED_AT = 'mc_setup_completed_at';
-        public const MERCHANT_ACCOUNT_STATE = 'merchant_account_state';
-        public const MERCHANT_CENTER = 'merchant_center';
-        public const MERCHANT_ID = 'merchant_id';
-        public const MARKETS = 'markets';
-        public const REDIRECT_TO_ONBOARDING = 'redirect_to_onboarding';
-        public const SHIPPING_RATES = 'shipping_rates';
-        public const SHIPPING_SYNC_FAILURE = 'shipping_sync_failure';
-        public const SHIPPING_TIMES = 'shipping_times';
-        public const SITE_VERIFICATION = 'site_verification';
-        public const SYNCABLE_PRODUCTS_COUNT = 'syncable_products_count';
-        public const SYNCABLE_PRODUCTS_COUNT_INTERMEDIATE_DATA = 'syncable_products_count_intermediate_data';
-        public const PRODUCT_STATUSES_COUNT_INTERMEDIATE_DATA = 'product_statuses_count_intermediate_data';
-        public const FEED_ISSUE_TRACKING = 'feed_issue_tracking';
-        public const FEED_ISSUE_SUMMARY = 'feed_issue_summary';
-        public const TARGET_AUDIENCE = 'target_audience';
-        public const TOURS = 'tours';
-        public const UPDATE_ALL_PRODUCTS_LAST_SYNC = 'update_all_products_last_sync';
-        public const WP_TOS_ACCEPTED = 'wp_tos_accepted';
-        public const GTIN_MIGRATION_STATUS = 'gtin_migration_status';
-        public const YOUTUBE_ORDER_IDS_CACHE = 'youtube_export_order_ids';
-        public const YOUTUBE_EXPORT_FILES = 'youtube_export_files';
-        public const YOUTUBE_THIRD_PARTY_LINK = 'youtube_third_party_link';
-        public const YOUTUBE_REPORT_CLEANUP_FILES = 'youtube_report_cleanup_files';
-        public const ONBOARDING_COMPLETED_AT = 'onboarding_completed_at';
-        public const NOTIFICATIONS_SITE_STATE = 'notifications_site_state';
-        public const WC_INSTALL_TIMESTAMP = 'wc_install_timestamp';
-        public const IS_SERVICE_BASED_MERCHANT = 'is_service_based_merchant';
-        public const SUPPORTED_PRODUCTS_CONFIRMED = 'supported_products_confirmed';
-        public const PLUGIN_UPDATE_PENDING_JOBS = 'plugin_update_pending_jobs';
-        public const VALID_OPTIONS = [self::ADS_ACCOUNT_CURRENCY => true, self::ADS_ACCOUNT_OCID => true, self::ADS_ACCOUNT_STATE => true, self::ADS_ENHANCED_CONVERSIONS_ENABLED => true, self::ADS_BILLING_URL => true, self::ADS_HAS_UNCLAIMED_INCENTIVE => true, self::ADS_ID => true, self::ADS_INCENTIVE_APPLIED => true, self::ADS_INCENTIVE_APPLY_ERROR => true, self::ADS_CONVERSION_ACTION => true, self::ADS_EU_POLITICAL_DECLARATIONS_COMPLETE => true, self::ADS_SETUP_COMPLETED_AT => true, self::CAMPAIGN_CONVERT_STATUS => true, self::CLAIMED_URL_HASH => true, self::CONTACT_INFO_SETUP => true, self::CURRENCY_CONVERSION_AVAILABLE => true, self::DB_VERSION => true, self::FILE_VERSION => true, self::GOOGLE_CONNECTED => true, self::GOOGLE_CUSTOMER_REVIEWS => true, self::INSTALL_TIMESTAMP => true, self::INSTALL_VERSION => true, self::JETPACK_CONNECTED => true, self::JETPACK_AUTH_FAILED_AT => true, self::MAPI_DATA_SOURCES => true, self::MAPI_RECREATED_DATA_SOURCES => true, self::MC_SETUP_COMPLETED_AT => true, self::MERCHANT_ACCOUNT_STATE => true, self::MERCHANT_CENTER => true, self::MERCHANT_ID => true, self::MARKETS => true, self::DELAYED_ACTIVATE => true, self::SHIPPING_RATES => true, self::SHIPPING_SYNC_FAILURE => true, self::SHIPPING_TIMES => true, self::REDIRECT_TO_ONBOARDING => true, self::SITE_VERIFICATION => true, self::SYNCABLE_PRODUCTS_COUNT => true, self::SYNCABLE_PRODUCTS_COUNT_INTERMEDIATE_DATA => true, self::PRODUCT_STATUSES_COUNT_INTERMEDIATE_DATA => true, self::FEED_ISSUE_TRACKING => true, self::FEED_ISSUE_SUMMARY => true, self::TARGET_AUDIENCE => true, self::TOURS => true, self::UPDATE_ALL_PRODUCTS_LAST_SYNC => true, self::WP_TOS_ACCEPTED => true, self::GTIN_MIGRATION_STATUS => true, self::YOUTUBE_ORDER_IDS_CACHE => true, self::YOUTUBE_EXPORT_FILES => true, self::YOUTUBE_THIRD_PARTY_LINK => true, self::YOUTUBE_REPORT_CLEANUP_FILES => true, self::ONBOARDING_COMPLETED_AT => true, self::NOTIFICATIONS_SITE_STATE => true, self::WC_INSTALL_TIMESTAMP => true, self::IS_SERVICE_BASED_MERCHANT => true, self::SUPPORTED_PRODUCTS_CONFIRMED => true, self::PLUGIN_UPDATE_PENDING_JOBS => true];
-        public const OPTION_TYPES = [self::ADS_ID => \Automattic\WooCommerce\GoogleListingsAndAds\Value\PositiveInteger::class, self::MERCHANT_ID => \Automattic\WooCommerce\GoogleListingsAndAds\Value\PositiveInteger::class];
-        /**
-         * Get an option.
-         *
-         * @param string $name          The option name.
-         * @param mixed  $default_value A default value for the option.
-         *
-         * @return mixed
-         */
-        public function get(string $name, $default_value = null);
-        /**
-         * Add an option.
-         *
-         * @param string $name  The option name.
-         * @param mixed  $value The option value.
-         *
-         * @return bool
-         */
-        public function add(string $name, $value): bool;
-        /**
-         * Update an option.
-         *
-         * @param string $name  The option name.
-         * @param mixed  $value The option value.
-         *
-         * @return bool
-         */
-        public function update(string $name, $value): bool;
-        /**
-         * Delete an option.
-         *
-         * @param string $name The option name.
-         *
-         * @return bool
-         */
-        public function delete(string $name): bool;
-        /**
-         * Helper function to retrieve the Merchant Account ID.
-         *
-         * @return int
-         */
-        public function get_merchant_id(): int;
-        /**
-         * Returns all available option keys.
-         *
-         * @return array
-         */
-        public static function get_all_option_keys(): array;
-        /**
-         * Helper function to retrieve the Ads Account ID.
-         *
-         * @return int
-         */
-        public function get_ads_id(): int;
-    }
-    /**
      * Class Options
      *
      * @package Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure
      */
-    final class Options implements \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WPAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\OptionsInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
+    final class Options implements \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WPAwareInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Options\FreshReadOptionsInterface, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
     {
         use \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WPAwareTrait;
         use \Automattic\WooCommerce\GoogleListingsAndAds\PluginHelper;
@@ -33073,6 +37623,20 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
          * @return mixed
          */
         public function get(string $name, $default_value = null)
+        {
+        }
+        /**
+         * Get an option, bypassing the plugin's request cache and the WordPress object cache.
+         *
+         * Use this before modifying and re-saving an option that other requests may
+         * have updated after this request first read it.
+         *
+         * @param string $name          The option name.
+         * @param mixed  $default_value A default value for the option.
+         *
+         * @return mixed
+         */
+        public function get_fresh(string $name, $default_value = null)
         {
         }
         /**
@@ -33323,6 +37887,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
      */
     interface TransientsInterface
     {
+        public const ADS_BILLING_STATUS = 'ads_billing_status';
         public const ADS_BUDGET_METRICS = 'ads_budget_metrics';
         public const ADS_CAMPAIGN_COUNT = 'ads_campaign_count';
         public const ADS_HIGHEST_SPEND_CAMPAIGN = 'ads_highest_spend_campaign';
@@ -33331,14 +37896,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Options {
         public const ADS_METRICS = 'ads_metrics';
         public const ADS_BUDGET_RECOMMENDATIONS = 'ads_budget_recommendations';
         public const ADS_RECOMMENDATIONS = 'ads_recommendations';
+        public const ADS_SERVING_CAMPAIGN_COUNT = 'ads_serving_campaign_count';
         public const FREE_LISTING_METRICS = 'free_listing_metrics';
         public const MAPI_DATA_SOURCES_VERIFIED = 'mapi_data_sources_verified';
         public const MC_ACCOUNT_REVIEW = 'mc_account_review';
         public const MC_IS_SUBACCOUNT = 'mc_is_subaccount';
         public const MC_STATUSES = 'mc_statuses';
         public const SMALL_IMAGE_PRODUCT_COUNT = 'small_image_product_count';
+        public const TOP_PRODUCT_PAGES = 'top_product_pages';
+        public const TOP_STORE_PAGES = 'top_store_pages';
         public const URL_MATCHES = 'url_matches';
-        public const VALID_OPTIONS = [self::ADS_BUDGET_METRICS => true, self::ADS_CAMPAIGN_COUNT => true, self::ADS_HIGHEST_SPEND_CAMPAIGN => true, self::ADS_INCENTIVE_APPLIED_CHECK => true, self::ADS_LOCATION_IDS => true, self::ADS_METRICS => true, self::ADS_RECOMMENDATIONS => true, self::ADS_BUDGET_RECOMMENDATIONS => true, self::FREE_LISTING_METRICS => true, self::MAPI_DATA_SOURCES_VERIFIED => true, self::MC_ACCOUNT_REVIEW => true, self::MC_IS_SUBACCOUNT => true, self::MC_STATUSES => true, self::SMALL_IMAGE_PRODUCT_COUNT => true, self::URL_MATCHES => true];
+        public const VALID_OPTIONS = [self::ADS_BILLING_STATUS => true, self::ADS_BUDGET_METRICS => true, self::ADS_CAMPAIGN_COUNT => true, self::ADS_HIGHEST_SPEND_CAMPAIGN => true, self::ADS_INCENTIVE_APPLIED_CHECK => true, self::ADS_LOCATION_IDS => true, self::ADS_METRICS => true, self::ADS_RECOMMENDATIONS => true, self::ADS_BUDGET_RECOMMENDATIONS => true, self::ADS_SERVING_CAMPAIGN_COUNT => true, self::FREE_LISTING_METRICS => true, self::MAPI_DATA_SOURCES_VERIFIED => true, self::MC_ACCOUNT_REVIEW => true, self::MC_IS_SUBACCOUNT => true, self::MC_STATUSES => true, self::SMALL_IMAGE_PRODUCT_COUNT => true, self::TOP_PRODUCT_PAGES => true, self::TOP_STORE_PAGES => true, self::URL_MATCHES => true];
         /**
          * Get a transient.
          *
@@ -35121,10 +39689,22 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Product {
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input
          *
          * @return string
-         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException When resolving the entry's data source fails; callers
-         *                              generating entries catch this per product.
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException When resolving the entry's data source fails.
          */
         protected function product_input_hash(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input): string
+        {
+        }
+        /**
+         * Hash an entry, or mark the product invalid when Google rejects the entry's data source,
+         * so only that feed is skipped and the product's other entries still sync.
+         *
+         * @param \WC_Product   $product
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input
+         *
+         * @return string|null The entry's hash, or null when its data source was rejected.
+         * @throws \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\MerchantApiException When resolving the data source fails with a 429 or 5xx, so the whole product waits for the next sync.
+         */
+        protected function hash_entry_or_mark_invalid(\WC_Product $product, \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\Mapi\Models\ProductInput $input): ?string
         {
         }
         /**
@@ -36358,6 +40938,28 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Product {
         {
         }
         /**
+         * Find the IDs of products whose stored sync errors include an invalid image name error.
+         *
+         * Matches the error that image URL validation stored before image URLs were encoded,
+         * `Product image "<name>" is not a valid name.`, whatever the image name. The text is the one
+         * released versions stored, so it stays fixed even if the validator's message changes.
+         * Includes variations and their variable parents (a parent stores its variations' errors
+         * too), and doesn't check whether the products are ready to sync.
+         *
+         * Uses keyset pagination, like find_expiring_product_ids(): a product drops out of the
+         * results once it syncs and its errors are cleared, so an offset would skip products.
+         *
+         * @since x.x.x
+         *
+         * @param int $from_id The lowest product ID to include.
+         * @param int $limit   Maximum number of results to retrieve or -1 for unlimited.
+         *
+         * @return int[] Array of WooCommerce product IDs ordered by ID ASC.
+         */
+        public function find_image_name_error_product_ids(int $from_id = 1, int $limit = -1): array
+        {
+        }
+        /**
          * Find all simple and variable product IDs regardless of MC status or visibility.
          *
          * @since 2.6.4
@@ -36551,7 +41153,8 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Product {
         }
         /**
          * Delete the products described by the given id map (`[ google_id => wc_product_id ]`),
-         * the shape produced by ProductIDMap.
+         * the shape produced by ProductIDMap. Google ids in neither the MAPI nor the legacy
+         * Content API format are logged and skipped.
          *
          * @param array<string, int> $product_id_map
          *
@@ -36568,8 +41171,9 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Product {
          *
          * Only the deleted entry's ID is removed, so a product synced for several markets or
          * languages keeps the tracking for entries that were not part of the delete request.
-         * Not-found and retry handling matches the other delete flows. Entries whose google id
-         * is not in the MAPI format are skipped.
+         * Not-found and retry handling matches the other delete flows. Both MAPI and legacy
+         * Content API google ids are deleted; entries whose google id matches neither format
+         * are logged and skipped.
          *
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductIDRequestEntry[] $request_entries
          *
@@ -36590,6 +41194,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Product {
          * @throws ProductSyncerException If there are any errors while deleting products from Google Merchant Center.
          */
         public function delete_mapi_entries(array $entries): \Automattic\WooCommerce\GoogleListingsAndAds\Google\BatchProductResponse
+        {
+        }
+        /**
+         * Log a google id that a delete skips because it matches neither the MAPI nor the
+         * legacy Content API format.
+         *
+         * @param string $google_id
+         * @param int    $wc_product_id
+         * @param string $method The delete method that skipped the id.
+         */
+        private function log_unrecognized_google_id(string $google_id, int $wc_product_id, string $method): void
         {
         }
         /**
@@ -37959,6 +42574,12 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Proxies {
          * @var array
          */
         protected $allowed_countries;
+        /**
+         * List of countries the WC store ships to.
+         *
+         * @var array|null
+         */
+        protected $shipping_countries;
         /** @var \WC_Countries */
         protected $wc_countries;
         /**
@@ -37987,6 +42608,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Proxies {
          * @return array
          */
         public function get_allowed_countries(): array
+        {
+        }
+        /**
+         * Get the countries WooCommerce ships to, based on its "Shipping location(s)" setting.
+         *
+         * @return array Country names keyed by country code. Empty if shipping is disabled, including when the
+         *               `wc_shipping_enabled` filter disables it.
+         *
+         * @since x.x.x
+         */
+        public function get_shipping_countries(): array
         {
         }
         /**
@@ -38457,6 +43089,14 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Proxies {
         {
         }
         /**
+         * Wrapper of wp_cache_delete.
+         *
+         * @param mixed ...$arguments
+         */
+        public function wp_cache_delete(...$arguments)
+        {
+        }
+        /**
          * Get the ID of the current user.
          *
          * @return int The current user's ID, or 0 if no user is logged in.
@@ -38474,6 +43114,16 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Proxies {
          * @return mixed
          */
         public function get_user_meta(int $user_id, string $key, bool $single = true)
+        {
+        }
+        /**
+         * Wrapper of get_users.
+         *
+         * @param array $args Query arguments, as accepted by WP_User_Query.
+         *
+         * @return array
+         */
+        public function get_users(array $args = []): array
         {
         }
         /**
@@ -39658,6 +44308,32 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Shipping {
          */
         protected $location_rates = null;
         /**
+         * Countries referenced by any WooCommerce shipping zone, whether or not that zone has supported shipping methods.
+         *
+         * Null means the shipping zones have not been parsed for coverage, in which case the "Rest of the World" zone is
+         * never used.
+         *
+         * @var bool[]|null Array keys are country codes.
+         *
+         * @since x.x.x
+         */
+        protected $covered_countries = null;
+        /**
+         * Whether a WooCommerce shipping zone without any country, continent or state location exists. Such a zone can
+         * match any country, so the "Rest of the World" zone is never used.
+         *
+         * @var bool
+         *
+         * @since x.x.x
+         */
+        protected $has_catch_all_zone = false;
+        /**
+         * @var ShippingRate[]|null Shipping rates of the "Rest of the World" zone, or null if not parsed yet.
+         *
+         * @since x.x.x
+         */
+        protected $rest_of_world_rates = null;
+        /**
          * ShippingZone constructor.
          *
          * @param \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WC                     $wc
@@ -39681,9 +44357,23 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Shipping {
         /**
          * Get the number of shipping rates enable in WooCommerce.
          *
+         * The "Rest of the World" zone counts as one, when it has shipping rates and covers at least one country that
+         * WooCommerce ships to.
+         *
          * @return int
          */
         public function get_shipping_rates_count(): int
+        {
+        }
+        /**
+         * Checks whether the "Rest of the World" zone adds shipping rates for at least one country that WooCommerce
+         * ships to and no other zone covers.
+         *
+         * @return bool
+         *
+         * @since x.x.x
+         */
+        public function has_rest_of_world_rates(): bool
         {
         }
         /**
@@ -39716,6 +44406,88 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Shipping {
         {
         }
         /**
+         * Returns the countries a WooCommerce shipping zone can match, regardless of its shipping methods.
+         *
+         * This mirrors how WooCommerce matches a zone to a destination: by country, by continent (using WooCommerce's
+         * own continent list), or by state, comparing codes case-insensitively and using the stored (unfiltered) zone
+         * locations. A country is included even when the zone only covers some of its states or postcodes, so that the
+         * "Rest of the World" zone is never used where a real zone may match.
+         *
+         * @param \WC_Shipping_Zone $zone
+         *
+         * @return string[]|null The country codes, or null if the zone has no country, continent or state locations and
+         *                       can therefore match any country.
+         *
+         * @since x.x.x
+         */
+        protected function get_zone_countries(\WC_Shipping_Zone $zone): ?array
+        {
+        }
+        /**
+         * Returns the shipping rates for a country, grouped by location.
+         *
+         * Countries that no WooCommerce shipping zone covers fall back to the "Rest of the World" zone, as they do at
+         * checkout, as long as WooCommerce ships to them.
+         *
+         * @param string $country_code
+         *
+         * @return LocationRate[][] Array of location rates keyed by a location key.
+         *
+         * @since x.x.x
+         */
+        protected function get_country_location_rates(string $country_code): array
+        {
+        }
+        /**
+         * Checks whether WooCommerce would use the "Rest of the World" zone for a country: no shipping zone covers it
+         * and WooCommerce ships to it.
+         *
+         * @param string $country_code
+         *
+         * @return bool
+         *
+         * @since x.x.x
+         */
+        protected function can_use_rest_of_world(string $country_code): bool
+        {
+        }
+        /**
+         * Checks whether the "Rest of the World" zone is used for at least one Merchant Center supported country that
+         * WooCommerce ships to, and has shipping rates that remain after processing.
+         *
+         * @return bool
+         *
+         * @since x.x.x
+         */
+        protected function is_rest_of_world_reachable(): bool
+        {
+        }
+        /**
+         * Checks whether the countries that use the "Rest of the World" zone can be worked out from the shipping zones.
+         *
+         * They can't when the zones have not been parsed for coverage, when a catch-all zone exists, or when the
+         * `woocommerce_get_zone_criteria` filter is hooked, since that filter can change which zone WooCommerce matches
+         * to a destination. WooCommerce's own shipping destinations mapping bails out on that filter too.
+         *
+         * @return bool
+         *
+         * @since x.x.x
+         */
+        protected function is_rest_of_world_predictable(): bool
+        {
+        }
+        /**
+         * Returns the shipping rates of the WooCommerce "Rest of the World" zone (zone ID 0), which applies to
+         * locations that no other zone covers.
+         *
+         * @return ShippingRate[]
+         *
+         * @since x.x.x
+         */
+        protected function get_rest_of_world_rates(): array
+        {
+        }
+        /**
          * Maps each shipping method to its related shipping locations.
          *
          * @param ShippingRate[]     $shipping_rates The shipping rates.
@@ -39738,6 +44510,13 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Shipping {
      */
     class SyncerHooks implements \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service, \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Registerable
     {
+        /**
+         * WooCommerce options that decide which countries the store sells and ships to. They decide which countries use
+         * the "Rest of the World" shipping zone, so a change to them can change the synced shipping settings.
+         *
+         * @since x.x.x
+         */
+        protected const SHIPPING_LOCATION_OPTIONS = ['woocommerce_allowed_countries', 'woocommerce_all_except_countries', 'woocommerce_specific_allowed_countries', 'woocommerce_ship_to_countries', 'woocommerce_specific_ship_to_countries'];
         /**
          * This property is used to avoid scheduling duplicate jobs in the same request.
          *
@@ -39810,6 +44589,18 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Shipping {
          * @return ShippingLocation[] Array of supported locations.
          */
         public function parse(\WC_Shipping_Zone $zone): array
+        {
+        }
+        /**
+         * Returns a country-level shipping location (with no states or postcodes) for the given country.
+         *
+         * @param string $country_code
+         *
+         * @return ShippingLocation|null The location, or null if the country is not supported by Merchant Center.
+         *
+         * @since x.x.x
+         */
+        public function create_location_for_country(string $country_code): ?\Automattic\WooCommerce\GoogleListingsAndAds\Shipping\ShippingLocation
         {
         }
         /**
@@ -39989,7 +44780,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Tracking {
          *
          * @var string[]
          */
-        protected $events = [\Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\ActivatedEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\GenericEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteClaimEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteVerificationEvents::class];
+        protected $events = [\Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\ActivatedEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\GenericEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SearchConsoleConnectionEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteClaimEvents::class, \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\SiteVerificationEvents::class];
         /**
          * Hook extension tracker data into the WC tracker data.
          */
@@ -40148,6 +44939,28 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events {
         }
     }
     /**
+     * This class adds an action to track when a Search Console property is connected.
+     *
+     * @package Automattic\WooCommerce\GoogleListingsAndAds\Tracking
+     */
+    class SearchConsoleConnectionEvents extends \Automattic\WooCommerce\GoogleListingsAndAds\Tracking\Events\BaseEvent
+    {
+        /**
+         * Register the tracking class.
+         */
+        public function register(): void
+        {
+        }
+        /**
+         * Track when a Search Console property is connected.
+         *
+         * @param mixed $properties Optional properties for the event. Untyped because the action passes none, and WordPress then sends an empty string.
+         */
+        public function track_search_console_connected($properties = []): void
+        {
+        }
+    }
+    /**
      * This class adds actions to track for Site Claim actions:
      * - Site claim required
      * - Site claim success
@@ -40257,12 +45070,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Tracking {
      * Include Google for WooCommerce data in the WC Tracker snapshot.
      *
      * ContainerAware used to access:
+     * - Ads
      * - AdsService
      * - MarketService
      * - MerchantCenterService
      * - MerchantMetrics
+     * - Middleware
      * - ProductImageSizeAudit
      * - TargetAudience
+     * - TransientsInterface
+     * - TagManagerConnection
+     * - SearchConsoleConnection
      *
      * @package Automattic\WooCommerce\GoogleListingsAndAds\Tracking
      */
@@ -40308,6 +45126,100 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Tracking {
         {
         }
         /**
+         * Get the issue codes and approved product count saved beside the feed issue counts.
+         *
+         * Each key is validated on its own, so a summary saved before these keys existed, or one with a
+         * single invalid key, still sends every other key. A missing or invalid key is sent as null.
+         *
+         * @since x.x.x
+         *
+         * @param bool $is_connected Whether Merchant Center is connected.
+         *
+         * @return array Values keyed by snapshot field name, each null when missing or invalid.
+         */
+        private function get_feed_issue_details(bool $is_connected): array
+        {
+        }
+        /**
+         * Check that a saved feed issue detail has the shape the snapshot sends.
+         *
+         * @since x.x.x
+         *
+         * @param string $field Snapshot field name.
+         * @param mixed  $value Saved value.
+         *
+         * @return bool
+         */
+        private function is_valid_feed_issue_detail(string $field, $value): bool
+        {
+        }
+        /**
+         * Check that a value is a map of issue codes that are safe as warehouse keys to valid values.
+         *
+         * PHP stores a numeric code as an int key, so keys are checked as strings.
+         *
+         * @since x.x.x
+         *
+         * @param mixed    $value          The map to check.
+         * @param callable $is_valid_value Returns whether one of the map's values is valid.
+         *
+         * @return bool
+         */
+        private function is_issue_code_map($value, callable $is_valid_value): bool
+        {
+        }
+        /**
+         * Check that a value is a non-negative int.
+         *
+         * @since x.x.x
+         *
+         * @param mixed $value
+         *
+         * @return bool
+         */
+        private function is_count($value): bool
+        {
+        }
+        /**
+         * Get the number of Ads campaigns that are currently serving.
+         *
+         * @since x.x.x
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\Google\MerchantMetrics $merchant_metrics
+         *
+         * @return int|null The count, or null when it can't be read.
+         */
+        private function get_serving_campaign_count(\Automattic\WooCommerce\GoogleListingsAndAds\API\Google\MerchantMetrics $merchant_metrics): ?int
+        {
+        }
+        /**
+         * Get the billing setup status of the connected Ads account, cached for 12 hours.
+         *
+         * The status passes through the `woocommerce_gla_ads_billing_setup_status` filter, so any value
+         * that isn't a known status is sent and cached as unknown. Ads::get_billing_status() also returns
+         * unknown when the Ads API request fails, and that value is cached like any other status. Only an
+         * error thrown while reading is sent as unknown without being cached.
+         *
+         * @since x.x.x
+         *
+         * @return string|null A BillingSetupStatus label or unknown, or null when Google or Ads isn't connected.
+         */
+        private function get_ads_billing_status(): ?string
+        {
+        }
+        /**
+         * Get whether the Merchant Center account is a sub-account of Woo's manager account.
+         *
+         * @since x.x.x
+         *
+         * @param bool $is_connected Whether Merchant Center is connected.
+         *
+         * @return string|null 'yes' or 'no', or null when not connected or the lookup fails.
+         */
+        private function get_mc_is_subaccount(bool $is_connected): ?string
+        {
+        }
+        /**
          * Get boolean value from options, return as yes or no.
          *
          * @param string $key Option key name.
@@ -40315,6 +45227,17 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Tracking {
          * @return string
          */
         protected function get_boolean_value(string $key): string
+        {
+        }
+        /**
+         * Whether a Search Console property is connected, read from the connection's
+         * own stored state rather than a live status check.
+         *
+         * @param \Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $search_console_connection
+         *
+         * @return string
+         */
+        protected function get_search_console_connected_value(\Automattic\WooCommerce\GoogleListingsAndAds\API\SearchConsole\Connection $search_console_connection): string
         {
         }
     }
@@ -40505,6 +45428,16 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Utility {
     class ImageUtility implements \Automattic\WooCommerce\GoogleListingsAndAds\Infrastructure\Service
     {
         /**
+         * Characters an image URL path may contain unencoded, besides `/` and `%XX` escapes.
+         *
+         * Mirrors the path rule of ImageUrlConstraintValidator::IMAGE_PATTERN.
+         */
+        private const URL_PATH_CHARS = '\pL\pN\-._~!$&\'()*+,;=:@';
+        /**
+         * The ASCII subset of URL_PATH_CHARS.
+         */
+        private const URL_PATH_ASCII_CHARS = 'A-Za-z0-9\-._~!$&\'()*+,;=:@';
+        /**
          * The WP Proxy.
          *
          * @var \Automattic\WooCommerce\GoogleListingsAndAds\Proxies\WP
@@ -40541,6 +45474,44 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\Utility {
          * @return \Automattic\WooCommerce\GoogleListingsAndAds\Utility\DimensionUtility|bool False if does not fulfil the minimum size otherwise returns the suggested size.
          */
         public function recommend_size(\Automattic\WooCommerce\GoogleListingsAndAds\Utility\DimensionUtility $size, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\DimensionUtility $recommended, \Automattic\WooCommerce\GoogleListingsAndAds\Utility\DimensionUtility $minimum)
+        {
+        }
+        /**
+         * Percent-encode the characters in an image URL's path that image URL validation rejects.
+         *
+         * Attachment file names can contain characters such as ™, €, ’, × or – that WordPress
+         * serves without complaint but the validator's path rule rejects. Encoding them yields a URL
+         * that passes validation and still serves the same file.
+         *
+         * - Only the path changes: scheme, host, port, query and fragment are left as they are.
+         * - A URL whose path already passes validation is returned byte for byte unchanged. Like the
+         *   validator, the check runs on the NFC-normalized path.
+         * - A `%` that starts a valid `%XX` escape is kept, so an encoded URL isn't encoded twice.
+         *   Any other `%` is encoded. A file name that itself contains `?`, `#` or `%XX` is read as
+         *   URL syntax, so its URL can't point at that file. WordPress strips these characters
+         *   from uploaded file names.
+         * - Anything that isn't an absolute URL string, has leading or trailing whitespace, or
+         *   whose path isn't valid UTF-8, is returned unchanged and left to validation.
+         *
+         * @since x.x.x
+         *
+         * @param mixed $url The image URL, e.g. from wp_get_attachment_image_url(), which may be false.
+         *
+         * @return mixed The URL with its path encoded, or the value as given.
+         */
+        public static function encode_image_url($url)
+        {
+        }
+        /**
+         * Percent-encode the characters of a URL path that aren't `/`, a valid `%XX` escape, or in
+         * the given character class.
+         *
+         * @param string $path    URL path, valid UTF-8.
+         * @param string $allowed Character class contents for the characters kept unencoded.
+         *
+         * @return string|null The encoded path, or null if the path couldn't be processed.
+         */
+        private static function encode_path_chars(string $path, string $allowed): ?string
         {
         }
     }
@@ -41471,7 +46442,7 @@ namespace Automattic\WooCommerce\GoogleListingsAndAds\View {
     }
 }
 namespace {
-    \define('WC_GLA_VERSION', '3.11.1');
+    \define('WC_GLA_VERSION', '3.12.0');
     // WRCS: DEFINED_VERSION.
     \define('WC_GLA_MIN_PHP_VER', '7.4');
     \define('WC_GLA_MIN_WC_VER', '11.1');

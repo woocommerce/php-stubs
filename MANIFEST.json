@@ -50,6 +50,14 @@
                 "generated_at": "2026-10-23T07:32:59Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "0.9.1": {
+                "source_url": "https://downloads.wordpress.org/plugin/blaze-ads.0.9.1.zip",
+                "source_zip_sha256": "5435dedefea46280852d90eaefa949146d9d07b1ad2c401ef20fc9566ad66cae",
+                "stub_sha256": "2e341226c879f65ab5d930d06e77908cc7895a508c96af065f0fb59e67d264ae",
+                "generated_at": "2026-12-09T03:04:20Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "composite-products-conditional-images-for-woocommerce": {
@@ -129,11 +137,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "3.11.1": {
-                "source_url": "https://downloads.wordpress.org/plugin/google-listings-and-ads.3.11.1.zip",
-                "source_zip_sha256": "eae272e3565333efe1b8b90b632eb658eafb5bbb967829e859b98026309d6a6d",
-                "stub_sha256": "a18e803ef3cc45e7ad92c3b9966543ed5295f48758afb7ffe1e780f168b576f4",
-                "generated_at": "2026-12-04T03:04:51Z",
+            "3.12.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/google-listings-and-ads.3.12.0.zip",
+                "source_zip_sha256": "31a3b150f8a5bef79c9e03f358d4d1875d742e5accd34f86e2e9288a9fcbfa58",
+                "stub_sha256": "1fb9cb7da3ccdac9a807aabbc75ae8635f1dd673351178a3de5119809e048e24",
+                "generated_at": "2026-12-09T03:05:06Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1783,11 +1791,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "5.5.4": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.4.zip",
-                "source_zip_sha256": "19f10be38e597e6c96a50e44c7e94ced3f01f4f088d4280dd685121c03c70e24",
-                "stub_sha256": "105fc720362a5f19c997c699b801faaa75b98e51ad95936b39161096480414ff",
-                "generated_at": "2026-12-03T03:06:44Z",
+            "5.5.5": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.5.zip",
+                "source_zip_sha256": "a7a75aa457f6ea3e02271ba3f7861f5240816cf266699d76d4e0b321a36c077e",
+                "stub_sha256": "7e68c59d8b86a42066827abdf9e46d8724106b0ae714d21b94034909575b0b83",
+                "generated_at": "2026-12-09T03:05:45Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

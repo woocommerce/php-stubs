@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-square 5.5.4.
+ * Generated stub declarations for woocommerce-square 5.5.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -12645,6 +12645,7 @@ namespace WooCommerce\Square {
          *
          * @param int|\WC_Order $order_id order ID or object
          * @return \WC_Order
+         * @throws \Exception if payment details are posted by someone who may not pay for the order
          */
         public function get_order($order_id)
         {
@@ -14392,6 +14393,14 @@ namespace WooCommerce\Square\Gateway\API {
          */
         const STATUS_AUTHORIZED = 'AUTHORIZED';
         /**
+         * The transaction has been canceled.
+         */
+        const STATUS_CANCELED = 'CANCELED';
+        /**
+         * The transaction has failed.
+         */
+        const STATUS_FAILED = 'FAILED';
+        /**
          * Determines if the transaction was approved.
          *
          * @since 2.0.0
@@ -14717,6 +14726,18 @@ namespace WooCommerce\Square\Gateway\API\Responses {
     class Create_Payment extends \WooCommerce\Square\Gateway\API\Response implements \WooCommerce\Square\Framework\PaymentGateway\Api\Payment_Gateway_API_Authorization_Response
     {
         /**
+         * Determines if the payment was approved.
+         *
+         * Square can answer without errors for a payment that has been canceled or has failed.
+         *
+         * @since 5.5.5
+         *
+         * @return bool
+         */
+        public function transaction_approved()
+        {
+        }
+        /**
          * Determines if the charge was held.
          *
          * @since 2.2.0
@@ -14724,6 +14745,18 @@ namespace WooCommerce\Square\Gateway\API\Responses {
          * @return bool
          */
         public function transaction_held()
+        {
+        }
+        /**
+         * Gets the response status message.
+         *
+         * For a payment that Square has not completed, this is the reason the transaction is held or failed.
+         *
+         * @since 5.5.5
+         *
+         * @return string
+         */
+        public function get_status_message()
         {
         }
         /** Getter methods ************************************************************************************************/
@@ -15442,6 +15475,7 @@ namespace WooCommerce\Square\Gateway {
          *
          * @param int|\WC_Order $order_id order ID or object
          * @return \WC_Order
+         * @throws \Exception if payment details are posted by someone who may not pay for the order
          */
         public function get_order($order_id)
         {
@@ -21907,6 +21941,21 @@ namespace WooCommerce\Square\Sync {
         {
         }
         /**
+         * Whether applying the mapped status would mark an unpaid order as paid.
+         *
+         * The poll maps a Square order state to a WooCommerce status, but OPEN — the state Square reports for an order it
+         * has not captured — maps to `processing`, a paid status. Only COMPLETED means Square considers the order fully
+         * paid, so for any other state an unpaid order must stay as it is rather than be promoted to a paid status.
+         *
+         * @param \WC_Order $wc_order      the order being updated.
+         * @param string    $new_wc_status the WooCommerce status mapped from the Square state.
+         * @param string    $square_state  the Square order state.
+         * @return bool
+         */
+        private function would_mark_unpaid_order_as_paid($wc_order, $new_wc_status, $square_state)
+        {
+        }
+        /**
          * Update fulfillment data from Square order.
          *
          * @since 5.0.0
@@ -23400,6 +23449,20 @@ namespace WooCommerce\Square\Utilities {
         {
         }
         /**
+         * Whether the current user may pay for the given order.
+         *
+         * This is the rule WooCommerce applies before it shows the payment form of an order. WooCommerce itself hands
+         * posted payment details to the gateway for anyone who submits the order key, so the gateways apply it as well.
+         *
+         * @since 5.5.5
+         *
+         * @param \WC_Order|false $order Order object or false.
+         * @return bool
+         */
+        public static function current_user_can_pay_for_order($order)
+        {
+        }
+        /**
          * Order ID for payment line-item builders: non-zero only when pay-for-order context applies and authorization passes.
          *
          * On normal checkout AJAX, a forged `order_id` must be ignored (returns 0). When the pay-for-order endpoint
@@ -23984,7 +24047,7 @@ namespace {
     function wc_square()
     {
     }
-    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.4');
+    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.5');
     \define('WC_SQUARE_PLUGIN_URL', \plugin_dir_url(__FILE__));
     \define('WC_SQUARE_PLUGIN_PATH', \plugin_dir_path(__FILE__));
     \define('WC_SQUARE_OPTION_ANY', 'Any');
