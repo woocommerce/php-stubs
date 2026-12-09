@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for automatewoo 6.9.8.
+ * Generated stub declarations for automatewoo 6.9.9.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -9641,11 +9641,21 @@ namespace AutomateWoo {
         const TWO_DAY_WORKER = 'automatewoo_two_days_worker';
         const WEEKLY_WORKER = 'automatewoo_weekly_worker';
         /**
+         * Hooks of removed WP Cron workers. Sites updated from older versions may still have them scheduled.
+         *
+         * @var string[]
+         */
+        private const REMOVED_HOOKS = [
+            'automatewoo_midnight',
+            // Runs via Action Scheduler now.
+            'automatewoo_events_worker',
+        ];
+        /**
          * Map of worker name to schedule slug.
          *
          * @var array
          */
-        public static $workers = ['events' => 'automatewoo_one_minute', 'two_minute' => 'automatewoo_two_minutes', 'five_minute' => 'automatewoo_five_minutes', 'fifteen_minute' => 'automatewoo_fifteen_minutes', 'thirty_minute' => 'automatewoo_thirty_minutes', 'hourly' => 'hourly', 'four_hourly' => 'automatewoo_four_hours', 'daily' => 'daily', 'two_days' => 'automatewoo_two_days', 'weekly' => 'automatewoo_weekly'];
+        public static $workers = ['two_minute' => 'automatewoo_two_minutes', 'five_minute' => 'automatewoo_five_minutes', 'fifteen_minute' => 'automatewoo_fifteen_minutes', 'thirty_minute' => 'automatewoo_thirty_minutes', 'hourly' => 'hourly', 'four_hourly' => 'automatewoo_four_hours', 'daily' => 'daily', 'two_days' => 'automatewoo_two_days', 'weekly' => 'automatewoo_weekly'];
         /**
          * Init cron
          */
@@ -9696,24 +9706,6 @@ namespace AutomateWoo {
          * Add cron workers
          */
         public static function add_events()
-        {
-        }
-        /**
-         * Checks if a worker hook has callbacks other than the generic lock guard.
-         *
-         * @param string $hook Worker hook name.
-         * @return bool
-         */
-        private static function has_worker_callbacks($hook)
-        {
-        }
-        /**
-         * Checks if a callback is the generic worker lock guard.
-         *
-         * @param callable $callback Callback to check.
-         * @return bool
-         */
-        private static function is_before_worker_callback($callback)
         {
         }
         /**
@@ -47059,6 +47051,26 @@ namespace AutomateWoo {
         {
         }
         /**
+         * Remove Outlook conditional comments before the content is sanitized.
+         *
+         * Since WordPress 7.2, wp_kses() escapes the markup inside comments, so Outlook could
+         * show an Outlook-only block as text.
+         *
+         * An Outlook-only block (<!--[if mso]> ... <![endif]-->) is one comment, so it is removed
+         * with its content. Content hidden only from Outlook sits between two comments
+         * (<!--[if !mso]><!--> and <!--<![endif]-->), so only those are removed and the content
+         * shows in every mail app.
+         *
+         * @since 6.9.9
+         *
+         * @param string $content
+         *
+         * @return string
+         */
+        private function remove_conditional_comments($content)
+        {
+        }
+        /**
          * Get the unsubscribe link HTML.
          *
          * @return bool|string
@@ -48738,12 +48750,12 @@ namespace {
 }
 namespace {
     \define('AUTOMATEWOO_SLUG', 'automatewoo');
-    \define('AUTOMATEWOO_VERSION', '6.9.8');
+    \define('AUTOMATEWOO_VERSION', '6.9.9');
     // WRCS: DEFINED_VERSION.
     \define('AUTOMATEWOO_FILE', __FILE__);
     \define('AUTOMATEWOO_PATH', __DIR__);
     \define('AUTOMATEWOO_MIN_PHP_VER', '7.4.0');
-    \define('AUTOMATEWOO_MIN_WP_VER', '7.0');
+    \define('AUTOMATEWOO_MIN_WP_VER', '7.1');
     \define('AUTOMATEWOO_MIN_WC_VER', '11.2');
     // phpcs:disable WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
     // phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed

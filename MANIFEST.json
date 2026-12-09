@@ -18,10 +18,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "6.9.8": {
-                "source_zip_sha256": "3353c4c6dc039a343b5a615d1e5d97979d92fbc992af37b5ffd71f6aa3118c8d",
-                "stub_sha256": "f8fed47b07fc2f006bd087bc798ddb28d284ff1ebf555c8369dccc8752b3dcc8",
-                "generated_at": "2026-12-02T12:37:04Z",
+            "6.9.9": {
+                "source_zip_sha256": "b86d332879ac5b20b3deb402e948131cc4cb337764bbc7ba1899def762dd45be",
+                "stub_sha256": "665bb3fcfceded8a22c2388edea9a1ff0b2a6cba4cb32b9a5662b978b0d170a8",
+                "generated_at": "2026-12-09T11:27:17Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
