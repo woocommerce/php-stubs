@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-multicurrency 5.3.4.
+ * Generated stub declarations for woocommerce-multicurrency 5.3.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -3658,6 +3658,15 @@ namespace WOOMC\DAO {
         {
         }
         /**
+         * Names of the currency symbol options that exist in the DB, read once per request.
+         *
+         * @since 5.3.5
+         * @return array<string,true>
+         */
+        protected function existing_symbol_keys()
+        {
+        }
+        /**
          * Getter for Default Currency.
          *
          * @return string
@@ -6485,14 +6494,6 @@ namespace WOOMC\Integration {
         protected function shipping_methods()
         {
         }
-        /**
-         * Widgets.
-         *
-         * @since 2.8.3
-         */
-        protected function widgets()
-        {
-        }
     }
 }
 namespace WOOMC\Integration\Gateways {
@@ -8565,6 +8566,66 @@ namespace WOOMC\Integration {
         }
     }
     /**
+     * Class WCRestAPI
+     */
+    class WCRestAPI implements \WOOMC\Dependencies\TIVWP\InterfaceHookable
+    {
+        /**
+         * Routes served in the store currency.
+         *
+         * @var string
+         */
+        private const ROUTE_REGEX = '#^/(?:wc/v\d+|wc-analytics)(?:/|$)#i';
+        /**
+         * Saved conversion / currency-filtering states, one entry per open dispatch (they can nest).
+         *
+         * @var array<int,array{bool,bool}|null>
+         */
+        private $stack = array();
+        /**
+         * Setup actions and filters.
+         *
+         * @return void
+         */
+        public function setup_hooks()
+        {
+        }
+        /**
+         * True if the route is a WooCommerce REST API route served in the store currency.
+         *
+         * @param string $route The route, e.g. `/wc/v3/products/12`.
+         *
+         * @return bool
+         */
+        public static function is_store_currency_route(string $route): bool
+        {
+        }
+        /**
+         * Before the endpoint callback: switch to the store currency.
+         *
+         * @param \WP_REST_Response|\WP_HTTP_Response|\WP_Error|mixed $response Result to send to the client.
+         * @param array                                               $handler  Route handler used for the request.
+         * @param \WP_REST_Request                                    $request  Request used to generate the response.
+         *
+         * @return mixed
+         */
+        public function filter__before($response, $handler, $request)
+        {
+        }
+        /**
+         * After the endpoint callback: restore what was there before.
+         *
+         * @param \WP_REST_Response|\WP_HTTP_Response|\WP_Error|mixed $response Result to send to the client.
+         * @param array                                               $handler  Route handler used for the request.
+         * @param \WP_REST_Request                                    $request  Request used to generate the response.
+         *
+         * @return mixed
+         */
+        public function filter__after($response, $handler, $request)
+        {
+        }
+    }
+    /**
      * Class WCSubscriptions
      *
      * @package WOOMC\Integration
@@ -8977,72 +9038,6 @@ namespace WOOMC\Integration {
          * return $price;
          * }
          */
-    }
-}
-namespace WOOMC\Integration\Widget {
-    /**
-     * Class PriceFilter
-     *
-     * @package WOOMC\Integration\Widget
-     */
-    class PriceFilter extends \WOOMC\Integration\AbstractIntegration
-    {
-        /**
-         * The post_clauses hook has a default priority=10.
-         * This is to run our hook before.
-         *
-         * @var int
-         */
-        const PRIORITY_BEFORE = 9;
-        /**
-         * The post_clauses hook has a default priority=10.
-         * This is to run our hook after.
-         *
-         * @var int
-         */
-        const PRIORITY_AFTER = 11;
-        /**
-         * Original query args values preserved here.
-         *
-         * @var int[]
-         */
-        protected $original_min_max = array('min_price' => 0, 'max_price' => 0);
-        /**
-         * Setup actions and filters.
-         *
-         * @return void
-         */
-        public function setup_hooks()
-        {
-        }
-        /**
-         * Temporarily convert _GETs.
-         *
-         * @see \WC_Query::price_filter_post_clauses()
-         *
-         * @param \WP_Query $wp_query WP_Query object.
-         *
-         * @param array     $args     Query args.
-         *
-         * @return array
-         */
-        public function convert_min_max_query_args($args, $wp_query)
-        {
-        }
-        /**
-         * Restore _GETs.
-         *
-         * @see          \WC_Query::price_filter_post_clauses()
-         *
-         * @param \WP_Query $wp_query WP_Query object.
-         *
-         * @param array     $args     Query args.
-         *
-         * @return array
-         */
-        public function restore_min_max_query_args($args, $wp_query)
-        {
-        }
     }
 }
 namespace WOOMC {
@@ -10280,6 +10275,120 @@ namespace WOOMC\Price {
         {
         }
     }
+}
+namespace WOOMC\Price\Filter {
+    /**
+     * Class Block
+     */
+    class Block extends \WOOMC\AbstractConverter
+    {
+        /**
+         * Query var set after the conversion, so the same query is never converted twice.
+         *
+         * @var string
+         */
+        private const CONVERTED_FLAG = 'woomc_price_filter_converted';
+        /**
+         * True while we ask WooCommerce for the store-currency range (our own pre-filter must step aside).
+         *
+         * @var bool
+         */
+        private $computing = false;
+        /**
+         * Setup actions and filters.
+         *
+         * @return void
+         */
+        public function setup_hooks()
+        {
+        }
+        /**
+         * Price filter range: store currency -> visitor currency.
+         *
+         * @param array|null  $pre         Null to let WooCommerce compute; an array short-circuits it.
+         * @param string      $filter_type Filter type: price, stock, rating, attribute or taxonomy.
+         * @param array|mixed $query_vars  The query arguments.
+         *
+         * @return array|null
+         */
+        public function filter__range($pre, $filter_type, $query_vars)
+        {
+        }
+        /**
+         * A Product Collection query with the visitor's min/max price: visitor currency -> store currency.
+         *
+         * @param \WP_Query $query The query.
+         *
+         * @return void
+         */
+        public function action__convert_query_vars($query)
+        {
+        }
+    }
+    /**
+     * Class Widget
+     */
+    class Widget extends \WOOMC\AbstractConverter
+    {
+        /**
+         * The post_clauses hook has a default priority=10.
+         * This is to run our hook before.
+         *
+         * @var int
+         */
+        const PRIORITY_BEFORE = 9;
+        /**
+         * The post_clauses hook has a default priority=10.
+         * This is to run our hook after.
+         *
+         * @var int
+         */
+        const PRIORITY_AFTER = 11;
+        /**
+         * Original query args values preserved here.
+         *
+         * @var int[]
+         */
+        protected $original_min_max = array('min_price' => 0, 'max_price' => 0);
+        /**
+         * Setup actions and filters.
+         *
+         * @return void
+         */
+        public function setup_hooks()
+        {
+        }
+        /**
+         * Temporarily convert _GETs.
+         *
+         * @see \WC_Query::price_filter_post_clauses()
+         *
+         * @param \WP_Query $wp_query WP_Query object.
+         *
+         * @param array     $args     Query args.
+         *
+         * @return array
+         */
+        public function convert_min_max_query_args($args, $wp_query)
+        {
+        }
+        /**
+         * Restore _GETs.
+         *
+         * @see          \WC_Query::price_filter_post_clauses()
+         *
+         * @param \WP_Query $wp_query WP_Query object.
+         *
+         * @param array     $args     Query args.
+         *
+         * @return array
+         */
+        public function restore_min_max_query_args($args, $wp_query)
+        {
+        }
+    }
+}
+namespace WOOMC\Price {
     /**
      * Class Formatter
      */
@@ -13202,5 +13311,5 @@ namespace WOOMC\User {
     }
 }
 namespace {
-    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.4');
+    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.5');
 }

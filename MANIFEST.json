@@ -1106,10 +1106,10 @@
                 "frameworks": [],
                 "public": true
             },
-            "5.3.4": {
-                "source_zip_sha256": "003de2d6b7d71f5f3454164d81f2fa6dd8fc75439f4eabe275c2d6ccc9f92ebf",
-                "stub_sha256": "5763f3736be1dd5894b212bfb4adb6adfa2ec0cc0080403248db347f50ab28ee",
-                "generated_at": "2026-12-04T14:54:50Z",
+            "5.3.5": {
+                "source_zip_sha256": "218de4cec56ea0d568637e914065f32238b6856ef4d106f005c5dac250c2b6ae",
+                "stub_sha256": "c4ffb149f5a86a2ba91ac7deaad714d43563c7c71ba5e1dc3619c4ca6b6595df",
+                "generated_at": "2026-12-09T13:45:20Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true
