@@ -482,6 +482,16 @@
                 "public": true
             }
         },
+        "tiv-sales-assistant": {
+            "2.1.2": {
+                "source_zip_sha256": "602353028fa1f71b6d6e39bd687615783dce2e6d279b39c105d699cc72f93e63",
+                "stub_sha256": "2fcb3b04982e1fc238131a40f9545ebecafdfba2a0de30b62bc0ee89a90820ca",
+                "generated_at": "2026-12-09T16:50:50Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": [],
+                "public": true
+            }
+        },
         "woocommerce-accommodation-bookings": {
             "1.1.43": {
                 "source_url": "https://downloads.wordpress.org/plugin/woocommerce-accommodation-bookings.1.1.43.zip",
