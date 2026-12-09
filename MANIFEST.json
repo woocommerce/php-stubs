@@ -256,6 +256,16 @@
                 "frameworks": []
             }
         },
+        "paywall-for-woocommerce": {
+            "5.0.3": {
+                "source_zip_sha256": "37a0935e6e4e582a14e1499f83965ff714fade801e4175ae2dcd3b9ab59103de",
+                "stub_sha256": "3d282803dacc5d60329a51a5a4c5456651c3dda8d80c0d46bb18e0505962be59",
+                "generated_at": "2026-12-09T06:47:28Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": [],
+                "public": true
+            }
+        },
         "pinterest-for-woocommerce": {
             "1.4.28": {
                 "source_url": "https://downloads.wordpress.org/plugin/pinterest-for-woocommerce.1.4.28.zip",
