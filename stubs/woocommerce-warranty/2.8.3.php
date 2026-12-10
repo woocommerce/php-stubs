@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-warranty 2.8.2.
+ * Generated stub declarations for woocommerce-warranty 2.8.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -240,6 +240,12 @@ namespace {
         }
         /**
          * Display notices in the admin panel
+         *
+         * Its only notice, "Shipping label attached", followed the redirect of the retired
+         * attach_shipping_label() upload, so nothing is shown any more. The method stays hooked so code
+         * that calls or unhooks it keeps working.
+         *
+         * @since 2.8.3 Shows no notice.
          */
         public function add_notices()
         {
@@ -404,7 +410,12 @@ namespace {
         {
         }
         /**
-         * Handle file upload request and attach the uploaded file to the specified RMA request
+         * Refuse the retired admin-post shipping label upload.
+         *
+         * Labels are uploaded through the warranty_shipping_label_file_upload AJAX action. The admin-post
+         * action stays registered so a request to it gets a 403 and a deprecation notice.
+         *
+         * @deprecated 2.8.3 Use the warranty_shipping_label_file_upload AJAX action.
          *
          * @return void
          */
@@ -547,6 +558,40 @@ namespace {
         {
         }
         /**
+         * Quantity of an order line that gets an add-on warranty in the admin, so the add-on is charged
+         * for each unit, as the cart does.
+         *
+         * The posted quantity is used when there is one, because the posted line total it is added to
+         * is based on it. Otherwise the stored quantity, and 1 when neither is a positive number.
+         *
+         * The quantity is read through wc_stock_amount(), as WooCommerce saves it, so the add-on is
+         * charged for the quantity the line is saved with: a posted "1.5" is saved as 1 by default.
+         *
+         * @param int   $item_id Order item ID.
+         * @param array $items   Posted order items, when the line is being saved from the order screen.
+         *
+         * @return float
+         */
+        private function get_warranty_line_quantity($item_id, $items = array())
+        {
+        }
+        /**
+         * Cost of an add-on warranty as the admin order item dropdown shows it: "Free" for a cost of 0
+         * or less, which is never charged, otherwise the cost in the order's currency, as the product
+         * page dropdown shows it.
+         *
+         * Saving the order adds this cost to the line and the order total, so the merchant sees it
+         * before choosing.
+         *
+         * @param array  $addon    Add-on warranty row.
+         * @param string $currency Order currency, or '' for the store currency.
+         *
+         * @return string Plain text, not escaped.
+         */
+        private function get_addon_cost_label($addon, $currency)
+        {
+        }
+        /**
          * Allow admins to set the correct warranty addon for a line item. This is mostly used by
          * newly added line items from the edit order screen.
          *
@@ -578,7 +623,8 @@ namespace {
         {
         }
         /**
-         * Add addon price to line item.
+         * Add addon price to line item, then recalculate the order total once, because
+         * wc_save_order_items() totals the order before it fires woocommerce_saved_order_items.
          *
          * @param int   $order_id WC_Order ID.
          * @param array $items Order items to save.
@@ -612,6 +658,14 @@ namespace {
     class Warranty_Ajax
     {
         use \WooCommerce\Warranty\Warranty_Util;
+        /**
+         * Characters a term needs before Follow-Up Emails guests are searched, as in the customer picker.
+         */
+        private const GUEST_SEARCH_MIN_LENGTH = 3;
+        /**
+         * Most Follow-Up Emails guests one search returns.
+         */
+        private const GUEST_SEARCH_LIMIT = 20;
         /**
          * Hook in the AJAX events
          */
@@ -785,14 +839,18 @@ namespace {
         /**
          * Make sure an add-to-cart request is valid.
          *
-         * @param bool $valid        Flag for cart validation.
-         * @param int  $product_id   Product ID.
-         * @param int  $quantity     Product quantity.
-         * @param int  $variation_id Product variation ID.
+         * @since 2.8.3 Accepts the variations and cart item data WooCommerce passes.
+         *
+         * @param bool  $valid          Flag for cart validation.
+         * @param int   $product_id     Product ID.
+         * @param int   $quantity       Product quantity.
+         * @param int   $variation_id   Product variation ID.
+         * @param array $variations     Variation attributes. Unused.
+         * @param mixed $cart_item_data Cart item data, when WooCommerce builds the item itself (order again).
          *
          * @return bool $valid
          */
-        public function add_cart_validation($valid, $product_id = 0, $quantity = 0, $variation_id = 0)
+        public function add_cart_validation($valid, $product_id = 0, $quantity = 0, $variation_id = 0, $variations = array(), $cart_item_data = \null)
         {
         }
         /**
@@ -878,6 +936,206 @@ namespace {
          * @return void
          */
         public function add_warranty_index($cart_key)
+        {
+        }
+    }
+    /**
+     * Comment filters for warranty requests.
+     *
+     * Notes on a request are comments that this plugin adds with wp_new_comment(), which does not
+     * check whether comments are open. Loaded on every request type, so the filters also apply to
+     * XML-RPC, REST, cron and WP-CLI.
+     *
+     * @since 2.8.3
+     */
+    class Warranty_Comments
+    {
+        /**
+         * Email address whose warranty notes a privacy export or erasure is reading; '' when none runs.
+         *
+         * @var string
+         */
+        private static $privacy_email_for_notes = '';
+        /**
+         * Hook the filters.
+         *
+         * @since 2.8.3
+         *
+         * @return void
+         */
+        public static function init()
+        {
+        }
+        /**
+         * Close comments, trackbacks and pingbacks on warranty requests.
+         *
+         * The comment form handler, XML-RPC and the trackback endpoint check this before they add a
+         * comment. Requests are not public, and comments added that way never show in the plugin's
+         * screens.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param bool  $open    Whether comments or pings are open.
+         * @param mixed $post_id Post ID.
+         *
+         * @return bool
+         */
+        public static function close_on_requests($open, $post_id)
+        {
+        }
+        /**
+         * Leave warranty notes out of comment queries that do not ask for them.
+         *
+         * Notes are written by store staff in wp-admin, on the request's notes panel. Without this, any user
+         * who can moderate comments reads them through XML-RPC wp.getComments and the Comments screen.
+         * They are left out for every user, as WooCommerce does for order notes, so comment totals are the
+         * same for everyone and match the listed rows. A query that names the note type, as the plugin's
+         * own note list does, is left as it is.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param WP_Comment_Query $query Comment query, before it runs.
+         *
+         * @return void
+         */
+        public static function exclude_notes($query)
+        {
+        }
+        /**
+         * Exclude the note type from a REST comment list or Comments screen query that names it.
+         *
+         * Both let the user choose the comment type, and both hide note rows the user cannot read but
+         * report the total of the unfiltered query, so a search over notes still showed whether a note
+         * matched. The requested type is kept and the note type is also excluded, so a request for
+         * notes matches no comment. Removing the type instead would list every other comment type.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param array $args Comment query args.
+         *
+         * @return array
+         */
+        public static function exclude_requested_note_type($args)
+        {
+        }
+        /**
+         * Export the warranty notes an email address wrote.
+         *
+         * WordPress's comment exporter no longer finds notes, because they are left out of its query.
+         * This runs that exporter with its query limited to notes.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param string $email_address Note author email address.
+         * @param int    $page          Page number.
+         *
+         * @return array
+         */
+        public static function export_notes($email_address, $page = 1)
+        {
+        }
+        /**
+         * Anonymize the warranty notes an email address wrote, as WordPress's comment eraser does.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param string $email_address Note author email address.
+         * @param int    $page          Page number.
+         *
+         * @return array
+         */
+        public static function erase_notes($email_address, $page = 1)
+        {
+        }
+        /**
+         * Run a WordPress comment privacy callback with its comment query limited to notes.
+         *
+         * The callback's own query is the one for this author's email address. Another comment query
+         * that runs meanwhile, for example one a plugin starts from a hook of that query, is not it.
+         *
+         * @param callable $callback      WordPress's exporter or eraser.
+         * @param string   $email_address Note author email address.
+         * @param int      $page          Page number.
+         *
+         * @return array
+         */
+        private static function run_privacy_callback_on_notes($callback, $email_address, $page)
+        {
+        }
+        /**
+         * Reset WooCommerce's cached comment counts when a warranty note is added or changes status.
+         *
+         * WC_Comments caches the site's comment counts and adjusts them on every added comment and
+         * status change outside its own list of excluded types, which does not include warranty notes.
+         * The counts are computed from comment queries that leave notes out, so adjusting them for a
+         * note would make them differ from the listed rows. Runs after WooCommerce's own callbacks.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param mixed ...$args Hook arguments; the comment comes last.
+         *
+         * @return void
+         */
+        public static function reset_wc_comment_counts(...$args)
+        {
+        }
+        /**
+         * Let comment moderators moderate plain comments on a request.
+         *
+         * Core maps edit_comment to edit_post on the comment's post, which is do_not_allow for requests,
+         * so comments posted on a request before comments were closed could not be approved, marked as
+         * spam or deleted. A plain comment needs what edit_post needed before requests had their own
+         * capabilities: the edit_post rules of map_meta_cap() for a post with the same author and
+         * status. Warranty notes are left as they are: they are added and deleted only on the
+         * request's notes panel.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param string[] $caps    Primitive capabilities the user needs.
+         * @param string   $cap     Capability being checked.
+         * @param int      $user_id User ID.
+         * @param array    $args    Extra arguments; the comment ID comes first.
+         *
+         * @return string[]
+         */
+        public static function map_comment_moderation($caps, $cap, $user_id, $args)
+        {
+        }
+        /**
+         * Refuse REST requests for a single warranty note to users who cannot manage its request.
+         *
+         * The REST comments controller lets any user who can moderate comments update or delete a
+         * comment of any type other than core's own notes, and returns the comment in the response.
+         * This runs before the route's permission check, also for batch sub-requests, embeds and
+         * rest_do_request(). Only a request that already failed is left as it is: core replaces any
+         * other incoming value with the route callback's result. The comment is the one the controller
+         * acts on, $request['id'], which a JSON body, form body or query string overrides over the URL.
+         *
+         * @since 2.8.3
+         *
+         * @internal
+         *
+         * @param mixed           $response Result so far; a WP_Error stops the request.
+         * @param array           $handler  Route handler.
+         * @param WP_REST_Request $request  Request.
+         *
+         * @return mixed
+         */
+        public static function refuse_rest_note_access($response, $handler, $request)
         {
         }
     }
@@ -1019,11 +1277,129 @@ namespace {
         {
         }
         /**
-         * Whether the coupon already issued for a request is still worth sending again.
+         * Every coupon a request has issued, described for the coupon modal.
          *
-         * Resending re-sends the stored code and nothing else, so a coupon that has been deleted,
-         * spent, expired, or stripped of its email restriction would reach the customer as a code
-         * WooCommerce refuses at checkout -- or worse, as one anybody could use.
+         * The codes are masked for the current user, see display_coupon_code(). A request with no
+         * logged-in user (user 0: cron, WP-CLI, REST without authentication) always gets `********`.
+         * Use warranty_get_request_coupons() for the stored codes.
+         *
+         * @internal For the coupon modal templates only. The shape can change without notice.
+         *
+         * @since 2.8.3
+         *
+         * @param int $request_id Warranty request ID.
+         *
+         * @return array[] List of `array( 'code', 'amount', 'date', 'status', 'edit_url' )`, oldest first.
+         *                 `amount` is empty when neither the record nor the coupon has one.
+         *                 `status` is one of usable, used, expired, deleted, unrestricted or unpublished;
+         *                 `edit_url` is empty for a deleted coupon. `code` is masked for a user who
+         *                 cannot edit coupons, see display_coupon_code().
+         */
+        public static function get_request_coupon_rows($request_id)
+        {
+        }
+        /**
+         * The issue date of a recorded coupon, as the coupon modal shows it.
+         *
+         * The date is stored in site time (current_time( 'mysql' )), so it is read in the site's
+         * timezone. Read as UTC, it would show shifted by the site's UTC offset.
+         *
+         * @since 2.8.3
+         *
+         * @param mixed $date Issue date, as recorded.
+         *
+         * @return string Plain text, not escaped. Empty when no usable date was recorded.
+         */
+        public static function format_coupon_date($date)
+        {
+        }
+        /**
+         * A coupon code as the current user may see it: in full for a user who can edit coupons,
+         * masked for everyone else.
+         *
+         * Vendors hold manage_warranties, so they see the coupon modal and can send coupons again,
+         * but they cannot open coupons. The only restriction on an issued coupon is the customer's
+         * email, which they can also see, so a readable code would let them spend the credit.
+         *
+         * @since 2.8.3
+         *
+         * @param string $code Coupon code.
+         *
+         * @return string Plain text, not escaped.
+         */
+        private static function display_coupon_code($code)
+        {
+        }
+        /**
+         * Describe one recorded coupon for the coupon modal.
+         *
+         * @since 2.8.3
+         *
+         * @param array          $entry     Recorded coupon, from warranty_get_request_coupons().
+         * @param WC_Coupon|null $coupon    The coupon, or null when it no longer exists.
+         * @param int            $coupon_id The coupon's ID, or 0 when it no longer exists.
+         *
+         * @return array
+         */
+        private static function describe_coupon(array $entry, $coupon, $coupon_id)
+        {
+        }
+        /**
+         * Check every coupon a request has issued, loading each one once.
+         *
+         * @since 2.8.3
+         *
+         * @param int $warranty_id Warranty request ID.
+         *
+         * @return array {
+         *     @type string[] $usable   Current codes of the coupons that can be sent again.
+         *     @type array[]  $failures `array( 'code' => string, 'error' => WP_Error )` per coupon that cannot.
+         *     @type int      $total    Number of coupons the request has issued.
+         * }
+         */
+        private static function check_request_coupons($warranty_id)
+        {
+        }
+        /**
+         * Sort loaded coupons into the codes that can be sent again and the ones that cannot.
+         *
+         * @since 2.8.3
+         *
+         * @param array[] $loaded `array( 'entry' => array, 'coupon' => WC_Coupon|null )` per recorded coupon.
+         *
+         * @return array Same shape as check_request_coupons().
+         */
+        private static function summarize_coupons(array $loaded)
+        {
+        }
+        /**
+         * Find a recorded coupon: by its ID while that coupon exists and is not in the trash, or by its
+         * code, in any status but the trash, when no ID was recorded.
+         *
+         * The ID still finds a coupon whose code was changed. A recorded coupon that is trashed or gone
+         * counts as deleted: looking it up by code could only find a different coupon, such as one the
+         * merchant later created with the same code. For the same reason, a row marked `not_found`
+         * (its coupon was already gone when it was recorded) is never looked up by code.
+         *
+         * A draft, pending or private coupon still exists, so its ID is returned: check_coupon() then
+         * refuses to send it again, and the modal keeps its edit link.
+         *
+         * @since 2.8.3
+         *
+         * @param array $entry Recorded coupon, from warranty_get_request_coupons().
+         *
+         * @return int Coupon ID, or 0 when the coupon no longer exists or is in the trash.
+         */
+        private static function resolve_coupon_id(array $entry)
+        {
+        }
+        /**
+         * Whether an issued coupon is still worth sending again.
+         *
+         * A resend sends the current code of every recorded coupon that passes this check, and does
+         * nothing else to the coupon. A coupon that has been deleted, spent, expired, unpublished, or
+         * stripped of its email restriction would reach the customer as a code WooCommerce refuses at
+         * checkout -- or worse, as one anybody could use.
          *
          * This deliberately makes no changes to the coupon. An earlier version re-applied the
          * configured expiry window on every resend, which revived coupons that had legitimately
@@ -1031,11 +1407,27 @@ namespace {
          *
          * @since 2.8.0
          *
-         * @param int $warranty_id Warranty request ID.
+         * @param WC_Coupon|null $coupon The coupon, or null when it no longer exists.
          *
-         * @return true|WP_Error True when the stored code is usable, WP_Error when it is not.
+         * @return true|WP_Error True when the coupon is usable, WP_Error when it is not.
          */
-        private static function check_issued_coupon($warranty_id)
+        private static function check_coupon($coupon)
+        {
+        }
+        /**
+         * The error for a resend that found no usable coupon.
+         *
+         * A request with one coupon keeps that coupon's own message. With several, only the coupons
+         * the merchant can fix are named, each with the fix; used and deleted ones show in the modal.
+         *
+         * @since 2.8.3
+         *
+         * @param array[] $failures Failures from check_request_coupons().
+         * @param int     $total    Number of coupons the request has issued.
+         *
+         * @return string
+         */
+        private static function resend_error_message(array $failures, $total)
         {
         }
         /**
@@ -1060,6 +1452,75 @@ namespace {
          * @return string
          */
         public static function generate_coupon_code()
+        {
+        }
+    }
+    /**
+     * Download handler for customer evidence and return labels.
+     *
+     * The files live in warranty_uploads/, which the web server is told not to serve. Every link to
+     * them points here instead, so each download is checked against the warranty request it belongs to.
+     *
+     * @since 2.8.3
+     */
+    class Warranty_Download
+    {
+        /**
+         * Hook the handler and the attachment URL filter.
+         *
+         * @since 2.8.3
+         *
+         * @return void
+         */
+        public static function init()
+        {
+        }
+        /**
+         * The file reference in the current request.
+         *
+         * @return array
+         */
+        private static function requested_ref()
+        {
+        }
+        /**
+         * Send the requested file, or refuse without saying whether it exists.
+         *
+         * Hooked to admin_post_warranty_download.
+         *
+         * @internal
+         *
+         * @return void
+         */
+        public static function serve()
+        {
+        }
+        /**
+         * Send a logged-out visitor to the login page, then back to the file.
+         *
+         * Hooked to admin_post_nopriv_warranty_download.
+         *
+         * @internal
+         *
+         * @return void
+         */
+        public static function redirect_to_login()
+        {
+        }
+        /**
+         * Point a warranty upload's attachment URL at the download handler.
+         *
+         * Covers the return label wherever its URL is asked for: the plugin's views, theme overrides of
+         * its templates, and third-party code. Hooked to wp_get_attachment_url.
+         *
+         * @internal
+         *
+         * @param mixed $url           Attachment URL.
+         * @param mixed $attachment_id Attachment ID.
+         *
+         * @return mixed
+         */
+        public static function filter_attachment_url($url, $attachment_id)
         {
         }
     }
@@ -1212,6 +1673,26 @@ namespace {
     class Warranty_Install
     {
         /**
+         * Option that marks a data updater run in progress.
+         *
+         * @since 2.8.3
+         * @var string
+         */
+        const UPDATER_LOCK_OPTION = 'warranty_updater_lock';
+        /**
+         * Seconds after which a lock left by a run that never finished is replaced.
+         *
+         * @since 2.8.3
+         * @var int
+         */
+        const UPDATER_LOCK_TTL = 3600;
+        /**
+         * Value this request wrote to the lock row, or null when it does not hold the lock.
+         *
+         * @var string|null
+         */
+        private $updater_lock_value = \null;
+        /**
          * Class constructor
          */
         public function __construct()
@@ -1252,9 +1733,83 @@ namespace {
         {
         }
         /**
-         * Listens for button actions such as clicking on the 'Update Data' button
+         * Handles the "Run the updater" form POST from the update notice.
+         *
+         * Runs only for an authorized request (see can_run_updates()) and only when no other run
+         * holds the lock. Each pending migration redirects and exits itself when it finishes; the
+         * redirect below is reached only when none was pending.
+         *
+         * @since 2.8.3 Hooked on admin_post_warranty_run_updates instead of admin_init, and no longer reads ?warranty_update=.
          */
         public function actions()
+        {
+        }
+        /**
+         * Drop this request's cached copies of the options the data updater reads.
+         *
+         * Both warranty_db_version and warranty_needs_update are autoloaded, so get_option() returns the
+         * values loaded when the request started. A run that finished while this request waited for
+         * the lock has changed them since. After this, the next get_option() reads the database.
+         *
+         * @return void
+         */
+        private function refresh_updater_options()
+        {
+        }
+        /**
+         * Nonce action for the data updater form, bound to the database version it was rendered for.
+         *
+         * A form rendered before another run moved the version on no longer verifies.
+         *
+         * @since 2.8.3
+         *
+         * @return string
+         */
+        public function get_run_updates_nonce_action()
+        {
+        }
+        /**
+         * Whether the current request may run the data updater.
+         *
+         * Requires a POST from a user with manage_woocommerce, a valid nonce for the current
+         * database version, and a pending update.
+         *
+         * @since 2.8.3
+         *
+         * @return bool
+         */
+        public function can_run_updates()
+        {
+        }
+        /**
+         * Take the data updater lock so two runs never overlap.
+         *
+         * Core's add_option() reads the option before an upsert, so two requests can both succeed. This
+         * uses INSERT IGNORE instead, which only one request can win. A lock older than
+         * UPDATER_LOCK_TTL was left by a run that was killed; it is taken over only if it still
+         * holds the value read, so two requests cannot both take it over.
+         *
+         * @since 2.8.3
+         *
+         * @return bool True when this request now holds the lock.
+         */
+        public function acquire_updater_lock()
+        {
+        }
+        /**
+         * Release the data updater lock, if this request holds it.
+         *
+         * Only the row still holding the value this request wrote is deleted, so a run that
+         * outlived UPDATER_LOCK_TTL cannot release the lock another run took over.
+         *
+         * Public only so it can be hooked on shutdown.
+         *
+         * @internal
+         * @since 2.8.3
+         *
+         * @return void
+         */
+        public function release_updater_lock()
         {
         }
         /**
@@ -1735,6 +2290,18 @@ namespace {
     class Warranty_Privacy extends \WC_Abstract_Privacy
     {
         /**
+         * Number of requests the exporter and the eraser handle per call.
+         *
+         * @var int
+         */
+        private const BATCH_SIZE = 10;
+        /**
+         * Shipping provider names keyed by their sanitize_title() key. Built on first use.
+         *
+         * @var array<string, string>|null
+         */
+        private $provider_names = \null;
+        /**
          * Constructor
          */
         public function __construct()
@@ -1744,11 +2311,26 @@ namespace {
          * Returns a list of warranties.
          *
          * @param string $email_address User email address.
-         * @param int    $page Number of pagination.
+         * @param int    $page Page number, from 1. Each page holds up to BATCH_SIZE requests, oldest first.
          *
          * @return array WP_Post
          */
         protected function get_warranties($email_address, $page)
+        {
+        }
+        /**
+         * Returns the name of a stored shipping provider key, as the customer saw it in the form.
+         *
+         * The request stores the sanitize_title() key of the provider, for example "usps". A key
+         * that is no longer in the provider list is returned as it is.
+         *
+         * @since 2.8.3
+         *
+         * @param string $key Stored provider key.
+         *
+         * @return string
+         */
+        private function get_provider_name($key)
         {
         }
         /**
@@ -1771,9 +2353,8 @@ namespace {
         /**
          * Finds and erases warranty data by email address.
          *
-         * @since 3.4.0
          * @param string $email_address The user email address.
-         * @param int    $page  Page.
+         * @param int    $page  Page number from WordPress. Not used: the eraser always works on page 1.
          * @return array An array of personal data in name value pairs
          */
         public function warranty_data_eraser($email_address, $page)
@@ -2278,12 +2859,15 @@ namespace {
          * Inserts an attachment for a file uploaded to the
          * warranty_uploads directory.
          *
-         * @param string $filename the file path to the uploaded file.
-         * @param string $subdir The subdirectory to retrieve.
+         * @since 2.8.3 Added $parent_id.
+         *
+         * @param string $filename  the file path to the uploaded file.
+         * @param string $subdir    The subdirectory to retrieve.
+         * @param int    $parent_id Warranty request the file belongs to, recorded as the attachment's parent.
          *
          * @return int
          */
-        public static function insert_attachment_for_warranty_upload($filename, $subdir = '')
+        public static function insert_attachment_for_warranty_upload($filename, $subdir = '', $parent_id = 0)
         {
         }
         /**
@@ -2314,12 +2898,19 @@ namespace {
         /**
          * Return an anchor tag linked to the uploaded warranty file.
          *
-         * @param string $filename Filename.
-         * @param string $subdir The subdirectory to retrieve.
+         * Given the request and form field the file belongs to, the link points at the download handler,
+         * which checks access. Without them, or for a file outside warranty_uploads/, it is the direct URL.
+         *
+         * @since 2.8.3 Added $request_id and $field_key.
+         *
+         * @param string     $filename   Filename.
+         * @param string     $subdir     The subdirectory to retrieve.
+         * @param int        $request_id Warranty request the file belongs to.
+         * @param string|int $field_key  Form field the file was uploaded through.
          *
          * @return string
          */
-        public static function get_uploaded_file_anchor_tag($filename, $subdir = '')
+        public static function get_uploaded_file_anchor_tag($filename, $subdir = '', $request_id = 0, $field_key = '')
         {
         }
         /**
@@ -2391,7 +2982,8 @@ namespace {
          *
          * @param int $request_id Warranty request ID.
          *
-         * @return bool|WP_Error
+         * @return bool|WP_Error True once the fields are saved. On a WP_Error nothing is saved, and the
+         *                       files this call uploaded are removed again (since 2.8.3).
          */
         public static function process_warranty_form($request_id)
         {
@@ -2526,6 +3118,11 @@ namespace WooCommerce\Warranty {
          * warranty_uploads/labels directory and move them and
          * update their corresponding WP attachment.
          *
+         * Each file is copied and its record updated. The original is deleted only after the record
+         * is saved, and before the attachment metadata is generated again. When the record cannot be
+         * saved, the copy is removed and the original kept, so a record never points at a file that is
+         * gone, and a re-run tries the file again.
+         *
          * @return void
          */
         private function maybe_move_and_rename_shipping_labels()
@@ -2536,9 +3133,52 @@ namespace WooCommerce\Warranty {
          * warranty_uploads/customer directory and move them
          * and update the corresponding post meta field.
          *
+         * Each file is copied and its record updated. The original is deleted only after the record
+         * is saved. When the record cannot be saved, the copy is removed and the original kept, so a
+         * record never points at a file that is gone, and a re-run tries the file again.
+         *
          * @return void
          */
         private function maybe_move_and_rename_customer_uploads()
+        {
+        }
+        /**
+         * Delete an original upload after its copy is recorded, and log when it cannot be.
+         *
+         * The record already points at the copy, so a re-run will not retry; the log tells the
+         * merchant which file is still at its old public path.
+         *
+         * @param \WP_Filesystem_Direct $filesystem Filesystem.
+         * @param string               $file       Path of the original upload.
+         * @return void
+         */
+        private function delete_original($filesystem, $file)
+        {
+        }
+        /**
+         * Whether a stored path is the given path. A defensive guard only.
+         *
+         * Both update_attached_file() and update_post_meta() also return false when the stored value
+         * does not change. That cannot happen here today: $destination is always a new
+         * wp_unique_filename() name, and records already in warranty_uploads are skipped earlier. The
+         * re-read keeps a write that left the record at the copy's path from being treated as failed.
+         *
+         * @param mixed  $stored Path read back from the record.
+         * @param string $path   Expected path.
+         * @return bool
+         */
+        private static function is_same_path($stored, $path)
+        {
+        }
+        /**
+         * Remove a copy whose new path could not be saved, and log it. The original stays.
+         *
+         * @param \WP_Filesystem_Direct $filesystem Filesystem.
+         * @param string               $file       Path of the original upload, which the record still holds.
+         * @param string               $copy       Path of the copy in warranty_uploads.
+         * @return void
+         */
+        private function discard_copy($filesystem, $file, $copy)
         {
         }
         /**
@@ -3010,13 +3650,13 @@ namespace {
     {
     }
     /**
-     * Take an exclusive lock on the money-moving actions of one warranty request.
+     * Take an exclusive lock on one warranty request.
      *
-     * The balance check is a read, a comparison and a write, and those three steps must not interleave
-     * with another caller's. Callers must acquire this BEFORE reading the balance, or the lock protects
-     * nothing. The handlers release it from register_shutdown_function() rather than a finally block,
-     * because every exit from them is a wp_send_json() or a redirect, and PHP does not run finally
-     * blocks on exit.
+     * It guards the refund, coupon and Return Stock actions. Each one is a read, a check and a write
+     * (the balance, or the _returned marker), and those steps must not interleave with another
+     * caller's. Callers must acquire this BEFORE the read, or the lock protects nothing. Release it
+     * from register_shutdown_function(), because PHP does not run finally blocks on exit: the refund
+     * and coupon handlers end in wp_send_json() or a redirect.
      *
      * $wpdb->insert() is what makes this atomic: the options table has a unique key on option_name, so
      * a contended INSERT fails rather than overwriting. add_option() cannot stand in for it -- it
@@ -3029,7 +3669,7 @@ namespace {
      *
      * @since 2.8.0
      *
-     * @param mixed $request_id Warranty request ID.
+     * @param mixed $request_id Warranty request ID, or, since 2.8.3, an order ID while a request is created.
      * @param mixed $ttl        Seconds before an abandoned lock may be taken over. Must exceed the
      *                          slowest run of the guarded section -- a refund can call out to a
      *                          payment gateway, and time spent waiting on HTTP does not count
@@ -3090,6 +3730,80 @@ namespace {
     {
     }
     /**
+     * Every coupon a warranty request has issued, oldest first.
+     *
+     * Each coupon is a non-unique `_warranty_coupon` row. A request whose coupon was issued before
+     * those rows were recorded is read from its legacy `_coupon_code` meta instead, as one coupon.
+     *
+     * The parameter is untyped because it arrives from templates and request handlers.
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $request_id Warranty request ID.
+     *
+     * @return array[] List of `array( 'id' => int, 'code' => string, 'amount' => string, 'date' => string )`.
+     *                 A row also has `'not_found' => true` when its coupon could not be found when it
+     *                 was recorded.
+     */
+    function warranty_get_request_coupons($request_id)
+    {
+    }
+    /**
+     * Record a coupon a warranty request has issued.
+     *
+     * Call this before the request's legacy `_coupon_code` meta is overwritten with the new code: a
+     * request whose earlier coupon was only ever stored there gets that coupon recorded first, so it
+     * is not lost from the list.
+     *
+     * @since 2.8.3
+     *
+     * @param int        $request_id Warranty request ID.
+     * @param int        $coupon_id  Coupon post ID.
+     * @param string     $code       Coupon code.
+     * @param string|int $amount     Issued amount.
+     * @param string     $date       Issue date, in the format current_time( 'mysql' ) returns.
+     *
+     * @return bool True when every row was recorded. False when one could not be: the caller must
+     *              then leave the legacy meta as it is, because it may hold the only record of the
+     *              earlier coupon.
+     */
+    function warranty_record_request_coupon($request_id, $coupon_id, $code, $amount, $date)
+    {
+    }
+    /**
+     * Find the coupon that a request's legacy `_coupon_code` meta names.
+     *
+     * WooCommerce finds only published coupons by code (wc_get_coupon_id_by_code()). A legacy coupon
+     * that the merchant set to draft, pending or private still exists, so it is looked up in those
+     * statuses too. A published coupon with the code comes first, as WooCommerce finds it. A trashed
+     * coupon is not found: it counts as deleted.
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $code Coupon code.
+     *
+     * @return int Coupon ID, or 0 when no coupon outside the trash has the code.
+     */
+    function warranty_find_legacy_coupon_id($code)
+    {
+    }
+    /**
+     * Shape one recorded coupon.
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $id        Coupon post ID.
+     * @param mixed $code      Coupon code.
+     * @param mixed $amount    Issued amount.
+     * @param mixed $date      Issue date.
+     * @param bool  $not_found Optional. Whether the coupon could not be found when it was recorded.
+     *
+     * @return array The row has a `not_found` key only when `$not_found` is true.
+     */
+    function warranty_request_coupon_entry($id, $code, $amount, $date, $not_found = \false)
+    {
+    }
+    /**
      * Get the number of available requests left for the given product in an order.
      *
      * @param int $order_id WC_Order ID.
@@ -3099,6 +3813,26 @@ namespace {
      * @return int
      */
     function warranty_get_quantity_remaining($order_id, $product_id, $idx)
+    {
+    }
+    /**
+     * How many units of an order line the admin New Request form offers.
+     *
+     * Earlier claims on a variation line are stored under the variation, not its parent, so they are
+     * counted under the line's variation ID.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $order_id     WC_Order ID.
+     * @param mixed $item         WC_Order_Item_Product object.
+     * @param mixed $idx          Order item ID.
+     * @param mixed $has_warranty Whether the order has a warranty.
+     *
+     * @return int The units left to claim; 0 when $item is not a product line.
+     */
+    function warranty_get_new_request_max_quantity($order_id, $item, $idx, $has_warranty)
     {
     }
     /**
@@ -3209,10 +3943,133 @@ namespace {
      * no logged-in user (WP-CLI without --user, cron, imports) this returns false; such code can run as a
      * shop manager or call warranty_insert_request() after its own checks.
      *
+     * Since 2.8.3 what is claimed is checked too (see warranty_validate_request()): items, product IDs,
+     * quantities and the request type; a missing type is stored as 'replacement'. Only one request is
+     * created at a time per order.
+     *
      * @param array $args Warranty request data.
-     * @return int|false|WP_Error
+     * @return int|false|WP_Error Request ID; false when the user may not request these items; WP_Error
+     *                            'warranty_invalid_request' when the request is refused,
+     *                            'warranty_request_locked' while another request is being created for
+     *                            the order, or the error wp_insert_post() returns when the request is
+     *                            not saved.
      */
     function warranty_create_request($args = array())
+    {
+    }
+    /**
+     * Whether a user may file a goodwill claim on an order: one for an item without a valid warranty.
+     *
+     * Merchants may, as the admin New Request form offers. The rule is the one
+     * warranty_authorize_financial_action() applies: managing warranties is not enough on an order the
+     * user bought themselves unless they also manage the store, so a Product Vendors vendor who bought
+     * the order is held to the customer rules on it.
+     *
+     * The parameters are untyped because they arrive from request handlers.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $user  WP User.
+     * @param mixed $order WC_Order object.
+     *
+     * @return bool
+     */
+    function warranty_user_can_file_goodwill_claim($user, $order)
+    {
+    }
+    /**
+     * Whether a value is a whole number written plainly: an int of 0 or more, or a string such as "12".
+     *
+     * Negative numbers, "012", "1.5", "1e2" and floats are refused, so the value cannot mean something different to the
+     * code that stores it than to the code that checked it.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $value Value to check.
+     *
+     * @return bool
+     */
+    function warranty_is_plain_whole_number($value)
+    {
+    }
+    /**
+     * Whether an add-on warranty value posted at add to cart is one the product page offers.
+     *
+     * The page offers each configured add-on by its key, and "No warranty" (-1) when the product has
+     * the "No warranty" option or an add-on of no duration and no cost, which it shows as "No warranty".
+     * Anything else would add the product without the add-on's cost.
+     *
+     * The parameters are untyped because they arrive from request data and a public filter.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $warranty The product's warranty, as warranty_get_product_warranty() returns it.
+     * @param mixed $value    The posted `warranty` value.
+     *
+     * @return bool
+     */
+    function warranty_is_valid_addon_selection($warranty, $value)
+    {
+    }
+    /**
+     * The item indexes in request data that can name an order line: the scalar values of an array.
+     *
+     * Request data can nest arrays, which an order item ID, a form field and a URL cannot hold.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $indexes Item indexes from request data.
+     *
+     * @return array The scalar values, in their order; an empty array when $indexes is not an array.
+     */
+    function warranty_get_scalar_indexes($indexes)
+    {
+    }
+    /**
+     * The product ID requests for an order line are stored under: the variation on a variation line,
+     * else the product, as the request forms post it.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $item WC_Order_Item_Product object.
+     *
+     * @return int The ID, or 0 when $item is not a product line.
+     */
+    function warranty_get_line_product_id($item)
+    {
+    }
+    /**
+     * Check what a new warranty request asks for, before warranty_create_request() stores it.
+     *
+     * Every item must be a product line of the order, listed once, under the product on that line, with
+     * a whole quantity no larger than what is left to claim, read the way warranty_insert_request()
+     * stores it. The remedy must be one the store offers. Customers, unlike merchants filing a goodwill
+     * claim (see warranty_user_can_file_goodwill_claim()), may only claim on a completed order, items
+     * outside a bundle and items with a valid warranty, as the customer form offers.
+     *
+     * The parameters are untyped because they arrive from request handlers.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $order WC_Order object.
+     * @param mixed $args  Request arguments, as warranty_create_request() takes them.
+     * @param mixed $user  WP User asking.
+     *
+     * @return array|WP_Error The arguments with the request type filled in, or why they are refused.
+     */
+    function warranty_validate_request($order, $args, $user)
     {
     }
     /**
@@ -3223,6 +4080,7 @@ namespace {
      * without a logged-in user and does its own checks, such as imports, WP-CLI commands or scheduled jobs.
      *
      * @since 2.8.1
+     * @since 2.8.3 Returns the WP_Error from wp_insert_post() when the post is not saved, instead of 0.
      *
      * @param array $args Warranty request data, as warranty_create_request() takes it.
      * @return int|WP_Error
@@ -3273,6 +4131,52 @@ namespace {
     {
     }
     /**
+     * Whether a user is allowed for a status in Warranties → Settings → Permissions.
+     *
+     * The setting lists, per status, the users with access to it: who may change a request that is in
+     * that status, and who may move a request into it. Administrators always may, and a status with
+     * nobody listed is open to every manager. The settings form saves the user IDs as strings, so they
+     * are compared as numbers.
+     *
+     * The parameters are untyped because they arrive from request handlers and screens.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $user        WP User.
+     * @param mixed $status_slug Status slug: the one a request is in, or the one it would move to.
+     *
+     * @return bool
+     */
+    function warranty_user_can_edit_status($user, $status_slug)
+    {
+    }
+    /**
+     * Check that a user may set a warranty request to a new status.
+     *
+     * The new status must be a registered one: the status taxonomy is not hierarchical, so
+     * wp_set_post_terms() would create a term from any other name, and split a comma list into several.
+     * The user must also pass warranty_user_can_edit_status() for the request's current status and for
+     * the new one. The request screens use the same check to decide whether to offer the status
+     * drop-down and which statuses to list in it.
+     *
+     * The parameters are untyped because they arrive from request handlers.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $user       WP User.
+     * @param mixed $request_id Warranty request ID.
+     * @param mixed $new_status Status slug to set.
+     *
+     * @return true|WP_Error
+     */
+    function warranty_user_can_change_status($user, $request_id, $new_status)
+    {
+    }
+    /**
      * Check if a user may manage a warranty request from the admin screens.
      *
      * The order's customer also passes warranty_user_has_access(), which is what lets a customer act
@@ -3290,6 +4194,24 @@ namespace {
      * @return bool
      */
     function warranty_user_can_manage_request($user, $request_id)
+    {
+    }
+    /**
+     * Load a warranty request for the admin screens.
+     *
+     * The access check in warranty_load() lets the order's customer in, which is right on the front
+     * end. The admin screens use warranty_user_can_manage_request() instead, so a vendor who placed
+     * the order does not manage a request they do not fully own. The warranty_load filter still fires.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param int $request_id Warranty request ID.
+     *
+     * @return array|false
+     */
+    function warranty_load_managed_request($request_id)
     {
     }
     /**
@@ -3328,6 +4250,243 @@ namespace {
      * @return bool
      */
     function warranty_is_tracking_provider($provider)
+    {
+    }
+    /**
+     * Read the submitted return tracking codes, keyed by request ID.
+     *
+     * Also reads the single `request_id` format that forms rendered before 2.8.3 send. The values are
+     * checked by warranty_save_tracking_codes().
+     *
+     * @internal
+     *
+     * @param array $data Request data.
+     *
+     * @return array Arrays with 'code' and 'provider' keys, keyed by request ID.
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_submitted_tracking_codes($data)
+    {
+    }
+    /**
+     * Keep only the entry of the tracking block whose button was clicked.
+     *
+     * All blocks share one form, so the browser sends every block. The clicked button sends its
+     * request ID as `tracking_request`. A submission without it keeps its entry only in the single
+     * `request_id` format of forms rendered before 2.8.3, which holds one block. Keyed fields without
+     * it, or a `tracking_request` that does not name a submitted request, keep none.
+     *
+     * @internal
+     *
+     * @param array $entries Entries as warranty_get_submitted_tracking_codes() returns them.
+     * @param array $data    Request data.
+     *
+     * @return array The entries to save, keyed by request ID.
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_clicked_tracking_codes($entries, $data)
+    {
+    }
+    /**
+     * Save the submitted return tracking codes, after checking every entry first.
+     *
+     * An empty or "0" code is passed over. A request the user can open, but that has a code already or
+     * was not asked for one, is skipped, unless its stored code is the submitted one: that counts as
+     * saved. Any other refused entry refuses the whole submission.
+     *
+     * @internal
+     *
+     * @param WP_User $user    WP User.
+     * @param array   $entries Entries as warranty_get_submitted_tracking_codes() returns them.
+     *
+     * @return array|WP_Error The 'saved', 'skipped' and 'failed' request IDs, or WP_Error on refusal.
+     *
+     * @since 2.8.3
+     */
+    function warranty_save_tracking_codes($user, $entries)
+    {
+    }
+    /**
+     * Get the notices for the result of a tracking code submission.
+     *
+     * @internal
+     *
+     * @param int $saved   Number of codes saved.
+     * @param int $skipped Number of requests skipped because they have a code or were not asked for one.
+     * @param int $failed  Number of codes that could not be written.
+     *
+     * @return array List of arrays with 'message' and 'type' keys, for wc_print_notice().
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_tracking_code_notices($saved, $skipped, $failed)
+    {
+    }
+    /**
+     * Get the transient name that holds a redirect notice for a user.
+     *
+     * @internal
+     *
+     * @param int    $user_id User ID.
+     * @param string $token   Notice token.
+     *
+     * @return string
+     *
+     * @since 2.8.3
+     */
+    function warranty_redirect_notice_transient($user_id, $token)
+    {
+    }
+    /**
+     * Get a notice type the RMA Requests list can print, defaulting to info.
+     *
+     * @internal
+     *
+     * @param mixed $type Requested type.
+     *
+     * @return string One of success, error, warning or info.
+     *
+     * @since 2.8.3
+     */
+    function warranty_redirect_notice_type($type)
+    {
+    }
+    /**
+     * Store a notice for the current user to show after a redirect.
+     *
+     * The notice is kept under a random token that only the same user can read back, so a link
+     * someone else crafts can't put text on the page.
+     *
+     * @param string $message Message, not escaped. It is escaped when printed.
+     * @param string $type    One of success, error, warning or info. Anything else is stored as info.
+     *
+     * @return string The token to pass in the warranty_notice query arg, or '' when no user is logged in.
+     *
+     * @since 2.8.3
+     */
+    function warranty_add_redirect_notice($message, $type = 'success')
+    {
+    }
+    /**
+     * Get the current user's notice for a token, and delete it so it shows once.
+     *
+     * @param mixed $token Token from the warranty_notice query arg.
+     *
+     * @return array|null Array with 'message' and 'type' keys, or null when there is none.
+     *
+     * @since 2.8.3
+     */
+    function warranty_take_redirect_notice($token)
+    {
+    }
+    /**
+     * Store a notice and get the RMA Requests list path that shows it.
+     *
+     * @param string $message Message, not escaped.
+     * @param string $type    One of success, error, warning or info.
+     *
+     * @return string Path relative to wp-admin.
+     *
+     * @since 2.8.3
+     */
+    function warranty_rma_list_notice_path($message, $type = 'success')
+    {
+    }
+    /**
+     * Get the HTML for the current user's redirect notice on the RMA Requests list.
+     *
+     * @param mixed $token Token from the warranty_notice query arg.
+     *
+     * @return string Escaped HTML, or '' when there is no notice.
+     *
+     * @since 2.8.3
+     */
+    function warranty_render_redirect_notice($token)
+    {
+    }
+    /**
+     * Add the warranty_notice query arg to the args WordPress removes from admin URLs.
+     *
+     * Its token is spent once the notice shows, so it has no place in the address bar or in the
+     * list's sort and pagination links. WordPress does the same for `updated`.
+     *
+     * @param mixed $args Query arg names, from the removable_query_args filter.
+     *
+     * @return mixed
+     *
+     * @since 2.8.3
+     */
+    function warranty_removable_query_args($args)
+    {
+    }
+    /**
+     * Get the warranty page notice for a warranty_notice query arg.
+     *
+     * The URL carries a fixed key, never the text, so a crafted link can't put its own words on the page.
+     *
+     * @param mixed $key Key from the warranty_notice query arg.
+     *
+     * @return array|null Array with 'message' and 'type' keys for wc_print_notice(), or null for an unknown key.
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_page_notice($key)
+    {
+    }
+    /**
+     * Get the request IDs to look up the order to go back to, after a tracking code submission.
+     *
+     * The requests that passed the access check come first. After them, only the first submitted
+     * request: the blocks of one form name requests of one order, and a long list of crafted keys
+     * must not cost one order lookup each.
+     *
+     * @internal
+     *
+     * @param array $entries Entries as warranty_get_submitted_tracking_codes() returns them.
+     * @param array $result  The result of warranty_save_tracking_codes().
+     *
+     * @return int[] Request IDs, in lookup order.
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_tracking_code_lookup_ids($entries, $result)
+    {
+    }
+    /**
+     * Get the order to go back to after a tracking code submission.
+     *
+     * Uses the first request the user can open, so the redirect never names another customer's order.
+     *
+     * @internal
+     *
+     * @param WP_User $user        WP User.
+     * @param int[]   $request_ids Submitted request IDs.
+     *
+     * @return int Order ID, or 0 when the user can open none of the requests.
+     *
+     * @since 2.8.3
+     */
+    function warranty_get_tracking_code_order_id($user, $request_ids)
+    {
+    }
+    /**
+     * Handle a tracking code submission from the warranty page, after its nonce check.
+     *
+     * Keeps only the block of the clicked button, saves it, and finds the order to go back to.
+     *
+     * @internal
+     *
+     * @param WP_User $user WP User.
+     * @param array   $data Request data.
+     *
+     * @return array|WP_Error The 'saved', 'skipped' and 'failed' counts and the 'order_id' to go back
+     *                        to (0 for none), or WP_Error on refusal.
+     *
+     * @since 2.8.3
+     */
+    function warranty_process_tracking_code_submission($user, $data)
     {
     }
     /**
@@ -3499,9 +4658,14 @@ namespace {
      * @param int    $request_id Warranty Request ID.
      * @param string $status Status Slug.
      * @param string $prev_status Previous status.
+     * @param array  $args {
+     *     Optional. Extra values for the placeholders. Since 2.8.3.
+     *
+     *     @type string[] $coupon_codes Codes {coupon_code} renders instead of the latest one.
+     * }
      * @return void
      */
-    function warranty_send_emails($request_id, $status, $prev_status = '')
+    function warranty_send_emails($request_id, $status, $prev_status = '', $args = array())
     {
     }
     /**
@@ -3523,6 +4687,22 @@ namespace {
     {
     }
     /**
+     * Return a warranty request's stock once.
+     *
+     * Runs warranty_return_product_stock() at most once per request, and only in the returned status.
+     * Only a user who may manage the request passes (see warranty_load_managed_request()). Callers
+     * must check manage_warranties first, as both handlers do.
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $request_id Warranty request ID. Untyped, because it comes from request handlers.
+     *
+     * @return true|WP_Error
+     */
+    function warranty_return_request_stock($request_id)
+    {
+    }
+    /**
      * Add return stock note in the order.
      *
      * @param WC_Order   $order Order object.
@@ -3536,13 +4716,17 @@ namespace {
      * Give a full or partial refund on the request's product
      *
      * @since 2.8.0 Added $max_amount.
+     * @since 2.8.3 WooCommerce makes the gateway refund. Refuses amounts of 0 or less, amounts above the
+     *              order's remaining refundable amount, and refunds WooCommerce did not save.
      *
      * @param int        $request_id Warranty Request ID.
      * @param float|null $amount     If left empty, the request's share of the order line is refunded,
      *                               pre-tax and floored to the store's currency precision.
      * @param float|null $max_amount Ceiling applied to whichever amount is used, supplied or computed.
      *                               Null applies no ceiling.
-     * @return bool|WP_Error
+     * @return true|false|WP_Error True on success.
+     *                             False if the request or its order cannot be loaded.
+     *                             WP_Error if the refund is refused or fails.
      */
     function warranty_refund_item($request_id, $amount = 0, $max_amount = \null)
     {
@@ -3552,9 +4736,26 @@ namespace {
      *
      * @param string $input String with placeholders to process.
      * @param int    $request_id Warranty Request ID.
+     * @param array  $args       Optional. Extra values for the placeholders, as warranty_send_emails() takes them. Since 2.8.3.
      * @return string|false Parsed $input or false when can't load Warranty Request
      */
-    function warranty_variable_replacements($input, $request_id)
+    function warranty_variable_replacements($input, $request_id, $args = array())
+    {
+    }
+    /**
+     * The value an email renders for {coupon_code}.
+     *
+     * The latest code the request issued, unless the caller passes the codes to render: sending
+     * coupons again passes every one that is still usable.
+     *
+     * @since 2.8.3
+     *
+     * @param int   $request_id Warranty request ID.
+     * @param array $args       Extra values for the placeholders, as warranty_send_emails() takes them.
+     *
+     * @return string
+     */
+    function warranty_email_coupon_code($request_id, $args = array())
     {
     }
     /**
@@ -3652,7 +4853,147 @@ namespace {
     function warranty_get_order_from_request_id($request_id)
     {
     }
-    \define('WOOCOMMERCE_WARRANTY_VERSION', '2.8.2');
+    /**
+     * Find the warranty upload a download reference points to.
+     *
+     * A reference names a customer upload by its request and form field, or a return label by its
+     * attachment, never by path. Only the stored file's name is used, looked up in the current
+     * warranty_uploads/ folder as the old direct links did, so files still resolve after a site moves.
+     * Only file fields are accepted.
+     *
+     * The parameter is untyped because it arrives from a public request handler.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $ref array( 'request' => int, 'field' => string ) or array( 'attachment' => int ).
+     *
+     * @return array|WP_Error Array with 'request_id', 'path' and 'subdir' keys, or WP_Error.
+     */
+    function warranty_resolve_upload($ref)
+    {
+    }
+    /**
+     * The warranty request a return label belongs to.
+     *
+     * A label uploaded through the request panel records its request as the attachment's parent. A
+     * label stored before that has no parent, or a parent that is not a warranty request (a label
+     * picked in the Media Library keeps the post it was uploaded to). It belongs to the lowest-ID
+     * request that references it, trashed requests included, so trashing that request does not hand
+     * the label to another one.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param int $attachment_id Label attachment ID.
+     *
+     * @return int Warranty request ID, or 0 when no request owns the label.
+     */
+    function warranty_get_label_owner($attachment_id)
+    {
+    }
+    /**
+     * Check that a request may use an attachment as its return label, and record it as the owner.
+     *
+     * Files outside warranty_uploads/ are ordinary media and are accepted as before. A warranty label
+     * that belongs to another request is refused. A label stored before owners were recorded, and not
+     * referenced by any other request, is recorded as this request's. If that cannot be saved, the
+     * label is refused, so it is not stored with no owner.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param mixed $attachment_id Label attachment ID.
+     * @param mixed $request_id    Warranty request ID.
+     *
+     * @return true|WP_Error
+     */
+    function warranty_claim_label($attachment_id, $request_id)
+    {
+    }
+    /**
+     * Whether a warranty form field key is a file upload field.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param string $key Form field key.
+     *
+     * @return bool
+     */
+    function warranty_is_file_field($key)
+    {
+    }
+    /**
+     * Whether a user may download the files of a warranty request.
+     *
+     * Anyone who can open the request today can open its files: users with manage_warranties, except
+     * Product Vendors vendors, who only see requests they fully own; and the order's own customer.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param WP_User $user       User.
+     * @param int     $request_id Warranty request ID.
+     *
+     * @return bool
+     */
+    function warranty_user_can_download_upload($user, $request_id)
+    {
+    }
+    /**
+     * The MIME type a warranty upload is sent with.
+     *
+     * Read from the plugin's list of accepted upload types, so a file is sent the same way whoever
+     * downloads it.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param string $filename Stored file name.
+     *
+     * @return string
+     */
+    function warranty_upload_mime_type($filename)
+    {
+    }
+    /**
+     * The download link of a warranty upload.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param array $ref Reference, as warranty_resolve_upload() takes it.
+     *
+     * @return string
+     */
+    function warranty_get_upload_download_url($ref)
+    {
+    }
+    /**
+     * How a warranty upload is sent: shown in the browser, or saved.
+     *
+     * Photos and PDFs preview in the browser as they did when the files were served directly.
+     *
+     * @internal
+     *
+     * @since 2.8.3
+     *
+     * @param string $mime File MIME type.
+     *
+     * @return string 'inline' or 'attachment'.
+     */
+    function warranty_upload_content_disposition($mime)
+    {
+    }
+    \define('WOOCOMMERCE_WARRANTY_VERSION', '2.8.3');
     // WRCS: DEFINED_VERSION.
     \define('WOOCOMMERCE_WARRANTY_FILE', __FILE__);
     \define('WOOCOMMERCE_WARRANTY_ABSPATH', \trailingslashit(__DIR__));

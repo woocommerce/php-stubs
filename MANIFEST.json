@@ -1906,10 +1906,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.8.2": {
-                "source_zip_sha256": "d938f8eb8d63d693a388fcf659bf7232a5282e35d2ed5f6f43151d6725ad97bb",
-                "stub_sha256": "cb3b26349f81fb08a8095e0d9efad6d2677025e53c81c7617908f66304b2cf14",
-                "generated_at": "2026-11-17T13:32:18Z",
+            "2.8.3": {
+                "source_zip_sha256": "ecff241bb74ee81e4c4343cde5ddb4873b044ba26731c5ad65b6f500df22e57e",
+                "stub_sha256": "2cbd7d9d90ebe9db57c9adcd964461a5cfb416b9909e9e6f716384090b4321e6",
+                "generated_at": "2026-12-10T15:51:12Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
