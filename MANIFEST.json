@@ -1883,10 +1883,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "3.7.6": {
-                "source_zip_sha256": "fcce3c627c1536e1d521ab71cc3bdc08b320b7e4c380685a744d3cee1222bbe5",
-                "stub_sha256": "83f34347762c6cbb4c8dfa69d9a910f0c1d2d44bc49f9c557e77a474a48359a3",
-                "generated_at": "2026-11-17T13:26:57Z",
+            "3.7.7": {
+                "source_zip_sha256": "97690839e97cad49c6660017607eb54dffdb360ebc6b41046f748d37c53949e9",
+                "stub_sha256": "42df1b9d7c37c35d5508989c1b03e557956b32ad6051d8a757b7d12e5c27d4f4",
+                "generated_at": "2026-12-10T18:13:50Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

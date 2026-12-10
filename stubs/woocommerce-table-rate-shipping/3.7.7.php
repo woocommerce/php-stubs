@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-table-rate-shipping 3.7.6.
+ * Generated stub declarations for woocommerce-table-rate-shipping 3.7.7.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -510,6 +510,16 @@ namespace {
          */
         private $query_rates_cache = \null;
         /**
+         * The instance's rate rows for the per item and per line item modes, read once per
+         * get_rates() call by the first query_rates() call (see read_rate_rows()).
+         *
+         * Null when they are not read yet, false when the read failed. Only used while
+         * get_rates() runs, and reset when it ends.
+         *
+         * @var array|false|null
+         */
+        private $rate_rows = \null;
+        /**
          * Constructor.
          *
          * @param int $instance_id Instance ID.
@@ -627,6 +637,23 @@ namespace {
         {
         }
         /**
+         * Validate the Handling Fee Per [item] field.
+         *
+         * The field is a price field, and WooCommerce's price validation removes a
+         * trailing %, so a 10% fee was saved as a flat 10. Keep the %, and validate
+         * the number before it as a price. WooCommerce calls this in place of
+         * validate_price_field() for this field.
+         *
+         * @since 3.7.7
+         *
+         * @param string      $key   Field key.
+         * @param string|null $value Posted value, with the decimal separator already a dot.
+         * @return string
+         */
+        public function validate_handling_fee_field($key, $value)
+        {
+        }
+        /**
          * Process update options.
          *
          * This is called when the settings are saved in the admin.
@@ -672,6 +699,76 @@ namespace {
         {
         }
         /**
+         * Run the rates SQL for query_rates().
+         *
+         * During get_rates(), the rows of identical queries are reused.
+         *
+         * @param array $args              Filtered query_rates() args.
+         * @param int   $shipping_class_id Shipping class ID, as the SQL uses it.
+         * @return array|null Rows from $wpdb->get_results().
+         */
+        private function run_rates_query($args, $shipping_class_id)
+        {
+        }
+        /**
+         * Match the rows read once for this get_rates() call against the args of one query_rates() call.
+         *
+         * Gives the same rows, in the same order, as the SQL in run_rates_query(). The database
+         * still does every text comparison and every conversion of text to a number (see
+         * read_rate_rows()), so only number comparisons are done here.
+         *
+         * @param array $args              Filtered query_rates() args.
+         * @param int   $shipping_class_id Shipping class ID, as the SQL uses it.
+         * @return array|null Matching rows, or null when query_rates() must run the SQL.
+         */
+        private function match_rate_rows($args, $shipping_class_id)
+        {
+        }
+        /**
+         * Read the instance's rate rows for match_rate_rows().
+         *
+         * Selects the columns of the run_rates_query() SQL, plus each part of its WHERE clause
+         * that does not depend on the cart line, worked out by the database. So text
+         * comparisons keep the table's collation, and text is converted to numbers by the
+         * database, as in the run_rates_query() SQL.
+         *
+         * @return array|false Rows in rate_order order, or false when the query failed.
+         */
+        private function read_rate_rows()
+        {
+        }
+        /**
+         * Split a row from read_rate_rows() into the row query_rates() returns and the parts that match it.
+         *
+         * @param array $result Row from read_rate_rows().
+         * @return array
+         */
+        private static function prepare_rate_row(array $result)
+        {
+        }
+        /**
+         * Read the numbers that the run_rates_query() SQL compares with the rows.
+         *
+         * @param string|null $formatted Price, weight, volume, item count and items in class, as $wpdb->prepare() formats them.
+         * @return array|null Values by rate condition, or null when a value is not a plain number (INF or NAN), so the SQL decides.
+         */
+        private static function parse_rate_match_values($formatted)
+        {
+        }
+        /**
+         * Whether a row from prepare_rate_row() passes the WHERE clause of the run_rates_query() SQL.
+         *
+         * Each test is one part of that clause, in the same order.
+         *
+         * @param array $row               Row from prepare_rate_row().
+         * @param array $values            Values from parse_rate_match_values().
+         * @param int   $shipping_class_id Shipping class ID, as the SQL uses it.
+         * @return bool
+         */
+        private static function rate_row_matches(array $row, array $values, $shipping_class_id)
+        {
+        }
+        /**
          * Key for the per class item counts in find_rates().
          *
          * The key keeps the type, because count_items_in_class() compares class IDs with ===.
@@ -686,8 +783,9 @@ namespace {
         /**
          * Get rates function.
          *
-         * Rate query results are reused for lines with identical query inputs during
-         * this call only.
+         * In the per item and per line item modes, the instance's rate rows are read once
+         * during this call, and query_rates() matches each line against them. Other rate
+         * query results are reused for lines with identical query inputs during this call only.
          *
          * @param array $package Package to check.
          * @return bool|void
@@ -720,6 +818,31 @@ namespace {
          * @param array $package Shipping package.
          */
         public function calculate_shipping($package = array())
+        {
+        }
+        /**
+         * Round a rate cost half up to the store's price decimals, before add_rate()
+         * calculates its tax, so the order stores 4.54 rather than 4.535.
+         *
+         * Uses WooCommerce's NumberUtil rounding, as core Flat Rate does: PHP 8.4's
+         * round() rounds a float just below the half (2.3449999999999998) down.
+         *
+         * Rounds to the store's own decimals, not wc_get_price_decimals(): on the
+         * front end, multi-currency plugins (WooPayments) filter that to the
+         * shopper's currency, while this cost is still in the store's currency.
+         * They convert it later, on woocommerce_shipping_method_add_rate_args.
+         *
+         * A per item cost array is rounded entry by entry, so add_rate() still taxes
+         * each cart item with its own tax class, and the total is the sum of the
+         * rounded entries. Multi-currency plugins convert the array entry by entry
+         * too, and WooPayments rounds each converted entry up (to 100 yen for JPY), so
+         * a leftover fraction of a cent on one entry would cost the shopper a whole
+         * rounding step.
+         *
+         * @param float|string|array $cost Rate cost, or costs keyed by cart item.
+         * @return float|array
+         */
+        private function round_rate_cost($cost)
         {
         }
         /**
@@ -920,6 +1043,37 @@ namespace {
         {
         }
         /**
+         * Load the privacy class, which adds the plugin's text to the privacy policy guide.
+         *
+         * Hooked to init: it must run before admin_init, where the class adds the
+         * text, and after after_setup_theme, since the class translates its name.
+         * woocommerce_shipping_init, where it was loaded before, doesn't run on
+         * the privacy screen.
+         *
+         * @since 3.7.7
+         */
+        public function privacy_init()
+        {
+        }
+        /**
+         * Whether the stored version is older than the plugin version, so install() should run.
+         *
+         * Compares as version numbers: as plain strings "3.7.9" < "3.7.10" is false.
+         * A stored value that isn't a string or number counts as no version, so
+         * install() runs and stores a valid one.
+         *
+         * @internal Public only so tests can call it; not meant for use outside this plugin.
+         *
+         * @since 3.7.7
+         *
+         * @param mixed  $installed_version Stored table_rate_shipping_version option; false on a fresh install.
+         * @param string $plugin_version    Version of the running plugin.
+         * @return bool
+         */
+        public static function needs_install($installed_version, $plugin_version)
+        {
+        }
+        /**
          * Installer.
          */
         public function install()
@@ -1017,7 +1171,7 @@ namespace {
     function woocommerce_table_rate_delete()
     {
     }
-    \define('TABLE_RATE_SHIPPING_VERSION', '3.7.6');
+    \define('TABLE_RATE_SHIPPING_VERSION', '3.7.7');
     \define('TABLE_RATE_SHIPPING_DEBUG', \defined('WP_DEBUG') && \WP_DEBUG && (!\defined('WP_DEBUG_DISPLAY') || \WP_DEBUG_DISPLAY));
     \define('WC_TABLE_RATE_SHIPPING_MAIN_FILE', __FILE__);
     \define('WC_TABLE_RATE_SHIPPING_MAIN_ABSPATH', \dirname(\WC_TABLE_RATE_SHIPPING_MAIN_FILE) . '/');
