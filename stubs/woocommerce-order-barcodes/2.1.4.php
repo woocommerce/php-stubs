@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-order-barcodes 2.1.3.
+ * Generated stub declarations for woocommerce-order-barcodes 2.1.4.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -813,7 +813,7 @@ namespace {
     function WC_Order_Barcodes()
     {
     }
-    \define('WC_ORDER_BARCODES_VERSION', '2.1.3');
+    \define('WC_ORDER_BARCODES_VERSION', '2.1.4');
     // WRCS: DEFINED_VERSION.
     \define('WC_ORDER_BARCODES_FILE', __FILE__);
     \define('WC_ORDER_BARCODES_DIR_PATH', \untrailingslashit(\plugin_dir_path(\WC_ORDER_BARCODES_FILE)));
