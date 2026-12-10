@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-australia-post 2.8.12.
+ * Generated stub declarations for woocommerce-shipping-australia-post 2.9.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -836,6 +836,82 @@ namespace {
     class WC_Shipping_Australia_Post extends \WC_Shipping_Method
     {
         /**
+         * Default maximum number of units in a cart that Australia Post calculates rates for.
+         *
+         * Stores can change it with the woocommerce_shipping_australia_post_max_cart_units filter.
+         *
+         * @since 2.9.0
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_CART_UNITS = 100000;
+        /**
+         * Default maximum number of packages one calculation sends for quoting.
+         *
+         * Stores can change it with the woocommerce_shipping_australia_post_max_packages filter.
+         *
+         * @since 2.9.0
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_PACKAGES = 500;
+        /**
+         * Default number of seconds a rate request waits for the Australia Post API.
+         *
+         * Stores can change it with the woocommerce_shipping_australia_post_request_timeout filter.
+         *
+         * @since 2.9.0
+         *
+         * @var int
+         */
+        private const DEFAULT_REQUEST_TIMEOUT = 10;
+        /**
+         * Highest number of seconds the request timeout filter can set.
+         *
+         * This is the timeout the plugin used before the filter existed. Larger values are
+         * lowered to it, so a very large value cannot turn the timeout off.
+         *
+         * @since 2.9.0
+         *
+         * @var int
+         */
+        private const MAX_REQUEST_TIMEOUT = 70;
+        /**
+         * Heaviest domestic parcel Australia Post accepts, in kg.
+         *
+         * @since 2.9.0
+         *
+         * @var float
+         */
+        private const MAX_PARCEL_WEIGHT_KG = 22.0;
+        /**
+         * Heaviest international parcel Australia Post accepts, in kg.
+         *
+         * @since 2.9.0
+         *
+         * @var float
+         */
+        private const MAX_INTERNATIONAL_PARCEL_WEIGHT_KG = 20.0;
+        /**
+         * Heaviest letter Australia Post accepts, domestic or international, in kg.
+         *
+         * @since 2.9.0
+         *
+         * @var float
+         */
+        private const MAX_LETTER_WEIGHT_KG = 0.5;
+        /**
+         * Value of the failed-reply marker when a request got no reply (a transport error).
+         *
+         * A string, so it reads back the same from the options table and from an object cache.
+         * An error reply stores 1.
+         *
+         * @since 2.9.0
+         *
+         * @var string
+         */
+        private const FAILED_MARKER_NO_REPLY = 'transport';
+        /**
          * Default API.
          *
          * @var string
@@ -898,6 +974,39 @@ namespace {
          * @var array
          */
         private array $found_rates;
+        /**
+         * Maximum number of packages the current calculation sends for quoting.
+         *
+         * @var int
+         */
+        private int $max_packages = self::DEFAULT_MAX_PACKAGES;
+        /**
+         * Whether packing refused the current calculation because it needs more packages than the limit.
+         *
+         * @var bool
+         */
+        private bool $package_limit_exceeded = \false;
+        /**
+         * Whether prepare_rate() collects the per-package dimensions and writes their
+         * JSON once, after all packages are rated.
+         *
+         * @var bool
+         */
+        private bool $defer_package_details = \false;
+        /**
+         * Whether a rate request of the current calculation got no reply from Australia Post
+         * (a transport error such as a timeout), now or within the failed-reply cache lifetime.
+         *
+         * @var bool
+         */
+        private bool $request_got_no_reply = \false;
+        /**
+         * Per-package dimensions collected by prepare_rate(), keyed by rate ID and
+         * then by metadata key (`_package_length`, ...).
+         *
+         * @var array
+         */
+        private array $package_details = array();
         /**
          * Is the shipping destination international?
          *
@@ -1134,6 +1243,16 @@ namespace {
         {
         }
         /**
+         * Get the number of seconds a rate request waits for the Australia Post API.
+         *
+         * @since 2.9.0
+         *
+         * @return int|float
+         */
+        private function get_request_timeout()
+        {
+        }
+        /**
          * Get max extra cover from quote.
          *
          * @since 2.4.2
@@ -1238,6 +1357,79 @@ namespace {
         {
         }
         /**
+         * Write the per-package dimensions that prepare_rate() collected into the
+         * found rates, one JSON object per detail, in the same format as before.
+         *
+         * @return void
+         */
+        private function write_package_details()
+        {
+        }
+        /**
+         * Count the units to ship in a package.
+         *
+         * Each cart line counts its quantity rounded up, so a fractional quantity
+         * counts as one more unit, as it does when the items are packed.
+         *
+         * @since 2.9.0
+         *
+         * @param array $package Package to ship.
+         *
+         * @return float Number of units. A float, so a very large quantity cannot overflow.
+         */
+        public function get_package_units(array $package): float
+        {
+        }
+        /**
+         * Get the maximum number of units one Australia Post quote calculates rates for.
+         *
+         * @since 2.9.0
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_cart_units(array $package): int
+        {
+        }
+        /**
+         * Get the maximum number of packages one Australia Post calculation sends for quoting.
+         *
+         * @since 2.9.0
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_packages(array $package): int
+        {
+        }
+        /**
+         * Turn a filtered work limit into a positive integer.
+         *
+         * A callback that forgets to return a value must not set the limit to 0 and
+         * refuse every cart, so anything that is not a positive number keeps the default.
+         * INF and values above PHP_INT_MAX mean no limit.
+         *
+         * @param mixed $limit         Filtered limit.
+         * @param int   $default_limit Limit to use when the filtered value is not valid.
+         *
+         * @return int
+         */
+        private function sanitize_work_limit($limit, int $default_limit): int
+        {
+        }
+        /**
+         * Check a number of packages against the package limit of the current calculation.
+         *
+         * @param float $package_count Number of packages the calculation needs.
+         *
+         * @return bool True when the calculation needs more packages than the limit.
+         */
+        private function exceeds_max_packages(float $package_count): bool
+        {
+        }
+        /**
          * Checks if destination is international.
          *
          * @since 2.3.12
@@ -1287,6 +1479,47 @@ namespace {
          * @param array  $response HTTP response from the Australia Post API.
          */
         private function debug_request_response($request, $response)
+        {
+        }
+        /**
+         * Whether a decoded Australia Post reply is a quote that can be used and cached.
+         *
+         * A reply whose services are present but empty is a valid answer (no service for this
+         * parcel), so it is cached for a week like any other quote, as before.
+         *
+         * @since 2.9.0
+         *
+         * @param mixed $response Decoded reply, or a cached value.
+         * @return bool
+         */
+        private function is_quote_response($response): bool
+        {
+        }
+        /**
+         * Remember for a short time that a request failed, so it is not sent again on every calculation.
+         *
+         * Only a marker is stored, never the reply: FAILED_MARKER_NO_REPLY when the request got
+         * no reply (a transport error), 1 for an error reply. The transient name starts with
+         * wc_australia_post_quotes_, so it matches the pattern that clear_transients() deletes,
+         * like the quote transients. That works when transients are stored in the options table.
+         *
+         * @since 2.9.0
+         *
+         * @param string $request  Request args.
+         * @param bool   $no_reply Whether the request got no reply.
+         * @return void
+         */
+        private function cache_failed_response($request, bool $no_reply = \false)
+        {
+        }
+        /**
+         * Get the number of seconds a failed request is remembered.
+         *
+         * @since 2.9.0
+         *
+         * @return int A whole number of seconds, at least 1 and at most one week.
+         */
+        private function get_failed_response_cache_lifetime(): int
         {
         }
         /**
@@ -1392,6 +1625,23 @@ namespace {
         {
         }
         /**
+         * Get the max weight to pack a box to.
+         *
+         * A blank Max Weight is saved as 0. The Accurate Packer reads 0 as 0 kg of capacity and
+         * never uses the box, so a blank Max Weight falls back to the Australia Post maximum:
+         * the letter maximum for an envelope, which is sent as a letter, else the parcel maximum
+         * for the destination. calculate_shipping() sets is_international before packing.
+         *
+         * @since 2.9.0
+         *
+         * @param array $box Box settings.
+         *
+         * @return float Max weight in kg.
+         */
+        private function get_box_max_weight(array $box): float
+        {
+        }
+        /**
          * Get metadata package description string for the shipping rate.
          *
          * @param array $params Meta data info to join.
@@ -1492,7 +1742,7 @@ namespace {
     }
 }
 namespace {
-    \define('WC_SHIPPING_AUSTRALIA_POST_VERSION', '2.8.12');
+    \define('WC_SHIPPING_AUSTRALIA_POST_VERSION', '2.9.0');
     \define('WC_SHIPPING_AUSTRALIA_POST_PLUGIN_FILE', __FILE__);
     \define('WC_SHIPPING_AUSTRALIA_POST_ABSPATH', \trailingslashit(__DIR__));
     \define('WC_SHIPPING_AUSTRALIA_POST_PLUGIN_URL', \trailingslashit(\plugins_url('', __FILE__)));
