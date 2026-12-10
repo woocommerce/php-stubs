@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-fedex 4.8.6.
+ * Generated stub declarations for woocommerce-shipping-fedex 4.8.7.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -594,6 +594,19 @@ namespace WooCommerce\FedEx {
         {
         }
         /**
+         * A hash of this connection's credentials and environment.
+         *
+         * Used in cache keys, so a cached value is not reused after the store switches between
+         * the sandbox and production or to other credentials.
+         *
+         * @return string
+         *
+         * @since 4.8.7
+         */
+        public function get_fingerprint()
+        {
+        }
+        /**
          * The OAuth token endpoint for this connection's environment.
          *
          * @return string
@@ -770,13 +783,13 @@ namespace WooCommerce\FedEx {
         {
         }
         /**
-         * Get error message from FedEx API response.
+         * Get the error codes from a FedEx OAuth response, without the free-text messages.
          *
-         * @param  object $response FedEx API response.
+         * @param  mixed $response Decoded FedEx OAuth response.
          *
-         * @return string
+         * @return string Comma-separated error codes, or '' when there are none.
          */
-        private function retrieve_error_message_from_response($response)
+        private static function retrieve_error_code_from_response($response)
         {
         }
     }
@@ -1233,6 +1246,12 @@ namespace WooCommerce\FedEx {
         /**
          * Execute wp_remote_post with retry on transport failure or specified HTTP codes.
          *
+         * Every attempt, retries included, counts against the request's FedEx API call budget.
+         * When the budget refuses the first attempt, nothing is sent and the refusal error is
+         * returned. When it refuses a retry, the last real response is returned. A retry is
+         * checked with its delay included, so it is neither sent after the deadline nor waited
+         * for when it could not be sent.
+         *
          * @param string $url             Request URL.
          * @param array  $args            Request arguments.
          * @param array  $retryable_codes HTTP status codes that trigger a retry.
@@ -1306,9 +1325,15 @@ namespace WooCommerce\FedEx {
         /**
          * Generate key from address data.
          *
+         * The key includes the API credentials and environment, so a store that switches from
+         * the sandbox to production, or to another FedEx account, asks FedEx again instead of
+         * reusing a classification it got with the old ones.
+         *
          * @param  array $request Address validation request.
          *
          * @return string|false
+         *
+         * @since 4.8.7 The key includes the credentials and environment.
          */
         private function get_address_key($request)
         {
@@ -1826,6 +1851,181 @@ namespace WooCommerce\FedEx {
          * @param array  $context Log context.
          */
         public static function debug(string $message, array $context = array())
+        {
+        }
+    }
+    /**
+     * Limits the outbound FedEx calls one cart calculation may make.
+     *
+     * Every call to FedEx draws on one shared budget: rate requests of every type, address
+     * validation, token requests and transport retries. Two limits apply, both set on the
+     * FedEx settings screen:
+     *
+     * - Max FedEx API Calls per Calculation: how many calls one cart calculation may make.
+     *   DEFAULT_MAX_CALLS while the setting is not saved, empty or not a whole number.
+     * - Calculation Deadline: how many seconds may pass after the first call before no
+     *   further call is made. A call already in flight is not cut short. Off (0) by default.
+     *
+     * The state is static because one calculation can run several FedEx instances (zones,
+     * split packages), and they must share one limit. The budget starts again whenever
+     * WooCommerce starts calculating cart totals (woocommerce_before_calculate_totals), so a
+     * long-running process, such as WP-CLI or a queue worker, doesn't carry one cart's spending
+     * into the next.
+     *
+     * @internal Not an extension point. Use the two filters to change the limits.
+     *
+     * @since 4.8.7
+     */
+    final class Request_Budget
+    {
+        /**
+         * WP_Error code returned by the transport when the budget refused a call.
+         */
+        const REFUSED_ERROR_CODE = 'woocommerce_shipping_fedex_request_budget_exhausted';
+        /**
+         * Max FedEx API Calls per Calculation while the setting is not saved, empty or not a whole number.
+         *
+         * A cart without Ground Economy needs a handful of calls even with 100+ lines; Ground
+         * Economy needs one call per package.
+         */
+        const DEFAULT_MAX_CALLS = 100;
+        /**
+         * Calls made so far in this budget.
+         *
+         * @var int
+         */
+        private static $calls = 0;
+        /**
+         * Calls refused so far in this PHP request.
+         *
+         * Never reset: a calculation compares it before and after it runs.
+         *
+         * @var int
+         */
+        private static $refused = 0;
+        /**
+         * When the first call of this budget was made, from microtime( true ).
+         *
+         * @var float|null
+         */
+        private static $started_at = null;
+        /**
+         * Why this budget refused a call, or '' while it has not.
+         *
+         * Once a call is refused, every later call in the same budget is refused too, so the
+         * deadline holds: without this, a retry refused because of its delay would leave the
+         * deadline open for the calls after it.
+         *
+         * @var string
+         */
+        private static $spent_reason = '';
+        /**
+         * Count one outbound call against the budget.
+         *
+         * Call this right before the call is sent. It returns false, and counts nothing, when
+         * the budget is spent; the caller must then not send the call.
+         *
+         * @param float $wait_seconds How long the caller will wait before sending the call, such
+         *                            as a retry delay. The deadline is checked for when the call
+         *                            goes out, so the caller does not wait for a call it cannot send.
+         *
+         * @return bool Whether the call may be sent.
+         */
+        public static function consume($wait_seconds = 0.0)
+        {
+        }
+        /**
+         * How many calls the budget has refused in this PHP request.
+         *
+         * A rate calculation compares this before and after it runs to tell whether any of
+         * its calls were skipped.
+         *
+         * @return int
+         */
+        public static function get_refused_count()
+        {
+        }
+        /**
+         * Whether a transport result is the budget's refusal rather than a real response.
+         *
+         * @param mixed $response A wp_remote_post() result.
+         *
+         * @return bool
+         */
+        public static function is_refusal($response)
+        {
+        }
+        /**
+         * The error the transport returns instead of sending a refused call.
+         *
+         * @return \WP_Error
+         */
+        public static function get_refusal_error()
+        {
+        }
+        /**
+         * Read a limit setting: a whole number of 0 or more, where 0 means no limit.
+         *
+         * Anything else, such as an empty or negative value, gives $fallback, which is 0 (no
+         * limit) unless the caller passes a default.
+         *
+         * @param mixed $value    Saved setting value.
+         * @param int   $fallback Value for anything that is not a whole number of 0 or more.
+         *
+         * @return int
+         */
+        public static function parse_limit($value, $fallback = 0)
+        {
+        }
+        /**
+         * Start a new budget.
+         *
+         * Hooked to woocommerce_before_calculate_totals, so every cart calculation gets its own
+         * budget. The refused count is kept.
+         *
+         * @return void
+         */
+        public static function reset()
+        {
+        }
+        /**
+         * Why the budget is spent, or '' when it is not.
+         *
+         * @param float $wait_seconds How long until the call would be sent.
+         *
+         * @return string
+         */
+        private static function get_exhausted_reason($wait_seconds)
+        {
+        }
+        /**
+         * The call limit for one cart calculation.
+         *
+         * @return int 0 for no limit.
+         */
+        private static function get_max_calls()
+        {
+        }
+        /**
+         * The deadline for one cart calculation, in seconds.
+         *
+         * @return float 0 for no deadline.
+         */
+        private static function get_deadline_seconds()
+        {
+        }
+        /**
+         * A limit from the FedEx settings screen.
+         *
+         * A saved 0 turns the limit off. A value that is missing, empty or not a whole number
+         * gives $fallback, so clearing the field does not turn the default limit off.
+         *
+         * @param string $key      Setting key.
+         * @param int    $fallback Value while the setting is not saved, or not a whole number.
+         *
+         * @return int
+         */
+        private static function get_setting($key, $fallback = 0)
         {
         }
     }
@@ -2865,6 +3065,22 @@ namespace {
          */
         private $packing_failed = \false;
         /**
+         * Most items, counting quantities, a cart may have to get FedEx rates. 0 means no limit.
+         *
+         * @var int
+         *
+         * @since 4.8.7
+         */
+        private $max_cart_items = 0;
+        /**
+         * Most cart lines (different products) a cart may have to get FedEx rates. 0 means no limit.
+         *
+         * @var int
+         *
+         * @since 4.8.7
+         */
+        private $max_cart_lines = 0;
+        /**
          * Class constructor.
          *
          * @param int $instance_id Shipping instance ID.
@@ -3007,6 +3223,22 @@ namespace {
          * Generate HTML for box packing fields.
          */
         public function generate_box_packing_html()
+        {
+        }
+        /**
+         * Validate the Max FedEx API Calls per Calculation field.
+         *
+         * An empty value, or one that is not a whole number, is saved as the default, so
+         * clearing the field does not turn the limit off. Only 0 turns it off.
+         *
+         * @since 4.8.7
+         *
+         * @param string $key   Field key.
+         * @param mixed  $value Submitted value.
+         *
+         * @return string
+         */
+        public function validate_max_api_calls_field($key, $value)
         {
         }
         /**
@@ -3211,6 +3443,23 @@ namespace {
          * @since   1.0.0
          */
         public function calculate_shipping($package = array())
+        {
+        }
+        /**
+         * Whether the package has more items or lines than the Max Cart Items and Max Cart Lines
+         * settings allow.
+         *
+         * Counts the shipping package, which is usually the whole cart. A store that splits the
+         * cart into several packages has each one checked on its own. Only items that need
+         * shipping count. Every unit of a line counts as an item.
+         *
+         * @param array $package WooCommerce shipping package.
+         *
+         * @return bool True when the cart is over a limit and gets no FedEx rates.
+         *
+         * @since 4.8.7
+         */
+        private function cart_exceeds_size_limits($package)
         {
         }
         /**
@@ -3622,7 +3871,7 @@ namespace WooCommerce\FedEx {
     const CARRIER_CODE_SMARTPOST = 'FXSP';
 }
 namespace {
-    \define('WC_SHIPPING_FEDEX_VERSION', '4.8.6');
+    \define('WC_SHIPPING_FEDEX_VERSION', '4.8.7');
     // WRCS: DEFINED_VERSION.
     \define('WC_SHIPPING_FEDEX_FILE', __FILE__);
     \define('WC_SHIPPING_FEDEX_ABSPATH', \trailingslashit(__DIR__));
