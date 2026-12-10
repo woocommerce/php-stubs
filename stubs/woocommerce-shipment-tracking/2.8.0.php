@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipment-tracking 2.7.10.
+ * Generated stub declarations for woocommerce-shipment-tracking 2.8.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1367,7 +1367,7 @@ namespace {
     }
     \define('WC_SHIPMENT_TRACKING_FILE', __FILE__);
     \define('WC_SHIPMENT_TRACKING_DIR', __DIR__);
-    \define('WC_SHIPMENT_TRACKING_VERSION', '2.7.10');
+    \define('WC_SHIPMENT_TRACKING_VERSION', '2.8.0');
     /**
      * Initializes the extension.
      *

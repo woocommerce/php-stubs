@@ -1581,10 +1581,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.7.10": {
-                "source_zip_sha256": "18097ba2212bdb11b6096fd57c60f3ee5ce7ff601eb9e3ccddf4d26a81a5f8a5",
-                "stub_sha256": "9a3f2cfc1bcb2b099115e530a49812d9db3fd2e473d1292ee9d756b3b2e7a179",
-                "generated_at": "2026-11-11T07:31:34Z",
+            "2.8.0": {
+                "source_zip_sha256": "8e11c94bf63ce269b28a633ef7bc70a6ed27a0f1cdf2c4a0ead23276e91fcd71",
+                "stub_sha256": "313cc09743f938d1215c49fc27eb50d30ad925b9e2e80717713e247382da0080",
+                "generated_at": "2026-12-10T15:57:32Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
