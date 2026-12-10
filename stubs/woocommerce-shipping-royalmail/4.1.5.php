@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-royalmail 4.1.4.
+ * Generated stub declarations for woocommerce-shipping-royalmail 4.1.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -944,6 +944,94 @@ namespace WooCommerce\RoyalMail {
         const PARCELFORCE_GLOBALPRIORITY = 'parcelforce-globalpriority';
     }
     /**
+     * Shipping VAT class.
+     *
+     * When WooCommerce adds no tax to a taxed service's rate in the cart, the shipping method puts the 20%
+     * VAT back into the cost, so the customer pays Royal Mail's price. WooCommerce can still tax the order's
+     * shipping line when it recalculates the order (block checkout through the Store API, Recalculate in the
+     * admin): it finds the shipping tax rate from every taxable order item, while the cart counts only the
+     * items that need shipping. The rate therefore carries a hidden meta key, which WooCommerce copies to the
+     * order's shipping line, and the line's taxes are cleared after each calculation.
+     */
+    class Shipping_Vat
+    {
+        /**
+         * Hidden order item (and shipping rate) meta key that marks a Royal Mail rate whose cost already
+         * includes the VAT, so that no tax is added to it.
+         *
+         * The value is 'yes'. It is stored on the shipping line of placed orders, so it is a persisted identifier.
+         *
+         * @since 4.1.5
+         *
+         * @var string
+         */
+        const VAT_INCLUDED_META_KEY = '_royal_mail_vat_included';
+        /**
+         * Shipping method ID of Royal Mail.
+         *
+         * @var string
+         */
+        const METHOD_ID = 'royal_mail';
+        /**
+         * Register the hooks.
+         *
+         * @since 4.1.5
+         *
+         * @return void
+         */
+        public function register_hooks(): void
+        {
+        }
+        /**
+         * Meta data for a shipping rate, which WooCommerce copies to the order's shipping line.
+         *
+         * @since 4.1.5
+         *
+         * @param bool $vat_included Whether the VAT was put back into the cost because WooCommerce adds no tax.
+         *
+         * @return array<string, string> Meta key => value. Empty when no meta is needed.
+         */
+        public static function get_rate_meta_data(bool $vat_included): array
+        {
+        }
+        /**
+         * Clear the taxes of a Royal Mail shipping line that must not be taxed.
+         *
+         * @internal
+         *
+         * @since 4.1.5
+         *
+         * @param mixed $item The shipping order item WooCommerce just calculated taxes for.
+         *
+         * @return void
+         */
+        public function handle_woocommerce_order_item_shipping_after_calculate_taxes($item): void
+        {
+        }
+        /**
+         * Hide the meta keys on the admin order screen.
+         *
+         * @internal
+         *
+         * @since 4.1.5
+         *
+         * @param mixed $hidden_meta_keys Order item meta keys hidden in the admin.
+         *
+         * @return mixed The keys with this class's keys added, or the value unchanged if it is not an array.
+         */
+        public function handle_woocommerce_hidden_order_itemmeta($hidden_meta_keys)
+        {
+        }
+        /**
+         * The meta keys that keep a shipping line free of tax.
+         *
+         * @return string[]
+         */
+        private static function get_meta_keys(): array
+        {
+        }
+    }
+    /**
      * Shipping_Zone class.
      */
     class Shipping_Zones
@@ -1494,6 +1582,14 @@ namespace {
     class WC_Shipping_Royalmail_Rates
     {
         /**
+         * Default maximum number of units in a cart that Royal Mail calculates rates for.
+         *
+         * @since 4.1.5
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_CART_UNITS = 100000;
+        /**
          * Box packer library.
          *
          * @var string
@@ -1530,9 +1626,9 @@ namespace {
          */
         public $packages;
         /**
-         * Destination.
+         * Destination country code.
          *
-         * @var array
+         * @var string
          */
         private $country_code;
         /**
@@ -1559,6 +1655,18 @@ namespace {
          * @var WC_Logger_Interface
          */
         private $logger;
+        /**
+         * Slugs of the services the merchant disabled. They are not quoted.
+         *
+         * @var string[]
+         */
+        private $disabled_services = array();
+        /**
+         * Whether each quoted service is taxed, from its rate file's `taxed` flag. Keyed by service slug.
+         *
+         * @var bool[]
+         */
+        private $taxed_services = array();
         /**
          * Constructor.
          *
@@ -1601,6 +1709,51 @@ namespace {
          * @return array Quotes.
          */
         public function get_quotes()
+        {
+        }
+        /**
+         * Whether each service quoted by get_quotes() is taxed, from its rate file's `taxed` flag.
+         *
+         * A taxed service's quote has the 20% VAT in Royal Mail's price taken out. An untaxed service's
+         * quote is Royal Mail's price. Whether WooCommerce adds VAT to the rate comes from the shipping method.
+         *
+         * @since 4.1.5
+         *
+         * @return bool[] Keyed by service slug (e.g. 'tracked-24').
+         */
+        public function get_taxed_services(): array
+        {
+        }
+        /**
+         * Set the services the merchant disabled, so they are not quoted.
+         *
+         * @since 4.1.5
+         *
+         * @param string[] $service_slugs Service slugs (e.g. 'first-class').
+         *
+         * @return void
+         */
+        public function set_disabled_services(array $service_slugs): void
+        {
+        }
+        /**
+         * Count the units to ship, as the packing methods count them.
+         *
+         * @since 4.1.5
+         *
+         * @return int
+         */
+        public function get_cart_units(): int
+        {
+        }
+        /**
+         * Get the maximum number of units in a cart that Royal Mail calculates rates for.
+         *
+         * @since 4.1.5
+         *
+         * @return int
+         */
+        public function get_max_cart_units(): int
         {
         }
         /**
@@ -1885,12 +2038,82 @@ namespace {
         {
         }
         /**
+         * Get the services the merchant disabled in the instance settings.
+         *
+         * A service with no saved settings is enabled.
+         *
+         * @since 4.1.5
+         *
+         * @return string[] Service slugs.
+         */
+        public function get_disabled_services(): array
+        {
+        }
+        /**
          * Calculate shipping cost.
          *
          * @param mixed $package Package to ship.
          * @return void
          */
         public function calculate_shipping($package = array())
+        {
+        }
+        /**
+         * Whether a service's rate file marks it taxed, so that its quote has the 20% VAT taken out.
+         *
+         * The flag is the one the rate class used to take VAT out of the quote. A service the rates
+         * coordinator did not report (e.g. a get_quotes() override) is looked up in its rate file.
+         * Whether WooCommerce adds VAT to the rate still comes from $is_taxed. The two agree for every
+         * service but Special Delivery 1pm, which the 2026-04-07 and 2026-10-05 files mark untaxed: it is
+         * quoted at Royal Mail's price and WooCommerce still adds VAT to it, as before (WOORYML-85).
+         *
+         * @since 4.1.5
+         *
+         * @param string $rate_code      Service slug (e.g. 'tracked-24').
+         * @param array  $taxed_services Taxed flags reported by the rates coordinator, keyed by service slug.
+         *
+         * @return bool
+         */
+        private function is_service_taxed(string $rate_code, array $taxed_services): bool
+        {
+        }
+        /**
+         * The shipping tax rates WooCommerce will apply to this method's rates.
+         *
+         * WooCommerce adds no tax (an empty array) when store taxes are disabled, when the method's Tax
+         * status is not Taxable, or when no shipping tax rate applies to the customer's taxable address. A
+         * VAT-exempt customer is not checked: they pay the price without VAT. Outside a cart the shipping
+         * tax rates cannot be looked up (null), and a taxable method is assumed to be taxed.
+         *
+         * @since 4.1.5
+         *
+         * @return array|null Tax rates as WC_Tax::get_shipping_tax_rates() returns them, or null if unknown.
+         */
+        private function get_shipping_tax_rates(): ?array
+        {
+        }
+        /**
+         * Whether WooCommerce treats shipping costs as prices with tax and takes the tax out of them.
+         *
+         * @since 4.1.5
+         *
+         * @return bool
+         */
+        private function do_shipping_prices_include_tax(): bool
+        {
+        }
+        /**
+         * What the customer pays for a rate: its cost plus the shipping tax WooCommerce adds to it.
+         *
+         * @since 4.1.5
+         *
+         * @param array      $rate               Rate arguments, as passed to add_rate().
+         * @param array|null $shipping_tax_rates Tax rates WooCommerce adds to the cost (empty: none), or null
+         *                                       if they cannot be looked up: then Royal Mail's 20% VAT is used.
+         *
+         * @return float
+         */
+        private function get_price_with_shipping_tax(array $rate, ?array $shipping_tax_rates): float
         {
         }
         /**
@@ -2254,6 +2477,32 @@ namespace WooCommerce\RoyalMail\Rates {
          * @return bool
          */
         public function has_packing_failed(): bool
+        {
+        }
+        /**
+         * Whether the active rate file marks the service as subject to VAT (its `taxed` flag).
+         *
+         * The rate files hold Royal Mail's published prices. For a taxed service that price includes
+         * 20% VAT, so the quote is the price without VAT. For an untaxed service the quote is the
+         * published price.
+         *
+         * @since 4.1.5
+         *
+         * @return bool
+         */
+        public function is_taxed(): bool
+        {
+        }
+        /**
+         * Remove the 20% VAT included in a published price, if the service is taxed.
+         *
+         * @since 4.1.5
+         *
+         * @param float $price Published (VAT-inclusive) price.
+         *
+         * @return float The price without VAT for a taxed service, else the price unchanged.
+         */
+        protected function get_price_excluding_vat(float $price): float
         {
         }
         /**
@@ -3668,7 +3917,7 @@ namespace {
 namespace {
     \define('WOOCOMMERCE_SHIPPING_ROYALMAIL_FILE', __FILE__);
     \define('WOOCOMMERCE_SHIPPING_ROYALMAIL_ABSPATH', \trailingslashit(__DIR__));
-    \define('WOOCOMMERCE_SHIPPING_ROYALMAIL_VERSION', '4.1.4');
+    \define('WOOCOMMERCE_SHIPPING_ROYALMAIL_VERSION', '4.1.5');
     /**
      * Initializes extension.
      *

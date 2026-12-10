@@ -1728,10 +1728,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "4.1.4": {
-                "source_zip_sha256": "324dd078d2c35357e5692c740641e4578166959ef205fa0e4f9f3a984ad86025",
-                "stub_sha256": "07f182d5510875ea2e5665de7c4fa13c76360d07a6e454760d356cdb7a52ec44",
-                "generated_at": "2026-11-17T13:16:33Z",
+            "4.1.5": {
+                "source_zip_sha256": "a81d0a28479497a3adc1c737e9caee4b3537171e29e23f20d386ebd1cd514180",
+                "stub_sha256": "add0eab55f45af4cab91168fc2e63931d5ada10ba75cd49dea269a14930bd734",
+                "generated_at": "2026-12-10T18:17:42Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
