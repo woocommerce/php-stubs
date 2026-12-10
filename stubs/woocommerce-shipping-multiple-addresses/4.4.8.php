@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-multiple-addresses 4.4.7.
+ * Generated stub declarations for woocommerce-shipping-multiple-addresses 4.4.8.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -822,6 +822,12 @@ namespace {
          */
         private $wcms;
         /**
+         * ID of the block order whose totals blocks_checkout_process() is recalculating, or 0.
+         *
+         * @var int
+         */
+        private $recalculating_order_id = 0;
+        /**
          * Constructor.
          *
          * @param WC_Ship_Multiple $wcms Main class instance.
@@ -930,6 +936,24 @@ namespace {
         {
         }
         /**
+         * Whether calculate_totals() taxes the cart per package for this session.
+         *
+         * When it does not, the checkout shows WooCommerce's own totals and the order already has them.
+         *
+         * @return bool
+         */
+        private function cart_was_taxed_per_package()
+        {
+        }
+        /**
+         * Remove the taxes of the order's packaged lines that were not taxed at checkout.
+         *
+         * @param WC_Order $order Order object.
+         */
+        private function clear_taxes_of_untaxed_package_items(\WC_Order $order)
+        {
+        }
+        /**
          * Calculating tax and adding order meta when processing the checkout.
          *
          * @param int|WC_Order $new_order Either Order ID or WC_Order object.
@@ -960,11 +984,21 @@ namespace {
         {
         }
         /**
-         * Remove temporary shipping address after the shipping address validation has been bypassed.
+         * Replace the temporary shipping address with the destination of the only package, or clear it but keep the country.
          *
          * @param \WC_Order $order Order object.
          */
         public function remove_temporary_shipping_address_on_parent($order)
+        {
+        }
+        /**
+         * Get the destination of the order's only package.
+         *
+         * @param \WC_Order $order Order object.
+         *
+         * @return array|null The destination, or null when the order does not have exactly one package with a country.
+         */
+        private function get_single_package_destination(\WC_Order $order): ?array
         {
         }
         /**
@@ -3191,7 +3225,7 @@ namespace {
     function woocommerce_shipping_multiple_addresses_missing_wc_notice()
     {
     }
-    \define('WC_SHIPPING_MULTIPLE_ADDRESSES_VERSION', '4.4.7');
+    \define('WC_SHIPPING_MULTIPLE_ADDRESSES_VERSION', '4.4.8');
     /**
      * Declare compatibility with WC Cart and Checkout blocks.
      */
