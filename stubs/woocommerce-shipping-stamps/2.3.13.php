@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-stamps 2.3.12.
+ * Generated stub declarations for woocommerce-shipping-stamps 2.3.13.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -50,6 +50,33 @@ namespace WooCommerce\Stamps {
          * @return bool
          */
         public static function is_default_non_delivery_option(): bool
+        {
+        }
+        /**
+         * Split customs line weights in pounds into the WeightLb and WeightOz fields of Stamps.com CustomsLines.
+         *
+         * The rate request sends the package weight to Stamps.com in whole pounds plus ounces rounded to
+         * two decimals, and Stamps.com refuses a label when the customs lines weigh more than that. A line
+         * weight converted from another unit (0.05 kg is 1.763696 oz) can therefore exceed the package
+         * weight by a fraction of a hundredth of an ounce. So each line is rounded down to whole
+         * hundredths of an ounce, and the lines never add up to more than the package weight they came from.
+         *
+         * A line that weighs something is never sent as 0 oz, which Stamps.com refuses ("Weight of
+         * customs line item cannot be zero or empty"): it gets at least 0.01 oz. When those minimums
+         * would take the lines over $max_oz, the excess (at most 0.01 oz per raised line) is taken from
+         * the heaviest lines first, never below 0.01 oz. If that is still not enough (the package is rated
+         * at less than 0.01 oz per line), every line keeps its 0.01 oz and Stamps.com reports that the
+         * lines weigh more than the package. Lines that add up to more than $max_oz before any line is
+         * raised are not reduced.
+         *
+         * @since 2.3.13
+         *
+         * @param array             $weights_lb Customs line weights in pounds, keyed by line.
+         * @param float|string|null $max_oz    Package weight in ounces as rated by Stamps.com, or null if unknown.
+         *
+         * @return array<array-key, array{WeightLb: int, WeightOz: float}> Whole pounds and the remaining ounces, same keys.
+         */
+        public static function get_customs_line_weights(array $weights_lb, $max_oz = null): array
         {
         }
     }
@@ -1302,7 +1329,7 @@ namespace {
     function woocommerce_shipping_stamps_missing_wc_notice()
     {
     }
-    \define('WC_STAMPS_INTEGRATION_VERSION', '2.3.12');
+    \define('WC_STAMPS_INTEGRATION_VERSION', '2.3.13');
     /**
      * Initializes the extension.
      *
