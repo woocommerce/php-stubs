@@ -236,6 +236,14 @@
                 "generated_at": "2026-12-02T03:04:41Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "5.48.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/mailpoet.5.48.0.zip",
+                "source_zip_sha256": "adfa25b12767cf585c83828423b9f2d8cc11a8d9a8e529c9733a7ce0014655e0",
+                "stub_sha256": "0864918a3f898bd175bbdc464bc7c7291114957683b685da8082c37c10698285",
+                "generated_at": "2026-12-10T03:04:04Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "paypal-payment-buttons": {
@@ -941,11 +949,11 @@
                     "skyverge-wc-plugin-framework/6.2.4"
                 ]
             },
-            "3.12.2": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-paypal-powered-by-braintree.3.12.2.zip",
-                "source_zip_sha256": "75277377f4489350cc1dd224404a0d05e3a7fec2961de847dd9b36e17e637938",
-                "stub_sha256": "2696eafa20044794d322d25f76753ddef58d3cacefec845f1c1f2adf3e8a2f3c",
-                "generated_at": "2026-10-24T03:04:06Z",
+            "3.12.3": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-paypal-powered-by-braintree.3.12.3.zip",
+                "source_zip_sha256": "f49c6a76464e02a19dfc5700921d30e419378db34807c2acce70e05596ec87ff",
+                "stub_sha256": "4831a4f5b3de2473742d3fa2a8f1c4bd2850bad121db2c5707d05c47c1bef186",
+                "generated_at": "2026-12-10T03:04:59Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [
                     "skyverge-wc-plugin-framework/6.2.4"
@@ -982,6 +990,14 @@
                 "source_zip_sha256": "98703e4529bd0fe3238a1b3707a357f5611147c29c3b7525ca1e84ef52b4a4cf",
                 "stub_sha256": "5726d4470e8d3935e64ebb28468247c94d1107c5a238e7b47c6bdbe511a1556a",
                 "generated_at": "2026-11-12T03:08:52Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "11.3.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-stripe.11.3.0.zip",
+                "source_zip_sha256": "8b3ee8319147efacbb152c4c5792a34b023f04c9f5f0dab4e1bba4f9ae86de6b",
+                "stub_sha256": "e05a79a56a787211b629aee9319dab8ef063861c2ded42b98c9f79c4c5874f51",
+                "generated_at": "2026-12-10T03:05:41Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1046,6 +1062,14 @@
                 "source_zip_sha256": "f703e967d06a822780a47e2cf32c89258aee6c29316683c69795bc36681f53b7",
                 "stub_sha256": "830a20b0afdb96b595a77f1a577bb8df0092c53816de9566651be827bc2eddf9",
                 "generated_at": "2026-12-03T03:05:37Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "2.5.1": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-google-analytics-integration.2.5.1.zip",
+                "source_zip_sha256": "bc7cf91e097fe0ec0394dbd79cf27d3e7aedce0d61a1a64849a96f1b6567d595",
+                "stub_sha256": "8f7010ed032d81906358aa93254d30b2b7ec91a9202458d96b470e6a308668f7",
+                "generated_at": "2026-12-10T03:06:24Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

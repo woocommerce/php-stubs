@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-gateway-paypal-powered-by-braintree 3.12.2.
+ * Generated stub declarations for woocommerce-gateway-paypal-powered-by-braintree 3.12.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -2965,6 +2965,23 @@ namespace WC_Braintree\Apple_Pay {
         {
         }
         /**
+         * Determines whether Apple Pay should ask the shopper for a phone number.
+         *
+         * Apple Pay has no optional contact fields, and its payment sheet can reject the shopper's
+         * saved phone number as invalid. The phone is therefore requested only when checkout requires it.
+         *
+         * Public only so the Blocks support class can apply the same rule.
+         *
+         * @internal
+         *
+         * @since 3.12.3
+         *
+         * @return bool
+         */
+        public static function is_phone_required(): bool
+        {
+        }
+        /**
          * Builds a payment response object based on an array of data.
          *
          * @since 2.2.0
@@ -5515,7 +5532,7 @@ namespace WC_Braintree {
     class WC_Braintree extends \SkyVerge\WooCommerce\PluginFramework\v6_2_4\SV_WC_Payment_Gateway_Plugin
     {
         /** plugin version number */
-        const VERSION = '3.12.2';
+        const VERSION = '3.12.3';
         // WRCS: DEFINED_VERSION.
         /** Braintree JS SDK version  */
         const BRAINTREE_JS_SDK_VERSION = '3.129.1';
