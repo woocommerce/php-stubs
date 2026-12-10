@@ -1766,6 +1766,13 @@
                 "generated_at": "2026-11-17T13:42:15Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "4.0.1": {
+                "source_zip_sha256": "83388bd247f7c58a190a9c8181d16cecb7939b938a1a713484fc45d41c8c341e",
+                "stub_sha256": "bdd6815244f5fa366fd4c78a5d13e94d89eed770387fc4355c6673ad5a537ea9",
+                "generated_at": "2026-12-10T18:53:06Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-shipping-usps": {
