@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-usps 5.6.8.
+ * Generated stub declarations for woocommerce-shipping-usps 5.6.9.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -382,21 +382,25 @@ namespace WooCommerce\USPS\API {
          */
         abstract public function validate_credentials();
         /**
-         * Check if package dimensions and weight are within FCPIS limits.
+         * Check if package dimensions, weight and value are within FCPIS limits.
          *
          * Logs a debug message if the package is outside limits. The USPS API does
          * not validate FCPIS eligibility, so limits must be enforced client-side.
          *
          * @see https://pe.usps.com/text/imm/immc2_022.htm#ep2686853
+         * @see https://pe.usps.com/text/imm/immc2_023.htm
          *
-         * @param float $length Package length in inches.
-         * @param float $width  Package width in inches.
-         * @param float $height Package height in inches.
-         * @param float $weight Package weight in pounds.
+         * @since 5.6.9 Added the `$value` parameter.
+         *
+         * @param float      $length Package length in inches.
+         * @param float      $width  Package width in inches.
+         * @param float      $height Package height in inches.
+         * @param float      $weight Package weight in pounds.
+         * @param float|null $value  Declared value of the package contents, or null when unknown.
          *
          * @return bool True if the package is within FCPIS limits, false if it should be skipped.
          */
-        protected function is_package_eligible_for_fcpis(float $length, float $width, float $height, float $weight): bool
+        protected function is_package_eligible_for_fcpis(float $length, float $width, float $height, float $weight, ?float $value = null): bool
         {
         }
     }
@@ -451,6 +455,14 @@ namespace WooCommerce\USPS\API {
          * @see https://pe.usps.com/text/imm/immc2_022.htm#ep2686853
          */
         public const INTL_MIN_HEIGHT = 4;
+        /**
+         * First-Class Package International Service maximum value of contents in USD.
+         *
+         * @since 5.6.9
+         *
+         * @see https://pe.usps.com/text/imm/immc2_023.htm
+         */
+        public const INTL_MAX_VALUE = 400;
     }
     // phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase --- USPS API provides an object with camelCase properties and method
     /**
@@ -504,6 +516,19 @@ namespace WooCommerce\USPS\API {
         {
         }
         /**
+         * Get the " ({title})" suffix that API rate labels are built with.
+         *
+         * The cheapest-rate check in check_found_rates() uses the same suffix to
+         * see whether a label already carries the title, so both must come from here.
+         *
+         * @since 5.6.9
+         *
+         * @return string
+         */
+        private function get_title_suffix(): string
+        {
+        }
+        /**
          * Check found rates.
          *
          * @version 4.4.7
@@ -548,22 +573,45 @@ namespace WooCommerce\USPS\API {
         {
         }
         /**
-         * Parse response from USPS standard service request.
+         * Get the declared value sent for each package, keyed by package ID.
          *
-         * @since 4.4.40
+         * The package ID does not carry the value, so it is read back from the
+         * <ValueOfContents> of each request. Requests can come from the
+         * woocommerce_shipping_usps_package_requests filter, so anything that is
+         * not a request string is skipped. If two packages share an ID, the higher
+         * value is kept.
          *
-         * @param array<\SimpleXMLElement> $usps_packages List of packages returned from the API.
-         * @param bool                    $domestic      Whether domestic or not.
-         * @param array                   $package       Package to ship.
+         * @since 5.6.9
+         *
+         * @param array $package_requests Package requests, grouped by size.
+         *
+         * @return array<string, float>
          */
-        private function parse_rates_from_usps_packages($usps_packages, $domestic, $package)
+        private function get_package_values_from_requests(array $package_requests): array
         {
         }
         /**
          * Parse response from USPS standard service request.
          *
+         * @since 4.4.40
+         *
+         * @param array<\SimpleXMLElement> $usps_packages  List of packages returned from the API.
+         * @param bool                    $domestic       Whether domestic or not.
+         * @param array                   $package        Package to ship.
+         * @param array<string, float>    $package_values Declared value sent for each package ID.
+         */
+        private function parse_rates_from_usps_packages($usps_packages, $domestic, $package, array $package_values = array())
+        {
+        }
+        /**
+         * Parse response from USPS standard service request.
+         *
+         * Returns false when the response holds no packages: it is not XML, it is
+         * empty, or it is a top-level USPS error that rejects the whole request.
+         * A top-level error is cached for 15 minutes under the request's transient.
+         *
          * @since   4.4.7
-         * @version 4.4.8
+         * @version 5.6.9
          *
          * @param mixed $response Body from WP HTTP API.
          *
@@ -584,7 +632,15 @@ namespace WooCommerce\USPS\API {
         /**
          * Split up USPS requests into batches when the requests exceed more then 25.
          *
+         * The batches are sent one after another. The loop stops after the first
+         * failed batch: a rate needs a price for every package, so the rates of
+         * this call can no longer be offered, and the remaining requests would
+         * only keep the PHP worker busy. A batch fails when the request fails or
+         * its response holds no packages (see parse_packages_from_usps_api()).
+         * A valid response in which USPS rejects some packages is not a failure.
+         *
          * @since 4.4.40
+         * @version 5.6.9
          *
          * @param array $shipping_package Raw shipping package.
          * @param array $package_requests Package params for the request.
@@ -779,6 +835,24 @@ namespace WooCommerce\USPS\API {
          */
         private bool $is_domestic_shipment = true;
         /**
+         * Maximum number of packages one rate pass sends for quoting.
+         *
+         * @var int
+         */
+        private int $max_packages = \WC_Shipping_USPS::DEFAULT_MAX_PACKAGES;
+        /**
+         * Maximum number of USPS rate requests one calculation sends, across all rate passes.
+         *
+         * @var int
+         */
+        private int $max_api_requests = \WC_Shipping_USPS::DEFAULT_MAX_API_REQUESTS;
+        /**
+         * Number of USPS rate requests the current calculation can still send.
+         *
+         * @var int
+         */
+        private int $remaining_api_requests = \WC_Shipping_USPS::DEFAULT_MAX_API_REQUESTS;
+        /**
          * Rate indicators.
          *
          * @var array
@@ -835,10 +909,46 @@ namespace WooCommerce\USPS\API {
          *
          * @param array  $requests Requests to process.
          * @param string $endpoint API Endpoint.
+         * @param string $pass     Name of the rate pass, for the debug log.
          *
-         * @return void
+         * @return bool False when the pass was refused by the package limit or the request budget.
          */
-        private function process_api_requests_and_update_rates(array $requests, string $endpoint): void
+        private function process_api_requests_and_update_rates(array $requests, string $endpoint, string $pass = ''): bool
+        {
+        }
+        /**
+         * Check a rate pass against the package limit.
+         *
+         * A pass that needs more packages than the limit offers no rate, so one
+         * shopper request cannot make the store build, send and store rates for
+         * thousands of packages.
+         *
+         * @since 5.6.9
+         *
+         * @param int    $package_count Number of packages the pass needs.
+         * @param string $pass          Name of the rate pass, for the debug log.
+         *
+         * @return bool True when the pass needs more packages than the limit.
+         */
+        private function exceeds_max_packages(int $package_count, string $pass = ''): bool
+        {
+        }
+        /**
+         * Check a rate pass against the request budget that is left for this calculation.
+         *
+         * All rate passes of one calculation share one budget. A pass that needs
+         * more requests than are left sends none and offers no rate, so a cart with
+         * many distinct lines cannot make one shopper request send hundreds of
+         * USPS calls.
+         *
+         * @since 5.6.9
+         *
+         * @param int    $request_count Number of requests the pass must send.
+         * @param string $pass          Name of the rate pass, for the debug log.
+         *
+         * @return bool True when the pass needs more requests than are left.
+         */
+        private function exceeds_api_request_budget(int $request_count, string $pass = ''): bool
         {
         }
         /**
@@ -918,6 +1028,48 @@ namespace WooCommerce\USPS\API {
          * @return array
          */
         private function weight_based_shipping($endpoint = 'options', $max_package_weight = null): array
+        {
+        }
+        /**
+         * Start an empty package for weight-based packing.
+         *
+         * @since 5.6.9
+         *
+         * @param float $max_weight Maximum package weight in pounds.
+         *
+         * @return array{dimensions: float[], weight: float, value: float, remaining_weight: float}
+         */
+        private function new_weight_package($max_weight): array
+        {
+        }
+        /**
+         * Add units of one item to an open weight-based package while they fit.
+         *
+         * A unit fits when the package is still empty or has enough weight left
+         * for it. This adds at most one package's worth of units.
+         *
+         * @since 5.6.9
+         *
+         * @param array $weight_package Open package, changed in place.
+         * @param array $item           Item with dimensions, weight and declared_value.
+         * @param int   $units          Number of units to add at most.
+         *
+         * @return int Number of units added.
+         */
+        private function add_units_to_weight_package(array &$weight_package, array $item, int $units): int
+        {
+        }
+        /**
+         * Finalize a weight-based package.
+         *
+         * @since 5.6.9
+         *
+         * @param array $weight_package Open package.
+         * @param int   $count          Number of identical packages it stands for.
+         *
+         * @return array{dimensions: float[], weight: float, value: float, count: int}
+         */
+        private function close_weight_package(array $weight_package, int $count): array
         {
         }
         /**
@@ -1160,10 +1312,11 @@ namespace WooCommerce\USPS\API {
          * @since 4.4.40
          *
          * @param array $api_responses Array of API responses.
+         * @param array $api_requests  The requests that were sent, keyed by request ID.
          *
          * @return array
          */
-        private function parse_rates_from_api_responses(array $api_responses): array
+        private function parse_rates_from_api_responses(array $api_responses, array $api_requests = array()): array
         {
         }
         /**
@@ -1187,6 +1340,19 @@ namespace WooCommerce\USPS\API {
          * @return void
          */
         public function run_pre_calculation_setup(array $package): void
+        {
+        }
+        /**
+         * Get the " ({title})" suffix that API rate labels are built with.
+         *
+         * The cheapest-rate check in check_found_rates() uses the same suffix to
+         * see whether a label already carries the title, so both must come from here.
+         *
+         * @since 5.6.9
+         *
+         * @return string
+         */
+        private function get_title_suffix(): string
         {
         }
         /**
@@ -1276,12 +1442,21 @@ namespace WooCommerce\USPS\API {
         /**
          * Get the USPS API responses.
          *
-         * @param array  $api_requests API requests.
-         * @param string $endpoint API endpoint.
+         * Each distinct request body is resolved once: from the cache, or by sending
+         * it. Before anything is sent, the pass is checked against the request
+         * budget that is left for this calculation. Only the bodies that must be
+         * sent count. When the pass needs more, nothing is sent and null is returned.
          *
-         * @return array
+         * When a request fails, the remaining requests are not sent and no
+         * response is returned, so the rate pass offers no rate.
+         *
+         * @param array  $api_requests API requests.
+         * @param string $endpoint     API endpoint.
+         * @param string $pass         Name of the rate pass, for the debug log.
+         *
+         * @return array|null Responses keyed by request ID, or null when the request budget refused the pass.
          */
-        private function get_api_responses(array $api_requests, string $endpoint): array
+        private function get_api_responses(array $api_requests, string $endpoint, string $pass = ''): ?array
         {
         }
         /**
@@ -1301,14 +1476,35 @@ namespace WooCommerce\USPS\API {
         {
         }
         /**
+         * Get the declared value a rate request was sent with.
+         *
+         * Requests can come from the woocommerce_shipping_usps_package_requests
+         * filter, so the shape is checked rather than assumed.
+         *
+         * The value is read before the woocommerce_shipping_usps_rest_api_request
+         * filter, which runs only when a request is actually sent. Reading it here
+         * keeps eligibility the same for cached and uncached responses. To change
+         * FCPIS eligibility, use the woocommerce_shipping_usps_fcpis_eligible filter.
+         *
+         * @since 5.6.9
+         *
+         * @param mixed $request A request body built by build_api_request().
+         *
+         * @return float|null The value, or null when the request carries none.
+         */
+        private function get_request_package_value($request): ?float
+        {
+        }
+        /**
          * Parse rates from rate options.
          *
-         * @param array  $rate_options Rate options.
-         * @param string $request_id   Request ID.
+         * @param array      $rate_options  Rate options.
+         * @param string     $request_id    Request ID.
+         * @param float|null $package_value Declared value the request was sent with, or null when unknown.
          *
          * @return array
          */
-        private function extract_rates_from_rate_options(array $rate_options, string $request_id): array
+        private function extract_rates_from_rate_options(array $rate_options, string $request_id, ?float $package_value = null): array
         {
         }
         /**
@@ -1603,6 +1799,34 @@ namespace {
          * @var string
          */
         const API_URL = 'https://apis.usps.com';
+        /**
+         * Default maximum number of units in a cart that USPS calculates rates for.
+         *
+         * @since 5.6.9
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_CART_UNITS = 100000;
+        /**
+         * Default maximum number of packages one rate pass sends for quoting.
+         *
+         * @since 5.6.9
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_PACKAGES = 500;
+        /**
+         * Default maximum number of USPS rate requests one calculation sends, across all rate passes.
+         *
+         * 4 rate passes x DEFAULT_MAX_PACKAGES: the most requests one calculation can
+         * send with the default package limit, so the default removes no rate that the
+         * package limit allows.
+         *
+         * @since 5.6.9
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_API_REQUESTS = 2000;
         /**
          * API type.
          *
@@ -2241,6 +2465,78 @@ namespace {
         {
         }
         /**
+         * Count the units to ship in a package.
+         *
+         * Each cart line counts its quantity rounded up, so a fractional quantity
+         * counts as one more unit, as it does when the items are packed.
+         *
+         * @since 5.6.9
+         *
+         * @param array $package Package to ship.
+         *
+         * @return float Number of units. A float, so a very large quantity cannot overflow.
+         */
+        public function get_package_units(array $package): float
+        {
+        }
+        /**
+         * Get the maximum number of units one USPS quote calculates rates for.
+         *
+         * @since 5.6.9
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_cart_units(array $package): int
+        {
+        }
+        /**
+         * Get the maximum number of packages one USPS rate pass sends for quoting.
+         *
+         * A rate pass is one of: standard services, Priority Mail Flat Rate,
+         * Priority Mail Express Flat Rate, or First-Class Mail.
+         *
+         * @since 5.6.9
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_packages(array $package): int
+        {
+        }
+        /**
+         * Get the maximum number of USPS rate requests one calculation sends.
+         *
+         * The budget is shared by all rate passes of the calculation. Only requests
+         * that are sent count: a cached response, or a request body that the same
+         * rate pass already sent, does not.
+         *
+         * @since 5.6.9
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_api_requests(array $package): int
+        {
+        }
+        /**
+         * Turn a filtered work limit into a positive integer.
+         *
+         * A callback that forgets to return a value must not set the limit to 0 and
+         * refuse every cart, so anything that is not a positive number keeps the default.
+         *
+         * @param mixed $limit         Filtered limit.
+         * @param int   $default_limit Limit to use when the filtered value is not valid.
+         *
+         * @return int
+         */
+        private function sanitize_work_limit($limit, int $default_limit): int
+        {
+        }
+        /**
          * Get metadata package description string for the shipping rate.
          *
          * @since   4.4.7
@@ -2599,7 +2895,7 @@ namespace {
     }
 }
 namespace {
-    \define('WC_USPS_VERSION', '5.6.8');
+    \define('WC_USPS_VERSION', '5.6.9');
     // WRCS: DEFINED_VERSION.
     \define('WC_USPS_FILE', __FILE__);
     \define('WC_USPS_ABSPATH', \trailingslashit(__DIR__));
