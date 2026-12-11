@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping 2.5.2.
+ * Generated stub declarations for woocommerce-shipping 2.5.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -196,7 +196,7 @@ namespace Automattic\WCShipping\Connect {
          *
          * @param $request
          *
-         * @return object|\WP_Error
+         * @return array|\WP_Error
          */
         public function get_labels_preview_pdf($request)
         {
@@ -206,7 +206,7 @@ namespace Automattic\WCShipping\Connect {
          *
          * @param $request
          *
-         * @return object|\WP_Error
+         * @return array|\WP_Error
          */
         public function get_labels_print_pdf($request)
         {
@@ -216,7 +216,7 @@ namespace Automattic\WCShipping\Connect {
          *
          * @param $request
          *
-         * @return object|\WP_Error
+         * @return array|\WP_Error
          */
         public function get_packing_slip_pdf($request)
         {
@@ -4467,6 +4467,13 @@ namespace Automattic\WCShipping\Connect {
          */
         public const MISSING_EU_PRODUCT_IDS = 'missing_eu_product_ids';
         /**
+         * A customs item on an EU import has an identifier containing `[ ] ; =` or
+         * a control character, which USPS rejects only after payment. Raised by the
+         * same purchase pre-flight as MISSING_EU_PRODUCT_IDS, so it is a 403 from
+         * the same two endpoints; the message names the items to fix.
+         */
+        public const INVALID_EU_PRODUCT_IDS = 'invalid_eu_product_ids';
+        /**
          * The carrier could not process a label void, typically because its
          * payment system was unavailable. Returned as a 503 by
          * `POST /shipping/label/{id}/refund`; no refund record is kept, so the
@@ -4492,7 +4499,7 @@ namespace Automattic\WCShipping\Connect {
          * check which Connect Server endpoints can emit it and confirm the routes
          * relaying it are ones whose status may change.
          */
-        public const PASSTHROUGH = array(self::MISSING_UPSDAP_TOS_ACCEPTANCE, self::ORIGIN_ADDRESS_LIMIT_REACHED, self::MISSING_EU_PRODUCT_IDS, self::CARRIER_REFUND_UNAVAILABLE, self::CARRIER_REFUND_REJECTED);
+        public const PASSTHROUGH = array(self::MISSING_UPSDAP_TOS_ACCEPTANCE, self::ORIGIN_ADDRESS_LIMIT_REACHED, self::MISSING_EU_PRODUCT_IDS, self::INVALID_EU_PRODUCT_IDS, self::CARRIER_REFUND_UNAVAILABLE, self::CARRIER_REFUND_REJECTED);
         /**
          * Whether a Connect Server error code should be surfaced verbatim.
          *
@@ -4515,6 +4522,25 @@ namespace Automattic\WCShipping\Connect {
          * @return array<string, string>
          */
         public static function get_codes_for_js(): array
+        {
+        }
+    }
+    /**
+     * Checks a Connect Server response that must hold a PDF document.
+     */
+    final class PdfResponse
+    {
+        /**
+         * Largest response body the API client downloads from the Connect Server.
+         */
+        public const MAX_BYTES = 10 * MB_IN_BYTES;
+        /**
+         * Returns the response when it holds a PDF below the size limit.
+         *
+         * @param mixed $response Result of WC_Connect_API_Client::request().
+         * @return array|\WP_Error The unchanged response, or an error.
+         */
+        public static function validate($response)
         {
         }
     }
@@ -4927,6 +4953,58 @@ namespace Automattic\WCShipping\Fulfillments {
          * @return bool True if valid, false otherwise.
          */
         public static function is_valid(?string $type): bool
+        {
+        }
+    }
+    /**
+     * Fulfillments privacy class.
+     *
+     * WooCommerce's own fulfillment eraser (11.4+) only clears the tracking number and URL. The
+     * label records and the destination address this plugin adds to a fulfillment are erased here.
+     */
+    class FulfillmentsPrivacy
+    {
+        /**
+         * Fulfillment meta holding the customer's name, address and phone.
+         */
+        const DESTINATION_META_KEY = '_shipping_label_destination';
+        /**
+         * Fulfillment meta holding the label records, tracking number included.
+         */
+        const LABELS_META_KEY = '_shipping_labels';
+        /**
+         * Register the hooks.
+         */
+        public function init(): void
+        {
+        }
+        /**
+         * Anonymize the labels and remove the destination address and tracking data from every
+         * fulfillment of an order, soft-deleted fulfillments included.
+         *
+         * @param mixed $order Order being anonymized.
+         */
+        public function erase_order_fulfillment_data($order): void
+        {
+        }
+        /**
+         * Blank the tracking number of each label and mark it as anonymized, as the order meta eraser does.
+         *
+         * @param mixed $labels Stored label records.
+         * @return array
+         */
+        private function anonymize_labels($labels): array
+        {
+        }
+        /**
+         * Whether this store ever created the fulfillment tables. Stores that never enabled
+         * fulfillments have none.
+         *
+         * Reads the marker option WooCommerce sets when it creates the tables, as its own eraser does.
+         *
+         * @return bool
+         */
+        private function fulfillment_tables_exist(): bool
         {
         }
     }
@@ -6865,6 +6943,19 @@ namespace Automattic\WCShipping\LabelPurchase {
         {
         }
         /**
+         * Build the first shipment from the units left to ship: refunded units are left out.
+         *
+         * When nothing is left to ship, it holds every unit, as before. A label bought then comes
+         * from a screen that listed every unit, such as one opened before the refund, so an empty
+         * shipment would hide the units the label covers.
+         *
+         * @param \WC_Order $order The order.
+         * @return array Shipment items, as ShipmentsService::build_shipment_from_order_items() returns them.
+         */
+        private function build_shipment_left_to_ship(\WC_Order $order): array
+        {
+        }
+        /**
          * Get label PDF as a temporary file for email attachment.
          *
          * @param int $label_id The label ID.
@@ -7186,7 +7277,7 @@ namespace Automattic\WCShipping\LabelPurchase {
          * native arrays (WC3+), serialized strings (WC2.6), legacy JSON, and
          * the invalid-JSON recovery branch.
          *
-         * Mirrors `View::get_packaging_from_shipping_method()` so the modal
+         * Shares the package decoder with the single-order view so the modal
          * sees the chosen package for orders where the meta was stored in any
          * of those formats.
          *
@@ -7194,6 +7285,43 @@ namespace Automattic\WCShipping\LabelPurchase {
          * @return array
          */
         private function parse_packages_meta($shipping_method): array
+        {
+        }
+    }
+    /**
+     * Supports current package arrays and legacy serialized/JSON metadata.
+     */
+    class PackageMeta
+    {
+        /**
+         * Most values normalized per read, far above any real order. Shared references can
+         * expand a few bytes of metadata into millions of copies.
+         */
+        private const MAX_NODES = 100000;
+        /**
+         * Deepest nesting normalized, to bound stack usage.
+         */
+        private const MAX_DEPTH = 64;
+        /**
+         * Read packages without instantiating custom classes from editable metadata.
+         *
+         * @param mixed                                  $shipping_method Shipping line or false.
+         * @param \Automattic\WCShipping\Connect\WC_Connect_Service_Settings_Store|null $settings_store Settings store for legacy JSON recovery.
+         * @return array
+         */
+        public static function read($shipping_method, ?\Automattic\WCShipping\Connect\WC_Connect_Service_Settings_Store $settings_store = null): array
+        {
+        }
+        /**
+         * Normalize plain data, dropping custom objects, cyclic branches and anything past the node budget.
+         *
+         * @param array $data      Decoded metadata; depth-zero fields are already reserved in the budget.
+         * @param int   $budget    Values left to normalize in this read.
+         * @param array $ancestors Object and array-reference IDs on the current path.
+         * @param int   $depth     Current nesting depth.
+         * @return array
+         */
+        private static function normalize_data(array $data, int &$budget, array $ancestors = array(), int $depth = 0): array
         {
         }
     }
@@ -7355,10 +7483,19 @@ namespace Automattic\WCShipping\LabelPurchase {
          */
         private $service_schemas_store;
         /**
-         * @param \Automattic\WCShipping\Connect\WC_Connect_Account_Settings      $account_settings
-         * @param \Automattic\WCShipping\Connect\WC_Connect_Service_Schemas_Store $service_schemas_store
+         * Settings store, used to read the order's labels. Null when not passed.
+         *
+         * @var \Automattic\WCShipping\Connect\WC_Connect_Service_Settings_Store|null
          */
-        function __construct(\Automattic\WCShipping\Connect\WC_Connect_Account_Settings $account_settings, \Automattic\WCShipping\Connect\WC_Connect_Service_Schemas_Store $service_schemas_store)
+        private $settings_store;
+        /**
+         * Constructor.
+         *
+         * @param \Automattic\WCShipping\Connect\WC_Connect_Account_Settings            $account_settings      Account settings.
+         * @param \Automattic\WCShipping\Connect\WC_Connect_Service_Schemas_Store       $service_schemas_store Service schemas store.
+         * @param \Automattic\WCShipping\Connect\WC_Connect_Service_Settings_Store|null $settings_store        Reads the order's labels the way the label screen does.
+         */
+        public function __construct(\Automattic\WCShipping\Connect\WC_Connect_Account_Settings $account_settings, \Automattic\WCShipping\Connect\WC_Connect_Service_Schemas_Store $service_schemas_store, ?\Automattic\WCShipping\Connect\WC_Connect_Service_Settings_Store $settings_store = null)
         {
         }
         /**
@@ -7417,6 +7554,26 @@ namespace Automattic\WCShipping\LabelPurchase {
          * @return array
          */
         public function get_order_data(\WC_Order $order): array
+        {
+        }
+        /**
+         * Count the units of each line item that are in a shipment with an active label.
+         *
+         * A shipment holds its units while its label is purchased and not refunded. This is the
+         * same rule the label screen uses (hasPurchasedLabel( true, true ) in
+         * client/components/label-purchase/hooks/labels.ts). Return labels copy the items of the
+         * shipment they return, so they hold no units of their own.
+         *
+         * When the stored data cannot say which units an active label covers, the label keeps
+         * the full ordered quantities. That is the case for orders labelled before the plugin
+         * stored shipments at purchase (for a single label, ShipmentsService::get_order_shipments_data()
+         * then puts every line under that label), and for a label without an id or with an id
+         * that is not a stored shipment.
+         *
+         * @param \WC_Order $order The order.
+         * @return array<int, int> Line item ID => labelled units.
+         */
+        private function get_labelled_quantities(\WC_Order $order): array
         {
         }
         /**
@@ -7588,7 +7745,7 @@ namespace Automattic\WCShipping\LabelRate {
         {
         }
         /**
-         * Whether any customs item carries an EU product identifier that is not a string or is over the length limit.
+         * Whether any customs item carries an EU product identifier that is not a string or is over its length limit.
          * The single-rate route enforces this through its schema; the batch route has none.
          *
          * @param array $packages Order packages.
@@ -7638,9 +7795,16 @@ namespace Automattic\WCShipping\LabelRate {
          */
         public const PRODUCT_IDENTIFIER_KEYS = array('code', 'manufacturer_product_id', 'standardized_product_id');
         /**
-         * Maximum length of an EU product identifier on a customs item (EasyPost limit).
+         * Maximum length of an EU product identifier on a customs item.
+         *
+         * @deprecated 2.5.3 Each identifier has its own limit; use PRODUCT_IDENTIFIER_MAX_LENGTHS.
          */
         public const PRODUCT_IDENTIFIER_MAX_LENGTH = 64;
+        /**
+         * Maximum length of each EU product identifier on a customs item, matching the strictest carrier:
+         * USPS caps the SKU (M-PID) and GTIN (S-PID) at 50, EasyPost the manufacturer part number (NS-PID) at 64.
+         */
+        public const PRODUCT_IDENTIFIER_MAX_LENGTHS = array('code' => 50, 'manufacturer_product_id' => 64, 'standardized_product_id' => 50);
         /**
          * Class constructor.
          *
@@ -8577,6 +8741,26 @@ namespace Automattic\WCShipping {
          * Enqueue the next module script and its dependencies.
          */
         public static function load_next_module()
+        {
+        }
+        /**
+         * Show the missing weight/dimensions notice to administrators and shop managers on shipping and product screens.
+         *
+         * The notice stays hooked through WC_Connect_Error_Notice::render_notice so code that
+         * removes that callback keeps working; here it is only unhooked where it does not belong.
+         *
+         * @param \WP_Screen|mixed $screen The current screen.
+         */
+        public function maybe_hide_error_notice($screen)
+        {
+        }
+        /**
+         * Remove notice dismissal arguments from the browser URL after processing.
+         *
+         * @param mixed $query_args Removable query arguments from earlier filters.
+         * @return array
+         */
+        public function add_notice_dismissal_query_args($query_args)
         {
         }
         public function render_schema_notices()
@@ -10767,6 +10951,19 @@ namespace Automattic\WCShipping\ScanForm {
         public function review_scan_form(\WP_REST_Request $request)
         {
         }
+        /**
+         * Read the eligible label IDs grouped by label provider from a review response.
+         *
+         * One SCAN Form can hold labels from one provider only. An older Connect Server
+         * does not send the groups; the result is then empty and the client skips the check.
+         *
+         * @param object $response Decoded Connect Server review response.
+         *
+         * @return object Label IDs keyed by provider ID, as an object so it stays a JSON object when empty.
+         */
+        private function get_eligible_by_provider($response): object
+        {
+        }
     }
     /**
      * ScanForm Service class.
@@ -10861,7 +11058,7 @@ namespace Automattic\WCShipping\ScanForm {
          *
          * Example errors:
          * - "Already manifested (9): Label ID: 54321 (Shipment: shp_xxx), Label ID: 54322 (Shipment: shp_yyy)"
-         * - "No valid labels found. Labels must have EasyPost shipment IDs (shp_*) and be less than 90 days old."
+         * - "No valid labels found. The selected labels cannot be added to a SCAN Form."
          *
          * @param string $error_message The error message from the API.
          * @param array  $submitted_labels All label IDs that were submitted.
@@ -10893,6 +11090,8 @@ namespace Automattic\WCShipping\ScanForm {
          * - Label must not be refunded
          * - Label must have a tracking number
          * - Label must be in created/purchased status
+         * - Label must not be a return label: the customer mails it later, from
+         *   their own address, so it cannot go on the merchant's SCAN Form
          *
          * Note: Shipping date check (10 days) is done separately in the main loops.
          *
@@ -12561,6 +12760,16 @@ namespace Automattic\WCShipping\Utilities {
     class AddressUtils
     {
         /**
+         * Longest street line `separate_address_lines()` still splits, in bytes.
+         *
+         * Checkout and the Store API do not cap `address_1`, and the split's
+         * regular expressions backtrack on a long street line. The client mirrors
+         * this bound.
+         *
+         * @var int
+         */
+        public const ADDRESS_1_SPLIT_MAX_LENGTH = 500;
+        /**
          * Longest secondary line `separate_address_lines()` still splits, in bytes.
          *
          * Checkout and the Store API do not cap `address_2`, and the split builds
@@ -12875,6 +13084,18 @@ namespace Automattic\WCShipping {
         {
         }
         /**
+         * Get the refunded units of each line item, in one pass over the order's refunds.
+         *
+         * Gives the same numbers as WC_Order::get_qty_refunded_for_item(), which loops over every
+         * refund each time it is called.
+         *
+         * @param \WC_Order $order The order.
+         * @return array<int, int> Line item ID => refunded units, as a positive number.
+         */
+        public static function get_refunded_quantities(\WC_Order $order): array
+        {
+        }
+        /**
          * Get the base tracking URL for a carrier based on their ID.
          *
          * @param string $carrier_id Carrier ID (e.g., 'ups', 'usps', 'fedex', 'dhlexpress').
@@ -12899,6 +13120,26 @@ namespace Automattic\WCShipping {
          * @return bool True if on orders screen, false otherwise.
          */
         public static function is_orders_screen(): bool
+        {
+        }
+        /**
+         * Checks if the current admin screen is one where WooCommerce Shipping notices belong:
+         * the shipping screens (see is_shipping_screen()) and the Plugins page.
+         *
+         * @return bool
+         */
+        public static function is_shipping_admin_screen(): bool
+        {
+        }
+        /**
+         * Checks if the current admin screen is a shipping screen: WooCommerce > Settings > Shipping,
+         * or the orders list and order edit pages (HPOS or classic).
+         *
+         * Messages sent by the Connect Server show only here.
+         *
+         * @return bool
+         */
+        public static function is_shipping_screen(): bool
         {
         }
         public static function is_next(): bool
@@ -13018,7 +13259,7 @@ namespace {
     function wcshipping_resolve_fulfillment_classes(): void
     {
     }
-    \define('WCSHIPPING_VERSION', '2.5.2');
+    \define('WCSHIPPING_VERSION', '2.5.3');
     // WRCS: DEFINED_VERSION.
     \define('WCSHIPPING_PLUGIN_FILE', __FILE__);
     \define('WCSHIPPING_PLUGIN_DIR', __DIR__);

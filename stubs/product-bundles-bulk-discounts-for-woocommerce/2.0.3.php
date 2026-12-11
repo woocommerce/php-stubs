@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for product-bundles-bulk-discounts-for-woocommerce 2.0.2.
+ * Generated stub declarations for product-bundles-bulk-discounts-for-woocommerce 2.0.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -11,7 +11,7 @@ class WC_PB_Bulk_Discounts
      *
      * @var string
      */
-    public static $version = '2.0.2';
+    public static $version = '2.0.3';
     /**
      * Min required PB version.
      *
@@ -36,6 +36,12 @@ class WC_PB_Bulk_Discounts
      * @var array
      */
     public static $total_min_quantity = 0;
+    /**
+     * Bulk discounts keyed by the configured cart item instance.
+     *
+     * @var WeakMap|SplObjectStorage|null
+     */
+    private static $bundled_item_discounts = \null;
     /**
      * Plugin URL.
      *

@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipstation-integration 5.4.2.
+ * Generated stub declarations for woocommerce-shipstation-integration 5.4.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -135,6 +135,33 @@ namespace {
         {
         }
         /**
+         * Load the page's orders in batches before the export loop reads them.
+         *
+         * One wc_get_orders() call makes WooCommerce cache the page's orders,
+         * items, item meta, products and refund totals on both storages, so the
+         * plugin primes only the notes itself. Before, each order cost more than
+         * ten queries.
+         *
+         * The loaded orders are not kept: the loop still calls wc_get_order(), now
+         * from cache, so the woocommerce_shipstation_export_get_order filter still
+         * sees an order saved through WooCommerce earlier in the loop. A note
+         * that a callback adds during the loop is exported on the next poll.
+         *
+         * If the batch load throws (a corrupted refund row, SHIPSTN-164), it is
+         * logged and the loop reads each order on its own. Call this after
+         * Order_Util::prime_refunds_for_batch().
+         *
+         * @since 5.4.3
+         *
+         * @see \WooCommerce\Shipping\ShipStation\API\REST\Orders_Controller::get_orders_by_ids()
+         *
+         * @param int[] $order_ids Order IDs on the page.
+         * @return void
+         */
+        private function prime_export_batch(array $order_ids): void
+        {
+        }
+        /**
          * Build the export page. Runs inside the request() failure boundary.
          *
          * @since 5.3.5
@@ -164,6 +191,29 @@ namespace {
         {
         }
         /**
+         * Remove the characters XML 1.0 does not allow from a value.
+         *
+         * Shopper text is stored as typed, and html_entity_decode() turns an
+         * entity such as &#12; into the raw character. saveXML() writes either as
+         * is, so one such character makes the whole export page unparseable.
+         *
+         * Vertical tab and form feed become a space, as they separate words in
+         * practice ("1 Main\fSt" exports as "1 Main St"); the rest are removed.
+         *
+         * The /u pattern returns null on invalid UTF-8, so such a value is
+         * repaired with wp_scrub_utf8() (U+FFFD for each invalid sequence) and
+         * stripped again. wp_check_invalid_utf8() is not used: it skips the repair
+         * when the site charset is not UTF-8, while the export document always is.
+         *
+         * @since 5.4.3
+         *
+         * @param string $value Element value.
+         * @return string
+         */
+        private function strip_invalid_xml_chars(string $value): string
+        {
+        }
+        /**
          * Convert weight unit abbreviation to Shipstation enum (Pounds, Ounces, Grams).
          *
          * @param string $unit_abbreviation Weight unit abbreviation.
@@ -179,6 +229,12 @@ namespace {
     class WC_Shipstation_API_Shipnotify extends \WC_Shipstation_API_Request
     {
         // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
+        /**
+         * Why the last get_parsed_xml() call returned false, for the refusal log.
+         *
+         * @var string
+         */
+        private $parse_error = '';
         /**
          * Constructor.
          */
@@ -204,6 +260,22 @@ namespace {
         {
         }
         /**
+         * Get the raw request body.
+         *
+         * The body is read here, in one place, like WP_REST_Server::get_raw_data().
+         * php://input is always empty under the CLI, so the unit tests override this
+         * method to send a ShipNotice body.
+         *
+         * @internal Not a public API: subject to change without a deprecation window.
+         *
+         * @since 5.4.3
+         *
+         * @return string|false The body, or false when it cannot be read.
+         */
+        protected function get_raw_data()
+        {
+        }
+        /**
          * Handling the request.
          *
          * @since 1.0.0
@@ -225,6 +297,13 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          * the WPCOM proxy and direct callers see one consistent failure shape.
          */
         const REST_INVALID_CREDENTIALS = 'rest_shipstation_invalid_credentials';
+        /**
+         * Returned on the relay when a valid key's read/write permission does not
+         * cover the request method.
+         *
+         * @since 5.4.3
+         */
+        const REST_KEY_PERMISSION_DENIED = 'rest_shipstation_key_permission_denied';
         /**
          * Minimum seconds between persisted writes of the last-success latch
          * ({@see Connection_Log::LAST_SUCCESS_OPTION}). The latch only answers "did a
@@ -280,6 +359,16 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          */
         private static array $key_permissions_cache = array();
         /**
+         * Relay permission refusals already logged in the current dispatch, keyed by
+         * "key_id:method". WordPress runs the permission callback again for the Allow
+         * header, which would log the same refusal twice. Cleared by reset_request_key().
+         *
+         * @since 5.4.3
+         *
+         * @var array<string, bool>
+         */
+        private static array $logged_key_refusals = array();
+        /**
          * Log something.
          *
          * @param string $message Log message.
@@ -298,7 +387,7 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          *
          * @since 5.3.5
          *
-         * @param string $level   'debug' or 'error'.
+         * @param string $level   'debug', 'warning' or 'error'.
          * @param string $message Log message.
          * @return void
          */
@@ -313,10 +402,11 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          * `X-ShipStation-Authorization` relay header:
          *
          *  - Flag ON + proxied (relay header present): the request must carry the
-         *    ShipStation-issued Basic Auth credential. On match, the current user is
+         *    ShipStation-issued Basic Auth credential, and the key's read/write
+         *    permission must cover the request method. On match, the current user is
          *    set to that key's owner so the downstream wc_rest_check_manager_permissions
-         *    check sees an authenticated identity even on `?rest_route=` URLs (which
-         *    bypass WC_REST_Authentication's `/wp-json/wc-*` prefix test). The
+         *    check sees an authenticated identity: WC_REST_Authentication never reads
+         *    the relay header, so it authenticates no one on these requests. The
          *    `wc_shipstation_user_can_manage_wc` filter is then applied as the
          *    second layer.
          *  - Flag ON + direct (no relay header): the strict step is skipped. WC core's
@@ -333,6 +423,7 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          * @since 5.0.9 Strict gate scoped to proxied requests (relay header present).
          * @since 5.3.3 Success telemetry (connection rows, last_access, last-success)
          *              is written only after the capability layer allows the request.
+         * @since 5.4.3 The strict gate enforces the key's read/write permission.
          *
          * @param \WP_REST_Request $request Current REST request.
          * @param string          $context wc_rest_check_manager_permissions context, e.g. 'attributes'.
@@ -343,6 +434,9 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          *                       `WP_Error(401, rest_shipstation_invalid_credentials)`
          *                       only on Basic Auth failure (credential missing or
          *                       wrong, or the key owner cannot be resolved).
+         *                       `WP_Error(401, rest_shipstation_key_permission_denied)`
+         *                       when the key's read/write permission does not cover
+         *                       the method.
          */
         protected function check_namespace_permission(\WP_REST_Request $request, string $context, string $action)
         {
@@ -359,6 +453,23 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          * @return \WP_Error
          */
         protected function invalid_credentials_error(): \WP_Error
+        {
+        }
+        /**
+         * The 401 for a relayed key whose read/write permission does not cover the
+         * request method, or null when it does.
+         *
+         * Mirrors WC_REST_Authentication::check_permissions(): HEAD and GET need
+         * read, POST, PUT, PATCH and DELETE need write, OPTIONS is always allowed,
+         * and any other method is refused. The messages are WooCommerce's.
+         *
+         * @since 5.4.3
+         *
+         * @param \stdClass       $row     woocommerce_api_keys row that authenticated the request.
+         * @param \WP_REST_Request $request Current REST request.
+         * @return \WP_Error|null
+         */
+        private static function key_permission_error(\stdClass $row, \WP_REST_Request $request): ?\WP_Error
         {
         }
         /**
@@ -540,7 +651,8 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
          * Telemetry for the key list's "Type" column and the connection log — it
          * never affects the auth decision (WC core authenticated the request
          * upstream). Scoped to our own keys: a credential that does not resolve to a
-         * plugin-prefixed row is ignored. The connection log throttles repeat writes,
+         * plugin key row ({@see Auth_Controller::is_plugin_key_row()}) is ignored.
+         * The connection log throttles repeat writes,
          * so a steadily polling store adds no per-request overhead beyond one lookup.
          *
          * Success telemetry only (SHIPSTN-166): records nothing unless the capability
@@ -1361,10 +1473,11 @@ namespace WooCommerce\Shipping\ShipStation\API\REST {
         /**
          * Warm caches for the current batch of orders before the payload pass.
          *
-         * Primes `wc_order_items` and `wc_order_itemmeta` for every order in the batch
-         * in two queries. HPOS inherits `read_items()` from the CPT store but does not
-         * trigger its bulk priming helper, so without this the first `$order->get_items()`
-         * on each order issues a separate SELECT.
+         * Primes the order notes for the batch, and the item lists and item meta cache
+         * of any order whose items are not cached yet. On both storages `wc_get_orders()`
+         * already primes the items of the orders it loads, so the items prime only adds
+         * queries when `get_orders_by_ids()` fell back to one read per order. See
+         * `Order_Util::prime_order_items_for_batch()`.
          *
          * Refunds are NOT primed here: both callers run
          * `Order_Util::prime_refunds_for_batch()` before hydrating the batch's
@@ -2059,6 +2172,15 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
          */
         private static $calculated_package_keys = array();
         /**
+         * Whether the last package rate set calculated in this request was calculated outside a
+         * checkout context, so the ShipStation Rates method contributed nothing to it.
+         *
+         * @since 5.4.3
+         *
+         * @var bool
+         */
+        private static $out_of_context_rates_cached = false;
+        /**
          * Get the configured rates URL.
          *
          * @since 5.0.9
@@ -2230,13 +2352,63 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
          * which is what discard_non_checkout_rate_cache() needs to distinguish a set this request
          * produced from one it merely read back.
          *
+         * It also records whether the calculation ran in a checkout context, the same answer the
+         * ShipStation Rates method got when it decided whether to ask for rates. The context can
+         * change later in the request: an add-to-cart link calculates in wp_loaded, before the main
+         * query makes the request a cart or checkout page (SHIPSTN-227).
+         *
          * @since 5.3.0
+         * @since 5.4.3 Records the checkout context of the calculation.
          *
          * @param mixed $rates Calculated package rates. Returned unmodified.
          *
          * @return mixed
          */
         public static function note_package_rates_calculated($rates)
+        {
+        }
+        /**
+         * Clear a rate set this request calculated outside a checkout context, just before a
+         * calculation in a checkout context reads it.
+         *
+         * Hooked late to woocommerce_cart_shipping_packages, which WC_Cart::get_shipping_packages()
+         * applies before WC_Shipping looks up the stored sets. An add-to-cart link to the cart or
+         * checkout calculates in wp_loaded, outside a checkout context, and the page render then
+         * calculates in a checkout context with the same package hash. Without this, the render
+         * replays the set without the ShipStation rates (SHIPSTN-227).
+         *
+         * The filter also fires when code only reads the packages and does not calculate, such
+         * as the local pickup check that runs during tax lookups since WooCommerce 11.2.2, or
+         * third-party code. A clear there only removes the stored sets. Rate displays read the
+         * request's last calculation from WC()->shipping()->get_packages(), and the chosen rates
+         * are not touched, so nothing wrong is stored and the next calculation asks again.
+         *
+         * A request that stays outside a checkout context keeps reusing its set, as WooCommerce
+         * intends, and discard_non_checkout_rate_cache() drops it once at shutdown. That way side
+         * cart and pricing plugins that calculate totals several times do not make every shipping
+         * method calculate again.
+         *
+         * @since 5.4.3
+         *
+         * @param mixed $packages Cart shipping packages. Returned unmodified.
+         *
+         * @return mixed
+         */
+        public static function discard_out_of_context_rates_before_calculation($packages)
+        {
+        }
+        /**
+         * Whether the ShipStation Rates method may fetch rates in the current request.
+         *
+         * The shipping method class loads lazily, in the woocommerce_shipping_methods filter that
+         * runs during a shipping calculation. $autoload = false keeps this off the autoloader, and a
+         * missing class means no ShipStation rate could have been contributed.
+         *
+         * @since 5.4.3
+         *
+         * @return bool
+         */
+        private static function is_checkout_context(): bool
         {
         }
         /**
@@ -2266,8 +2438,11 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
          * package hash, showing "no shipping options" (SHIPSTN-157).
          *
          * Runs on shutdown, before WC_Session_Handler saves the session (priority 20), so it
-         * fires after every rate-caching path in the request: a checkout-context set is kept,
-         * anything else is discarded before it can be persisted and replayed. Guarding at
+         * fires after every rate-caching path in the request: a set whose last calculation ran in
+         * a checkout context is kept, anything else is discarded before it can be persisted and
+         * replayed. The context is the one recorded at calculation time, not the context at
+         * shutdown: an add-to-cart link to the checkout calculates before the main query, and is a
+         * checkout page by shutdown (SHIPSTN-227). Guarding at
          * persistence time is what makes it robust against the requests that trail an
          * add-to-cart — notably wc-ajax=get_refreshed_fragments, which is not a checkout
          * context and would re-poison a cache cleared on a cart-mutation hook.
@@ -2286,10 +2461,11 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
          *
          * No rate request is fired here. Gated to when Checkout Rates is active.
          *
-         * The recorded package keys are forgotten on every path, so none carry over to a
-         * later request in the same process.
+         * The recorded package keys and calculation flags are reset on every path, so none
+         * carry over to a later request in the same process.
          *
          * @since 5.3.0
+         * @since 5.4.3 Uses the checkout context recorded at calculation time.
          *
          * @return void
          */
@@ -2907,7 +3083,8 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
         /**
          * Map a single quote entry to a WC rate array.
          *
-         * Returns null if the entry should be skipped (missing or empty code, or missing cost).
+         * Returns null if the entry should be skipped (missing or empty code, a missing, negative or
+         * non-finite cost, or a display name with no text).
          *
          * @since 5.0.5
          *
@@ -3051,7 +3228,7 @@ namespace WooCommerce\Shipping\ShipStation\Checkout {
          * store tax applies to the freight alone. The duties stay on the rate as meta
          * for the duties fee and the export to read. Only a rate carrying both the GPDT
          * rate id and a duties amount is a guaranteed quote; any other rate is charged
-         * whole.
+         * whole. No rate is charged below zero.
          *
          * @since 5.4.1
          *
@@ -3208,10 +3385,9 @@ namespace WooCommerce\Shipping\ShipStation {
      * Creates and protects the ShipStation API user.
      *
      * WooCommerce runs a request authenticated by an API key as the key's owner.
-     * The plugin's keys belong to this user, which holds only the two capabilities
-     * the ShipStation routes check, so a key grants no more than the store manager
-     * who generated it already has. The account is not tied to a member of staff
-     * and cannot sign in.
+     * The plugin's keys belong to this user, which holds only a ShipStation-specific
+     * capability, granting no access to WooCommerce core configuration routes.
+     * The account is not tied to a member of staff and cannot sign in.
      *
      * One user serves the whole install (the whole network on multisite). Its role
      * is registered and assigned per site: when a key is generated there, when the
@@ -3230,12 +3406,19 @@ namespace WooCommerce\Shipping\ShipStation {
          */
         const ROLE = 'wc_shipstation_api';
         /**
-         * Capabilities of the role: what wc_rest_check_manager_permissions() asks for
+         * Capabilities required of staff generating keys and of legacy key owners:
+         * what wc_rest_check_manager_permissions() asks for
          * on the "system_status" and "attributes" contexts the ShipStation routes use.
          *
          * @var string[]
          */
         const CAPABILITIES = array('manage_woocommerce', 'manage_product_terms');
+        /**
+         * Capability accepted only by ShipStation REST permission callbacks.
+         *
+         * @var string
+         */
+        const CAPABILITY = 'manage_wc_shipstation';
         /**
          * User meta that marks the API user. The value is '1'.
          *
@@ -3305,6 +3488,56 @@ namespace WooCommerce\Shipping\ShipStation {
          */
         private static $lock_token = '';
         /**
+         * Network option holding the multisite role upgrade: ROLE_UPGRADE_DONE once
+         * every site's role is restricted, else the current pass ('after', the last
+         * blog id done; 'failed', the blog ids whose write failed; 'retry_at').
+         *
+         * @var string
+         */
+        const ROLE_UPGRADE_OPTION = 'woocommerce_shipstation_restricted_roles';
+        /**
+         * ROLE_UPGRADE_OPTION value once every site's role is restricted.
+         *
+         * @var int
+         */
+        const ROLE_UPGRADE_DONE = 1;
+        /**
+         * Seconds before a pass with a failed site starts over.
+         *
+         * @var int
+         */
+        const ROLE_UPGRADE_RETRY_SECONDS = HOUR_IN_SECONDS;
+        /**
+         * Option row that serialises the network role upgrade. Lives in the main site's options table.
+         *
+         * @var string
+         */
+        const ROLE_UPGRADE_LOCK_OPTION = 'woocommerce_shipstation_role_upgrade_lock';
+        /**
+         * Seconds after which a role upgrade lock left by a dead request is ignored.
+         *
+         * @var int
+         */
+        const ROLE_UPGRADE_LOCK_TTL_SECONDS = 60;
+        /**
+         * Sites upgraded per request. A property so that the tests can lower it.
+         *
+         * @var int
+         */
+        private static $role_upgrade_batch_size = 50;
+        /**
+         * Query argument of the "deactivate anyway" link on a refused network deactivation.
+         *
+         * @var string
+         */
+        const DEACTIVATE_ANYWAY_ARG = 'wc_shipstation_deactivate_anyway';
+        /**
+         * Whether an administrator chose, in this request, to network-deactivate before the role upgrade finished.
+         *
+         * @var bool
+         */
+        private static $deactivation_confirmed = false;
+        /**
          * Hook the one-time key move and the account protections.
          *
          * @since 5.4.2
@@ -3323,6 +3556,149 @@ namespace WooCommerce\Shipping\ShipStation {
          * @return void
          */
         public static function register_protection(): void
+        {
+        }
+        /**
+         * Persist restricted roles after WordPress starts switching role caches.
+         *
+         * Plugin loading is too early: wp_switch_roles_and_user() does nothing
+         * before init, so a network loop there reads the originating site's roles.
+         * Init also runs before admin deactivation and uninstall requests.
+         *
+         * @internal
+         * @return void
+         */
+        public static function upgrade_roles(): void
+        {
+        }
+        /**
+         * Keep runtime protections active until every site's stored role is restricted.
+         *
+         * Runs before WordPress removes the plugin from active_sitewide_plugins.
+         * Does not run another batch: init already did the bounded work for this request.
+         *
+         * A backstop for callers other than the Plugins screen, which
+         * guard_network_deactivation_request() refuses earlier: deactivate_plugins()
+         * saves the active list only after its loop, so stopping here leaves the
+         * plugins before this one in a bulk call active with their deactivation
+         * hooks already run.
+         *
+         * @internal
+         *
+         * @param mixed $plugin               Plugin basename being deactivated.
+         * @param mixed $network_deactivating Whether this is a network deactivation.
+         *
+         * @return void
+         */
+        public static function guard_network_deactivation($plugin = '', $network_deactivating = false): void
+        {
+        }
+        /**
+         * Refuse a network deactivation from Network Admin > Plugins before
+         * WordPress starts deactivating anything, so that a bulk action which
+         * includes this plugin does not stop partway (see guard_network_deactivation()).
+         *
+         * The refusal links back here with DEACTIVATE_ANYWAY_ARG, which lets a
+         * single deactivation through: an administrator must be able to turn the
+         * plugin off while a site keeps failing the upgrade.
+         *
+         * @internal
+         *
+         * @return void
+         */
+        public static function guard_network_deactivation_request(): void
+        {
+        }
+        /**
+         * Stop the request while the network role upgrade is unfinished, unless the
+         * administrator chose to deactivate anyway.
+         *
+         * @return void
+         */
+        private static function refuse_pending_network_deactivation(): void
+        {
+        }
+        /**
+         * The network role upgrade state, read past this request's option cache:
+         * a stale completion marker must not allow a deactivation.
+         *
+         * @return int|array{after: int, failed: int[], retry_at: int}
+         */
+        private static function fresh_role_upgrade_state()
+        {
+        }
+        /**
+         * Restrict the role on the next batch of the network's sites.
+         *
+         * Network deactivation also stops the protections on sites that have not
+         * received a request since the update, so each existing site's stored role
+         * is upgraded once. One batch per request, under a lock, from a cursor
+         * saved between requests, so no request walks the whole network. A pass
+         * with a failed site starts over after ROLE_UPGRADE_RETRY_SECONDS.
+         *
+         * @return void
+         */
+        private static function upgrade_network_roles(): void
+        {
+        }
+        /**
+         * The network role upgrade state: ROLE_UPGRADE_DONE, or the current pass.
+         *
+         * @return int|array{after: int, failed: int[], retry_at: int}
+         */
+        private static function role_upgrade_state()
+        {
+        }
+        /**
+         * A network role upgrade pass from the first site.
+         *
+         * @param int $retry_at Unix time before which the pass does not start.
+         *
+         * @return array{after: int, failed: int[], retry_at: int}
+         */
+        private static function new_role_upgrade_pass(int $retry_at): array
+        {
+        }
+        /**
+         * Take the network role upgrade lock, without waiting: a busy lock means
+         * another request is upgrading this batch. Same row pattern as the creation lock.
+         *
+         * @return string The lock row's value, or '' when this request does not hold the lock.
+         */
+        private static function acquire_role_upgrade_lock(): string
+        {
+        }
+        /**
+         * Extend only our unexpired lease. A paused worker must stop after a takeover.
+         *
+         * @param string $token Current lock token, replaced on a successful renewal.
+         *
+         * @return bool Whether this request still owns the lock.
+         */
+        private static function renew_role_upgrade_lock(string &$token): bool
+        {
+        }
+        /**
+         * Release the network role upgrade lock, unless another request took it over.
+         *
+         * @param string $token The value this request wrote.
+         *
+         * @return void
+         */
+        private static function release_role_upgrade_lock(string $token): void
+        {
+        }
+        /**
+         * Restrict this site's stored role atomically and verify the persisted value.
+         *
+         * WP_Role::remove_cap() mutates its in-memory copy even when the option
+         * write fails. Do not use that copy to declare a security migration done.
+         *
+         * @param bool $rewritten Set to true when the stored role held other capabilities and was written.
+         *
+         * @return bool Whether the role is absent or safely persisted.
+         */
+        private static function upgrade_existing_role(bool &$rewritten = false): bool
         {
         }
         /**
@@ -3799,6 +4175,21 @@ namespace WooCommerce\Shipping\ShipStation {
         {
         }
         /**
+         * Whether ShipStation can use a key from before 5.0.8 that this user owns:
+         * the API user owns it, or its owner still holds `manage_product_terms`,
+         * which passes the order and inventory routes. The key list and the
+         * Credentials section both ask here, so they name the same keys as refused.
+         *
+         * @since 5.4.3
+         *
+         * @param int $owner_id Owner of the key row.
+         *
+         * @return bool
+         */
+        public static function owner_can_use_key(int $owner_id): bool
+        {
+        }
+        /**
          * Whether a state records a key row, by id and fingerprint.
          *
          * @param array  $state         State from get_state().
@@ -4256,6 +4647,22 @@ namespace WooCommerce\Shipping\ShipStation {
         {
         }
         /**
+         * Whether a key row is one of the plugin's keys: it has a plugin prefix, or
+         * it is a key from before 5.0.8 that the API user key sync moved or left
+         * alone. The REST gate uses it to scope connection recording.
+         *
+         * @since 5.4.3
+         *
+         * @param int    $key_id          Row id.
+         * @param string $truncated_key   Row truncated_key.
+         * @param string $consumer_secret Plaintext secret from the keys table.
+         *
+         * @return bool
+         */
+        public static function is_plugin_key_row(int $key_id, string $truncated_key, string $consumer_secret): bool
+        {
+        }
+        /**
          * Drop the mint metadata for a key row that is being deleted.
          *
          * @since 5.2.0
@@ -4275,16 +4682,64 @@ namespace WooCommerce\Shipping\ShipStation {
          * `cred_state` is one of:
          *  - 'reference': a plugin key exists — show the consumer key's last 7 chars,
          *    the stored consumer secret, the auth key, and the Store URL.
+         *    A key from before 5.0.8 that ShipStation can still use counts too: the
+         *    saved one, or the newest one when none was saved.
+         *  - 'refused': the saved key (or, when none was saved, every key) is one
+         *    from before 5.0.8 that ShipStation refuses: name it and prompt to Generate.
          *  - 'missing': the API_KEY_ID_OPTION pointer is set but no plugin row exists
-         *    (deleted externally) — show the recovery notice.
+         *    (deleted externally) — show the recovery notice. A key from before 5.0.8
+         *    does not stand in for the deleted key the pointer names.
          *  - 'none': no plugin key has ever been generated — prompt to Generate.
+         *
+         * `last_access` is when the current key ('reference') was last used, as a Unix
+         * timestamp, or 0 when it never was.
          *
          * The full consumer key is never returned (it is hashed at rest); only a fresh
          * Generate reveals it.
          *
-         * @return array{cred_state:string,conn_url:string,auth_key:string,truncated_key:string,consumer_secret:string}
+         * @since 5.4.3 Recognizes keys from before 5.0.8, adds the 'refused' state and `last_access`.
+         *
+         * @return array{cred_state:string,conn_url:string,auth_key:string,truncated_key:string,consumer_secret:string,last_access:int}
          */
         public function get_connection_section_data(): array
+        {
+        }
+        /**
+         * A key row's `last_access` as a Unix timestamp, or 0 when the key was never
+         * used. WooCommerce stores it in site time; a never-used row reads NULL, or
+         * the zero datetime in some MySQL modes.
+         *
+         * @since 5.4.3
+         *
+         * @param mixed $last_access The row's last_access.
+         *
+         * @return int
+         */
+        private static function last_access_timestamp($last_access): int
+        {
+        }
+        /**
+         * The key from before 5.0.8 that ShipStation can use, and the one it refuses,
+         * among the keys the API user key sync moved or left alone: the saved key,
+         * or the newest of each when no key id was saved.
+         *
+         * These keys have no plugin prefix, so {@see get_latest_wpcom_key()} cannot
+         * find them. ShipStation can use a key while {@see API_User::owner_can_use_key()}
+         * says so, as in the settings key list. Only the secret of a key the API user
+         * owns is returned: another owner's key is not the plugin's to show.
+         *
+         * When the store saved a key id, that key is the one ShipStation was given,
+         * so only that key is looked at: it is returned as usable or refused, and no
+         * other key stands in for it. If it is not among these keys any more (it was
+         * a newer key, or it was deleted outside the plugin), both are null.
+         *
+         * @since 5.4.3
+         *
+         * @param int $pointer_id Key id from API_KEY_ID_OPTION, or 0 when none was saved.
+         *
+         * @return array{0:array|null,1:array|null} Usable key, refused key; each ['key_id' => int, 'truncated_key' => string, 'consumer_secret' => string, 'last_access' => string|null] or null.
+         */
+        private function get_latest_legacy_keys(int $pointer_id): array
         {
         }
         /**
@@ -4387,7 +4842,9 @@ namespace WooCommerce\Shipping\ShipStation {
          *
          * @since 5.2.0
          *
-         * @return array|null ['key_id' => int, 'truncated_key' => string, 'consumer_secret' => string], or null.
+         * @since 5.4.3 Returns `last_access` too.
+         *
+         * @return array|null ['key_id' => int, 'truncated_key' => string, 'consumer_secret' => string, 'last_access' => string|null], or null.
          */
         public function get_latest_wpcom_key(): ?array
         {
@@ -5269,18 +5726,39 @@ namespace WooCommerce\Shipping\ShipStation {
          *
          * Credential state dominates (D11): with no usable key pair the only honest
          * message is "finish setup", regardless of any stale telemetry row -- so when
-         * $cred_state is 'none' or 'missing' the $health_reason is ignored and the
+         * $cred_state is 'none', 'missing' or 'refused' the $health_reason is ignored and the
          * auto-opened Credentials fold's own setup copy speaks (no banner). Only when
          * a key pair exists ('reference') does the banner defer to health.
          *
          * @since 5.2.0
          *
-         * @param string $cred_state    Credential state from {@see Auth_Controller::get_connection_section_data()}: 'none'|'missing'|'reference'.
+         * @param string $cred_state    Credential state from {@see Auth_Controller::get_connection_section_data()}: 'none'|'missing'|'refused'|'reference'.
          * @param string $health_reason Health reason from {@see health_from_rows()}: ''|'none'|'inactive'|'mismatch'|'disconnected'|'rejected'.
          *
          * @return array Keyed: 'pill' ('connected'|'action'|'pending'), 'banner' ('' = none, else 'never_synced'|'inactive'|'mismatch'|'disconnected'|'rejected'), 'open_credentials' (bool), 'action' ('' = no button, else 'check_credentials'|'show_store_url'|'reconnect_wpcom'|'review_transport'), 'action_target' ('' | 'credentials'|'wpcom_connect'|'transport_toggle').
          */
         public static function section_verdict(string $cred_state, string $health_reason): array
+        {
+        }
+        /**
+         * The health reason for the section when no connection is recorded but the
+         * current key has been used.
+         *
+         * Connections are recorded since 5.2.0, and since 5.4.3 for a key from before
+         * 5.0.8. A store whose key was last used before that has no connection row,
+         * so its health reads 'none' and the section would say ShipStation never
+         * connected. The key's last use says more: 'inactive' when it is older than
+         * the recency window, healthy when it is not.
+         *
+         * @since 5.4.3
+         *
+         * @param string $health_reason   Reason from {@see health_from_rows()}.
+         * @param int    $key_last_access When the current key was last used, as a Unix timestamp; 0 when never.
+         * @param int    $stale_after     Seconds; the recency window of the section.
+         *
+         * @return string The reason to pass to {@see section_verdict()}.
+         */
+        public static function reason_from_key_use(string $health_reason, int $key_last_access, int $stale_after): string
         {
         }
         /**
@@ -7058,6 +7536,28 @@ namespace WooCommerce\Shipping\ShipStation {
         {
         }
         /**
+         * Write one meta key of an order without changing its modified date.
+         *
+         * The export must not move an order's modified date: ShipStation pages by
+         * it. A CRUD save_meta_data() on HPOS updates date_updated_gmt, so this
+         * writes the way mark_orders_exported_bulk() writes the export marker: a
+         * direct delete and insert in every live meta table (the same delete then
+         * insert as that marker), then the same cache invalidation. The order
+         * object's meta is then re-read from storage so this request sees the new
+         * value too: that also drops any unsaved meta change on the object passed
+         * in, so pass an order with no pending meta changes.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order   $order Order to write.
+         * @param string     $key   Meta key.
+         * @param mixed|null $value Value to store (serialized when needed), or null to delete the key.
+         * @return bool Whether every table was written.
+         */
+        public static function write_order_meta_silently(\WC_Order $order, string $key, $value): bool
+        {
+        }
+        /**
          * Invalidate the per-order object/meta caches for the `_shipstation_exported`
          * marker after a raw-SQL write bypassed WC's data store.
          *
@@ -7081,15 +7581,18 @@ namespace WooCommerce\Shipping\ShipStation {
          * Prime the WooCommerce order-items and order-itemmeta caches for a batch of order IDs.
          *
          * WooCommerce's CPT order data store (which HPOS inherits `read_items()` from) caches
-         * items under `'order-items-{order_id}'` in the `'orders'` group. When the CPT store
-         * runs a `wc_get_orders()` query with `type = shop_order`, it calls
-         * `prime_order_item_caches_for_orders()` and bulk-loads the items for the whole batch.
-         * The HPOS data store does not trigger that helper, so `$order->get_items()` fires one
-         * `wc_order_items` SELECT per order.
+         * items under `'order-items-{order_id}'` in the `'orders'` group. When either data store
+         * loads full orders with `wc_get_orders()`, it calls `prime_order_item_caches_for_orders()`
+         * and bulk-loads the items for the whole batch. Orders read any other way, such as one
+         * `wc_get_order()` call each, fire one `wc_order_items` SELECT per order on
+         * `$order->get_items()`.
          *
-         * This method replicates the same priming behavior with two queries:
-         *   1. `SELECT ... FROM wc_order_items WHERE order_id IN ( ... )` — all items for the batch.
-         *   2. `update_meta_cache( 'order_item', $all_item_ids )` — bulk prime `wc_order_itemmeta`.
+         * This method is for orders that are not loaded through `wc_get_orders()`. It primes
+         * less than core does: only the item lists and the item meta cache, in two queries:
+         *   1. `SELECT ... FROM wc_order_items WHERE order_id IN ( ... )`: the `'order-items-{order_id}'` lists.
+         *   2. `update_meta_cache( 'order_item', $all_item_ids )`: WordPress's `order_item` meta cache.
+         *
+         * Core's prime also caches each item row, the raw item meta and the product posts.
          *
          * @since 5.0.4
          *
@@ -7147,9 +7650,9 @@ namespace WooCommerce\Shipping\ShipStation {
          * that result cannot be told apart from a query failure that HPOS
          * swallows into an empty set, and an empty entry would stop core's prime
          * from ever re-checking. The batch is left cold for core's prime instead.
-         * On a page with no refunds at all this forfeits the prime's saving (the
-         * XML export has no core batch prime, so its orders resolve refunds one
-         * by one); that costs one query and is accepted over trusting an
+         * On a page with no refunds at all this forfeits the prime's saving (both
+         * exports then rely on core's prime, which runs when they load the page);
+         * that costs one query and is accepted over trusting an
          * ambiguous empty answer, since the batch query and the per-order queries
          * do not necessarily fail together.
          *
@@ -8840,25 +9343,30 @@ namespace WooCommerce\Shipping\ShipStation {
          */
         const CONNECTED_URL_OPTION = 'woocommerce_shipstation_connected_url';
         /**
-         * URL status (connection_url_status()): the site is not WordPress.com-connected,
-         * so the URL check does not apply.
+         * URL status (connection_url_status()): the site is not registered with
+         * WordPress.com, so the URL check does not apply.
          */
         const URL_STATUS_NOT_CONNECTED = 'not_connected';
         /**
-         * URL status (connection_url_status()): connected and the recorded URL host
-         * matches the current site host — the proxy route is sound.
+         * URL status (connection_url_status()): the site is registered and the
+         * recorded URL host matches the current site host. For a connected site the
+         * proxy route is sound; a site without a connected owner can finish connecting.
          */
         const URL_STATUS_OK = 'ok';
         /**
-         * URL status (connection_url_status()): connected but the recorded URL host
-         * differs from the current site host — a stale registration / identity crisis.
-         * The proxy is delivering to the old address and needs a repair (reconnect).
+         * URL status (connection_url_status()): the site is registered but the
+         * recorded URL host differs from the current site host, a stale registration
+         * (identity crisis) that needs a repair (reconnect). For a connected site the
+         * proxy is delivering to the old address; for a site without a connected owner
+         * WordPress.com refuses to authorize the old registration.
          */
         const URL_STATUS_MISMATCH = 'mismatch';
         /**
-         * URL status (connection_url_status()): connected but no URL was ever recorded
-         * (a connection established before slice 4 shipped). Treated as OK; the next
-         * settings render backfills the stamp so future moves are detected.
+         * URL status (connection_url_status()): the site is registered but no URL was
+         * ever recorded (a connection established before slice 4 shipped, or a
+         * registration made by another plugin). Treated as OK. For a connected site
+         * the next settings render backfills the stamp so future moves are detected;
+         * a site without a connected owner gets no stamp until it connects.
          */
         const URL_STATUS_UNKNOWN = 'unknown';
         /**
@@ -8901,17 +9409,19 @@ namespace WooCommerce\Shipping\ShipStation {
          * landing) back to the ShipStation settings tab when our connect/disconnect
          * action transient is set.
          *
-         * Hooked on `admin_page_access_denied` so we run immediately before WP would
-         * otherwise wp_die with "Sorry, you are not allowed to access this page."
-         * (the Jetpack admin menu requires a cap that's only present when the
-         * Jetpack core plugin is installed).
+         * Hooked on `wp_admin_page_not_found` (WordPress 7.2+) and
+         * `admin_page_access_denied` so we run immediately before WP would otherwise
+         * wp_die. Without the Jetpack plugin the `jetpack` page is not registered:
+         * WordPress 7.2+ answers it with a 404 and fires only the first action, while
+         * older versions answer with "Sorry, you are not allowed to access this page."
+         * and fire only the second.
          *
          * Tightened compared to maybe_redirect_to_settings(): only intercepts the
-         * specific `?page=jetpack` URL — any other denied admin page that happens
-         * to fire this hook during our 90s transient window is left to its normal
-         * wp_die so we don't yank merchants away from unrelated permission denials.
+         * specific `?page=jetpack` URL — any other missing or denied admin page that
+         * fires these hooks during our 90s transient window is left to its normal
+         * wp_die so we don't yank merchants away from unrelated errors.
          * (Network admin context is skipped inside maybe_redirect_to_settings(),
-         * so both this hook and the admin_init hook share that protection.)
+         * so these hooks and the admin_init hook share that protection.)
          */
         public function maybe_redirect_post_authorize_landing(): void
         {
@@ -9084,6 +9594,10 @@ namespace WooCommerce\Shipping\ShipStation {
          * still reports connected. Pure: no side effects (the lazy stamp lives in
          * {@see backfill_connected_url()}).
          *
+         * The check also runs for a site that registered but whose connection was
+         * never approved (no connected owner, SHIPSTN-242): WordPress.com keeps that
+         * registration under the old address too and refuses to authorize it.
+         *
          * @return string One of self::URL_STATUS_NOT_CONNECTED, URL_STATUS_UNKNOWN,
          *                URL_STATUS_MISMATCH, or URL_STATUS_OK.
          */
@@ -9091,8 +9605,19 @@ namespace WooCommerce\Shipping\ShipStation {
         {
         }
         /**
-         * Whether the connection is up but registered to a different site URL than the
-         * site now uses — the actionable identity-crisis state the settings UI repairs.
+         * Whether the site registered with WordPress.com (it has a blog token) but no
+         * user approved the connection, so it has no connected owner.
+         *
+         * @return bool
+         */
+        private function is_registered_without_owner(): bool
+        {
+        }
+        /**
+         * Whether the site is registered to a different site URL than the site now
+         * uses, the actionable identity-crisis state the settings UI repairs. This
+         * covers a connected site and a site whose connection was never finished
+         * (no connected owner).
          *
          * @return bool
          */
@@ -9207,6 +9732,7 @@ namespace WooCommerce\Shipping\ShipStation {
         /**
          * Admin-post handler: register the site if needed and kick off the Jetpack
          * authorize flow. Records the action so the return-trip lands on the settings tab.
+         * On a moved site it only returns to the settings tab, where the repair card is.
          */
         public function handle_connect_action(): void
         {
@@ -10130,6 +10656,791 @@ namespace WooCommerce\Shipping\ShipStation\Integrations {
         {
         }
     }
+    /**
+     * Exports each package of a Shipping Multiple Addresses order to ShipStation.
+     *
+     * When a shopper sends items to more than one address, Shipping Multiple
+     * Addresses blanks the parent order's shipping address and saves each package
+     * as a child order of the order_shipment type, with its own items, shipping
+     * line and address. Both exports used to send only the parent, so ShipStation
+     * got the billing address or a country with no street.
+     *
+     * Export: a parent with two or more packages is replaced by its packages, each
+     * numbered "<parent number>-<package order ID>". A parent with one package
+     * keeps its number and exports the package address. A parent exported as
+     * itself before this integration existed is left as it is.
+     *
+     * Shipnotify: a package resolves by its own order ID or its number. The
+     * package's tracking number is recorded on the parent, which the customer
+     * sees, and the parent moves to the shipped status when its last package
+     * ships.
+     *
+     * Every entry point returns early, with no query, when the order_shipment
+     * order type is not registered, except one: a shipnotify order number of
+     * the form "X-N" reads the stored type of order N once, so a number left
+     * from a package answers "not found". The payloads are unchanged.
+     *
+     * @since 5.4.3
+     */
+    final class Shipping_Multiple_Addresses_Integration
+    {
+        /**
+         * Order type of the package (child) orders.
+         */
+        public const SHIPMENT_TYPE = 'order_shipment';
+        /**
+         * Filter that turns the package export off for a parent order.
+         */
+        public const SPLIT_FILTER = 'woocommerce_shipstation_export_multiple_addresses_shipments';
+        /**
+         * Parent meta set once its packages were exported in its place.
+         *
+         * Kept apart from `_shipstation_exported`, which on a parent means the
+         * parent itself was exported, before this integration existed.
+         */
+        public const SPLIT_EXPORTED_META = '_shipstation_exported_as_shipments';
+        /**
+         * Parent meta: refunded units per parent line already noted as unmapped.
+         */
+        private const UNMAPPED_REFUNDS_META = '_shipstation_unmapped_package_refunds';
+        /**
+         * Parent meta: the package count mismatch already logged.
+         */
+        private const COUNT_STATE_META = '_shipstation_package_count_state';
+        /**
+         * Parent meta: the package coverage problem already logged.
+         */
+        private const COVERAGE_STATE_META = '_shipstation_package_coverage_state';
+        /**
+         * Option name prefix of the lock that lets one request ship a parent.
+         *
+         * @internal Public for the tests only.
+         */
+        public const LOCK_OPTION_PREFIX = 'wc_shipstation_ms_parent_lock_';
+        /**
+         * Option name prefix of the lock around the package records on a parent.
+         *
+         * @internal Public for the tests only.
+         */
+        public const RECORD_LOCK_OPTION_PREFIX = 'wc_shipstation_ms_parent_record_lock_';
+        /**
+         * Seconds after which a record lock left by a request that died is ignored.
+         * The record work takes milliseconds, so a short TTL bounds the wait.
+         *
+         * @internal Public for the tests only.
+         */
+        public const RECORD_LOCK_TTL = 10;
+        /**
+         * Seconds after which a lock left by a request that died is ignored.
+         */
+        private const LOCK_TTL = 60;
+        /**
+         * Parent meta Shipping Multiple Addresses sets on a multiple-address order.
+         */
+        private const MULTIPLE_SHIPPING_META = '_multiple_shipping';
+        /**
+         * Package meta set when a shipnotify handler moved the package to the
+         * shipped status. Multiple Addresses copies parent status changes to the
+         * packages, which can reset that status, but never touches this meta.
+         */
+        private const PACKAGE_SHIPPED_META = '_shipstation_package_shipped';
+        /**
+         * Prefix of the processed-shipment keys recorded on the parent.
+         */
+        private const PACKAGE_KEY_PREFIX = 'package:';
+        /**
+         * Seconds a request waits for another request's parent lock.
+         *
+         * Two package notifications for one order usually arrive together; the
+         * wait lets the second write after the first instead of over it.
+         *
+         * @internal Public for the tests only, which lower it.
+         *
+         * @var float
+         */
+        public static float $lock_wait_seconds = 5.0;
+        /**
+         * Seconds of record-lock wait left in this request, or null before the
+         * first wait. One shipnotify request can carry many notifications; the
+         * budget caps their waits together at $lock_wait_seconds. Reset with the
+         * per-request caches.
+         *
+         * @var float|null
+         */
+        private static ?float $wait_budget = null;
+        /**
+         * Value each lock row held by this request was written with, by lock name.
+         *
+         * @var array<string, string>
+         */
+        private static array $lock_tokens = array();
+        /**
+         * Package line maps built in this request, by blog ID and package order ID.
+         *
+         * The map is structure only (which parent line each package line comes
+         * from), so a refund created in the request does not make it stale: the
+         * refunded units are read from the parent each time. Flushed at the end
+         * of every export page and shipnotify request, with
+         * Order_Util::flush_qty_refund_failure_log().
+         *
+         * @var array<string, array{parent: \WC_Order|null, map: array<int, array{parent_item: int, holders: int}>|null}>
+         */
+        private static array $package_links = array();
+        /**
+         * Package orders of each parent read in this request, by blog ID and
+         * parent order ID. Flushed with the line maps.
+         *
+         * @var array<string, \WC_Order[]>
+         */
+        private static array $shipments_by_parent = array();
+        /**
+         * Hook the address, order number and shipnotify callbacks.
+         *
+         * @since 5.4.3
+         *
+         * @return void
+         */
+        public static function register(): void
+        {
+        }
+        /**
+         * Remove the hooks added by register().
+         *
+         * @since 5.4.3
+         *
+         * @return void
+         */
+        public static function unregister(): void
+        {
+        }
+        /**
+         * Forget the package line maps built in this request.
+         *
+         * @since 5.4.3
+         *
+         * @return void
+         */
+        public static function flush_package_maps(): void
+        {
+        }
+        /**
+         * Key of the per-request caches: the blog ID, then the order ID, so a
+         * process that switches blogs never reads another site's entry.
+         *
+         * @param int $order_id Order ID.
+         * @return string
+         */
+        private static function cache_key(int $order_id): string
+        {
+        }
+        /**
+         * Seconds of record-lock wait this request may still spend.
+         *
+         * @return float
+         */
+        private static function wait_budget_left(): float
+        {
+        }
+        /**
+         * Take spent wait time off this request's budget.
+         *
+         * @param float $seconds Seconds spent waiting.
+         * @return void
+         */
+        private static function spend_wait_budget(float $seconds): void
+        {
+        }
+        /**
+         * Whether the order_shipment order type is registered.
+         *
+         * Checks what the code needs rather than which plugin file is active, so a
+         * renamed plugin folder or a fork that registers the type still works.
+         *
+         * @since 5.4.3
+         *
+         * @return bool
+         */
+        public static function is_available(): bool
+        {
+        }
+        /**
+         * Order types the export may load by ID.
+         *
+         * @since 5.4.3
+         *
+         * @return string|string[] 'shop_order' alone when the package type is not registered.
+         */
+        public static function export_order_types()
+        {
+        }
+        /**
+         * Replace each split parent in a list of export IDs with its packages.
+         *
+         * One query finds the Shipping Multiple Addresses parents in the list, so
+         * a plain order costs no extra read. The result has no duplicate, so a
+         * request naming a parent and one of its packages gets each package once.
+         *
+         * @since 5.4.3
+         *
+         * @param array $order_ids Order IDs from the export query or the request.
+         * @return array The same list when nothing is split.
+         */
+        public static function expand_order_ids(array $order_ids): array
+        {
+        }
+        /**
+         * Read orders in one query, or one by one when the batch read throws.
+         *
+         * A batch read hydrates every order and can throw on one bad row; the
+         * per-order fallback lets that order drop out alone, as the export's own
+         * get_orders_by_ids() does. Each failure is logged once.
+         *
+         * @param array      $args WC_Order_Query arguments for the batch read.
+         * @param int[]|null $ids  The IDs to read one by one if it throws; null lists them with the same query.
+         * @return \WC_Order[]
+         */
+        private static function read_orders(array $args, ?array $ids): array
+        {
+        }
+        /**
+         * Log an error, contained like the export's own degradation log.
+         *
+         * @param string $message Message.
+         * @return void
+         */
+        private static function log_error(string $message): void
+        {
+        }
+        /**
+         * The Shipping Multiple Addresses parents among some order IDs, in one query.
+         *
+         * HPOS takes a meta_query. Legacy storage does not, so the meta query is
+         * added through the data store's query filter for this call only, the
+         * way WC_ShipStation_Integration adds its own order query vars.
+         *
+         * @param array $order_ids Order IDs.
+         * @return int[]
+         */
+        private static function find_parents_among(array $order_ids): array
+        {
+        }
+        /**
+         * The order number exported for an order.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order Order being exported.
+         * @return string "<parent number>-<package order ID>" for a package, the order's own number otherwise.
+         */
+        public static function get_export_order_number(\WC_Order $order): string
+        {
+        }
+        /**
+         * The order to read order-level export data from.
+         *
+         * A package order holds its own items, address, totals and customer note,
+         * but not what the shopper and the merchant set on the whole order: the
+         * gift fields, the custom field meta, the coupons, the payment method
+         * title. Those stay on the parent. The export reads them from here.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order Order being exported.
+         * @return \WC_Order The parent for a package, the order itself otherwise.
+         */
+        public static function get_order_level_source(\WC_Order $order): \WC_Order
+        {
+        }
+        /**
+         * Add the parent's coupon codes to a package's REST payment info.
+         *
+         * The codes are labels on the parent's coupon lines; a package order has
+         * no coupon lines, so it would send none. Only the labels are added. The
+         * package carries no discount amount and no adjustment line (the coupon
+         * adjustments stay on the parent), so nothing is counted twice. Called
+         * where the whole order's codes are set, so the same filter decides
+         * whether they are sent.
+         *
+         * @since 5.4.3
+         *
+         * @param array    $payment_info REST payment info built for the order.
+         * @param \WC_Order $order        Order being exported.
+         * @return array Unchanged for anything but a package.
+         */
+        public static function add_order_level_coupon_codes(array $payment_info, \WC_Order $order): array
+        {
+        }
+        /**
+         * The order ID passed to the custom field value filters.
+         *
+         * A package's custom field meta is on its parent, so the filters get the
+         * parent's ID. Any other order passes the ID the export asked for,
+         * unchanged, as before.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order   $order    Order being exported.
+         * @param int|string $order_id The order ID the export asked for.
+         * @return int|string
+         */
+        public static function get_custom_field_order_id(\WC_Order $order, $order_id)
+        {
+        }
+        /**
+         * The modified date exported for an order.
+         *
+         * ShipStation pages by the parent's modified date and gets the packages in
+         * its place. A change saved on the parent (a refund, an address edited in
+         * Multiple Addresses' order box) moves only the parent's date, so a
+         * package sends the later of the two dates.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order Order being exported.
+         * @return \WC_DateTime|null The order's own date for anything but a package.
+         */
+        public static function get_export_modified_date(\WC_Order $order): ?\WC_DateTime
+        {
+        }
+        /**
+         * The private notes exported for an order.
+         *
+         * Merchants write private notes on the parent, the only one of the two
+         * they can open. A package exports the parent's private notes first, then
+         * its own.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order Order being exported.
+         * @param string[] $own   The order's own private notes.
+         * @return string[]
+         */
+        public static function get_private_notes(\WC_Order $order, array $own): array
+        {
+        }
+        /**
+         * Mark the parents of exported packages, and note the export on each once.
+         *
+         * Runs after Order_Util::mark_orders_exported_bulk(), which marks the
+         * packages themselves. The parent gets SPLIT_EXPORTED_META, never
+         * `_shipstation_exported`, so later exports keep sending its packages.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order[] $exported_orders Orders the export page sent.
+         * @return void
+         */
+        public static function note_split_parents(array $exported_orders): void
+        {
+        }
+        /**
+         * Export the address Shipping Multiple Addresses holds for a package.
+         *
+         * Hooked on woocommerce_shipstation_export_address_data.
+         *
+         * - A package exports the destination the parent stores for it in
+         *   `_wcms_packages`. That is where Multiple Addresses' "Order Shipping
+         *   Addresses" box saves an edit; the package order keeps the address from
+         *   checkout. A key the destination lacks keeps the package order's field.
+         * - A parent with one package keeps its own export and takes that
+         *   package's address: block checkout blanks the parent address even when
+         *   every item goes to one address, and classic checkout copies it onto the
+         *   parent once, so an edit does not reach it either. A parent whose
+         *   package list and package orders do not both count one is left as it is.
+         *
+         * The phone is left as Order_Util::get_address_data() sets it (the billing
+         * phone), as on a plain order.
+         *
+         * @since 5.4.3
+         *
+         * @param array    $address Address data from Order_Util::get_address_data().
+         * @param \WC_Order $order   Order being exported.
+         * @return array
+         */
+        public static function filter_address_data($address, $order)
+        {
+        }
+        /**
+         * Overlay a package's destination from `_wcms_packages` on export address data.
+         *
+         * The package index comes from the package order key
+         * (`wcms_order_shipment_<i>_`). Each destination key that is present
+         * replaces the matching field; the phone is not touched.
+         *
+         * @param array    $address      Address data in the export's keys.
+         * @param \WC_Order $shipment     Package order.
+         * @param \WC_Order $parent_order Its parent order.
+         * @return array
+         */
+        private static function apply_destination(array $address, \WC_Order $shipment, \WC_Order $parent_order): array
+        {
+        }
+        /**
+         * Resolve a package order number to the package order.
+         *
+         * Without this, "18-19" resolves to order 18 through absint(). Only a
+         * suffix that is a package of the parent with that number is accepted, so
+         * "-1" style suffixes other tools add stay as they were. Hooked on
+         * woocommerce_shipstation_get_order_id_from_order_number.
+         *
+         * Without the order_shipment type (Shipping Multiple Addresses
+         * deactivated), a suffix stored as a package resolves to 0, so the
+         * notification is "not found": absint() of the number would name the
+         * parent, or another order when order numbers differ from IDs.
+         *
+         * @since 5.4.3
+         *
+         * @param int|string $order_id     Order ID resolved so far.
+         * @param string|int $order_number Order number ShipStation sent.
+         * @return int|string
+         */
+        public static function filter_order_id_from_order_number($order_id, $order_number)
+        {
+        }
+        /**
+         * Record a package shipment on the parent order.
+         *
+         * The customer sees only the parent: Shipping Multiple Addresses sends no
+         * email for a package order. With Shipment Tracking active, the tracking
+         * number is stored on the parent, so the parent's completed email and
+         * account page show it. Without it, Shipping Multiple Addresses copies the
+         * package's customer tracking note to the parent as a customer note. In
+         * both cases the parent also gets a private note naming the package. Runs
+         * once per package shipment. Hooked on woocommerce_shipstation_shipnotify,
+         * which both shipnotify handlers fire before they change the package
+         * status.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order         Order the notification was for.
+         * @param array    $tracking_data Tracking data from the handler.
+         * @return void
+         */
+        public static function record_package_shipment($order, $tracking_data): void
+        {
+        }
+        /**
+         * Write a package shipment on its parent, re-read from storage.
+         *
+         * @param \WC_Order $order           Package order.
+         * @param int      $parent_id       Parent order ID.
+         * @param string   $key             Processed-shipment key, or '' for no dedup.
+         * @param string   $tracking_number Tracking number.
+         * @param string   $carrier         Carrier.
+         * @param int      $ship_date       Ship date timestamp.
+         * @return void
+         */
+        private static function record_package_shipment_on_parent(\WC_Order $order, int $parent_id, string $key, string $tracking_number, string $carrier, int $ship_date): void
+        {
+        }
+        /**
+         * Move the parent to the shipped status once every package has shipped.
+         *
+         * Uses the same status, the same transition helper and the same
+         * woocommerce_shipstation_shipnotify_status_updated action as a whole-order
+         * shipment. Hooked on woocommerce_shipstation_shipnotify_status_updated,
+         * which fires when a package transition persisted, and on
+         * woocommerce_shipstation_shipnotify, which fires for every notification:
+         * a ShipStation retry then ships a parent whose own transition failed
+         * after its last package shipped. A short-lived lock row keeps two
+         * packages notified at the same moment from both shipping the parent.
+         *
+         * A package with nothing left to ship (all its units refunded on the
+         * parent) counts as done, but only next to a package with the shipped
+         * status: a parent whose packages were all emptied by refunds is not
+         * moved until one of its packages is shipped. A notification for an
+         * emptied package ships that package, and so can move the parent.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order         Package order that just shipped.
+         * @param array    $tracking_data Tracking data from the handler.
+         * @return void
+         */
+        public static function maybe_ship_parent($order, $tracking_data): void
+        {
+        }
+        /**
+         * Take the lock row for a parent.
+         *
+         * The option_name column is a unique key, so INSERT IGNORE lets one request in. A
+         * lock older than LOCK_TTL was left by a request that died; the takeover
+         * compares the old value, so again only one request wins. add_option()
+         * cannot do this: it inserts with ON DUPLICATE KEY UPDATE. Retries every
+         * 50 ms until the wait runs out.
+         *
+         * @param string $name         Lock option name.
+         * @param float  $wait_seconds How long to wait for a held lock; 0 tries once.
+         * @param int    $ttl          Seconds after which a held lock counts as left by a dead request.
+         * @return bool Whether this request holds the lock.
+         */
+        private static function acquire_lock(string $name, float $wait_seconds = 0.0, int $ttl = self::LOCK_TTL): bool
+        {
+        }
+        /**
+         * One attempt to take the lock row. See acquire_lock().
+         *
+         * The row holds "<time>.<random>", so a release can tell this request's
+         * lock from one another request took over. The insert is tried twice, as
+         * for API_User's creation lock: the holder can release its row between a
+         * refused insert and the read.
+         *
+         * @param string $name Lock option name.
+         * @param int    $ttl  Seconds after which a held lock counts as stale.
+         * @return bool
+         */
+        private static function try_lock(string $name, int $ttl): bool
+        {
+        }
+        /**
+         * Release a lock taken by acquire_lock().
+         *
+         * Deletes the row only while it still holds the value this request
+         * wrote. A lock another request took over, after this one went stale, is
+         * left alone.
+         *
+         * @param string $name Lock option name.
+         * @return void
+         */
+        private static function release_lock(string $name): void
+        {
+        }
+        /**
+         * The packages to export in place of a parent.
+         *
+         * A parent whose packages were already exported keeps exporting its
+         * current packages, even when they no longer hold every unit (an item
+         * added later, a package trashed) or the split filter is off now: ShipStation
+         * holds the packages, so the parent itself would ship twice. The missing
+         * units are logged instead.
+         *
+         * @param \WC_Order $order Order from the export page.
+         * @return \WC_Order[]|null The packages, possibly none; null exports the order itself.
+         */
+        private static function get_export_shipments(\WC_Order $order): ?array
+        {
+        }
+        /**
+         * Compare the shippable units of a parent with those of its packages.
+         *
+         * Counts by product and variation. Missing units compare what is left
+         * after refunds on both sides: an item added to the parent later, or a
+         * package that failed to save or was trashed, leaves units in no package.
+         * Extra units compare the packages, after refunds, with what the parent
+         * line was ordered: a line lowered on the parent after checkout without a
+         * refund leaves the packages holding more. Shipping Multiple Addresses
+         * does not update the packages in either case.
+         *
+         * @param \WC_Order   $parent_order Parent order.
+         * @param \WC_Order[] $shipments    Its packages.
+         * @return array{missing: array<string, int>, extra: array<string, int>} Units by item name.
+         */
+        private static function package_coverage(\WC_Order $parent_order, array $shipments): array
+        {
+        }
+        /**
+         * Log a package coverage problem once per state.
+         *
+         * The state is kept on the parent, so a poll that finds the same units
+         * missing or extra logs nothing, and a change logs again.
+         *
+         * @param \WC_Order                                                      $parent_order  Parent order.
+         * @param array{missing: array<string, int>, extra: array<string, int>} $coverage      From package_coverage().
+         * @param bool                                                          $already_split Whether the parent was already exported as its packages.
+         * @return void
+         */
+        private static function log_coverage_once(\WC_Order $parent_order, array $coverage, bool $already_split): void
+        {
+        }
+        /**
+         * Log, once per state, a parent whose package list names more packages
+         * than exist.
+         *
+         * Shipping Multiple Addresses keeps `_wcms_packages` after a package fails
+         * to save or is deleted. Such a parent is not split and exports as one
+         * order with the address stored on it, which is blank on block checkout;
+         * the warning says so. The state is written like the coverage state.
+         *
+         * @param \WC_Order $parent_order Parent order.
+         * @param int      $found        Package orders that exist.
+         * @return void
+         */
+        private static function log_count_mismatch_once(\WC_Order $parent_order, int $found): void
+        {
+        }
+        /**
+         * Format units by item name as "Name x 2, Other x 1".
+         *
+         * @param array<string, int> $units Units by item name.
+         * @return string
+         */
+        private static function list_units(array $units): string
+        {
+        }
+        /**
+         * Note, once per refund state, refunds that cannot be applied to one package.
+         *
+         * A refunded parent line held by several packages, partly refunded, or a
+         * line the package mapping cannot read, leaves the packages at their full
+         * quantities. The parent gets a private note and the log a warning, once
+         * for each refunded quantity of each line.
+         *
+         * @param \WC_Order   $parent_order Parent order.
+         * @param \WC_Order[] $shipments    Its packages.
+         * @return void
+         */
+        private static function note_unmapped_refunds(\WC_Order $parent_order, array $shipments): void
+        {
+        }
+        /**
+         * Units of a package line refunded on its parent.
+         *
+         * Called from Order_Util::safe_qty_refunded_for_item() for a package, so
+         * both exports and the shipnotify item count see the same quantity.
+         * Returns the parent refund when the line is in this package only, every
+         * unit when the parent line is fully refunded, and 0 when the line cannot
+         * be mapped or is partly refunded across several packages.
+         *
+         * @since 5.4.3
+         *
+         * @internal
+         *
+         * @param \WC_Order $package Package order.
+         * @param int      $item_id Package line item ID.
+         * @return int
+         */
+        public static function get_package_qty_refunded(\WC_Order $package, int $item_id): int
+        {
+        }
+        /**
+         * Map the lines of a package to the parent lines they come from.
+         *
+         * Shipping Multiple Addresses stores the cart key on each parent line
+         * (`_wcms_cart_key`), the units of package i by cart key in the parent's
+         * `_wcms_packages[ i ]['contents']`, and the index in the package order key
+         * (`wcms_order_shipment_<i>_`). It adds one package line per contents
+         * entry, in order. A line whose product or variation does not match on
+         * all three sides is left out.
+         *
+         * @param \WC_Order $package Package order.
+         * @return array<int, array{parent_item: int, holders: int}>|null Package line ID to parent line ID and the number of packages holding that parent line; null when the package cannot be read.
+         */
+        private static function get_package_line_map(\WC_Order $package): ?array
+        {
+        }
+        /**
+         * The parent and the line map of a package, built once per request.
+         *
+         * @param \WC_Order $package Package order.
+         * @return array{parent: \WC_Order|null, map: array<int, array{parent_item: int, holders: int}>|null}
+         */
+        private static function get_package_link(\WC_Order $package): array
+        {
+        }
+        /**
+         * Build the line map of a package. See get_package_line_map().
+         *
+         * @param \WC_Order $package Package order.
+         * @param \WC_Order $parent_order Its parent order.
+         * @return array<int, array{parent_item: int, holders: int}>|null
+         */
+        private static function build_package_line_map(\WC_Order $package, \WC_Order $parent_order): ?array
+        {
+        }
+        /**
+         * Whether every package of a parent is done.
+         *
+         * Done is the shipped status, the shipped flag a handler's transition left
+         * on the package (the status may have been reset by a parent status change
+         * copied to the packages), or nothing left to ship. At least one package
+         * must be shipped by one of the first two. The shipped packages come from a
+         * query on the status, so a package another request shipped counts even
+         * when this request read it earlier: legacy storage would serve that
+         * earlier read from the object cache.
+         *
+         * The package being notified counts by its status only. A sibling's flag
+         * is written after its record is on the parent and after its transition,
+         * so the parent never ships ahead of a package's tracking.
+         *
+         * @param \WC_Order $parent_order Parent order.
+         * @param string   $status       Shipped status without the wc- prefix.
+         * @param int      $notified_id  ID of the package being notified.
+         * @return bool
+         */
+        private static function all_shipments_done(\WC_Order $parent_order, string $status, int $notified_id): bool
+        {
+        }
+        /**
+         * Mark a package as shipped by a shipnotify handler.
+         *
+         * Hooked on woocommerce_shipstation_shipnotify_status_updated before
+         * maybe_ship_parent(). Both handlers fire it only after the package
+         * reached the shipped status, and after its record was written on the
+         * parent. A filter that keeps the package open means no transition and no
+         * flag. Written like the export marker: no save hooks run.
+         *
+         * @since 5.4.3
+         *
+         * @param \WC_Order $order Order whose status was updated.
+         * @return void
+         */
+        public static function mark_package_shipped($order): void
+        {
+        }
+        /**
+         * Whether a shipnotify handler shipped a package, read from storage.
+         *
+         * @param \WC_Order $shipment Package order.
+         * @return bool
+         */
+        private static function is_marked_shipped(\WC_Order $shipment): bool
+        {
+        }
+        /**
+         * Drop an order from this request's caches so the next read hits storage.
+         *
+         * Legacy storage reads the post through the object cache, and HPOS can
+         * serve the order from OrderCache. Best effort: a failure only means the
+         * re-read may be stale, as it was before.
+         *
+         * @param int $order_id Order ID.
+         * @return void
+         */
+        private static function clear_order_caches(int $order_id): void
+        {
+        }
+        /**
+         * The package orders of a parent, oldest first.
+         *
+         * @param \WC_Order $parent_order Parent order.
+         * @return \WC_Order[]
+         */
+        private static function get_shipments(\WC_Order $parent_order): array
+        {
+        }
+        /**
+         * The shop order a package belongs to.
+         *
+         * @param \WC_Order $shipment Package order.
+         * @return \WC_Order|null
+         */
+        private static function get_parent(\WC_Order $shipment): ?\WC_Order
+        {
+        }
+        /**
+         * The ShipStation order number of a package.
+         *
+         * The package order ID, not its position, keeps the number stable for the
+         * life of the package and apart from the "-1" suffixes split tools add.
+         *
+         * @param \WC_Order $parent_order   Parent order.
+         * @param \WC_Order $shipment Package order.
+         * @return string
+         */
+        private static function package_number(\WC_Order $parent_order, \WC_Order $shipment): string
+        {
+        }
+    }
 }
 namespace {
     /**
@@ -10158,11 +11469,15 @@ namespace {
     function woocommerce_shipstation_run_uninstall()
     {
     }
+    // Plugin Check infers only "woocommerce" as this plugin's prefix. These
+    // constants predate Plugin Check and other plugins use them, so they keep
+    // their names.
+    // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
     \define('WC_SHIPSTATION_FILE', __FILE__);
     \define('WC_SHIPSTATION_ABSPATH', \trailingslashit(__DIR__));
     \define('WC_SHIPSTATION_PLUGIN_DIR', \plugin_dir_path(__FILE__));
     \define('WC_SHIPSTATION_PLUGIN_URL', \plugin_dir_url(__FILE__));
-    \define('WC_SHIPSTATION_VERSION', '5.4.2');
+    \define('WC_SHIPSTATION_VERSION', '5.4.3');
     /**
      * Load WooCommerce ShipStation Instance.
      */

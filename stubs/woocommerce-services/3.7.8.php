@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-services 3.7.7.
+ * Generated stub declarations for woocommerce-services 3.7.8.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1312,7 +1312,44 @@ namespace {
         {
         }
         /**
+         * Longest message kept in a log entry, in bytes of the original text.
+         */
+        private const MESSAGE_LIMIT = 65536;
+        /**
+         * Longest context kept in a log entry, in bytes of the original text.
+         */
+        private const CONTEXT_LIMIT = 8192;
+        /**
+         * Keep logged text on one line and within a length limit.
+         *
+         * Messages can carry text from a server, such as an error page, which may hold line
+         * breaks or be very long. Control characters and the Unicode line breaks (U+0085, U+2028,
+         * U+2029) are written the way wp_json_encode() writes them (a line break becomes \n), so
+         * one entry stays one line. Backslashes already in the text are left as they are, so the
+         * result is for reading, not for decoding back. Text over the limit is cut on a character
+         * boundary and marked with its length. Text that needs neither is returned as it is.
+         *
+         * @param mixed $text  Text to log. Anything that is not a string is returned as it is.
+         * @param int   $limit Most bytes of the original text to keep.
+         * @return mixed
+         */
+        private function clean_for_log($text, $limit)
+        {
+        }
+        /**
+         * The characters clean_for_log() escapes, each mapped to the text wp_json_encode() writes for it.
+         *
+         * Built once from wp_json_encode() itself, so the escaped text cannot differ from it.
+         *
+         * @return array
+         */
+        private static function get_escape_map()
+        {
+        }
+        /**
          * Format a message with optional context for logging.
+         *
+         * Each part is kept on one line and cut when it is too long, see clean_for_log().
          *
          * @param string|WP_Error $message Either a string message, or WP_Error object.
          * @param string          $context Optional. Context for the logged message.
@@ -1548,12 +1585,17 @@ namespace {
          * The core wc-admin/options route lets any shop manager write wc_connect_options,
          * which holds the acceptance and the flag that makes the owner's next admin page
          * accept it, and woocommerce_setup_jetpack_opted_in, which pre_wc_init() turns into
-         * an accepted ToS on the next request. Such a user may not change wc_connect_options
-         * there at all; writing back the stored value is allowed. Without an owner (not
+         * an accepted ToS on the next request by a user who can manage WooCommerce and may
+         * accept the terms. A user who may not accept them may not change wc_connect_options
+         * there at all; writing back its stored value is allowed. Other names must be in
+         * WooCommerce's default allow-list or its two legacy setup dismissals. Legacy grouped
+         * options can migrate into the ToS, and Jetpack options can change the owner or enable
+         * offline mode. Unknown names
+         * are refused even for unchanged values or alternative spellings. Without an owner (not
          * connected, or a site-only connection) the opt-in stays writable, as WooCommerce
-         * sets it in its tax task before the store connects. The handler is matched rather
-         * than the route, so every way of reaching it is covered, and the whole request is
-         * refused.
+         * sets it in its tax task and when Jetpack registers the site, before the store has
+         * an owner. The handler is matched rather than the route, so every way of reaching
+         * it is covered, and the whole request is refused.
          *
          * Hooked to rest_dispatch_request, which runs after the route's permission check, so
          * a user without access to the route gets WooCommerce's own error.
@@ -1572,26 +1614,25 @@ namespace {
         {
         }
         /**
+         * Whether a value written through the core options route differs from the stored option.
+         *
+         * The stored value goes through JSON like the request did, so objects in it (such as
+         * cached payment methods) compare as arrays, and key order is ignored.
+         *
+         * @param string $option_name Option name.
+         * @param mixed  $value       Value from the request.
+         * @return bool
+         */
+        private static function differs_from_stored_option($option_name, $value)
+        {
+        }
+        /**
          * Sort array keys at every level, so values that differ only in key order compare equal.
          *
          * @param mixed $value Value to normalize.
          * @return mixed
          */
         private static function sort_keys_recursively($value)
-        {
-        }
-        /**
-         * Reduce an option name to the form the guard compares, or null when it is not ASCII.
-         *
-         * WooCommerce 11.1 lets an administrator write option names it does not allow-list on
-         * a production site, and the database collation resolves " WC_Connect_Options" or
-         * "ｗｃ_connect_options" to wc_connect_options. ASCII names are lowercased and
-         * stripped to a-z, 0-9 and the underscore; non-ASCII names are left to the caller.
-         *
-         * @param int|string $name Option name as sent.
-         * @return string|null
-         */
-        private static function normalize_option_name($name)
         {
         }
         /**
@@ -1626,7 +1667,30 @@ namespace {
         public function should_display_nux_notice_for_current_store_locale()
         {
         }
+        /**
+         * The features the connect banners promise a store in the given country.
+         *
+         * US stores get "automated sales tax calculation for US stores"; other stores that can turn on
+         * automated taxes get "automated tax calculation".
+         *
+         * @param string $country Store country code.
+         * @return string|false The feature list, or false when the store gets none of the features.
+         */
         public function get_feature_list_for_country($country)
+        {
+        }
+        /**
+         * Fill a connect banner description with the features the store gets.
+         *
+         * For a store outside the US that can turn on automated taxes, the description is
+         * followed by a sentence saying that WooCommerce Tax is designed for stores based in
+         * the United States.
+         *
+         * @param string $description_base Description with a %s placeholder for the feature list.
+         * @param string $country          Store country code.
+         * @return string
+         */
+        public function get_banner_description($description_base, $country)
         {
         }
         public function get_jetpack_redirect_url()
@@ -1693,6 +1757,15 @@ namespace {
          */
         private static $grouped_options = array('compact' => 'wc_connect_options');
         /**
+         * Non-compact options stored with autoload off.
+         *
+         * The service schemas are large and only the pages that use them read them,
+         * so loading them on every request costs memory for nothing.
+         *
+         * @var array
+         */
+        private static $not_autoloaded = array('services');
+        /**
          * Returns an array of option names for a given type.
          *
          * @param string $type The type of option to return. Defaults to 'compact'.
@@ -1728,6 +1801,18 @@ namespace {
          * @return bool Was the option successfully updated?
          */
         public static function update_option($name, $value)
+        {
+        }
+        /**
+         * Turns autoload off for options that older versions saved as autoloaded.
+         *
+         * An unchanged schema refresh does not save the option again, so its autoload
+         * value would never change by itself. The check is a lookup in the autoloaded
+         * options WordPress has already loaded, so it runs no query once the row is off.
+         *
+         * @since 3.7.8
+         */
+        public static function maybe_disable_autoload()
         {
         }
         /**
@@ -2115,6 +2200,23 @@ namespace {
         public function get_service_schemas()
         {
         }
+        /**
+         * Whether service schemas are stored, without loading them when it can be avoided.
+         *
+         * Every successful fetch saves the fetch time, a small autoloaded option, after it
+         * saves the schemas, which are not autoloaded. A fetch whose answer did not change
+         * saves no schemas. So the fetch time answers this on a normal request, and without
+         * it the schemas themselves are read. If the schemas row is missing or holds no
+         * schemas while the fetch time is set, the first read of the schemas clears the
+         * fetch time, and the next request fetches them again.
+         *
+         * @since 3.7.8
+         *
+         * @return bool
+         */
+        public function has_service_schemas()
+        {
+        }
         protected function update_service_schemas($service_schemas)
         {
         }
@@ -2308,11 +2410,15 @@ namespace {
         {
         }
         /**
-         * Updates connect account settings (e.g. payment method)
+         * Updates connect account settings (e.g. payment method).
          *
-         * @param array $settings
+         * The given array replaces the saved account settings. The paper size is saved apart from
+         * them, and only when `paper_size` is given.
          *
-         * @return true
+         * @param array $settings The account settings to save.
+         *
+         * @return bool True when the account settings were saved. False when they did not change,
+         *              when the write failed, or when $settings is not an array.
          */
         public function update_account_settings($settings)
         {
@@ -2993,6 +3099,19 @@ namespace {
          */
         private $admin_recalculation_rate_ids = array();
         /**
+         * What the cart's lookup said about shipping, see get_shipping_answer().
+         *
+         * @var array{address: string[], rates: array}|null
+         */
+        private $response_shipping_answer = \null;
+        /**
+         * What an admin recalculation's lookup said about shipping, by order id and then
+         * shipping item id. Kept apart for the same reason as $admin_recalculation_rate_ids.
+         *
+         * @var array<int, array<int, array{address: string[], rates: array}>>
+         */
+        private $admin_recalculation_shipping_answers = array();
+        /**
          * Tax snapshots captured before an out-of-cart recalculation, keyed by order id,
          * so they can be restored after WC recalculates the order totals.
          *
@@ -3000,16 +3119,64 @@ namespace {
          */
         private $pre_recalculation_tax_snapshots = array();
         /**
-         * Taxes of orders that can't be edited as they were before the admin saved their
+         * Orders WooCommerce is calculating the taxes of in calculate_taxes(), by order id
+         * (0 for a new order not saved yet), for split_negative_fees_by_charged_taxes(). The
+         * order object itself: its items hold the taxes just calculated, which the saved
+         * order does not have yet.
+         *
+         * @var array<int, WC_Order>
+         */
+        private $orders_calculating_taxes = array();
+        /**
+         * The cart whose fees WooCommerce is totalling, for
+         * split_cart_negative_fee_by_charged_taxes(). Its items and shipping are taxed by then.
+         *
+         * @var WC_Cart|null
+         */
+        private $cart_calculating_fees = \null;
+        /**
+         * The fees WooCommerce has taxed so far in the cart total, as WC_Cart_Totals holds
+         * them, by spl_object_id(), for split_cart_negative_fee_by_charged_taxes().
+         *
+         * @var object[]
+         */
+        private $cart_fees_taxed = array();
+        /**
+         * The taxes split_cart_negative_fee_by_charged_taxes() last gave each discount fee in
+         * the cart total, in cents, by the key of $cart_fees_taxed. False for a discount whose
+         * taxes changed after a split: it is left alone for the rest of that total.
+         *
+         * @var array<int, array|false>
+         */
+        private $cart_fees_split = array();
+        /**
+         * The taxes split_negative_fees_by_charged_taxes() last gave each discount fee of an
+         * order WooCommerce is calculating the taxes of, as the fee's get_taxes( 'edit' ) returns
+         * them, by spl_object_id() of the fee, by order id (as $orders_calculating_taxes). False
+         * for a discount whose taxes changed after a split: it is left alone for the rest of that
+         * calculation.
+         *
+         * @var array<int, array<int, array|false>>
+         */
+        private $order_fees_split = array();
+        /**
+         * Taxes of orders whose tax is locked as they were before the admin saved their
          * items, keyed by order id. Taken on every such save (Recalculate, Update and any
          * other request that saves the items), because the save rebuilds the tax lines from
-         * the rate table, with their rounding. The next tax calculation of the order in the
-         * request starts from it. Update recalculates without taxes, so after an Update the
-         * entry stays until a later calculation in the same request uses it.
+         * the items' tax and the rate table, with their rounding. Used once the items are
+         * saved, see keep_charged_tax_after_saving_order_items().
          *
          * @var array
          */
         private $pre_save_tax_snapshots = array();
+        /**
+         * Edits of locked orders saved by the order screen's Update button whose note waits
+         * for the address to be saved too, keyed by order id: 'snapshot' and 'now', as
+         * keep_charged_order_tax() has them. See note_order_screen_tax_edit().
+         *
+         * @var array
+         */
+        private $order_screen_tax_edits = array();
         /**
          * Taxable amounts, tax class and tax status of order items as they were before an
          * in-request save changed them, keyed by item id. The REST API saves an edited item
@@ -3102,6 +3269,46 @@ namespace {
          */
         private $shipping_rates_stored = array();
         /**
+         * Ids of the rate rows TaxJar's answers were stored under in this request, as keys.
+         * See drop_untaxed_shipping_taxes().
+         *
+         * @var array<int, true>
+         */
+        private $rate_ids_written_in_request = array();
+        /**
+         * Orders a TaxJar answer was applied to in this request, by order id. See
+         * record_no_tax_charged().
+         *
+         * @var array<int, true>
+         */
+        private $orders_answered_in_request = array();
+        /**
+         * Orders TaxJar is to be asked about in this request, by order id, also when it is
+         * not asked because the order has nothing to send. See override_order_item_taxes().
+         *
+         * @var array<int, true>
+         */
+        private $orders_looked_up_in_request = array();
+        /**
+         * Order items a cart's TaxJar answer was applied to in this request, by
+         * spl_object_id(). Checkout taxes a new order's items before the order is saved,
+         * so they have no order id yet. See order_was_answered().
+         *
+         * @var array<int, true>
+         */
+        private $order_items_answered_in_request = array();
+        /**
+         * Order meta set when TaxJar answered for an order and taxed none of it. Such an order
+         * has no tax lines, and its next edit keeps it at no tax instead of asking TaxJar
+         * again as for a new order. See record_no_tax_charged().
+         */
+        private const NO_TAX_CHARGED_META_KEY = '_wc_connect_taxjar_no_tax_charged';
+        /**
+         * The US taxes in TaxJar's answers, in the order their rows are saved: City at
+         * priority 1, County at 2, Special at 3 and State at 4. See get_answered_rates().
+         */
+        private const US_RATE_ORDER = array('city_tax_rate', 'county_tax_rate', 'special_tax_rate', 'state_sales_tax_rate');
+        /**
          * The tax class each order line item was sent to TaxJar in.
          *
          * Recorded while the TaxJar request for an order is built and read back when the
@@ -3139,6 +3346,46 @@ namespace {
          * @var bool
          */
         private $is_cart_lookup = \false;
+        /**
+         * How many lookups in this request got no answer from the tax service.
+         *
+         * Counted by calculate_tax(): a request that failed or timed out, an answer other
+         * than 200, 400 or 404, a failure remembered from earlier, or a 200 that could not
+         * be read. A 400 or 404 is an answer about the address, and is not counted. Callers
+         * compare it before and after their lookup.
+         *
+         * @var int
+         */
+        private $unanswered_lookups = 0;
+        /**
+         * Whether the main cart's last lookup in this request got no answer.
+         *
+         * Reset before every total of the main cart. Read when an order is created from it.
+         *
+         * @var bool
+         */
+        private $main_cart_lookup_unanswered = \false;
+        /**
+         * Orders whose Recalculate lookup got no answer, by order id. 'looked_up' until
+         * WooCommerce starts calculating their taxes, then 'calculating'.
+         *
+         * @var array<int, string>
+         */
+        private $unanswered_recalculations = array();
+        /**
+         * Orders noted in this request as having no tax because the lookup got no answer, by order id.
+         *
+         * The order also gets UNTAXED_ORDER_NOTED_META, which a later request reads.
+         *
+         * @var array<int, true>
+         */
+        private $untaxed_orders_noted = array();
+        /**
+         * The admin notice that lists those orders. Null when its class could not be loaded.
+         *
+         * @var \Automattic\WCServices\Tax\UntaxedOrdersNotice|null
+         */
+        private $untaxed_orders_notice = \null;
         /**
          * Words in rate row names, translated into the site's language, by site locale.
          *
@@ -3179,6 +3426,57 @@ namespace {
          * tax class and status that decide which rates apply.
          */
         private const ORDER_ITEM_TAX_BASE_PROPS = array('total', 'subtotal', 'tax_class', 'tax_status');
+        /**
+         * Hidden order item meta: the line was added from the order screen to an order whose
+         * tax is locked, and no recalculation has noted it yet. See
+         * remember_items_added_after_tax_charged().
+         */
+        private const ADDED_AFTER_TAX_CHARGED_META = '_wc_connect_added_after_tax_charged';
+        /**
+         * Hidden order meta: the order has the note that it got no tax because the tax service
+         * did not answer, and has had no tax since. A checkout resumed or retried for the same
+         * order, or a Recalculate in the same outage, adds no second note. Taken off when the
+         * order gets tax (see forget_untaxed_order_noted()), so a later outage notes it again.
+         *
+         * Its value is the order's id. Code that copies an order's meta to another order, as
+         * WooCommerce Subscriptions does to a subscription and its renewals, copies the mark
+         * with it, and the copy must not count as noted.
+         */
+        private const UNTAXED_ORDER_NOTED_META = '_wc_connect_untaxed_order_noted';
+        /**
+         * Option that tells the rate rows saved before a 0% answer stopped changing a row
+         * (WOOTAX-416) from the rows saved since, see get_old_rule_rows().
+         *
+         * `max_id` is the highest rate id when the first lookup ran with this rule, `done`
+         * the ids of the older rows a lookup has rewritten since.
+         */
+        private const OLD_RULE_ROWS_OPTION = 'wc_connect_taxes_rows_saved_before_zero_rate_rule';
+        /**
+         * The rows saved before the WOOTAX-416 rule, see get_old_rule_rows(). Loaded on first use.
+         *
+         * @var array{max_id: int, done: array<int, true>}|null
+         */
+        private $old_rule_rows = \null;
+        /**
+         * Rows saved before the WOOTAX-416 rule that the current lookup answered at 0%, by id.
+         *
+         * @var array<int, true>
+         */
+        private $old_rows_answered_zero = array();
+        /**
+         * Rows saved before the WOOTAX-416 rule that the current lookup wrote above 0%, by id.
+         *
+         * @var array<int, true>
+         */
+        private $old_rows_rewritten = array();
+        /**
+         * Whether the line (or shipping) whose rates are being stored is taxed by the state, see
+         * store_answered_rate(). Only such a line's 0% answers give rows saved before the
+         * WOOTAX-416 rule the old rule.
+         *
+         * @var bool
+         */
+        private $old_rule_line_taxed_by_state = \false;
         /**
          * WooCommerce's after-calculate-taxes hook for each order item type.
          */
@@ -3271,6 +3569,20 @@ namespace {
         {
         }
         /**
+         * The note for a store based outside the United States.
+         *
+         * WooCommerce Tax is designed for US stores. The tax service still answers for the
+         * other countries get_supported_countries() lists, but no longer officially supports
+         * them, so their rates can be wrong. Automated taxes keep working there.
+         *
+         * @param string $country Two character country code of the store.
+         *
+         * @return string The note, or an empty string for a US store.
+         */
+        public function get_outside_us_note($country)
+        {
+        }
+        /**
          * Get the text to show in the tooltip next to automated tax settings.
          */
         private function get_tax_tooltip()
@@ -3304,10 +3616,14 @@ namespace {
         {
         }
         /**
-         * TaxJar supports USA, Canada, Australia, and the European Union + Great Britain
-         * See: https://developers.taxjar.com/api/reference/#countries
+         * Countries where a store can turn on automated taxes: the USA, Canada, Australia,
+         * the European Union and Great Britain. See: https://developers.taxjar.com/api/reference/#countries
          *
-         * @return array Countries supported by TaxJar.
+         * WooCommerce Tax is designed for US stores. TaxJar no longer officially supports the
+         * other countries, so get_outside_us_note() warns those stores. The list stays, so
+         * stores that use automated taxes today keep them.
+         *
+         * @return array Countries where automated taxes can be turned on.
          */
         public function get_supported_countries()
         {
@@ -3396,12 +3712,68 @@ namespace {
         {
         }
         /**
+         * Total a cart again after its lookup, without looking it up again.
+         *
+         * The shipping packages are cleared, so shipping is priced again too.
+         *
+         * @param WC_Cart $wc_cart_object The cart.
+         */
+        private function calculate_cart_totals_again($wc_cart_object)
+        {
+        }
+        /**
+         * Drop the shipping answer after a failed lookup, and price shipping again without it.
+         *
+         * WooCommerce prices shipping before the lookup runs, so a cart totalled again in the
+         * same request, such as after its contents changed, has just priced shipping from the
+         * earlier answer. With no answer, the saved rates decide, as they do when the first
+         * lookup fails.
+         *
+         * The cart is totalled again with no answer for its lines either, so only its shipping
+         * changes. The answers held can be another cart's: Subscriptions totals each recurring
+         * cart inside the main cart's total, after the main cart's lines were taxed, and the
+         * recurring cart shares its item keys. The line answers are put back afterwards.
+         *
+         * Another cart totalled during the main cart's total gives the main cart's answer back,
+         * as it does after a lookup that answered.
+         *
+         * @param WC_Cart $wc_cart_object The cart whose lookup failed.
+         */
+        private function forget_shipping_answer($wc_cart_object)
+        {
+        }
+        /**
+         * Drop the answers an earlier total got, before WooCommerce totals the main cart.
+         *
+         * The answers stay on this object for the rest of the request, and WooCommerce totals
+         * the cart before calculate_totals() runs. The Store API batch route totals the cart
+         * once per change, so without this a total for a new address or shipping method would
+         * be taxed with the previous one's answer. Recurring carts Subscriptions totals inside
+         * this total start with no answer too. When calculate_totals() totals the main cart
+         * again with its new answers, they are kept.
+         *
+         * Hooked to woocommerce_before_calculate_totals by init().
+         *
+         * @param WC_Cart $wc_cart_object The cart being totalled.
+         */
+        private function forget_answers_before_main_cart_total($wc_cart_object)
+        {
+        }
+        /**
+         * Drop the answers held from the last cart lookup, for its lines and its shipping.
+         */
+        private function forget_answers()
+        {
+        }
+        /**
          * Calculate tax / totals using TaxJar for backend orders.
          *
          * Runs before the admin saves an order's items, as Recalculate and Update do. For
-         * an order that can't be edited, TaxJar isn't asked: the order's taxes are kept in
-         * $pre_save_tax_snapshots for preserve_order_taxes_on_recalculation(), and nothing
-         * else is done.
+         * an order whose tax is locked (see order_tax_is_locked()), TaxJar isn't asked: the
+         * order's taxes are kept in $pre_save_tax_snapshots for
+         * keep_charged_tax_after_saving_order_items(), and nothing else is done. That includes
+         * a locked order with no tax at all: tax is never added to it in place (see
+         * keep_charged_order_tax()).
          *
          * Based on the TaxJar plugin.
          * See: https://github.com/taxjar/taxjar-woocommerce-plugin/blob/96b5d57/includes/class-wc-taxjar-integration.php#L557
@@ -3504,6 +3876,10 @@ namespace {
          * rather than re-derived by each consumer. The return value stays WooCommerce's
          * positional 5-tuple — `Address` is internal and never crosses the filter.
          *
+         * When the filter turns a shopper with no address into WooCommerce's estimate at the
+         * store, the store street is added after it runs. See
+         * add_store_street_to_base_location_estimate().
+         *
          * @param string|null $location_type Location type: 'base', 'shipping', or 'billing'.
          *                                   If null, uses woocommerce_tax_based_on option with
          *                                   local pickup override. Null is kept for backward
@@ -3511,6 +3887,27 @@ namespace {
          * @return array
          */
         public function get_taxable_address($location_type = \null)
+        {
+        }
+        /**
+         * Add the store street to WooCommerce's tax estimate at the store.
+         *
+         * Since WooCommerce 11.4, a shopper who has not entered a postcode or city yet, at the
+         * default customer location "Shop base address", is taxed at the store: a callback on
+         * `woocommerce_customer_taxable_address` fills in the store postcode and city. It leaves
+         * the street empty, so TaxJar would be asked about the store's postcode and city
+         * rather than the store itself.
+         *
+         * When the filtered address is the store's country, state, postcode and city, with
+         * no street, and the shopper entered none of the postcode, city and street, this adds
+         * the store street. TaxJar then gets the address local pickup sends, so it answers
+         * the store's exact rate. Any other address is returned as it is.
+         *
+         * @param \Automattic\WCServices\Tax\Address $shopper         The shopper's address, before the filter.
+         * @param mixed   $taxable_address The filtered taxable address.
+         * @return mixed The filtered address, with the store street at index 4 in that case.
+         */
+        private function add_store_street_to_base_location_estimate(\Automattic\WCServices\Tax\Address $shopper, $taxable_address)
         {
         }
         /**
@@ -3563,16 +3960,70 @@ namespace {
         {
         }
         /**
+         * The order as WooCommerce taxes it after the order screen saves its items.
+         *
+         * Recalculate and a deletion post the items form, and WooCommerce saves it before it
+         * taxes the order, so a shipping method changed in the form decides where the order
+         * is taxed: WC_Abstract_Order::get_tax_location() and woocommerce_order_get_tax_location
+         * read the saved methods. A deletion then deletes its lines before it taxes the
+         * order. This runs before that save, so it returns a copy of the order with the
+         * posted methods set on copies of their lines and the lines being deleted left out.
+         * The order and its lines are not changed. With nothing to change, the order itself
+         * is returned.
+         *
+         * As wc_save_order_items() does, only the shipping lines listed in shipping_method_id[]
+         * are saved: each gets its posted shipping_method, or no method when none is posted.
+         * Core unslashes each method again after parsing the form, so it is unslashed here too.
+         * A method posted for a line that is not listed is not saved, so it is ignored here.
+         *
+         * @param WC_Order $order The order.
+         * @return WC_Order
+         */
+        private function get_backend_order_to_tax($order)
+        {
+        }
+        /**
+         * Ids of the order lines being deleted from the order screen in this request.
+         *
+         * WC_AJAX::remove_order_item() saves the posted form, deletes these lines, then
+         * taxes the order.
+         *
+         * @return int[]
+         */
+        private function get_backend_deleted_item_ids()
+        {
+        }
+        /**
+         * The address WooCommerce taxes an order at on the order screen when it is taxed at the store.
+         *
+         * WC_Abstract_Order::get_tax_location() takes the store address, then applies
+         * woocommerce_order_get_tax_location. A Block checkout pickup order is moved there
+         * to its pickup location (the _pickup_location_address on its shipping line).
+         *
+         * @param WC_Order $order The order as core taxes it; see get_backend_order_to_tax().
+         * @return array Address in the `to_*` shape of get_backend_address().
+         */
+        private function get_backend_store_tax_address($order)
+        {
+        }
+        /**
          * Read the TaxJar product tax code encoded in a tax class slug.
          *
-         * Stores map a class to a TaxJar category by ending its name with the numeric
-         * code, so "Digital Goods 31000" slugs to `digital-goods-31000`. The code is the
-         * last segment, whatever the class name's word count. Both line item builders go
-         * through here so checkout and an admin order recalculation price the same code.
+         * Stores map a class to a TaxJar category by ending its name with the code, so
+         * "Digital Goods 31000" slugs to `digital-goods-31000` and "SaaS 81162000A0000"
+         * to `saas-81162000a0000`. The code is the last segment, whatever the class
+         * name's word count. Both line item builders go through here so checkout and an
+         * admin order recalculation price the same code.
+         *
+         * The segment counts as a code when it has the shape of one on TaxJar's list:
+         * 5 digits (`31000`, and `99999` for exempt), 8 digits (`10105001`), or 7 or 8
+         * digits, a letter and 4 digits (`81162000A0000`, `4914606A0001`). Any other
+         * word or number, such as the `2` in "Rate 2", is not sent. TaxJar's codes are
+         * case-sensitive and the slug is lower case, so the code is sent in upper case.
          *
          * @param string $tax_class Tax class slug ('' for Standard).
          *
-         * @return string The code, or '' if the slug does not end in a number.
+         * @return string The code, or '' if the slug does not end in one.
          */
         private static function get_product_tax_code_from_tax_class($tax_class)
         {
@@ -3749,15 +4200,46 @@ namespace {
         {
         }
         /**
-         * Take the tax off an order item TaxJar answered as exempt.
+         * Tax a shipping rate from what the cart's lookup said about shipping.
          *
-         * When another line on the order was taxed, the order has the rates and the item needs
-         * none. When none was, the item keeps its rates at $0: the order's tax lines come from
-         * them, and an order with none would be looked up again as new on its next edit.
+         * Runs for every method offered, at its own price, on the pass after the lookup:
+         * calculate_totals() clears the saved package rates so they are worked out again.
          *
-         * @param WC_Order_Item_Product $item The order item.
+         * @internal Hooked to woocommerce_calc_shipping_tax.
+         *
+         * @param mixed $taxes Taxes WooCommerce worked out from the rate table.
+         * @param mixed $price Price of the shipping rate.
+         * @return mixed
          */
-        private function clear_exempt_order_item_taxes($item)
+        public function override_cart_shipping_taxes($taxes, $price)
+        {
+        }
+        /**
+         * Tax an order's shipping line from what a lookup said about shipping.
+         *
+         * @internal Hooked to woocommerce_order_item_shipping_after_calculate_taxes.
+         *
+         * @param WC_Order_Item_Shipping $item              The shipping line.
+         * @param array                  $calculate_tax_for Address and tax class WooCommerce taxed it for.
+         */
+        public function override_order_shipping_taxes($item, $calculate_tax_for = array())
+        {
+        }
+        /**
+         * Whether a shipping answer is about the address WooCommerce is taxing.
+         *
+         * It can be taxing another one: a plugin shipping a cart's packages to several
+         * addresses moves the customer for each of them.
+         *
+         * Case doesn't count, as in the rate table. For local pickup the cart is answered for
+         * the store with its city upper-cased, while the order is taxed at the store's city as
+         * entered in the settings.
+         *
+         * @param array   $answer  A shipping answer, see get_shipping_answer().
+         * @param \Automattic\WCServices\Tax\Address $address The address being taxed.
+         * @return bool
+         */
+        private function is_shipping_answer_for_address(array $answer, \Automattic\WCServices\Tax\Address $address)
         {
         }
         /**
@@ -3823,13 +4305,22 @@ namespace {
         {
         }
         /**
-         * Override Woo's native tax rates to handle multiple line items with the same tax rate
-         * within the same tax class with different rates due to exemption thresholds
+         * Formerly set a line's tax to TaxJar's per-line answer through `woocommerce_calc_tax`.
          *
-         * Unchanged from the TaxJar plugin.
-         * See: https://github.com/taxjar/taxjar-woocommerce-plugin/blob/4b481f5/includes/class-wc-taxjar-integration.php#L729
+         * It matched a line by comparing one tax rate id per line with the rate WooCommerce
+         * was using. Since 3.2.0 each line stores a list of rate ids, so it never matched and
+         * returned `$taxes` unchanged. TaxJar's per-line answers are applied by
+         * override_cart_item_tax_rates() and override_order_item_taxes() instead.
          *
-         * @return array
+         * The plugin no longer hooks it. It is kept so that code calling it directly does not
+         * break, and will be removed in a later release.
+         *
+         * @deprecated 3.7.8 No longer hooked to `woocommerce_calc_tax`. Returns `$taxes` unchanged.
+         *
+         * @param array $taxes Taxes WooCommerce calculated, keyed by tax rate id.
+         * @param float $price Price the taxes were calculated on.
+         * @param array $rates Tax rates used.
+         * @return array The `$taxes` passed in.
          */
         public function override_woocommerce_tax_rates($taxes, $price, $rates)
         {
@@ -3946,6 +4437,251 @@ namespace {
         {
         }
         /**
+         * Store a rate TaxJar answered in the address's rate row, unless the rate is 0%.
+         *
+         * The rows are what WooCommerce charges when a lookup fails, and every order the
+         * table taxes without one. A 0% answer is often about one order rather than the
+         * address: clothing under $110 in New York, say. Stored, it would lower the rate
+         * for every later order to the address, so a failed lookup would charge them no
+         * tax. So a 0% rate adds no row and leaves an existing row as it is, unless the row
+         * was saved before this rule and not rewritten since: the first lookup that answers
+         * such a row at 0% for a line (or shipping) the state taxes deletes it, once (see
+         * get_old_rule_rows()). A line the state exempts leaves it as it is. A failed lookup then
+         * charges the last rate above 0% stored for the address, or no tax when there
+         * never was one. When a rate drops to 0% for everyone, as in a tax holiday, the row
+         * keeps the old rate until a lookup answers above 0% again.
+         *
+         * A 0% rate gets no rate id, so the line is not taxed under it. A 0% row added
+         * beside a state-wide rate (see shadow_unscoped_rates_above_components()) stays as
+         * it is. A priority with no row is not reported, so that 0% row is still added where
+         * a merchant's state-wide rate would add to the rates TaxJar answered.
+         *
+         * @param array  $location        Location in the `to_*` shape.
+         * @param float  $rate            Rate to store, as a percentage.
+         * @param string $tax_class       Tax class of the row.
+         * @param int    $freight_taxable Whether shipping is taxed.
+         * @param int    $priority        Priority of the row.
+         * @param string $rate_name       Name of the row.
+         *
+         * @return array{rate_id: int|null, row_id: int|null} The id to tax the line under, null for a 0% rate,
+         *                                                     and the id of the address's row at the priority,
+         *                                                     written or kept, null when there is none.
+         */
+        private function store_answered_rate(array $location, $rate, $tax_class, $freight_taxable, $priority, $rate_name)
+        {
+        }
+        /**
+         * The rate rows saved before a 0% answer stopped changing a row (WOOTAX-416).
+         *
+         * Before that rule, every lookup wrote each rate it answered into the address's row,
+         * 0% too. That healed a row holding a wrong rate with the next lookup. Since the rule,
+         * a 0% answer leaves a row as it is, so a row a table already held with a wrong rate
+         * would never heal: 3.7.7 saved a coat and a shirt answered in one cart in two orders
+         * (Albany, NY) as a row named City Tax holding County's 4%, so the table charged 12%
+         * for an 8% address, and Albany's 0% City answer never touches it. Nothing in the
+         * table tells such a row from a real 4% City rate.
+         *
+         * So the rows saved before the rule get the old rule once (see apply_old_rule_once()):
+         * the first lookup that answers for one deletes it for a 0% answer to a line (or
+         * shipping) the state taxes, and rewrites it for an answer above 0%. A row it rewrote
+         * follows the new rule from then on.
+         *
+         * The highest rate id is recorded when the first lookup runs with this rule. Until
+         * then no lookup has changed a row under it, so every row up to that id was saved
+         * before it. The ids of the older rows rewritten since are kept with it, as a rewritten
+         * row keeps its id. Deleted rows need no record.
+         *
+         * @return array{max_id: int, done: array<int, true>}
+         */
+        private function get_old_rule_rows()
+        {
+        }
+        /**
+         * The stored record of the rows saved before the WOOTAX-416 rule, see get_old_rule_rows().
+         *
+         * A record that is not what this class writes takes no row for an old one, so the rule
+         * deletes nothing: taking every row for an old one again could delete rows saved since.
+         *
+         * @param bool $fresh Read it from the database rather than the object cache, for the
+         *                    rows another request has recorded since this one read it.
+         * @return array{max_id: int, done: array<int, true>}|null Null when there is none yet.
+         */
+        private function read_old_rule_rows_option($fresh = \false)
+        {
+        }
+        /**
+         * Whether a lookup gives a row the old rule, see get_old_rule_rows().
+         *
+         * Only a row saved before the rule and not rewritten since. VAT rows are shared by
+         * the whole country, so they are left to the new rule.
+         *
+         * @param int    $rate_id   Id of the row.
+         * @param string $rate_name Name of the tax written to the row.
+         * @return bool
+         */
+        private function gets_old_rule($rate_id, $rate_name)
+        {
+        }
+        /**
+         * Whether TaxJar taxes a line (or shipping) at the state level, see store_answered_rate().
+         *
+         * @param array $answered_rates Rates of the line, by TaxJar key, see get_answered_rates().
+         * @return bool
+         */
+        private static function is_taxed_by_state(array $answered_rates)
+        {
+        }
+        /**
+         * Give the rows saved before the WOOTAX-416 rule the old rule, once, at the end of a lookup.
+         *
+         * An old row answered at 0% for a line the state taxes is deleted, unless another line
+         * of the lookup answered it above 0%: as before the rule, a row keeps the highest rate a
+         * line answered. An old row written above 0% is recorded as done, so a later 0% answer
+         * leaves it as it is.
+         * Orders keep the name and rate they were charged.
+         *
+         * The record is read again from the database just before it is saved, and the ids are
+         * added to it, so a lookup running at the same time in another request does not lose
+         * the ids it recorded.
+         */
+        private function apply_old_rule_once()
+        {
+        }
+        /**
+         * Move the address's rows for the answered taxes to the priorities the answer stores them at.
+         *
+         * Each tax is stored at the priority of its place in get_answered_rates(). Before that,
+         * a tax went to the priority of its place in the answer, so a table saved by 3.7.7 or
+         * earlier from an answer that listed the taxes in another order holds them at other
+         * priorities: Albany as Special, City, County, State. The lookup writes each rate
+         * above 0% into the row at its priority, which can be another tax's row, and leaves
+         * a row as it is for a 0% rate (see store_answered_rate()). That row could then keep
+         * the rate of a tax that also gets a row of its own, and the table would charge it
+         * twice: 12% for Albany's 8%.
+         *
+         * So before the rates are stored, each answered tax's row moves to its priority, with
+         * its rate. A tax with two rows keeps one, the one at its priority or else the highest
+         * rate, and the other goes, as it charged the tax twice. Orders keep the name and rate
+         * they were charged.
+         *
+         * Only the address's own rows are moved: limited to exactly its postcode and city, in
+         * the tax class, with the name a lookup gives the tax. A row stays where it is when
+         * another row would stay at the priority it would move to: a merchant's own row, a 0%
+         * row beside a state-wide rate, or a row for a tax this answer does not list.
+         *
+         * @param array  $location      Location in the `to_*` shape, as written.
+         * @param string $tax_class     Tax class of the rows.
+         * @param array  $answered      The answered rates, by TaxJar key, from get_answered_rates().
+         * @param string $to_country    Destination country.
+         * @param array  $jurisdictions County and city names, as used in the rows' names.
+         */
+        private function seat_rows_by_tax(array $location, $tax_class, array $answered, $to_country, array $jurisdictions)
+        {
+        }
+        /**
+         * The rates in a line of TaxJar's answer, by TaxJar key, in the order they are stored.
+         *
+         * Each rate is stored in the row of its place in this list: the first at priority 1,
+         * the second at 2, and so on. So a tax has to get the same place in every answer with
+         * the same taxes, whatever order TaxJar lists them in. TaxJar usually lists US taxes as
+         * City, County, Special and State, but not always: one answer for Albany, NY listed
+         * Special, County, City and State. Taken in that order, it renamed the City row to
+         * "Special Tax", so orders showed their city tax under that name, and two lines in one
+         * cart could put the same tax in two rows and charge it twice from the table.
+         *
+         * The US taxes come first, in their usual order, so the rows saved before keep their
+         * priorities. Any other rate follows, sorted by key. The combined rate and anything
+         * that is not a rate are left out.
+         *
+         * @param object|array $line A breakdown line of the answer: an item or shipping.
+         * @return array<string, mixed> Rates by TaxJar key, such as `city_tax_rate`.
+         */
+        private static function get_answered_rates($line)
+        {
+        }
+        /**
+         * What a lookup says about the tax on shipping, for the order it was asked about.
+         *
+         * WooCommerce always taxes shipping from the rate table, which cannot say this. Whether
+         * shipping is taxed can depend on what is in the cart: TaxJar taxes shipping to Brooklyn
+         * with a standard item, and not with only exempt clothing. The table holds one row per
+         * town and tax class, kept from whichever order wrote it. And a merchant's row limited
+         * to a ZIP list, a wildcard or a city can outrank the row for the town, so its rate and
+         * Shipping setting would apply to an address TaxJar has answered for.
+         *
+         * The answer is the rates to tax shipping at, none when shipping is not taxed. Their
+         * percentages are TaxJar's for shipping, not what the shared row holds. The rate table
+         * is left as it is, so everything that reads it without a lookup still gets what it
+         * did. A lookup that decides nothing about shipping gives null, and WooCommerce's result
+         * from the table stands:
+         *
+         * - A merchant's own shipping tax class, whose rows the merchant chose.
+         * - A taxable answer without a shipping breakdown, which has no rates to use.
+         * - Florida's rule, see is_florida_shipping_tax_required(): TaxJar says not taxable, and
+         *   the rows are what charges it.
+         *
+         * Shipping unticked keeps that rate off shipping, on a town's own row and on a merchant's
+         * row the table would use instead of one of ours at its priority (see
+         * get_priorities_unticked_for_shipping()). The other rates TaxJar answered for shipping
+         * are still charged. A tick where TaxJar does not tax shipping can't be honored, since
+         * it can't be told from the row a taxable order left behind. So a merchant can switch
+         * shipping tax off for a rate, but not on.
+         *
+         * @param array       $taxes         The lookup's result, with the rows it wrote.
+         * @param array       $location      Location in the `to_*` shape, as written.
+         * @param object|null $shipping_line The answer's breakdown line for shipping.
+         * @return array{address: string[], rates: array}|null
+         */
+        private function get_shipping_answer(array $taxes, array $location, $shipping_line = \null)
+        {
+        }
+        /**
+         * Priorities at which the rate table, for the address looked up, uses a row with
+         * Shipping unticked.
+         *
+         * The table uses one row per priority. A merchant's row limited to a ZIP list, a
+         * wildcard or a city outranks the town's own row at its priority, so on its own the
+         * table charges no shipping tax at that priority when the merchant unticked it. No
+         * lookup writes or changes those rows, so the untick is the merchant's choice. Shipping
+         * then pays nothing at that priority, as the merchant's Shipping setting says, and
+         * TaxJar's rates at the other priorities, as when one of the town's own rows is
+         * unticked.
+         *
+         * A row at a priority the lookup did not write, such as a local tax the merchant adds
+         * on top, takes no rate of ours, so it doesn't change what TaxJar's answer charges. A
+         * state-wide row and the 0% rows a lookup adds never outrank the town's own row.
+         *
+         * @param array $location Location in the `to_*` shape, as written.
+         * @return int[]
+         */
+        private function get_priorities_unticked_for_shipping(array $location)
+        {
+        }
+        /**
+         * Whether shipping is taxed in Florida although TaxJar says it is not.
+         *
+         * @see https://github.com/Automattic/woocommerce-services/issues/2531
+         * @see https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1277&IsDlg=1
+         *
+         * According to the Florida Department of Revenue, sales tax must be charged on
+         * shipping costs if the customer does not have an option to avoid paying the
+         * merchant for shipping costs by either picking up the merchandise themselves
+         * or arranging for a third party to pick up the merchandise and deliver it to
+         * them.
+         *
+         * Normally TaxJar enables taxes on shipping by default for Florida to
+         * Florida shipping, but because WooCommerce uses a single account, a nexus
+         * cannot be added for Florida (or any state) which means the shipping tax
+         * is not enabled. So, we will enable it here by default and give merchants
+         * the option to disable it if needed via filter.
+         *
+         * @param array $location Location in the `to_*` shape, with `from_state`.
+         * @return bool
+         */
+        private function is_florida_shipping_tax_required($location)
+        {
+        }
+        /**
          * The rate to store in a rate row for a rate TaxJar answered.
          *
          * A row is shared by every line in its tax class at an address, but TaxJar answers per
@@ -3964,6 +4700,8 @@ namespace {
          * can be lower than a line's, and WooCommerce charges shipping that row's rate. So once
          * shipping has answered for a row in this request, this returns shipping's answer, or a
          * later lookup with no shipping breakdown would charge shipping a line's higher rate.
+         * Not when shipping answered 0%, which is not stored (see store_answered_rate()): the
+         * row then holds the lines' rate, and a line taxed above 0% always has a row to carry it.
          *
          * @param array  $location  Address the row is for.
          * @param string $tax_class Tax class of the row.
@@ -4047,6 +4785,25 @@ namespace {
          * @return int
          */
         public function create_or_update_tax_rate($location, $rate, $tax_class = '', $freight_taxable = 1, $rate_priority = 1, $tax_rate_name = 'Tax')
+        {
+        }
+        /**
+         * The rate row create_or_update_tax_rate() writes a rate to for an address, if there is one.
+         *
+         * The row `WC_Tax::find_rates()` matched at the priority. `find_rates()` keeps one row
+         * per priority, so a priority with no row leaves a gap in its list: a 0% rate is not
+         * stored (see store_answered_rate()), and a merchant can number rows as they like.
+         * Taking the row at the priority's position in the list would take another
+         * priority's row.
+         *
+         * @param \Automattic\WCServices\Tax\Address $address       Address, as written.
+         * @param string  $tax_class     Tax class.
+         * @param int     $rate_priority Priority of the row being written.
+         * @param string  $tax_rate_name Name of the row being written; 'VAT' for a country-wide row.
+         *
+         * @return array The row in the shape `WC_Tax::find_rates()` returns, keyed by its id. Empty when there is none.
+         */
+        private function find_rate_row_to_reuse(\Automattic\WCServices\Tax\Address $address, $tax_class, $rate_priority, $tax_rate_name)
         {
         }
         /**
@@ -4231,8 +4988,8 @@ namespace {
          * The row is not marked for shipping, and it still keeps the merchant's row off
          * shipping: `WC_Tax::find_shipping_rates()` picks one row per priority first and
          * only then drops the rows not marked for shipping. Marked for shipping, it would
-         * put a $0 tax line on every order that ships to the address, since checkout,
-         * order creation and Recalculate all tax shipping from the table.
+         * put a $0 tax line on every order that ships to the address and taxes shipping from
+         * the table: a REST or POS order, or checkout when TaxJar does not answer.
          *
          * Only rows with no postcode or city are covered; a merchant's own local rows are
          * left as they are. Nothing is added for VAT rows, which are country-wide, or for
@@ -4241,7 +4998,8 @@ namespace {
          * state-wide one, so nothing more is added.
          *
          * The rows are inserted directly rather than through create_or_update_tax_rate(),
-         * which matches by position and could otherwise update a merchant's local row.
+         * which would update a row at that priority limited to exactly the address, such as
+         * a merchant's own.
          *
          * @param array  $location      Location in the `to_*` shape, as written.
          * @param string $tax_class     Tax class the components were written in.
@@ -4394,17 +5152,46 @@ namespace {
         {
         }
         /**
-         * Whether an order can no longer be edited, so its tax is a record of what was charged.
+         * Whether an order's tax is locked: it is a record of what was charged, and edits keep it.
          *
-         * Only WC_Order has is_editable(), so a refund is never locked here, and
-         * should_preserve_order_taxes() leaves refunds alone before it matters. A checkout
-         * draft is not editable in WooCommerce's sense either, but nothing has been charged
-         * on it: the Store API recalculates it on every cart change, so it is not locked.
+         * The tax is fixed at the earliest of payment, invoice and shipment. WooCommerce
+         * records no invoice, so an order is locked once it has a payment date or a shipment
+         * marked fulfilled, whichever comes first. WooCommerce sets the payment date when an
+         * order first gets to processing or completed and never clears it, so an order moved
+         * back to on hold stays locked, and a cancelled or failed order that was never paid
+         * is not. Locking too early is safe; locking too late lets an edit change tax that is
+         * already due.
+         *
+         * Only a WC_Order is locked here, never a refund: should_preserve_order_taxes()
+         * leaves refunds alone before it matters. A checkout draft is not locked: nothing has
+         * been charged on it, and the Store API recalculates it on every cart change.
+         *
+         * A subscription is not locked either. It is not a sale but what its renewals copy,
+         * so its tax follows its edits and the next renewal charges the tax for what it now
+         * holds. Its payment date is its last order's (WC_Subscription::get_date_paid()), so
+         * without this every active subscription would be locked. The orders it makes, the
+         * first one and each renewal, are sales, and are locked as any order is.
          *
          * @param mixed $order The order, a refund, or whatever a hook passed.
          * @return bool
          */
-        private function order_cannot_be_edited($order)
+        private function order_tax_is_locked($order)
+        {
+        }
+        /**
+         * Whether any shipment of an order has been marked fulfilled.
+         *
+         * Reads WooCommerce's order fulfillments (10.2 and later), only when the store has
+         * turned them on. A fulfillment keeps the date it was first marked fulfilled, even if
+         * it is later moved back, so a shipment that was sent keeps the order locked. A draft
+         * shipment has no such date and does not lock the order. A partial shipment locks
+         * the whole order. Without the feature, or if the fulfillments can't be read, the
+         * payment date decides alone.
+         *
+         * @param WC_Order $order The order.
+         * @return bool
+         */
+        private function order_has_fulfilled_shipment(\WC_Order $order)
         {
         }
         /**
@@ -4426,9 +5213,10 @@ namespace {
          * current address using WC_Tax::find_rates(). TaxJar stores its rates scoped to
          * the checkout address, so when a REST API or programmatic update changes the
          * address the lookup returns nothing and update_taxes() wipes every tax line to
-         * zero. So the rate table is never consulted here: snapshot the existing taxes
+         * zero. So the rate table is not consulted here: snapshot the existing taxes
          * (before WC recalculates) and, once the totals have been recalculated, either
-         * restore them or re-apply the order's own rates.
+         * restore them or re-apply the order's own rates. A negative fee takes off the tax
+         * the other items get (see split_discounts_by_charged_taxes()).
          *
          * The rate is fixed when the order is placed; the amount follows the order. If no
          * item, fee or shipping amount changed, the recorded tax is restored exactly (so a
@@ -4442,11 +5230,15 @@ namespace {
          * address), or the order has no tax yet and its items changed, as a new order's
          * have (there is no rate to re-use). See lookup_order_taxes().
          *
+         * An order whose tax is locked (see order_tax_is_locked()) is different: the tax it
+         * was charged stays exactly as it is, whatever the edit, TaxJar is not asked, and the
+         * order gets a note that says what changed and what the merchant can do. An order
+         * created in this request is not locked: it gets its first tax calculation.
+         *
          * The cart/checkout, Store API and admin-AJAX flows have their own handling and are
-         * left untouched, except an admin-AJAX recalculation of an order that can't be
-         * edited. An order with no existing tax lines and nothing to look up is left to WC,
-         * unless it can't be edited and wasn't created in this request: then it stays at no
-         * tax. A VAT-exempt order keeps the zero tax WC gives it.
+         * left untouched, except an admin-AJAX recalculation of a locked order. An order with
+         * no existing tax lines and nothing to look up is left to WC, unless it is locked:
+         * then it stays at no tax. A VAT-exempt order keeps the zero tax WC gives it.
          *
          * Restoration happens on woocommerce_order_after_calculate_totals, the only post-
          * recalculation hook WC fires on this path. A caller that invokes
@@ -4468,6 +5260,94 @@ namespace {
         {
         }
         /**
+         * Add to a snapshot of an order's taxes what this edit changed and what to do about it.
+         *
+         * What changed has to be read before WC recalculates: it saves the order (and its
+         * items) while it recalculates, which clears the pending changes this relies on.
+         *
+         * @param WC_Order $order    The order about to be recalculated.
+         * @param array    $snapshot What snapshot_order_taxes() gave for it.
+         * @return array|null The snapshot with the flags restore_order_taxes_after_recalculation()
+         *                    reads, or null when there is nothing to preserve.
+         */
+        private function complete_order_tax_snapshot($order, array $snapshot)
+        {
+        }
+        /**
+         * Put back the tax a locked order was charged once the admin has saved its items.
+         *
+         * WooCommerce's wc_save_order_items(), behind the order screen's Update and Save
+         * buttons, saves the items with the tax the form shows for each, then rebuilds the
+         * order's tax lines as the sum of the items' tax (update_taxes()). It recalculates no
+         * tax, so preserve_order_taxes_on_recalculation() doesn't run. On a locked order the
+         * items' tax need not add up to what was charged: a line removed after the sale took
+         * its tax off the items but not off the order. Without this, the next Update would
+         * quietly lower the tax to what the remaining items carry. The form also scales a
+         * line's tax when its quantity is changed, which would change the tax as well.
+         *
+         * So the tax is put back from the snapshot calculate_backend_totals() took before the
+         * items were saved, and an edit gets the same note as any edit of a locked order.
+         *
+         * Two buttons save the items and then recalculate in the same request: Recalculate,
+         * and a line's delete icon while lines are being edited. Their recalculation takes
+         * the snapshot over (see preserve_order_taxes_on_recalculation()), so one note covers
+         * the saved fields and the deleted line together. The Update button saves the
+         * address after the items; its note waits for that (see note_order_screen_tax_edit()).
+         *
+         * @internal Hooked to woocommerce_saved_order_items.
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $order_id The order whose items were saved.
+         */
+        public function keep_charged_tax_after_saving_order_items($order_id)
+        {
+        }
+        /**
+         * Say next to the order screen's Recalculate button why it keeps the tax of a paid order.
+         *
+         * A locked order (see order_tax_is_locked()) keeps the tax it was charged when it is
+         * edited or recalculated, and the only explanation is a private order note the
+         * merchant may not see. WooCommerce shows Recalculate only while the order can be
+         * edited, so the hint shows only then too: in practice, a paid order moved back to on
+         * hold. It shows nothing for an order that isn't locked, such as a subscription.
+         *
+         * The order items box is printed on the order screen and again by the AJAX requests
+         * that reload it, which both check the user can edit orders before printing it.
+         *
+         * @internal Hooked to woocommerce_order_item_add_action_buttons.
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $order The order the box shows.
+         */
+        public function show_locked_order_tax_hint($order)
+        {
+        }
+        /**
+         * Write the note for an Update of a locked order on the order screen, once the
+         * address has been saved too.
+         *
+         * The Update button saves the items first (see
+         * keep_charged_tax_after_saving_order_items(), which keeps the tax and holds the note
+         * back), then WooCommerce's order data box saves what the address pencil changed. It
+         * recalculates nothing, so no other code of ours sees the new address. An address the
+         * order is taxed at that changed gets the address note, which also lists the item
+         * changes, as one edit over the REST API does. The tax is not looked up again.
+         *
+         * Only for an order that was locked before this Update: an order made Processing in
+         * the same save has charged nothing yet.
+         *
+         * @internal Hooked to woocommerce_process_shop_order_meta, after WooCommerce's order data box.
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $order_id The saved order.
+         */
+        public function note_order_screen_tax_edit($order_id)
+        {
+        }
+        /**
          * Restore a preserved tax snapshot after WC has recalculated an order's totals.
          *
          * Looks up the snapshot captured in preserve_order_taxes_on_recalculation() for the
@@ -4486,10 +5366,9 @@ namespace {
          * - The taxed address changed on an order with refunded tax: TaxJar is not asked,
          *   so the refunds keep matching the order's rates. The cases above apply, and a
          *   note says why the tax was not updated.
-         * - A tax class or tax status changed on an order that can't be edited: the change
-         *   is saved, the tax charged stays, and a note says so.
-         * - An order that can't be edited was charged no tax: it stays at no tax, unless a
-         *   lookup gives it some. One created in this request is taxed as a new order.
+         * - The order's tax is locked (see order_tax_is_locked()): none of the above. The tax
+         *   charged stays exactly as it was, and an edit gets a note that says what changed
+         *   and what to do next (see keep_charged_order_tax()).
          *
          * Everything said about one recalculation goes in a single order note.
          *
@@ -4499,6 +5378,27 @@ namespace {
          * @param WC_Abstract_Order $order     The order whose totals were recalculated. A refund comes here too.
          */
         public function restore_order_taxes_after_recalculation($and_taxes, $order)
+        {
+        }
+        /**
+         * A note for a lookup of an order's tax that failed, when the order's address did
+         * not change.
+         *
+         * @param mixed $lookup What lookup_order_taxes() returned.
+         * @return string The note, or '' when the lookup did not fail.
+         */
+        private function get_failed_order_tax_lookup_note($lookup)
+        {
+        }
+        /**
+         * Forget what was remembered about an order's edit once its recalculation is done.
+         *
+         * The old amounts and address have been used; a later recalculation of the same
+         * order in this request must compare against what is saved now.
+         *
+         * @param WC_Order $order The recalculated order.
+         */
+        private function forget_order_tax_edit($order)
         {
         }
         /**
@@ -4521,7 +5421,7 @@ namespace {
         }
         /**
          * Put back a line's saved tax class when a REST request resets it to its product's
-         * on an order that can't be edited.
+         * on an order whose tax is locked (see order_tax_is_locked()).
          *
          * WooCommerce's set_product() gives a line its product's current class, and the REST
          * API calls it whenever a request sends product_id, as the apps do on every update.
@@ -4576,6 +5476,62 @@ namespace {
          * @since 3.7.1
          */
         public function remember_order_item_created($item)
+        {
+        }
+        /**
+         * Mark lines added from the order screen to an order whose tax is locked.
+         *
+         * The order screen's "Add item(s)" button saves the new lines and recalculates
+         * nothing; the merchant presses Recalculate (or Update) later, in another request. By
+         * then the lines were saved before that request, so find_order_tax_base_changes()
+         * would take them for lines the tax was charged on, and the note would not say they
+         * were added. The mark keeps them new until a recalculation has noted them (see
+         * forget_items_added_after_tax_charged()). Lines added any other way are added and
+         * recalculated in one request, which needs no mark.
+         *
+         * @internal Hooked to woocommerce_ajax_order_items_added.
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $added_items The added items, keyed by item id.
+         * @param mixed $order       The order they were added to.
+         */
+        public function remember_items_added_after_tax_charged($added_items, $order = \null)
+        {
+        }
+        /**
+         * Take the mark of remember_items_added_after_tax_charged() off an order's lines once
+         * a recalculation has dealt with them.
+         *
+         * @param WC_Order $order The recalculated order.
+         */
+        private function forget_items_added_after_tax_charged($order)
+        {
+        }
+        /**
+         * Whether a line carries the mark of remember_items_added_after_tax_charged().
+         *
+         * @param WC_Order_Item $item An order item.
+         * @return bool
+         */
+        private function is_marked_added_after_tax_charged(\WC_Order_Item $item)
+        {
+        }
+        /**
+         * Keep the mark of remember_items_added_after_tax_charged() off the order screen.
+         *
+         * The screen lists every meta key of a line that is not in this list, even one that
+         * starts with an underscore, and lets the merchant edit or delete it. Without the
+         * mark, the next recalculation would not say the line was added.
+         *
+         * @internal Hooked to woocommerce_hidden_order_itemmeta.
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $hidden_keys Meta keys the order screen does not show.
+         * @return mixed The keys, with the mark's.
+         */
+        public function hide_order_item_tax_meta($hidden_keys)
         {
         }
         /**
@@ -4652,6 +5608,7 @@ namespace {
          *   @type string $cart_tax     Order cart tax total.
          *   @type string $shipping_tax Order shipping tax total.
          *   @type string $discount_tax Order discount tax total.
+         *   @type string $total        Order total, for the note on a locked order.
          * }
          */
         private function snapshot_order_taxes($order)
@@ -4686,13 +5643,10 @@ namespace {
          *   @type int[] $changed_ids      Saved items whose taxable amount, tax class or tax status changed.
          *   @type array $reclassed        Changed items whose tax class or tax status changed, keyed by item
          *                                 id: the tax class they were taxed in.
-         *   @type array $kept_tax         Items whose tax class or tax status changed on an order that can't
-         *                                 be edited, keyed by item id: the tax_class and tax_status they were
-         *                                 taxed with, and their name. These don't count as changed. A line
-         *                                 switched to another product isn't one: it counts as reclassed.
          *   @type array $new_item_taxes   Taxes of new items that arrived already taxed, keyed by spl_object_id().
          *   @type array $removed_rate_ids Rate ids of removed items: 'classes' keyed by tax class, and 'shipping';
          *                                 'untaxed_shipping' is true when a removed shipping line carried no tax.
+         *   @type array $removed_items    The removed items as they were saved, keyed by item id.
          *   @type bool  $has_changes      Whether anything taxable changed, including additions and removals.
          * }
          */
@@ -4710,6 +5664,237 @@ namespace {
          * @return bool
          */
         private function is_negative_fee($item)
+        {
+        }
+        /**
+         * Whether an order item is a fee that took money off the order when it was saved.
+         *
+         * @param WC_Order_Item $item A line item, fee or shipping item.
+         * @return bool
+         */
+        private function fee_was_negative($item)
+        {
+        }
+        /**
+         * The taxes of an order's taxable negative fees: they take off only the tax the order's
+         * items are charged.
+         *
+         * Uses only the taxes on the order's items (or the ones given), never the rate table,
+         * so no TaxJar request is made (see split_discounts_by_charged_taxes()).
+         *
+         * @param WC_Order $order         The order.
+         * @param array    $taxes_by_item Optional: the taxes ('total', by rate id) each item gets,
+         *                                by spl_object_id() of the item, where they are not yet set
+         *                                on it. Default: the item's own.
+         * @return array Tax by rate id, by spl_object_id() of each taxable negative fee. Empty
+         *               for a fee that takes no tax off.
+         */
+        private function split_negative_fees_taxes($order, array $taxes_by_item = array())
+        {
+        }
+        /**
+         * Split discounts across items by what the items cost, each share taking off the tax
+         * its item is charged.
+         *
+         * A discount is shared across the items by what they cost, as WooCommerce shares a
+         * negative fee (WC_Order_Item_Fee::get_tax_class_costs(), WC_Cart_Totals::
+         * get_fees_from_cart()): line items, shipping and fees that add to the order, taxed or
+         * not. Each item's share then takes off the tax that item is charged, in proportion:
+         * share / cost x the item's tax, per rate. For the whole discount, per rate:
+         *
+         *     discount x (the items' tax at that rate) / (the items' cost)
+         *
+         * So a share takes off no tax at a rate its item was not charged at (untaxed shipping,
+         * an exempt line, a row added to the table after the sale, a row with Shipping
+         * unticked), a line with several rates (state, county, city) has each taken off in
+         * proportion, and an order charged no tax takes none off. The discounts together are
+         * counted at no more than the items cost, so no item gives up more tax than it was
+         * charged. WooCommerce lowers such a discount itself before it taxes it on the order
+         * screen, the REST API and at checkout (calculate_totals(), get_fees_from_cart()); this
+         * also holds where taxes are calculated without that.
+         *
+         * WooCommerce instead takes each tax class's share off at every rate the rate table
+         * has for the class now, and puts the shipping in its tax class (WOOTAX-471).
+         *
+         * @param array $lines     The items that add to the order: [ cost, tax by rate id ].
+         * @param array $discounts Discount amounts, below 0, by a key, in the order they apply.
+         * @return array Tax by rate id, by the discount's key. Empty for one that takes no tax off.
+         */
+        private function split_discounts_by_charged_taxes(array $lines, array $discounts)
+        {
+        }
+        /**
+         * Remember the order WooCommerce is about to calculate the taxes of, so its negative
+         * fees can be split by the tax its items are charged (see
+         * split_negative_fees_by_charged_taxes()).
+         *
+         * Not a locked order: it keeps the tax it was charged. A checkout order counts: its
+         * items are taxed from the cart's answer before its fees, so its discount fee comes
+         * out as the cart's did (see split_cart_negative_fee_by_charged_taxes()). The block
+         * checkout totals a new order before it has an id; it is kept under id 0.
+         *
+         * @internal Hooked to woocommerce_order_before_calculate_taxes.
+         *
+         * @param array             $args  Args passed to calculate_taxes(). Unused.
+         * @param WC_Abstract_Order $order The order. A refund comes here too.
+         */
+        public function remember_order_calculating_taxes($args, $order)
+        {
+        }
+        /**
+         * Forget the order once its totals are calculated: from here on its taxes are this
+         * plugin's to set (see restore_order_taxes_after_recalculation()).
+         *
+         * @internal Hooked to woocommerce_order_after_calculate_totals, first.
+         *
+         * @param bool              $and_taxes Unused.
+         * @param WC_Abstract_Order $order     The order.
+         */
+        public function forget_order_calculating_taxes($and_taxes, $order)
+        {
+        }
+        /**
+         * Split the negative fees of the order WooCommerce is taxing by the tax its items are
+         * charged, once a fee or the shipping has its tax.
+         *
+         * WooCommerce takes each tax class's share of a negative fee off at the rate table's
+         * rates for the class, also rates the class's items or the shipping were never charged
+         * at (see split_discounts_by_charged_taxes()). It taxes the line items first, then the
+         * fees, then the shipping, so the fees are split again after each fee and each shipping
+         * line: the last split has every item's tax from this calculation.
+         *
+         * The fee just taxed is always split. Another discount fee is split again only while
+         * it still has the taxes this split last gave it in this calculation. Any change to
+         * them after that split stands, and the fee is not split again for the rest of the
+         * calculation: a callback after this one on the same hook, one before this one on the
+         * next fee's or the shipping's hook, or any other code (see keeps_last_split()). So
+         * this plugin's own callbacks must not change a discount fee's taxes between these
+         * hooks. The next calculation splits every fee afresh.
+         *
+         * Any change counts, rounding too. WooCommerce taxes the fees before the shipping, so
+         * the split made when a discount fee is taxed still uses the shipping's old taxes. A
+         * later callback that only rounds that fee's taxes keeps this early split, and the
+         * shipping's hook then leaves the fee alone: on a Recalculate that changes the
+         * shipping's tax, for example one that first taxes it, the fee keeps the split from
+         * the shipping's old tax. That is intended: a later callback has the final say.
+         *
+         * Not on an order this plugin re-taxes once the totals are calculated (a REST or
+         * programmatic edit, see preserve_order_taxes_on_recalculation()): that splits the
+         * fee the same way, from the order's recorded rates.
+         *
+         * @internal Hooked to woocommerce_order_item_after_calculate_taxes (a fee that adds
+         *           to the order), woocommerce_order_item_fee_after_calculate_taxes (one that
+         *           takes off) and woocommerce_order_item_shipping_after_calculate_taxes (after
+         *           this plugin set the shipping's taxes).
+         *
+         * @param WC_Order_Item $item The fee or shipping line just taxed. Other items are ignored.
+         */
+        public function split_negative_fees_by_charged_taxes($item)
+        {
+        }
+        /**
+         * Whether a discount fee taxed earlier in this calculation still has the taxes the
+         * split last gave it, so it can be split again.
+         *
+         * Anything may have changed them after the split: then the change stands. A fee left
+         * alone once (false) stays alone for the rest of the calculation, even when its taxes
+         * later match again. A fee the split has not given taxes yet in this calculation can
+         * be split. Only checks: the caller marks a changed fee false.
+         *
+         * Any difference is a change, also one that only rounds the taxes: such a fee keeps
+         * the split it was rounded from, even one made before the shipping or a later fee was
+         * taxed. That is intended: a later callback has the final say.
+         *
+         * @param array      $written The taxes the split last gave each fee, false for a fee
+         *                            left alone, by key.
+         * @param int|string $key     The fee's key.
+         * @param mixed      $taxes   The fee's taxes now, in the form they were written.
+         * @return bool
+         */
+        private static function keeps_last_split(array $written, $key, $taxes)
+        {
+        }
+        /**
+         * The order WooCommerce is calculating the taxes of, when its negative fees are split here.
+         *
+         * The caller checks the item is one of that order's own: several new orders share id 0.
+         *
+         * @param int $order_id Order id, 0 for an order not saved yet.
+         * @return WC_Order|null
+         */
+        private function get_order_calculating_taxes($order_id)
+        {
+        }
+        /**
+         * Remember the cart whose fees WooCommerce is about to total.
+         *
+         * @internal Hooked to woocommerce_cart_calculate_fees, first. WC_Cart_Totals fires it
+         *           after taxing the cart's items and shipping, right before it taxes the fees.
+         *
+         * @param WC_Cart $cart The cart.
+         */
+        public function remember_cart_calculating_fees($cart)
+        {
+        }
+        /**
+         * A cart's discount fee takes off only the tax the cart's items are charged.
+         *
+         * WooCommerce splits a negative fee across tax classes and takes each class's share
+         * off at every rate the table has for the class, and puts shipping in the class the
+         * woocommerce_shipping_tax_class option names (WC_Cart_Totals::get_fees_from_cart()).
+         * So it takes tax off untaxed shipping's share, and at rates nothing in the cart paid.
+         * Here the fee is split as an order's is (see split_discounts_by_charged_taxes()): fee
+         * tax per rate = fee x (the items' tax at that rate) / (the items' cost), counting
+         * lines, shipping and fees that add to the cart. The classic checkout copies these
+         * taxes to the order; the block checkout and Recalculate split the order's fee the
+         * same way.
+         *
+         * Uses only the taxes WooCommerce gave the lines, shipping and fees in this total, never
+         * the rate table, so no TaxJar request is made. WooCommerce taxes the fees one by one,
+         * the ones that add first (WC_Cart_Fees::get_fees(); the woocommerce_sort_fees_callback
+         * filter can change that). A fee taxed after a discount is not taxed yet when the
+         * discount is: each time a fee is taxed, the discounts before it are split again, so
+         * the last split counts every fee, as the order's split does. A fee that is not
+         * taxable, and a VAT-exempt customer, keep WooCommerce's result, as on the order.
+         *
+         * The fee being taxed is always split. A discount before it is split again only while
+         * it still has the taxes this split last gave it in this total. Any change to them
+         * after that split stands, and the discount is not split again for the rest of the
+         * total: a callback after this one on the same filter, one before this one when the
+         * next fee is taxed, or any other code (see keeps_last_split()). So this plugin's own
+         * callbacks must not change a discount fee's taxes between these filters. The next
+         * cart total splits every fee afresh.
+         *
+         * Any change counts, rounding too: a later callback that only rounds a discount's
+         * taxes keeps the split made when that discount was taxed, before the fees taxed after
+         * it, and the filter leaves it alone when they are. That is intended: a later callback
+         * has the final say. The order can then differ from the cart by a few cents: the block
+         * checkout and Recalculate split the order's discount fees when the fees after them
+         * already have their taxes, so a callback that rounds on the order's fee hook too keeps
+         * a later split there than in the cart. The classic checkout copies the cart's taxes.
+         *
+         * @internal Hooked to woocommerce_cart_totals_get_fees_from_cart_taxes.
+         *
+         * @param mixed  $taxes The fee's taxes by rate id, in cents (WooCommerce's split, for a discount).
+         * @param object $fee   The fee as WC_Cart_Totals holds it: total and taxes in cents, object.
+         * @return mixed
+         */
+        public function split_cart_negative_fee_by_charged_taxes($taxes, $fee = \null)
+        {
+        }
+        /**
+         * The rate ids a saved order item was charged at.
+         *
+         * A line charged $0 under a rate while it had an amount (TaxJar's answer for an
+         * exempt product) still carries that rate id, with no tax: it is left out. A line
+         * with no amount (discounted to $0, or $0 shipping) was charged $0 at every rate,
+         * which says nothing about them: all its rate ids are kept.
+         *
+         * @param WC_Order_Item $item       A saved line item, fee or shipping item.
+         * @param array         $item_taxes The taxes the order recorded for it ('total' and 'subtotal' by rate id).
+         * @return array Rate ids.
+         */
+        private function get_rate_ids_order_item_paid_under($item, array $item_taxes)
         {
         }
         /**
@@ -4774,10 +5959,11 @@ namespace {
         {
         }
         /**
-         * The props an order item's tax is calculated from, and the product it was for.
+         * The props an order item's tax is calculated from, the product it was for, and the
+         * quantity and name an order note shows.
          *
          * @param array $data Item data (WC_Order_Item::get_data() shape).
-         * @return array{total: float|null, subtotal: float|null, tax_class: string|null, tax_status: string|null, product_id: int|null, variation_id: int|null}
+         * @return array{total: float|null, subtotal: float|null, tax_class: string|null, tax_status: string|null, product_id: int|null, variation_id: int|null, quantity: float|null, name: string|null}
          */
         private static function get_order_item_tax_base($data)
         {
@@ -4802,9 +5988,9 @@ namespace {
          * rates it was charged at (a rate it paid nothing under stays at $0); a new item or
          * fee, or one whose tax class or status changed, at the rates of an existing item in
          * the same tax class; a new shipping line at the rates of the existing shipping.
-         * On an order that can't be edited, a tax class or status change doesn't count: the
-         * item is taxed as it was before that change. A line switched to another product
-         * does count, as a removed line and an added one would.
+         * A taxable negative fee takes off only the tax the other items get (see
+         * split_discounts_by_charged_taxes()), also when the edit left it as it was: its share
+         * of each item follows what the items cost and are charged now, as on Recalculate.
          * If the edit removed the last item of that class (or all the shipping), the rates
          * the removed items were taxed at are used. With no such rate on the order, such an
          * item is left untaxed and the note says so, unless it is shipping on an order
@@ -4825,6 +6011,83 @@ namespace {
          * }
          */
         private function reapply_order_tax_rates($order, $snapshot)
+        {
+        }
+        /**
+         * The rate ids each tax class has on an order, for a line that has none of its own.
+         *
+         * They are the rates the order's saved lines and fees were taxed at, by the class
+         * they were taxed in, and those of items the edit removed when it removed the last
+         * one of a class. A negative fee is left out: it carries the rates of every class on
+         * the order. So is one that was negative before this edit: its recorded taxes are
+         * still split.
+         *
+         * @param WC_Order $order    The order.
+         * @param array    $snapshot Snapshot with item_taxes and base_changes.
+         * @return array Rate ids, keyed by tax class.
+         */
+        private function get_order_rate_ids_by_class($order, array $snapshot)
+        {
+        }
+        /**
+         * The rate ids shipping is taxed at on an order, for shipping that has none of its own.
+         *
+         * They are the rates the order's saved shipping was taxed at. When the edit removed all
+         * the shipping, they are the rates the removed shipping was taxed at.
+         *
+         * @param WC_Order $order    The order.
+         * @param array    $snapshot Snapshot with item_taxes and base_changes.
+         * @return array {
+         *   @type array $rate_ids Rate ids.
+         *   @type bool  $untaxed  Whether saved or removed shipping with an amount carried no tax,
+         *                         which shows the order's shipping is not taxed.
+         * }
+         */
+        private function get_order_shipping_rate_ids($order, array $snapshot)
+        {
+        }
+        /**
+         * Find the lines that get an amount again and have no rates of their own, which
+         * TaxJar is asked about.
+         *
+         * A line that was $0 after its discounts was charged no tax at any rate, so it has no
+         * rates of its own. Given an amount, TaxJar is asked about the order, as for an order
+         * with no tax yet. The rates of the other lines in its tax class are not its rates:
+         * TaxJar can tax two lines of one class differently, by their amounts (New York taxes
+         * clothing under $110 at the local rates only). If TaxJar does not answer, the line
+         * takes those rates (see plan_reapplied_order_taxes()). A line that is still $0 is
+         * not asked about.
+         *
+         * Shipping that was $0 takes the rates of the order's other shipping, and TaxJar is
+         * asked when there are none and no other shipping shows that the order's shipping is
+         * not taxed.
+         *
+         * Not on a locked order: it keeps the tax it was charged. Not on an order with
+         * refunded tax either: its refunds are recorded against the rates it has.
+         *
+         * @param WC_Order $order    The order about to be recalculated.
+         * @param array    $snapshot Snapshot with tax_lines, item_taxes, locked and base_changes.
+         * @return string[] The lines' and shipping's names, keyed by item id.
+         */
+        private function find_unrated_lines($order, array $snapshot)
+        {
+        }
+        /**
+         * Work out the tax each item gets when an order's recorded rates are re-applied.
+         *
+         * See reapply_order_tax_rates() for the rules. Changes nothing: the order and its
+         * items are left as they are, so the result can also show what the tax would be
+         * without applying it.
+         *
+         * @param WC_Order $order    The recalculated order.
+         * @param array    $snapshot Snapshot taken before the recalculation.
+         * @return array {
+         *   @type array    $items   One entry per item: 'item', the 'taxes' to set (an array, or false for
+         *                           none), and 'run_hook', whether its after-calculate-taxes hook runs again.
+         *   @type string[] $untaxed Names of items left untaxed for want of a rate.
+         * }
+         */
+        private function plan_reapplied_order_taxes($order, $snapshot)
         {
         }
         /**
@@ -4880,6 +6143,337 @@ namespace {
          * @return string
          */
         private function get_kept_order_tax_note($order, $reason, $check, $reapplied)
+        {
+        }
+        /**
+         * Keep the tax a locked order was charged, and write a note about the edit.
+         *
+         * The original sale stays as it was recorded: a change after it gets its own
+         * document, a refund or a new order, which the merchant makes. So the tax lines and
+         * every item's tax are put back exactly, whatever changed: amounts, quantities, lines
+         * added, removed or switched to another product, a tax class or tax status, or the
+         * address. An item added in the edit gets no tax. TaxJar is not asked.
+         *
+         * The items and the tax no longer match, so every edit that changes something gets
+         * a note that says what changed, the tax that was charged, and what to do next. A
+         * plain re-save writes no note. Recalculate on an order that was charged no tax (see
+         * snapshot_charged_no_tax()) gets a note even when nothing changed: the merchant
+         * pressed it to get tax, and the note says how to charge it instead (see
+         * get_untaxed_locked_order_recalculate_note()).
+         *
+         * @param WC_Order $order      The recalculated order.
+         * @param array    $snapshot   Snapshot taken before the recalculation.
+         * @param bool     $defer_note Hold the note for note_order_screen_tax_edit(), which writes it.
+         */
+        private function keep_charged_order_tax($order, array $snapshot, $defer_note = \false)
+        {
+        }
+        /**
+         * Whether the order in a snapshot was charged no tax: its total tax, items and
+         * shipping, rounds to $0.00. That is an order with no tax lines, and also one whose
+         * tax lines are all $0.00, such as an exempt order with a 0% rate.
+         *
+         * @param array $snapshot Snapshot returned by snapshot_order_taxes().
+         * @return bool
+         */
+        private function snapshot_charged_no_tax(array $snapshot)
+        {
+        }
+        /**
+         * The note for Recalculate on a locked order that was charged no tax (see
+         * snapshot_charged_no_tax()), when the edit changed nothing else. The tax stays at
+         * $0: tax is never added to a paid order in place. The note says how to charge it
+         * with a new order.
+         *
+         * @param WC_Order $order The order.
+         * @return string
+         */
+        private function get_untaxed_locked_order_recalculate_note($order)
+        {
+        }
+        /**
+         * Whether an edit of a locked order gets a note: it changed something the tax is
+         * based on, or the address the order is taxed at. A plain re-save does not.
+         *
+         * @param array $snapshot Snapshot with base_changes, edit and address_before.
+         * @return bool
+         */
+        private function locked_order_edit_needs_note(array $snapshot)
+        {
+        }
+        /**
+         * Note an order placed from a cart whose lookup got no answer, when it has no tax.
+         *
+         * The cart was taxed from the rate table instead. With no saved rate for the address,
+         * the order is placed with no tax, and the merchant is told: a note on the order and
+         * the admin notice. Orders made by WC_Checkout::create_order(), as classic checkout
+         * and phone order plugins make them, and by the Store API's checkout.
+         *
+         * Hooked to woocommerce_checkout_order_created and
+         * woocommerce_store_api_checkout_order_processed by init().
+         *
+         * @param WC_Order|mixed $order The order placed.
+         */
+        private function note_untaxed_checkout_order($order)
+        {
+        }
+        /**
+         * Mark a Recalculate whose lookup got no answer as reaching WooCommerce's tax calculation.
+         *
+         * WooCommerce totals the order once while it saves its items, before it calculates
+         * the taxes, and once after. Only the second total shows the tax Recalculate gave.
+         *
+         * Hooked to woocommerce_order_before_calculate_taxes by init().
+         *
+         * @param array                   $args  Args passed to calculate_taxes(). Unused.
+         * @param WC_Abstract_Order|mixed $order The order being recalculated.
+         */
+        private function start_unanswered_recalculation($args, $order)
+        {
+        }
+        /**
+         * Note an order Recalculate left with no tax because its lookup got no answer.
+         *
+         * See calculate_backend_totals().
+         *
+         * Hooked to woocommerce_order_after_calculate_totals by init().
+         *
+         * @param bool                    $and_taxes Whether taxes were recalculated. Unused: Recalculate passes false.
+         * @param WC_Abstract_Order|mixed $order     The order whose totals were recalculated.
+         */
+        private function note_unanswered_recalculation($and_taxes, $order)
+        {
+        }
+        /**
+         * Whether an order has no tax although something on it could be taxed.
+         *
+         * After a lookup that got no answer, WooCommerce taxes the order from the store's
+         * saved rates. This is how it ended when none applied. An order with nothing taxable
+         * on it, or with only free lines, is not one, nor one whose only taxable lines are in
+         * the Zero rate class or got a saved 0% rate (see item_got_no_saved_rate()). Nor is a
+         * VAT exempt order: WooCommerce takes its tax off whatever the rates are.
+         *
+         * @param WC_Order $order The order.
+         * @return bool
+         */
+        private function order_got_no_tax(\WC_Order $order)
+        {
+        }
+        /**
+         * Whether an order line could be taxed but no saved rate applied to it.
+         *
+         * Not a line in the built-in Zero rate class: the store charges it no tax whatever
+         * the address. Nor a line a saved rate applied to, even at 0%: WooCommerce keeps
+         * that rate on the line with no tax, and the store has a rate for the address.
+         *
+         * @param WC_Order_Item $item The order line.
+         * @return bool
+         */
+        private function item_got_no_saved_rate(\WC_Order_Item $item)
+        {
+        }
+        /**
+         * The note for an order that got no tax because the tax service did not answer.
+         *
+         * @return string
+         */
+        private function get_untaxed_order_note()
+        {
+        }
+        /**
+         * Add the note to an order that got no tax because the tax service did not answer, and list it in the admin notice.
+         *
+         * Once per order, until the order gets tax (see untaxed_order_is_noted()). A checkout
+         * draft gets neither (see add_order_tax_note() and record_untaxed_order()): the order
+         * placed from it is noted.
+         *
+         * @param WC_Order $order The order.
+         */
+        private function note_untaxed_order(\WC_Order $order)
+        {
+        }
+        /**
+         * Whether the order already has the note that it got no tax because the tax service did not answer.
+         *
+         * In this request, or in an earlier one: WooCommerce resumes a pending or failed order
+         * for the same cart at checkout, and the Store API retries one, so the same order
+         * is placed again.
+         *
+         * @param WC_Order $order The order.
+         * @return bool
+         */
+        private function untaxed_order_is_noted(\WC_Order $order)
+        {
+        }
+        /**
+         * Mark an order that got no tax because the tax service did not answer as noted, and list it in the admin notice.
+         *
+         * @param WC_Order $order The order.
+         */
+        private function record_untaxed_order(\WC_Order $order)
+        {
+        }
+        /**
+         * Take the mark of record_untaxed_order() off an order that now has tax, and the order off the admin notice.
+         *
+         * The note is then about the past, and a later outage that leaves the order with no
+         * tax again notes it again.
+         *
+         * Hooked to woocommerce_before_order_object_save and, for a subscription,
+         * woocommerce_before_subscription_object_save by init(), so the save that gives the
+         * order its tax also takes the mark off.
+         *
+         * @param WC_Order|mixed $order The order about to be saved.
+         */
+        private function forget_untaxed_order_noted($order)
+        {
+        }
+        /**
+         * What an edit of a locked order changed, for its note.
+         *
+         * Read before WooCommerce recalculates the order: the recalculation saves the order
+         * and its items, which clears what this compares against.
+         *
+         * @param WC_Order $order    The order about to be recalculated.
+         * @param array    $snapshot Snapshot with base_changes and address_before.
+         * @return array {
+         *   @type string[]     $changes      One sentence per change to an item.
+         *   @type float        $items_before Line items' total before the edit.
+         *   @type float        $items_after  Line items' total after it.
+         *   @type array|null   $charged_rate What summarize_order_tax_rate() gives for the tax charged.
+         *   @type Address|null $address_new  The address the order is taxed at now, when it changed.
+         *   @type string       $address_type 'shipping' or 'billing' when the order is taxed on that address both
+         *                                    before and after the edit, '' otherwise (as for local pickup).
+         * }
+         */
+        private function describe_order_tax_edit($order, array $snapshot)
+        {
+        }
+        /**
+         * The address part of describe_order_tax_edit(), for an order whose taxed address changed.
+         *
+         * @param WC_Order $order The order, with its new address.
+         * @return array 'address_new' and 'address_type', see describe_order_tax_edit().
+         */
+        private function describe_order_tax_address($order)
+        {
+        }
+        /**
+         * Whether a line's tax was changed by hand on the order screen.
+         *
+         * The screen's Update and Recalculate buttons save the tax in each line's tax fields
+         * before anything is recalculated. On a locked order the tax charged is put back, so a
+         * typed figure is undone, and the note has to say so. Compared by rate, to the cent.
+         *
+         * @param array $charged The line's taxes as charged, as get_taxes() gives them.
+         * @param array $now     The line's taxes as saved now.
+         * @return bool
+         */
+        private function order_item_tax_typed(array $charged, array $now)
+        {
+        }
+        /**
+         * The note for an edit of a locked order.
+         *
+         * Says what changed, when and by whom, the old and new amounts, the tax charged and
+         * that it stays, the tax the order would have now (not for an address change: a
+         * locked order gets no lookup), that no money moved, and what to do next. Written in
+         * words that work in every region: tax, refund, new order. It never says the order
+         * was paid, because WooCommerce also gives a payment date to orders not paid yet,
+         * such as cash on delivery.
+         *
+         * @param WC_Order   $order    The order, its tax put back.
+         * @param array      $snapshot Snapshot taken before the recalculation, with 'edit'.
+         * @param array|null $now      What estimate_order_tax_with_recorded_rates() gave, or null.
+         * @return string
+         */
+        private function get_locked_order_tax_note($order, array $snapshot, $now)
+        {
+        }
+        /**
+         * The "Changed:" line of a locked order's note: when, and who or what made the change.
+         *
+         * Names the user who made it, and where it came from when that is known: the
+         * WooCommerce mobile apps (by their user agent), the REST API, or WP-CLI. With no
+         * user, only where it came from.
+         *
+         * @return string
+         */
+        private function get_order_edit_author_line()
+        {
+        }
+        /**
+         * Where the current request came from, for an order note: the apps, the REST API, WP-CLI, or ''.
+         *
+         * @return string
+         */
+        private function get_order_edit_source()
+        {
+        }
+        /**
+         * The tax an order would have now at the rates already on it, without changing it.
+         *
+         * Uses the same rules as an edit of an order that is not locked (see
+         * reapply_order_tax_rates()), and WooCommerce's rounding, so it is what that edit
+         * would charge. Without "round tax at subtotal", each line's tax is rounded per rate
+         * before the taxes are added, as WC_Abstract_Order::update_taxes() does. With it,
+         * the taxes are added unrounded and the order total rounds the sum once, so the
+         * rates are not rounded one by one here either.
+         *
+         * @param WC_Order $order    The recalculated order.
+         * @param array    $snapshot Snapshot taken before the recalculation.
+         * @return array {
+         *   @type float      $tax     The tax, rounded to the store's decimals.
+         *   @type array|null $rate    What summarize_order_tax_rate() gives for it.
+         *   @type string[]   $untaxed Names of items the order has no rate for. The tax leaves them out.
+         * }
+         */
+        private function estimate_order_tax_with_recorded_rates($order, array $snapshot)
+        {
+        }
+        /**
+         * One combined rate and the amount it was charged on, when an order's tax has one.
+         *
+         * Only when every item that carries tax was taxed under the same rates, none of them
+         * compound, and the tax matches the combined rate on those items' total. Otherwise
+         * (items in different tax classes, a partly exempt item, a hand-typed figure) a note
+         * shows the amount alone.
+         *
+         * @param array $entries   One per item: 'total', its taxable amount, and 'taxes', its taxes by rate id.
+         * @param array $tax_lines The order's tax lines, as snapshot_order_taxes() records them.
+         * @return array|null {
+         *   @type float $percent The combined rate.
+         *   @type float $base    The amount it was charged on.
+         * }
+         */
+        private function summarize_order_tax_rate(array $entries, array $tax_lines)
+        {
+        }
+        /**
+         * A tax rate as an order note shows it, such as 6% or 8.875%.
+         *
+         * @param float $percent The rate.
+         * @return string
+         */
+        private function format_tax_percent($percent)
+        {
+        }
+        /**
+         * A tax class's name, for an order note.
+         *
+         * @param string $slug The tax class slug; '' is the standard class.
+         * @return string
+         */
+        private function get_tax_class_label($slug)
+        {
+        }
+        /**
+         * A tax status as an order note shows it.
+         *
+         * @param string $status 'taxable', 'shipping' or 'none'.
+         * @return string
+         */
+        private function get_tax_status_label($status)
         {
         }
         /**
@@ -4953,13 +6547,34 @@ namespace {
          *
          * Asked when the address the order is taxed on changed, or when the order has no
          * tax yet and its items changed. A new order counts: its items are first saved in
-         * the same request. Everything else re-uses the rates recorded on the order, with
-         * no request.
+         * the same request. Also when a line gets an amount again with no rates of its own,
+         * or shipping does and the order has no shipping rates (see find_unrated_lines()).
+         * Everything else re-uses the rates recorded on the order, with no request.
          *
          * @param array $snapshot Snapshot with base_changes and address_before.
          * @return bool
          */
         private function order_needs_tax_lookup(array $snapshot)
+        {
+        }
+        /**
+         * Find the taxable items an order's "no tax charged" record says nothing about.
+         *
+         * The record holds TaxJar's answer for the items the order had then. It does not
+         * cover a line or shipping added since, a line whose tax class or tax status
+         * changed, or one that was $0 then: TaxJar answers a $0 line as taxing nothing,
+         * whatever its rate. A line whose amount changed otherwise stays covered. Fees are
+         * left out: a fee is taxed as the order's products are, which TaxJar answered for.
+         *
+         * The order is looked up again for such an item. A locked order is not: it keeps
+         * the no tax it was charged.
+         *
+         * @param WC_Order $order    The order about to be recalculated.
+         * @param array    $snapshot Snapshot with locked, no_tax_charged and base_changes.
+         * @return array The snapshot with not_covered_by_record: the items' names, keyed by
+         *               spl_object_id().
+         */
+        private function find_what_no_tax_record_does_not_cover($order, array $snapshot)
         {
         }
         /**
@@ -5068,8 +6683,10 @@ namespace {
          *
          * Every line is re-taxed: the old rates belonged to the old address, or there were
          * none. A fee is taxed at the rates of a product in its tax class, or keeps the tax
-         * WC gave it when no product in that class has rates from the lookup. The address
-         * and the change are recorded in a note when the address changed or the tax moved.
+         * WC gave it when no product in that class has rates from the lookup. A taxable
+         * negative fee (a discount) takes off only the tax the other items now get (see
+         * split_negative_fees_taxes()), whatever its tax class. The address and the change
+         * are recorded in a note when the address changed or the tax moved.
          *
          * An answer without rates means the store has no nexus at the address. The tax WC
          * calculated from the rate table is kept then, as checkout and the admin Recalculate
@@ -5100,11 +6717,161 @@ namespace {
          * The percentage comes from the answer when it is given: it is what TaxJar charged
          * this line, while the shared row may since hold another line's rate.
          *
-         * @param array       $rate_ids      Rate ids, in the order the answer's rates were stored.
+         * A rate the answer did not tax the line under is left out, so the line gets no tax
+         * under it and no tax line says it applied. That is a rate TaxJar answered at 0% for
+         * the line, or every rate when TaxJar taxed none of the line's amount. TaxJar answers
+         * an item that is not taxed and an item at a 0% rate in the same way, so neither gets
+         * a tax line. See answer_taxes_line().
+         *
+         * @param array       $rate_ids      Rate ids, keyed by the position of the answer's rate they
+         *                                   were stored for. A 0% rate can have none, see store_answered_rate().
          * @param object|null $response_line The answer's breakdown line for this item.
          * @return array
          */
         private function get_looked_up_rates(array $rate_ids, $response_line = \null)
+        {
+        }
+        /**
+         * Whether TaxJar's answer taxes any of a line.
+         *
+         * Not when every rate is 0% (an item that is not taxed), and not when TaxJar taxed
+         * none of the line's amount: a $0 line, such as the sign-up of a free trial, comes
+         * back at the full rate with nothing taxable.
+         *
+         * @param object $response_line The answer's breakdown line for an item.
+         * @return bool
+         */
+        private static function answer_taxes_line($response_line)
+        {
+        }
+        /**
+         * Leave out the $0 shipping taxes under rates TaxJar answered in this request.
+         *
+         * WooCommerce taxes shipping from the rate rows, and TaxJar's answer writes a row for
+         * every rate it names, at 0% too. A $0 entry becomes a tax line saying the rate
+         * applied. A rate a merchant entered keeps its entry.
+         *
+         * @internal Hooked to woocommerce_calc_shipping_tax.
+         *
+         * @param array $taxes Shipping taxes by rate id.
+         * @return array
+         *
+         * @since 3.7.8
+         */
+        public function drop_untaxed_shipping_taxes($taxes)
+        {
+        }
+        /**
+         * Leave out the $0 taxes of an order's shipping line under rates TaxJar answered for
+         * the order in this request. See drop_untaxed_shipping_taxes().
+         *
+         * @internal Hooked to woocommerce_order_item_shipping_after_calculate_taxes.
+         *
+         * @param WC_Order_Item_Shipping $item The shipping line.
+         *
+         * @since 3.7.8
+         */
+        public function drop_untaxed_order_shipping_taxes($item)
+        {
+        }
+        /**
+         * Leave out the $0 fee taxes under rates TaxJar answered in this request.
+         *
+         * WooCommerce taxes a fee from the rate rows, as it does shipping. See
+         * drop_untaxed_shipping_taxes().
+         *
+         * @internal Hooked to woocommerce_cart_totals_get_fees_from_cart_taxes.
+         *
+         * @param array $taxes Fee taxes by rate id.
+         * @return array
+         *
+         * @since 3.7.8
+         */
+        public function drop_untaxed_fee_taxes($taxes)
+        {
+        }
+        /**
+         * Leave out the $0 taxes of an order's fee under rates TaxJar answered for the order
+         * in this request. See drop_untaxed_shipping_taxes().
+         *
+         * @internal Hooked to woocommerce_order_item_after_calculate_taxes and
+         *           woocommerce_order_item_fee_after_calculate_taxes.
+         *
+         * @param WC_Order_Item $item The item; only a fee is changed.
+         *
+         * @since 3.7.8
+         */
+        public function drop_untaxed_order_fee_taxes($item)
+        {
+        }
+        /**
+         * Leave out the $0 taxes of an order's shipping line or fee under rates TaxJar
+         * answered for the order in this request.
+         *
+         * @param WC_Order_Item_Shipping|WC_Order_Item_Fee $item The shipping line or fee.
+         */
+        private function drop_untaxed_order_item_taxes($item)
+        {
+        }
+        /**
+         * Record on an order that TaxJar answered for it and taxed none of it.
+         *
+         * Such an order has no tax lines, so its next edit would ask TaxJar again as for a
+         * new order. With this record the edit keeps it at no tax, as its 0% tax lines did
+         * before items that are not taxed stopped getting them. The record goes once the
+         * order has tax.
+         *
+         * @internal Hooked to woocommerce_order_after_calculate_totals, after
+         *           restore_order_taxes_after_recalculation().
+         *
+         * @param bool              $and_taxes Whether taxes were recalculated. Unused.
+         * @param WC_Abstract_Order $order     The order whose totals were recalculated. A refund comes here too.
+         *
+         * @since 3.7.8
+         */
+        public function record_no_tax_charged($and_taxes, $order)
+        {
+        }
+        /**
+         * Whether a TaxJar answer was applied to an order, or to one of its items, in this
+         * request.
+         *
+         * @param WC_Order $order The order.
+         * @return bool
+         */
+        private function order_was_answered(\WC_Order $order)
+        {
+        }
+        /**
+         * Record on an order or subscription created at checkout whether TaxJar taxed none of
+         * it. See record_no_tax_charged().
+         *
+         * @internal Hooked to woocommerce_checkout_create_order and
+         *           woocommerce_checkout_create_subscription, before the save.
+         *
+         * @param WC_Order $order The order or subscription being created.
+         *
+         * @since 3.7.8
+         */
+        public function record_no_tax_charged_at_checkout($order)
+        {
+        }
+        /**
+         * Set or remove the "no tax charged" record on an order. Saved with the order.
+         *
+         * @param WC_Order $order    The order.
+         * @param bool     $answered Whether a TaxJar answer was applied to it.
+         */
+        private function update_no_tax_charged(\WC_Order $order, $answered)
+        {
+        }
+        /**
+         * Whether TaxJar answered for an order and taxed none of it. See record_no_tax_charged().
+         *
+         * @param WC_Order $order The order.
+         * @return bool
+         */
+        private function order_records_no_tax_charged(\WC_Order $order)
         {
         }
     }
@@ -5327,6 +7094,10 @@ namespace {
     }
     class WC_REST_Connect_Account_Settings_Controller extends \WC_REST_Connect_Base_Controller
     {
+        /**
+         * The settings this route saves. Anything else in the body is ignored.
+         */
+        private const SETTINGS_KEYS = array('selected_payment_method_id', 'enabled', 'email_receipts', 'use_last_service', 'use_last_package', 'paper_size');
         protected $rest_base = 'connect/account/settings';
         /*
          * @var WC_Connect_Payment_Methods_Store
@@ -5580,6 +7351,11 @@ namespace {
     class WC_REST_Connect_Shipping_Carriers_Controller extends \WC_REST_Connect_Base_Controller
     {
         protected $rest_base = 'connect/shipping/carriers';
+        /**
+         * Get the store's carrier accounts from the Connect server.
+         *
+         * @return WP_REST_Response|WP_Error The carriers list (empty when the server sent no list), or the error it returned.
+         */
         public function get()
         {
         }
@@ -5776,6 +7552,12 @@ namespace {
     class WC_REST_Connect_Subscription_Activate_Controller extends \WC_REST_Connect_Base_Controller
     {
         protected $rest_base = 'connect/subscription/(?P<subscription_key>.+)/activate';
+        /**
+         * Activate a WooCommerce.com subscription on this store.
+         *
+         * @param WP_REST_Request $request The request.
+         * @return WP_REST_Response|WP_Error Success only when WooCommerce.com answers 200.
+         */
         public function post($request)
         {
         }
@@ -7639,6 +9421,89 @@ namespace Automattic\WCServices\Tax {
         {
         }
     }
+    /**
+     * Admin notice for orders that got no tax because the tax service did not answer.
+     */
+    final class UntaxedOrdersNotice
+    {
+        /**
+         * Option that holds the orders, site-scoped.
+         */
+        const OPTION_NAME = 'wc_connect_taxes_untaxed_orders';
+        /**
+         * Admin-post action that dismisses the notice.
+         */
+        const DISMISS_ACTION = 'wc_connect_dismiss_untaxed_orders';
+        /**
+         * How many order ids are kept. The count goes on past it.
+         */
+        const KEPT_ORDERS = 20;
+        /**
+         * How many orders the notice links to.
+         */
+        const LINKED_ORDERS = 5;
+        /**
+         * Register hooks.
+         */
+        public function init()
+        {
+        }
+        /**
+         * Add an order to the notice.
+         *
+         * @param \WC_Order $order The order that got no tax.
+         */
+        public function record($order)
+        {
+        }
+        /**
+         * Take an order off the notice, as it now has tax.
+         *
+         * The option is written only when the order is listed. An order past the kept list
+         * cannot be told apart, so the count stays.
+         *
+         * @param int $order_id The order's id.
+         */
+        public function forget($order_id)
+        {
+        }
+        /**
+         * The orders the notice is about, as stored.
+         *
+         * @return array{count: int, order_ids: int[]} Order ids oldest first, at most KEPT_ORDERS of them.
+         */
+        public function get_stored()
+        {
+        }
+        /**
+         * Print the notice, if there is one and this is a screen it is shown on.
+         */
+        public function render()
+        {
+        }
+        /**
+         * Dismiss the notice, then return to the page the store manager came from.
+         */
+        public function handle_dismiss()
+        {
+        }
+        /**
+         * Is the current admin screen the WordPress Dashboard?
+         *
+         * @return bool
+         */
+        private function is_dashboard()
+        {
+        }
+        /**
+         * Is the current admin screen a WooCommerce one?
+         *
+         * @return bool
+         */
+        private function is_woocommerce_screen()
+        {
+        }
+    }
 }
 namespace Automattic\WCServices {
     /**
@@ -8142,6 +10007,48 @@ namespace {
          * This allows the modification of extensions, integrations, etc.
          */
         public function pre_wc_init()
+        {
+        }
+        /**
+         * Whether the WooCommerce setup opt-in may be stored as an accepted ToS on this request.
+         *
+         * Any shop manager can set the opt-in, and WooCommerce sets it when Jetpack registers the
+         * site, so only a user who can manage WooCommerce and may accept the terms (the connection
+         * owner, or any such user in offline mode) turns it into an accepted ToS. Every other
+         * request leaves it for that user.
+         *
+         * This runs on before_woocommerce_init, during init. A user logged in with a cookie, and
+         * WP-CLI's --user, are set by then. A REST request authenticated with an application
+         * password or a WooCommerce API key, and an XML-RPC request, still run as user 0 here,
+         * so they leave the opt-in.
+         *
+         * @since 3.7.8
+         *
+         * @return bool
+         */
+        private function can_accept_tos_from_setup_opt_in()
+        {
+        }
+        /**
+         * Let the REST settings API save the automated taxes choice while the setup opt-in waits
+         * for a user who may accept the terms.
+         *
+         * WooCommerce's tax task treats a waiting opt-in as accepted terms, so it offers "Yes
+         * please" and saves wc_connect_taxes_enabled through the REST settings API. The automated
+         * taxes setting is normally registered only once the terms are accepted, so without this
+         * the save is dropped and automated taxes stay off after the owner accepts. Only REST
+         * requests get the field: the settings page is unchanged, and nothing is sent to the tax
+         * service until the terms are accepted. Like the integration's own field, it is added
+         * only for a store in a country get_supported_countries() lists.
+         *
+         * @internal
+         *
+         * @since 3.7.8
+         *
+         * @param mixed $tax_settings Settings of the WooCommerce tax section.
+         * @return mixed The settings, with the automated taxes field added on a REST request.
+         */
+        public function add_automated_taxes_setting_while_opt_in_waits($tax_settings)
         {
         }
         public function get_service_schema_defaults($schema)

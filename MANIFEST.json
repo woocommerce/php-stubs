@@ -270,6 +270,14 @@
                 "generated_at": "2026-10-23T07:40:55Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "0.6.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/paypal-payment-buttons.0.6.0.zip",
+                "source_zip_sha256": "34a3583021f3c4250c886c5d214d76fe1344aae17a47439d446a2ce92d182eae",
+                "stub_sha256": "a9ebbfda6eb21cf2d0c485d0db7190658259e35eb198b632625246667ed110d7",
+                "generated_at": "2026-12-11T03:04:10Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "paywall-for-woocommerce": {
@@ -341,11 +349,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.0.2": {
-                "source_url": "https://downloads.wordpress.org/plugin/product-bundles-bulk-discounts-for-woocommerce.2.0.2.zip",
-                "source_zip_sha256": "126f71557753f20efc5c2acd3e071bbf639b499bbf4eb0a052af931e3c3782b7",
-                "stub_sha256": "b5586fecd13c42f5a6b3e67c90412ad3dfa5878276dd6dacb037003d00067894",
-                "generated_at": "2026-11-07T03:03:39Z",
+            "2.0.3": {
+                "source_url": "https://downloads.wordpress.org/plugin/product-bundles-bulk-discounts-for-woocommerce.2.0.3.zip",
+                "source_zip_sha256": "5795a7e9636aa9486fd0354bde4eea2923bf33c4aae1ec6ca39947fb50a472dc",
+                "stub_sha256": "bb1b5d416988750194e33382be1ec8a95b4bc10a6e19e75d75109061b64b64fb",
+                "generated_at": "2026-12-11T03:04:57Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1197,6 +1205,14 @@
                 "generated_at": "2026-10-23T08:14:47Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "1.7.10": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payfast-gateway.1.7.10.zip",
+                "source_zip_sha256": "0d9b8bd1b872e98a013aee8aac19d72b63c9060d6aacd9aa542bee8bb299d368",
+                "stub_sha256": "0895b94a6ce1a6c93eef4aa26b9f102102f1d56e94d86222722526c41d8abcd2",
+                "generated_at": "2026-12-11T03:05:35Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-payments": {
@@ -1229,6 +1245,14 @@
                 "source_zip_sha256": "c4692cf2960255f1f6419763415099a11ecae053e6bd36bef4546c08e0c5984f",
                 "stub_sha256": "4e50c35524dbb629fc9d2223763b1b8d520e3dc7198fd6e81031b83dedf94cb7",
                 "generated_at": "2026-11-12T03:09:51Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "11.3.1": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payments.11.3.1.zip",
+                "source_zip_sha256": "16e24c46d52ff6fd542b22b610d4e7f502217abdc57fc9f82eed1f423ec07655",
+                "stub_sha256": "b58e4ec559aa8c433b6e9913f4d4636924049b0332346392d3b27766fccdd9dc",
+                "generated_at": "2026-12-11T03:06:13Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1564,11 +1588,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "3.7.7": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-services.3.7.7.zip",
-                "source_zip_sha256": "ddcf905b12e014ddd27979e022c3db39a8f704e5fb9fdd515cbd1ae55b784484",
-                "stub_sha256": "c4e9be77431b3d9fad28bc8ab6d279407587665269b2746cfd191e6a4fdced86",
-                "generated_at": "2026-11-18T03:04:07Z",
+            "3.7.8": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-services.3.7.8.zip",
+                "source_zip_sha256": "c4719025db07d860a4eaec3f6446ac53d35223e145264d9e0f173cbd3895cc6c",
+                "stub_sha256": "16b8b4177c5f97585fcf57f229ed9666dfa7a97861474e6a985386a3e2ecb4b3",
+                "generated_at": "2026-12-11T03:06:54Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1622,11 +1646,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "2.5.2": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-shipping.2.5.2.zip",
-                "source_zip_sha256": "28848f08257c77eda0b914fd556f5adc4ca78a712bded3e107ee152451f630c1",
-                "stub_sha256": "e1f8b039f1f96c043b99b96cef1e08e4857e69b03b2b477d836211251671ad33",
-                "generated_at": "2026-11-19T03:04:52Z",
+            "2.5.3": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-shipping.2.5.3.zip",
+                "source_zip_sha256": "62e4fa2f0ed4d680327920d6b274fc67c76780d12119c96bccca7a9199599cd6",
+                "stub_sha256": "17d4fdee8b186654a3b12e6fdcc48a16eaca01e761c02ac26fdf932ef72c86da",
+                "generated_at": "2026-12-11T03:07:34Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -1816,11 +1840,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "5.4.2": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-shipstation-integration.5.4.2.zip",
-                "source_zip_sha256": "ed6838785475fa4b12bf76e18de5d91d9cdbe417efcc6d540d479d67f9c6bed7",
-                "stub_sha256": "734c6970f370b8ec4c1a2ceef11e2c4c9fe7520c52f7cf9bf12d72accaf51033",
-                "generated_at": "2026-11-18T03:05:11Z",
+            "5.4.3": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-shipstation-integration.5.4.3.zip",
+                "source_zip_sha256": "ea6fa5b0856b8868424411d4582e2992cfe9723acf9e54398498f433ce8b18b8",
+                "stub_sha256": "7f2156308d6e60c3cc1372c28c734206c357ede7b1be2de2fc016a562bc12479",
+                "generated_at": "2026-12-11T03:08:14Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
