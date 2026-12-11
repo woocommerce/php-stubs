@@ -1139,10 +1139,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "5.2.19": {
-                "source_zip_sha256": "ee45699ac9a780ec5659a34e2f8240c72d119e697263c0d9d9345919017dfba0",
-                "stub_sha256": "d95d200c6775e7ed5230699cb0425d5bf841cce2fd21068acbc063e061c3ee12",
-                "generated_at": "2026-11-18T09:51:33Z",
+            "5.3.0": {
+                "source_zip_sha256": "ad47687a841afd260a159f229fd06a60ca92a76669a3379928907933e6b1f440",
+                "stub_sha256": "67952cd738e101cfb04f9652694b85a87199d85814ee7dbc9614f98533e75711",
+                "generated_at": "2026-12-11T07:09:08Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

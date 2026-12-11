@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-min-max-quantities 5.2.19.
+ * Generated stub declarations for woocommerce-min-max-quantities 5.3.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -218,7 +218,7 @@ class WC_Min_Max_Quantities_Admin_Notices
 /**
  * WC_Min_Max_Quantities_Admin class.
  *
- * @version 5.2.17
+ * @version 5.3.0
  */
 class WC_Min_Max_Quantities_Admin
 {
@@ -505,9 +505,9 @@ class WC_Min_Max_Quantities_Admin
  * Add custom REST API fields.
  *
  * @class    WC_MMQ_REST_API
- * @version  5.2.16
+ * @version  5.3.0
  *
- * @phpstan-type FieldSchema array{description: string, type: string|list<string>, context: list<string>, enum?: list<string>}
+ * @phpstan-type FieldSchema array{description: string, type: string|list<string>, context: list<string>, enum?: list<string>, maximum?: int, readonly?: bool}
  */
 class WC_MMQ_REST_API
 {
@@ -516,11 +516,35 @@ class WC_MMQ_REST_API
      */
     private const CACHE_INVALIDATION_REQUEST_PARAM = '_wc_mmq_invalidate_quantity_rule_cache';
     /**
+     * Upper bound for quantities in PHP's integer range and JavaScript's safe integer range.
+     */
+    private const REST_QUANTITY_MAX = \PHP_INT_SIZE >= 8 ? 9007199254740991 : \PHP_INT_MAX;
+    /**
+     * Last product loaded for a REST read.
+     *
+     * @var array{}|array{request: WP_REST_Request, blog_id: int, id: int|string, changes: int, product: WC_Product}
+     */
+    private static $response_product = array();
+    /**
+     * Custom REST API product category field names, indicating support for getting/updating.
+     *
+     * @since 5.3.0
+     * @var array<string, string[]>
+     */
+    private static $category_fields = array('group_of_quantity' => array('get', 'update'), 'min_quantity' => array('get', 'update'), 'max_quantity' => array('get', 'update'));
+    /**
+     * Maps REST API category field names to term meta keys.
+     *
+     * @since 5.3.0
+     * @var array<string, string>
+     */
+    private static $category_meta_keys = array('group_of_quantity' => 'group_of_quantity', 'min_quantity' => 'minimum_allowed_quantity', 'max_quantity' => 'maximum_allowed_quantity');
+    /**
      * Custom REST API product field names, indicating support for getting/updating.
      *
      * @var array<string, string[]>
      */
-    private static $product_fields = array('group_of_quantity' => array('get', 'update'), 'min_quantity' => array('get', 'update'), 'max_quantity' => array('get', 'update'), 'exclude_order_quantity_value_rules' => array('get', 'update'), 'exclude_category_quantity_rules' => array('get', 'update'), 'combine_variations' => array('get', 'update'));
+    private static $product_fields = array('group_of_quantity' => array('get', 'update'), 'min_quantity' => array('get', 'update'), 'max_quantity' => array('get', 'update'), 'do_not_count_order_rules' => array('get'), 'exclude_order_quantity_value_rules' => array('get', 'update'), 'exclude_category_quantity_rules' => array('get', 'update'), 'combine_variations' => array('get', 'update'));
     /**
      * Variation meta keys that hold quantity rules.
      *
@@ -536,11 +560,144 @@ class WC_MMQ_REST_API
     {
     }
     /**
+     * Validate store-wide limits after WooCommerce checks permissions and before it saves.
+     *
+     * @since 5.3.0
+     * @param mixed $dispatch_result Dispatch result, null to continue.
+     * @param mixed $request         Request used to generate the response.
+     * @return mixed
+     */
+    public static function validate_order_settings_request($dispatch_result, $request)
+    {
+    }
+    /**
+     * Check that a REST order limit can be used by the cart.
+     *
+     * @since 5.3.0
+     * @param mixed $value       Submitted setting value.
+     * @param bool  $is_quantity Whether the setting requires a whole number.
+     * @return bool
+     */
+    private static function is_valid_order_limit($value, $is_quantity)
+    {
+    }
+    /**
+     * Format a finite order value as a plain decimal for the admin and Abilities readers.
+     *
+     * @since 5.3.0
+     * @param float $value Validated order value.
+     * @return string
+     */
+    private static function format_order_value($value)
+    {
+    }
+    /**
      * Filters REST API product variation responses to add custom data.
      *
      * @return void
      */
     public static function filter_variation_fields()
+    {
+    }
+    /*
+    |--------------------------------------------------------------------------
+    | Product Categories.
+    |--------------------------------------------------------------------------
+    */
+    /**
+     * Register custom REST API fields for product category requests.
+     *
+     * @since 5.3.0
+     * @return void
+     */
+    public static function register_category_fields()
+    {
+    }
+    /**
+     * Gets schema properties for MMQ product category fields.
+     *
+     * @since 5.3.0
+     *
+     * @param string $field_name The name of the field to get schema for.
+     * @return array<string, mixed>|null
+     */
+    public static function get_category_field_schema($field_name)
+    {
+    }
+    /**
+     * Gets values for MMQ product category fields.
+     *
+     * @since 5.3.0
+     *
+     * @param array<string, mixed> $response   The response array containing category data.
+     * @param string               $field_name The name of the field to get value for.
+     * @return int|string|null
+     */
+    public static function get_category_field_value($response, $field_name)
+    {
+    }
+    /**
+     * Updates a single MMQ product category field.
+     *
+     * Values are validated in validate_category_request() before the controller runs.
+     * Rule caches are invalidated by the term meta hooks in WC_Min_Max_Quantities.
+     *
+     * @since 5.3.0
+     *
+     * @param mixed  $value      The value to set.
+     * @param mixed  $term       The term object (WP_Term).
+     * @param string $field_name The name of the field to update.
+     * @return bool
+     */
+    public static function update_category_field_value($value, $term, $field_name)
+    {
+    }
+    /**
+     * Validates category quantity fields before a category write runs.
+     *
+     * Category controllers save these fields after the term itself, and the WooCommerce
+     * controllers ignore errors returned by update callbacks, so invalid values are
+     * rejected here, after the route's permission check and before anything is saved.
+     *
+     * @since 5.3.0
+     *
+     * @param mixed $dispatch_result Dispatch result, null to continue.
+     * @param mixed $request         Request used to generate the response.
+     * @return mixed
+     */
+    public static function validate_category_request($dispatch_result, $request)
+    {
+    }
+    /**
+     * Read the quantity fields in the request's effective parameter order.
+     *
+     * @since 5.3.0
+     * @param WP_REST_Request $request Category item request.
+     * @return array<string, mixed>
+     */
+    private static function get_category_request_rules($request)
+    {
+    }
+    /**
+     * Identify new quantity fields in a WordPress batch without reading stored rules.
+     *
+     * @since 5.3.0
+     * @param WP_REST_Request $request    WordPress batch request.
+     * @param string          $wp_pattern Product category route pattern.
+     * @return bool
+     */
+    private static function wordpress_batch_writes_category_rules($request, $wp_pattern)
+    {
+    }
+    /**
+     * Check submitted quantities against the category's stored rules.
+     *
+     * @since 5.3.0
+     * @param array<string,mixed> $submitted Submitted category fields.
+     * @param int                 $term_id   The category ID, or zero when creating.
+     * @return WP_Error|null
+     */
+    private static function check_category_rules($submitted, $term_id)
     {
     }
     /*
@@ -562,11 +719,12 @@ class WC_MMQ_REST_API
      *
      * @since  4.3.0
      *
-     * @param WP_REST_Response $response The REST API response object.
-     * @param WC_Product       $product The product object.
+     * @param WP_REST_Response     $response The REST API response object.
+     * @param WC_Product           $product The product object.
+     * @param WP_REST_Request|null $request The REST API request object.
      * @return WP_REST_Response The modified response object.
      */
-    public static function filter_product_variation_response($response, $product)
+    public static function filter_product_variation_response($response, $product, $request = \null)
     {
     }
     /**
@@ -703,11 +861,23 @@ class WC_MMQ_REST_API
     /**
      * Gets values for MMQ product fields.
      *
-     * @param array  $response The response array containing product data.
-     * @param string $field_name The name of the field to get value for.
+     * @param array                $response The response array containing product data.
+     * @param string               $field_name The name of the field to get value for.
+     * @param WP_REST_Request|null $request The REST API request object.
      * @return mixed
      */
-    public static function get_product_field_value($response, $field_name)
+    public static function get_product_field_value($response, $field_name, $request = \null)
+    {
+    }
+    /**
+     * Reuse the last product loaded for a REST read, while passing each field its own copy.
+     *
+     * @since 5.3.0
+     * @param int|string $product_id Product ID.
+     * @param mixed      $request REST callback request.
+     * @return WC_Product|false|null
+     */
+    private static function get_response_product($product_id, $request)
     {
     }
     /**
@@ -761,22 +931,34 @@ class WC_MMQ_REST_API
     {
     }
     /**
+     * Enforces the same upper bound when the controller skips schema validation.
+     *
+     * @since 5.3.0
+     * @throws WC_REST_Exception When a quantity exceeds the maximum.
+     * @param WP_REST_Request $request The REST API request object.
+     * @return void
+     */
+    private static function validate_rest_quantity_maximum($request)
+    {
+    }
+    /**
      * Gets bundle-specific product data.
      *
      * @since  5.0.0
      *
-     * @param string     $key The field key to get value for.
-     * @param WC_Product $product The product object to get data from.
+     * @param string               $key The field key to get value for.
+     * @param WC_Product           $product The product object to get data from.
+     * @param WP_REST_Request|null $request The REST API request object.
      * @return mixed
      */
-    private static function get_product_field($key, $product)
+    private static function get_product_field($key, $product, $request = \null)
     {
     }
 }
 /**
  * Filters the store public API.
  *
- * @version 5.2.15
+ * @version 5.3.0
  */
 class WC_MMQ_Store_API
 {
@@ -865,7 +1047,7 @@ class WC_MMQ_Store_API
  * Registers read-only Min/Max Quantities abilities.
  *
  * @class    WC_Min_Max_Quantities_Abilities
- * @version  5.2.19
+ * @version  5.3.0
  */
 class WC_Min_Max_Quantities_Abilities
 {
@@ -896,10 +1078,38 @@ class WC_Min_Max_Quantities_Abilities
     }
 }
 /**
+ * Share order limit definitions between WooCommerce settings and REST.
+ *
+ * @internal
+ * @version 5.3.0
+ */
+class WC_Min_Max_Quantities_Order_Settings
+{
+    /**
+     * Get the Products settings fields for store-wide limits.
+     *
+     * @since 5.3.0
+     * @return list<array<string,mixed>>
+     */
+    public static function get_fields()
+    {
+    }
+    /**
+     * Register the four settings with the WooCommerce REST settings resource.
+     *
+     * @since 5.3.0
+     * @param mixed $settings Products settings supplied by WooCommerce.
+     * @return mixed
+     */
+    public static function add_rest_fields($settings)
+    {
+    }
+}
+/**
  * Container class for a product or variations quantity rules
  *
  * @class    WC_Min_Max_Quantities_Quantity_Rules
- * @version  5.2.19
+ * @version  5.3.0
  */
 class WC_Min_Max_Quantities_Quantity_Rules
 {
@@ -949,6 +1159,15 @@ class WC_Min_Max_Quantities_Quantity_Rules
      * Transient name prefix.
      */
     protected const TRANSIENT_NAME_PREFIX = 'wc_min_max_quantity_rules_';
+    /**
+     * Prime expiring rule transients once when validation needs the cart's limits.
+     *
+     * @since 5.3.0
+     * @param WC_Cart|null $cart Current cart, if available.
+     */
+    public static function prime_cart_transients($cart): void
+    {
+    }
     /**
      * Whether submitted metadata changes an effective-rule dependency.
      *
@@ -1073,6 +1292,44 @@ class WC_Min_Max_Quantities_Quantity_Rules
      * @return array<string, int>
      */
     public function get(): array
+    {
+    }
+    /**
+     * Resolve effective rules together with their configured sources.
+     *
+     * @since 5.3.0
+     * @return array{rules: array<string, int>, sources: array<string, string>, configured: array<string, int>, adjustments: array<string, list<string>>}
+     */
+    public function resolve_rules(): array
+    {
+    }
+    /**
+     * Read the applicable layers in increasing order of precedence.
+     *
+     * @since 5.3.0
+     * @return array<string, array<string, int>|null>
+     */
+    private function get_rule_layers(): array
+    {
+    }
+    /**
+     * Merge and adjust the configured rules.
+     *
+     * @since 5.3.0
+     * @param array<string, array<string, int>|null> $layers Applicable rule layers.
+     * @return array{rules: array<string, int>, sources: array<string, string>, configured: array<string, int>, adjustments: array<string, list<string>>}
+     */
+    private function resolve_rule_layers(array $layers): array
+    {
+    }
+    /**
+     * Explain conflicting configured limits and intentionally overridden layers.
+     *
+     * @internal
+     * @since 5.3.0
+     * @return array{product_id: int, parent_id: int, category_ids: int[], resolved: array<string, array<string, mixed>>, winning_ids: array<string, int[]>, conflicts: string[], shadowed: list<array{rule: string, scope: string, source_id: int, reason: string, value: int}>}
+     */
+    public function audit(): array
     {
     }
 }
@@ -1241,6 +1498,42 @@ class WC_Min_Max_Quantities_Tracker
     }
 }
 /**
+ * Find contradictory or shadowed catalog rules in a bounded scope.
+ *
+ * @version 5.3.0
+ */
+class WC_MMQ_Audit_Quantity_Rules_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 5.3.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Register the read-only audit.
+     *
+     * @since 5.3.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Use the same rule audit as WP-CLI.
+     *
+     * @since 5.3.0
+     * @param array{product_id?: int, category_id?: int, page?: int}|null $input Validated ability input.
+     * @return array<string, mixed>|WP_Error
+     */
+    public static function execute($input = \null)
+    {
+    }
+}
+/**
  * WC_MMQ_Category_Rules_Ability ability definition.
  *
  * @version 5.2.9
@@ -1311,6 +1604,215 @@ class WC_MMQ_Category_Rules_Ability implements \Automattic\WooCommerce\Abilities
      * @return array
      */
     private static function get_meta()
+    {
+    }
+}
+/**
+ * WP-CLI entry points.
+ *
+ * @internal
+ * @version 5.3.0
+ */
+class WC_MMQ_CLI
+{
+    /**
+     * Read effective product, variation, category or order rules as JSON.
+     *
+     * Set the operator with WP-CLI's global --user option.
+     *
+     * ## OPTIONS
+     *
+     * <scope>
+     * : One of product, variation, category, or order.
+     *
+     * [<id>]
+     * : Product, variation or category ID. Omit for order rules.
+     *
+     * @param list<string> $args Positional arguments.
+     */
+    public static function rules_get($args): void
+    {
+    }
+    /**
+     * Print the selected rules and all Min/Max violations in a hypothetical cart.
+     *
+     * Set a store manager using the global --user option. The selected scope controls
+     * the rule summary. Validation checks the whole snapshot and reports every scope.
+     * It evaluates the supplied lines without expanding composite or bundled children.
+     *
+     * ## OPTIONS
+     *
+     * <scope>
+     * : One of product, variation, category, or order.
+     *
+     * [<id>]
+     * : Product, variation or category ID. Omit for order rules.
+     *
+     * --cart=<json>
+     * : JSON list of up to 50 lines with product_id and quantity. Use variation IDs for variations.
+     *
+     * @param list<string>              $args       Positional arguments.
+     * @param array<string,string|bool> $assoc_args Named arguments.
+     */
+    public static function rules_validate($args, $assoc_args): void
+    {
+    }
+    /**
+     * Print the store-wide order limits as JSON.
+     *
+     * Reads the WooCommerce REST settings resource, so the operator set with WP-CLI's global --user option needs the same permission as the REST API.
+     *
+     * @since 5.3.0
+     */
+    public static function settings_get(): void
+    {
+    }
+    /**
+     * Update one store-wide order limit and print it as JSON.
+     *
+     * Saves through the WooCommerce REST settings resource, so the command accepts the same values as the REST API. Set the operator with WP-CLI's global --user option.
+     *
+     * ## OPTIONS
+     *
+     * <setting>
+     * : One of woocommerce_minimum_order_quantity, woocommerce_maximum_order_quantity, woocommerce_minimum_order_value, or woocommerce_maximum_order_value.
+     *
+     * <value>
+     * : The new limit. Use an empty string to remove it.
+     *
+     * @since 5.3.0
+     * @param list<string> $args Positional arguments.
+     */
+    public static function settings_update($args): void
+    {
+    }
+    /**
+     * Read the store-wide order limits through the WooCommerce REST settings resource.
+     *
+     * @since 5.3.0
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function read_settings()
+    {
+    }
+    /**
+     * Save one store-wide order limit through the WooCommerce REST settings resource.
+     *
+     * @since 5.3.0
+     * @param string $id    Option name of the order limit.
+     * @param string $value New value, or an empty string to remove the limit.
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function update_setting($id, $value)
+    {
+    }
+    /**
+     * Get the option names of the store-wide order limits.
+     *
+     * @return list<string>
+     */
+    private static function order_setting_ids()
+    {
+    }
+    /**
+     * Reuse the existing read abilities and their object permissions.
+     *
+     * @param string     $scope Scope name.
+     * @param int|string $id    Scope ID, or zero for order.
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function read_scope($scope, $id)
+    {
+    }
+    /**
+     * Validate explicit cart lines without creating a cart session.
+     *
+     * @param string     $scope Selected rule scope.
+     * @param int|string $id    Scope ID, or zero for order.
+     * @param mixed      $lines Decoded cart JSON.
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function validate_snapshot($scope, $id, $lines)
+    {
+    }
+    /**
+     * Print a read or validation result.
+     *
+     * @param array<string,mixed>|WP_Error $result Diagnostic output.
+     */
+    private static function print_result($result): void
+    {
+    }
+    /**
+     * Create an error for an invalid diagnostic request.
+     *
+     * @param string $code    Error code suffix.
+     * @param string $message Error message.
+     * @return WP_Error
+     */
+    private static function error($code, $message)
+    {
+    }
+    /**
+     * Identify contradictory and shadowed quantity rules. Prints JSON.
+     *
+     * Audits the configured catalog rules before cart-time filters and order-level checks.
+     * Products that exclude category rules skip those rules in the audit.
+     *
+     * ## OPTIONS
+     *
+     * [--product=<id>]
+     * : Inspect one product or variation.
+     *
+     * [--category=<id>]
+     * : Inspect one page of products in this category or its descendants.
+     *   Use --product to target an individual variation.
+     *
+     * [--page=<page>]
+     * : Continue at the next_page returned in a previous report.
+     *
+     * @since 5.3.0
+     * @param array<int, string>         $args       Positional arguments.
+     * @param array<string, string|bool> $assoc_args Named arguments.
+     * @return void
+     */
+    public static function audit($args, $assoc_args)
+    {
+    }
+}
+/**
+ * Explains the effective limits for one product or variation.
+ *
+ * @version 5.3.0
+ */
+class WC_MMQ_Explain_Quantity_Limits_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 5.3.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @since 5.3.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Resolve and explain product quantity limits.
+     *
+     * @since 5.3.0
+     * @param array<string, mixed> $input Ability input.
+     * @return array{product_id: int, limits: array<string, array{value: int, source: string, configured_value: int, adjusted_by: list<string>}>}|WP_Error
+     */
+    public static function execute($input = array())
     {
     }
 }
@@ -1482,6 +1984,28 @@ class WC_MMQ_Product_Rules_Ability implements \Automattic\WooCommerce\Abilities\
      * @return bool
      */
     private static function product_has_effective_yes_meta(\WC_Product $product, $parent_product, $product_meta_key, $variation_meta_key)
+    {
+    }
+}
+/**
+ * Audit configured catalog rules without writing storefront caches.
+ *
+ * @internal
+ * @version 5.3.0
+ */
+class WC_MMQ_Quantity_Rule_Audit
+{
+    private const PAGE_SIZE = 50;
+    /**
+     * Audit one product or a page of products.
+     *
+     * @since 5.3.0
+     * @param int $product_id  Product or variation ID, or zero to scan.
+     * @param int $category_id Category ID, or zero for any category.
+     * @param int $page        Page number for a catalog scan.
+     * @return array{scanned: int, findings: list<array<string, mixed>>, next_page: int|null}|WP_Error
+     */
+    public static function inspect(int $product_id, int $category_id, int $page)
     {
     }
 }
@@ -1871,7 +2395,7 @@ class WC_Min_Max_Quantities_WC_Payments_Compatibility
 /**
  * Min Max Quantities class.
  *
- * @version  5.2.19
+ * @version  5.3.0
  */
 class WC_Min_Max_Quantities
 {
@@ -1923,6 +2447,12 @@ class WC_Min_Max_Quantities
      * @var WC_Min_Max_Quantities_Addons|null
      */
     public $addons;
+    /**
+     * Last combined stock total for the variable add-to-cart form.
+     *
+     * @var array{key: list<mixed>, quantity: int|float}|array{}
+     */
+    private $combined_variation_stock = array();
     /**
      * Class instance.
      *
@@ -2155,25 +2685,23 @@ class WC_Min_Max_Quantities
      *
      * @since 5.2.12
      *
-     * @param array $values Cart item values.
+     * @param array<string,mixed>   $values        Cart item values.
+     * @param WC_Product|false|null $variation     Persisted variation when already loaded.
+     * @param WC_Product|false|null $loaded_parent Persisted parent when already loaded.
      * @return int
      */
-    private function get_aggregation_id_to_check($values)
+    private function get_aggregation_id_to_check($values, $variation = \null, $loaded_parent = \null)
     {
     }
     /**
-     * Get the product or variation ID whose item settings apply.
+     * Resolve cart rule IDs from persisted products. Cart products may carry unsaved overrides.
      *
-     * Inherited quantities may be aggregated per variation, but their settings and filter context
-     * must continue to come from the parent product.
-     *
-     * @since 5.2.12
-     *
-     * @param array $values      Cart item values.
-     * @param int   $checking_id Quantity aggregation ID.
-     * @return int
+     * @param array<string,mixed>   $values        Cart item values.
+     * @param WC_Product|false|null $variation     Persisted variation when already loaded.
+     * @param WC_Product|false|null $loaded_parent Persisted parent when already loaded.
+     * @return array{0:int,1:int} Aggregation ID and settings ID.
      */
-    private function get_settings_id_to_check($values, $checking_id)
+    private function get_cart_rule_ids($values, $variation = \null, $loaded_parent = \null)
     {
     }
     /**
@@ -2186,6 +2714,39 @@ class WC_Min_Max_Quantities
     {
     }
     /**
+     * Check the supplied lines without writing notices or altering the live cart.
+     *
+     * @internal
+     * @param array<int,array<string,mixed>> $items WooCommerce cart-shaped items supplied by the diagnostic.
+     * @return list<array<string,mixed>>
+     */
+    public function get_snapshot_violations(array $items)
+    {
+    }
+    /**
+     * Share the checkout evaluator with the CLI.
+     *
+     * @param array<int,array<string,mixed>>|null $items  Snapshot, or null to read the live cart.
+     * @param list<array<string,mixed>>|null      $issues Diagnostic results, or null to keep checkout's first-error behavior.
+     * @throws Exception When cart validation fails.
+     */
+    private function check_cart_values($items = \null, &$issues = \null): void
+    {
+    }
+    /**
+     * Preserve checkout exceptions while collecting structured diagnostic results.
+     *
+     * @param list<array<string,mixed>>|null $issues      Diagnostic results.
+     * @param-out list<array<string,mixed>> $issues
+     * @param string                         $rule        Failed rule.
+     * @param string                         $message     Existing checkout error.
+     * @param int                            $category_id Category, or zero for an order-level rule.
+     * @throws Exception When cart validation fails.
+     */
+    private function record_cart_violation(&$issues, $rule, $message, $category_id = 0): void
+    {
+    }
+    /**
      * If the minimum allowed quantity for purchase is lower than the current stock, we need to
      * let the user know that they are on backorder, or out of stock.
      *
@@ -2194,6 +2755,39 @@ class WC_Min_Max_Quantities
      * @return mixed The availability arguments received from the filter, or replacement backorder/out-of-stock arguments.
      */
     public function maybe_show_backorder_message($args, $product)
+    {
+    }
+    /**
+     * Count the stock WooCommerce includes when building the variable product form.
+     *
+     * @since 5.3.0
+     * @param WC_Product $parent_product Variable product.
+     * @param WC_Product $displayed      Variation whose availability is being displayed.
+     * @return int|float Combined units, or INF when a sibling can meet any minimum.
+     */
+    private function get_combined_variation_stock($parent_product, $displayed)
+    {
+    }
+    /**
+     * Identify stock that can be reused during one variable form render.
+     *
+     * @since 5.3.0
+     * @param WC_Product $parent_product Variable product.
+     * @param WC_Product $displayed      Variation whose availability is being displayed.
+     * @return list<mixed> Cache key, or an empty array when the stock must be recalculated.
+     */
+    private function get_combined_variation_stock_key($parent_product, $displayed)
+    {
+    }
+    /**
+     * Check the data store WooCommerce selected for a product.
+     *
+     * @since 5.3.0
+     * @param WC_Product $product          Product to check.
+     * @param string     $data_store_class Expected core data store.
+     * @return bool
+     */
+    private function uses_product_data_store($product, $data_store_class)
     {
     }
     /**
@@ -2246,6 +2840,20 @@ class WC_Min_Max_Quantities
      * @return void
      */
     public function check_rules($product, $quantity, $minimum_quantity, $maximum_quantity, $group_of_quantity, $checking_id = \null)
+    {
+    }
+    /**
+     * Evaluate line limits before deciding how to report a failure.
+     *
+     * @param WC_Product $product           Product or variation.
+     * @param int        $quantity          Quantity to check.
+     * @param int        $minimum_quantity  Minimum quantity.
+     * @param int        $maximum_quantity  Maximum quantity.
+     * @param int        $group_of_quantity Quantity multiple.
+     * @param int|null   $checking_id       Aggregation ID used for the error title.
+     * @throws Exception When a quantity violates a rule.
+     */
+    private function assert_line_rules($product, $quantity, $minimum_quantity, $maximum_quantity, $group_of_quantity, $checking_id): void
     {
     }
     /**
@@ -2412,4 +3020,4 @@ class WC_Min_Max_Quantities
     {
     }
 }
-\define('WC_MIN_MAX_QUANTITIES', '5.2.19');
+\define('WC_MIN_MAX_QUANTITIES', '5.3.0');
