@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-bundles 8.7.2.
+ * Generated stub declarations for woocommerce-product-bundles 8.8.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1493,7 +1493,7 @@ class WC_PB_Admin_Order
  * Add hooks to the edit posts view for the 'product' post type.
  *
  * @class    WC_PB_Admin_Post_Types
- * @version  8.5.16
+ * @version  8.8.0
  */
 class WC_PB_Admin_Post_Types
 {
@@ -1514,6 +1514,25 @@ class WC_PB_Admin_Post_Types
      * @return string
      */
     public static function admin_stock_html($stock_status, $product)
+    {
+    }
+    /**
+     * Show bundled item shortages alongside the editable parent stock settings.
+     *
+     * @since 8.8.0
+     * @return void
+     */
+    public static function bundle_inventory_note()
+    {
+    }
+    /**
+     * Describe backorders without changing the bundle's own stock status.
+     *
+     * @since 8.8.0
+     * @param WC_Product $bundle Product being displayed.
+     * @return string
+     */
+    private static function get_backorder_note($bundle)
     {
     }
     /**
@@ -2286,7 +2305,7 @@ class WC_PB_Report_Insufficient_Stock extends \WC_Report_Stock
  * Add custom REST API fields.
  *
  * @class    WC_PB_REST_API
- * @version  8.7.2
+ * @version  8.8.0
  */
 class WC_PB_REST_API
 {
@@ -2302,6 +2321,14 @@ class WC_PB_REST_API
      * @return void
      */
     public static function init()
+    {
+    }
+    /**
+     * Load the authenticated draft preview when REST routes are registered.
+     *
+     * @since 8.8.0
+     */
+    public static function register_bundle_preview(): void
     {
     }
     /**
@@ -2408,13 +2435,14 @@ class WC_PB_REST_API
     /**
      * Save default bundled product attributes - @see 'WC_REST_Products_Controller::save_default_attributes'.
      *
+     * @internal
      * @since 5.2.0
      *
      * @param  WC_Product $bundled_product Bundled product object.
      * @param  array      $default_variation_attributes Default variation attributes.
      * @return array
      */
-    private static function process_default_attributes($bundled_product, $default_variation_attributes)
+    public static function process_default_attributes($bundled_product, $default_variation_attributes)
     {
     }
     /*
@@ -2525,6 +2553,51 @@ class WC_PB_REST_API
      * @return string
      */
     public static function product_bundle_template_csv_file_path($template_path, $template_name)
+    {
+    }
+}
+/**
+ * Compare the saved bundle with an in-memory proposal.
+ *
+ * @internal
+ * @version 8.8.0
+ */
+class WC_PB_REST_Bundle_Preview
+{
+    /**
+     * Register the authenticated preview route.
+     */
+    public static function register(): void
+    {
+    }
+    /**
+     * Compare existing items with the draft changes without calling save.
+     *
+     * @param WP_REST_Request $request Registered preview request.
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function preview($request)
+    {
+    }
+    /**
+     * Use native bundled-item prices and stock sync with detached item records.
+     *
+     * @param WC_Product_Bundle              $bundle Saved bundle.
+     * @param array<int,array<string,mixed>> $data Item data by saved ID or temporary key.
+     * @return array<string,mixed>|WP_Error
+     */
+    private static function summarize($bundle, $data)
+    {
+    }
+    /**
+     * Create a structured REST error.
+     *
+     * @param string $code Error code suffix.
+     * @param string $message Error message.
+     * @param int    $status HTTP status.
+     * @return WP_Error
+     */
+    private static function error($code, $message, $status)
     {
     }
 }
@@ -2887,7 +2960,7 @@ class WC_PB_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Block
  * The bundled item class is a product container that initializes and holds pricing, availability and variation/attribute-related data for a bundled product.
  *
  * @class    WC_Bundled_Item
- * @version  8.7.0
+ * @version  8.8.0
  *
  * @property-read int|null $item_id Bundled item ID, same as get_id().
  */
@@ -4130,7 +4203,7 @@ class WC_Bundled_Item
  * Registers Product Bundles abilities.
  *
  * @class    WC_PB_Abilities
- * @version  8.7.1
+ * @version  8.8.0
  */
 class WC_PB_Abilities
 {
@@ -4166,7 +4239,7 @@ class WC_PB_Abilities
  * Front-end AJAX filters for 'get_variation'.
  *
  * @class    WC_PB_Ajax
- * @version  8.5.16
+ * @version  8.8.0
  * @since    5.0.0
  */
 class WC_PB_Ajax
@@ -4707,6 +4780,100 @@ class WC_PB_Background_Updater extends \WC_PB_Background_Process
     }
 }
 /**
+ * Reports problems in the saved configuration of one bundle.
+ *
+ * @version 8.8.0
+ */
+class WC_PB_Bundle_Health_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 8.8.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @since 8.8.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Inspect a page of saved bundle configuration.
+     *
+     * @since 8.8.0
+     * @param array{product_id: int, per_page?: int, after_item_id?: int} $input Validated ability input.
+     * @return array{product_id: int, findings: list<array{item_id: int, product_id: int, code: string, message: string}>, next_after_item_id: int}|WP_Error
+     */
+    public static function execute(array $input)
+    {
+    }
+}
+/**
+ * Share bundle checks between the health ability and WP-CLI.
+ *
+ * @internal
+ * @version 8.8.0
+ */
+class WC_PB_Bundle_Health
+{
+    /**
+     * Read a page of saved bundle findings for the ability or the CLI.
+     *
+     * @internal
+     * @since 8.8.0
+     * @param array{product_id: int, per_page?: int, after_item_id?: int} $input Page arguments.
+     * @param callable                                                    $can_read_product Check access to a bundled product.
+     * @param bool                                                        $check_sellability Include quantity and stock findings for the CLI.
+     * @return array{product_id: int, findings: list<array{item_id: int, product_id: int, code: string, message: string}>, next_after_item_id: int}|WP_Error
+     */
+    public static function inspect_page(array $input, callable $can_read_product, $check_sellability = \false)
+    {
+    }
+    /**
+     * Inspect an item from a saved bundle or an in-memory draft.
+     *
+     * @internal
+     * @since 8.8.0
+     * @param WC_Bundled_Item_Data $item Bundled item.
+     * @param callable             $can_read_product Check access to a bundled product.
+     * @param bool                 $check_sellability Include quantity and stock findings for the CLI.
+     * @return list<array{item_id: int, product_id: int, code: string, message: string}>
+     */
+    public static function inspect_item($item, callable $can_read_product, $check_sellability = \false)
+    {
+    }
+    /**
+     * Check saved variation IDs without loading prices or stock.
+     *
+     * @since 8.8.0
+     * @param WC_Bundled_Item_Data $item Bundled item.
+     * @return bool
+     */
+    private static function has_valid_variation_restriction($item): bool
+    {
+    }
+    /**
+     * Format a finding.
+     *
+     * @since 8.8.0
+     * @param int    $item_id    Bundled item ID, or zero for the bundle itself.
+     * @param int    $product_id Product ID.
+     * @param string $code       Check code.
+     * @param string $message    Finding message.
+     * @return array{item_id: int, product_id: int, code: string, message: string}
+     */
+    private static function finding($item_id, $product_id, $code, $message): array
+    {
+    }
+}
+/**
  * Shared bundled item formatting helpers.
  *
  * @class   WC_PB_Bundled_Item_Formatters
@@ -4752,7 +4919,7 @@ class WC_PB_Bundled_Item_Formatters
  * Product Bundle cart functions and filters.
  *
  * @class    WC_PB_Cart
- * @version  8.7.2
+ * @version  8.8.0
  */
 class WC_PB_Cart
 {
@@ -5052,11 +5219,24 @@ class WC_PB_Cart
      * @param  mixed        $product           Product object or ID.
      * @param  int          $product_quantity  Product quantity.
      * @param  array        $configuration     Bundle configuration array.
-     * @param  array|string $args              Additional arguments.
+     * @param  array|string $args              Additional arguments. The preview_errors option is @internal: it collects findings for the validate-bundle-selection ability and may change without notice.
      *
      * @return bool
      */
     public function validate_bundle_configuration($product, $product_quantity, $configuration, $args = array())
+    {
+    }
+    /**
+     * Run native bundle validation without extension add-to-cart validation hooks, notices, or cart stock.
+     *
+     * @internal Used by the validate-bundle-selection ability. May change without notice.
+     *
+     * @since 8.8.0
+     * @param WC_Product_Bundle                $bundle Bundle being validated.
+     * @param array<int, array<string, mixed>> $configuration Selected items keyed by bundled item ID.
+     * @return WP_Error Validation findings.
+     */
+    public function preview_bundle_configuration(\WC_Product_Bundle $bundle, array $configuration): \WP_Error
     {
     }
     /**
@@ -5449,7 +5629,7 @@ class WC_PB_Cart
  * DB updating and other stuff via WP-CLI.
  *
  * @class    WC_PB_CLI
- * @version  8.5.16
+ * @version  8.8.0
  */
 class WC_PB_CLI
 {
@@ -6008,7 +6188,7 @@ class WC_PB_DB_Sync
  * Product Bundle display functions and filters.
  *
  * @class    WC_PB_Display
- * @version  8.7.2
+ * @version  8.8.0
  */
 class WC_PB_Display
 {
@@ -6303,6 +6483,8 @@ class WC_PB_Display
     }
     /**
      * Bundled item quantities can't be changed individually. When adjusting quantity for the container item, the bundled products must follow.
+     *
+     * The classic cart quantity filter passes the rendered item as a third argument.
      *
      * @param  int    $quantity The quantity.
      * @param  string $cart_item_key The cart item key.
@@ -8053,7 +8235,7 @@ class WC_PB_Product_Prices
 /**
  * WC_PB_Query_Bundles_Ability ability definition.
  *
- * @version 8.5.16
+ * @version 8.8.0
  */
 class WC_PB_Query_Bundles_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -8164,9 +8346,10 @@ class WC_PB_Query_Bundles_Ability implements \Automattic\WooCommerce\Abilities\A
      * Format a bundle for the ability response.
      *
      * @param  WC_Product_Bundle $product Bundle product.
+     * @param  bool              $compact Whether to omit detail from a collection result.
      * @return array
      */
-    private static function format_bundle_for_response($product)
+    private static function format_bundle_for_response($product, $compact = \false)
     {
     }
     /**
@@ -8343,7 +8526,7 @@ class WC_PB_Stock_Manager_Item
  * Used to create and store a product_id / variation_id representation of a product collection based on the included items' inventory requirements.
  *
  * @class    WC_PB_Stock_Manager
- * @version  8.5.17
+ * @version  8.8.0
  */
 class WC_PB_Stock_Manager
 {
@@ -8421,7 +8604,7 @@ class WC_PB_Stock_Manager
      *
      * @throws Exception If stock validation fails.
      *
-     * @param  array $args Arguments.
+     * @param  array $args Arguments. The preview_errors option is @internal: it collects findings for the validate-bundle-selection ability and may change without notice.
      * @return boolean
      */
     public function validate_stock($args = array())
@@ -8809,10 +8992,46 @@ class WC_PB_Tracks
     }
 }
 /**
+ * Checks a proposed bundle configuration before adding it to the cart.
+ *
+ * @version 8.8.0
+ */
+class WC_PB_Validate_Bundle_Selection_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 8.8.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @since 8.8.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Validate item selections and report native bundle validation failures.
+     *
+     * @since 8.8.0
+     * @param array{product_id: int, items: list<array{item_id: int, quantity: int, variation_id?: int, attributes?: array<string, string>}>} $input Validated ability input.
+     * @return array{valid: bool, findings: list<array{item_id: int, code: string, message: string}>, skipped_checks: list<string>}|WP_Error
+     */
+    public static function execute(array $input)
+    {
+    }
+}
+/**
  * Product Bundle Class.
  *
  * @class    WC_Product_Bundle
- * @version  8.7.2
+ * @version  8.8.0
  */
 class WC_Product_Bundle extends \WC_Product
 {
@@ -8872,6 +9091,12 @@ class WC_Product_Bundle extends \WC_Product
      * @var string
      */
     private $object_context = '';
+    /**
+     * Whether this instance has a price set for a shipping package.
+     *
+     * @var bool
+     */
+    private $has_shipping_package_price = \false;
     /**
      * Storage of 'contains' keys, most set during sync.
      *
@@ -9268,6 +9493,16 @@ class WC_Product_Bundle extends \WC_Product
     {
     }
     /**
+     * Marks an instance that carries a shipping package price.
+     *
+     * @since 8.8.0
+     * @internal
+     * @return void
+     */
+    public function mark_shipping_package_price()
+    {
+    }
+    /**
      * Returns the base regular price of the bundle.
      *
      * @since  5.2.0
@@ -9454,6 +9689,16 @@ class WC_Product_Bundle extends \WC_Product
      * @return WC_Bundled_Item|false
      */
     public function get_bundled_item($bundled_data_item, $context = 'view', $hash = array())
+    {
+    }
+    /**
+     * Reuse a loaded item while its row and metadata still match the current cache.
+     *
+     * @since 8.8.0
+     * @param int $item_id Bundled item ID.
+     * @return WC_Bundled_Item_Data|int The loaded item, or its ID for a database read.
+     */
+    private function get_current_bundled_item_data($item_id)
     {
     }
     /*
@@ -10038,6 +10283,56 @@ class WC_PB_CLI_Update
      * @return void
      */
     public static function update()
+    {
+    }
+}
+/**
+ * Validate a bundle without saving it or synchronizing stock.
+ *
+ * @version 8.8.0
+ */
+class WC_PB_CLI_Validate
+{
+    /**
+     * Register the WP-CLI command.
+     *
+     * @since 8.8.0
+     * @return void
+     */
+    public static function register_command()
+    {
+    }
+    /**
+     * Inspect the requested bundle and print JSON findings.
+     *
+     * @since 8.8.0
+     * @param list<string>         $args       Positional input.
+     * @param array{file?: string} $assoc_args Named input.
+     * @return void
+     */
+    public static function run($args, $assoc_args)
+    {
+    }
+    /**
+     * Inspect all items of an authorized saved bundle in pages.
+     *
+     * @internal
+     * @since 8.8.0
+     * @param int $bundle_id Bundle ID.
+     * @return array{product_id: int, findings: list<array{item_id: int, product_id: int, code: string, message: string}>}|WP_Error
+     */
+    public static function inspect_saved($bundle_id)
+    {
+    }
+    /**
+     * Inspect the item definitions of an unsaved bundle.
+     *
+     * @internal
+     * @since 8.8.0
+     * @param mixed $draft Decoded JSON document.
+     * @return array{findings: list<array{position: int, product_id?: int, code: string, message: string}>}|WP_Error
+     */
+    public static function inspect_draft($draft)
     {
     }
 }
@@ -11115,7 +11410,7 @@ class WC_PB_COG_Compatibility
 /**
  * Composite Products Compatibility.
  *
- * @version 8.7.1
+ * @version 8.8.0
  */
 class WC_PB_CP_Compatibility
 {
@@ -11160,6 +11455,18 @@ class WC_PB_CP_Compatibility
      * @return array
      */
     public static function get_composited_bundle_configuration($configuration, $composite)
+    {
+    }
+    /**
+     * Add default configurations for composited bundles to Store API composite configurations.
+     *
+     * @since  8.8.0
+     *
+     * @param  array<mixed> $configuration    Configuration.
+     * @param  mixed        $add_to_cart_data Store API add-to-cart data.
+     * @return array<mixed>
+     */
+    public static function get_store_api_composited_bundle_configuration($configuration, $add_to_cart_data)
     {
     }
     /*
@@ -13246,7 +13553,7 @@ class WC_PB_WP_IE_Compatibility
  * Could be modified to extend WC_Data in the future. For now, all required functionality is self-contained to maintain WC back-compat.
  *
  * @class    WC_Bundled_Item_Data
- * @version  8.7.0
+ * @version  8.8.0
  */
 class WC_Bundled_Item_Data
 {
@@ -13464,6 +13771,26 @@ class WC_Bundled_Item_Data
     {
     }
     /**
+     * Construct items from queried rows in order, loading their metadata in batches.
+     *
+     * @since 8.8.0
+     * @param array<array<string, mixed>|stdClass> $rows Bundled-item table rows.
+     * @return WC_Bundled_Item_Data[]
+     */
+    public static function from_rows($rows)
+    {
+    }
+    /**
+     * Set the item properties from its database row.
+     *
+     * @since 8.8.0
+     * @param stdClass $row Bundled-item row.
+     * @return void
+     */
+    private function set_row_data($row)
+    {
+    }
+    /**
      * Read from the database.
      *
      * @param  int|stdClass $item ID to read.
@@ -13549,6 +13876,16 @@ class WC_Bundled_Item_Data
     {
     }
     /**
+     * Hydrate cached items together, querying metadata only for the missing IDs.
+     *
+     * @since 8.8.0
+     * @param WC_Bundled_Item_Data[] $items Items to populate.
+     * @return void
+     */
+    private static function read_items_meta_data($items)
+    {
+    }
+    /**
      * Update Meta Data in the database.
      *
      * @return void
@@ -13601,7 +13938,7 @@ class WC_PB_Data
  * Product Bundles DB API for manipulating bundled item data in the database.
  *
  * @class    WC_PB_DB
- * @version  8.5.17
+ * @version  8.8.0
  */
 class WC_PB_DB
 {
@@ -13642,6 +13979,8 @@ class WC_PB_DB
      *     @type  int|array  $bundled_item_id  Bundled item id(s) in WHERE clause.
      *     @type  int|array  $product_id       Bundled product id(s) in WHERE clause.
      *     @type  int|array  $bundle_id        Bundle id(s) in WHERE clause.
+     *     @type  int        $after_item_id    Only return bundled item IDs greater than this value.
+     *     @type  int        $limit            Maximum number of rows to return, or 0 for no limit. Ignored for count queries.
      *     @type  array      $order_by         ORDER BY field => order pairs.
      *     @type  array      $meta_query       Bundled item meta query parameters, uses 'WP_Meta_Query' - see https://codex.wordpress.org/Class_Reference/WP_Meta_Query .
      * }
@@ -13774,7 +14113,7 @@ class WC_PB_DB
  * Bundle data stored as Custom Post Type. For use with the WC 2.7+ CRUD API.
  *
  * @class    WC_Product_Bundle_Data_Store_CPT
- * @version  8.5.16
+ * @version  8.8.0
  */
 class WC_Product_Bundle_Data_Store_CPT extends \WC_Product_Data_Store_CPT
 {
@@ -14078,7 +14417,7 @@ class WC_PB_BS_Admin
  * Cart-related functions and filters.
  *
  * @class    WC_PB_BS_Cart
- * @version  8.5.16
+ * @version  8.8.0
  */
 class WC_PB_BS_Cart
 {
@@ -14168,6 +14507,16 @@ class WC_PB_BS_Cart
      * @return void
      */
     public static function refresh_bundle_sells($cart_item_key, $cart)
+    {
+    }
+    /**
+     * Skip loading WooCommerce metadata for core products with no stored offers.
+     *
+     * @since 8.8.0
+     * @param WC_Product $product Cart product or its variation parent.
+     * @return bool
+     */
+    private static function can_skip_bundle_sell_lookup($product)
     {
     }
     /**
@@ -14834,7 +15183,7 @@ class WC_PB_MMI_Product
  * Main plugin class.
  *
  * @class    WC_Bundles
- * @version  8.7.2
+ * @version  8.8.0
  *
  * @property-read WC_PB_Compatibility $compatibility
  * @property-read WC_PB_Modules       $modules
@@ -14849,7 +15198,7 @@ class WC_Bundles
      *
      * @var string
      */
-    public $version = '8.7.2';
+    public $version = '8.8.0';
     /**
      * Minimum WooCommerce version required.
      *
@@ -15692,4 +16041,4 @@ function wc_pb_update_8517_db_version()
 function WC_PB()
 {
 }
-\define('WC_PB_VERSION', '8.7.2');
+\define('WC_PB_VERSION', '8.8.0');
