@@ -693,6 +693,13 @@
                 "generated_at": "2026-11-25T09:17:27Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "1.10.0": {
+                "source_zip_sha256": "0d755d71ebba2cc1c76f3b1068a7e7f4fbd477bffb4711a24aff0d4599245e39",
+                "stub_sha256": "5d60c2763cc5adbbf1d641ab4a97d5e0821ab87fa75f54ca87745477a339f687",
+                "generated_at": "2026-12-11T07:50:28Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-checkout-field-editor": {
