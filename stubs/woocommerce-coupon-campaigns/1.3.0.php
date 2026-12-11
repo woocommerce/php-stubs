@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-coupon-campaigns 1.2.44.
+ * Generated stub declarations for woocommerce-coupon-campaigns 1.3.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -26,17 +26,75 @@ class WC_Coupon_Campaign_Checklist extends \Walker_Category_Checklist
     }
 }
 /**
+ * Compare selected campaigns while counting shared orders once in combined totals.
+ *
+ * @version 1.3.0
+ */
+class WC_Coupon_Campaign_Comparison_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the registered ability name.
+     *
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Define the read-only campaign comparison tool.
+     *
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Compare the selected campaigns over the same cohort.
+     *
+     * @param array{campaign_ids: list<int>, start_date: string, end_date: string, page?: int, per_page?: int} $input Validated ability input.
+     * @return array<string, mixed>|WP_Error
+     */
+    public static function execute($input)
+    {
+    }
+}
+/**
  * The coupon campaign filter class.
  *
  * @class   WC_Coupon_Campaign_Filter
- * @version 1.2.44
+ * @version 1.3.0
  */
 class WC_Coupon_Campaign_Filter
 {
     /**
+     * Campaign selected by the current Analytics REST callback.
+     *
+     * @var int|null
+     */
+    private $rest_campaign_id;
+    /**
      * Hooks the necessary methods into their actions.
      */
     public function load(): void
+    {
+    }
+    /**
+     * Add the campaign parameter to the native coupon reports.
+     *
+     * @param array<string, mixed> $endpoints Registered REST endpoints.
+     * @return array<string, mixed>
+     */
+    public function register_analytics_campaign_parameter($endpoints)
+    {
+    }
+    /**
+     * Validate the campaign before the authorized report reads it.
+     *
+     * @param WP_REST_Request $request  Analytics request.
+     * @param callable        $callback Native report callback.
+     * @return mixed
+     */
+    private function dispatch_campaign_report($request, $callback)
     {
     }
     /**
@@ -111,6 +169,269 @@ class WC_Coupon_Campaign_Filter
      * @return string[]
      */
     public function add_where_subquery(array $clauses): array
+    {
+    }
+}
+/**
+ * Edit memberships for an explicit list of coupons.
+ *
+ * @internal
+ * @version 1.3.0
+ */
+class WC_Coupon_Campaign_Membership_Command
+{
+    /**
+     * Preview campaign membership changes as JSON, or apply a reviewed preview.
+     *
+     * ## OPTIONS
+     *
+     * --coupon-ids=<ids>
+     * : Comma-separated coupon IDs, up to 100.
+     *
+     * --operation=<operation>
+     * : Add, remove, or replace memberships. Use add, remove, or replace.
+     *
+     * --campaign-ids=<ids>
+     * : Comma-separated campaign term IDs, up to 100. An empty list clears memberships with replace.
+     *
+     * [--apply=<preview-json>]
+     * : Pass the JSON from a reviewed preview. Use the same operation and campaign IDs, and select all or a subset of its coupons.
+     *
+     * @since 1.3.0
+     * @param list<string>              $args    Positional CLI arguments.
+     * @param array<string,string|bool> $options CLI options.
+     * @return void
+     */
+    public static function run($args, $options)
+    {
+    }
+    /**
+     * Compare and optionally edit authorized coupon memberships.
+     *
+     * @internal
+     * @since 1.3.0
+     * @param list<int>             $coupon_ids Coupon post IDs.
+     * @param list<int>             $campaign_ids Campaign term IDs in ascending order.
+     * @param string                $operation add, remove, or replace.
+     * @param array<int,mixed>|null $expected Reviewed versions keyed by coupon ID, or null for a preview.
+     * @return array<string,mixed>|WP_Error
+     */
+    public static function change_memberships($coupon_ids, $campaign_ids, $operation, $expected = \null)
+    {
+    }
+    /**
+     * Read a coupon's saved campaign IDs.
+     *
+     * @param int $coupon_id Coupon post ID.
+     * @return list<int>|null
+     */
+    private static function read_memberships($coupon_id)
+    {
+    }
+    /**
+     * Parse a bounded comma-separated set of IDs.
+     *
+     * @param mixed $value CLI option.
+     * @return list<int>|null
+     */
+    private static function parse_ids($value)
+    {
+    }
+    /**
+     * Normalize IDs for set comparisons and reject invalid values.
+     *
+     * @param array<mixed> $values Input IDs.
+     * @return list<int>|null
+     */
+    private static function normalize_ids($values)
+    {
+    }
+}
+/**
+ * Read performance and readiness for one coupon campaign.
+ *
+ * @version 1.3.0
+ */
+class WC_Coupon_Campaign_Performance_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the registered ability name.
+     *
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Define the read-only campaign performance tool.
+     *
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Define the report query's shared page arguments.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function get_pagination_properties(): array
+    {
+    }
+    /**
+     * Describe the shape shared by campaign report consumers.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function get_summary_properties()
+    {
+    }
+    /**
+     * Build a report from historical order attribution.
+     *
+     * @param array{campaign_id: int, start_date: string, end_date: string, page?: int, per_page?: int} $input Validated ability input.
+     * @return array<string, mixed>|WP_Error
+     */
+    public static function execute($input)
+    {
+    }
+}
+/**
+ * Reconcile a bounded campaign report to its saved orders.
+ *
+ * @version 1.3.0
+ */
+class WC_Coupon_Campaign_Report_Command
+{
+    /**
+     * Print campaign totals, contributing orders and attribution differences as JSON.
+     *
+     * ## OPTIONS
+     *
+     * <campaign-id>
+     * : Coupon campaign term ID.
+     *
+     * --start-date=<date>
+     * : First included day, YYYY-MM-DD in the store timezone.
+     *
+     * --end-date=<date>
+     * : Last included day, YYYY-MM-DD in the store timezone.
+     *
+     * [--page=<page>]
+     * : Order page. Follow next_page until it is zero.
+     * ---
+     * default: 1
+     * ---
+     *
+     * [--per-page=<count>]
+     * : Number of order candidates per page. Keep this value when following next_page.
+     * ---
+     * default: 100
+     * ---
+     *
+     * ## EXAMPLES
+     *
+     *     wp wc coupon-campaigns report 12 --start-date=2026-03-01 --end-date=2026-03-07 --user=admin
+     *
+     * @param list<string>          $args    Positional CLI arguments.
+     * @param array<string, string> $options CLI options.
+     * @return void
+     */
+    public static function run($args, $options)
+    {
+    }
+    /**
+     * Build a report with source order IDs and membership differences.
+     *
+     * @param int    $campaign_id Campaign term ID.
+     * @param string $start_date  First included day.
+     * @param string $end_date    Last included day.
+     * @param int    $page        Order page.
+     * @param int    $per_page    Order candidates per page.
+     * @return array<string, mixed>|WP_Error
+     */
+    public static function build_report($campaign_id, $start_date, $end_date, $page = 1, $per_page = \WC_Coupon_Campaign_Reporting::MAX_PER_PAGE)
+    {
+    }
+    /**
+     * Read present-day campaign memberships for the order's saved coupon IDs.
+     *
+     * @param int $order_id WooCommerce order ID.
+     * @return list<int>|null Null for the entire order when any coupon identity or terms cannot be verified.
+     */
+    private static function read_current_membership($order_id)
+    {
+    }
+}
+/**
+ * Build bounded, read-only campaign reports for either order datastore.
+ *
+ * @version 1.3.0
+ * @phpstan-type ReportOrder array{order_id: int, campaign_ids: list<int>, currency: string, gross: float, refund: float, coupon_discount: float|null}
+ * @phpstan-type CurrencyTotals array{currency: string, orders: int, gross_revenue: float, refunds: float, net_revenue: float, known_coupon_discount: float, orders_without_coupon_discount: int}
+ */
+class WC_Coupon_Campaign_Reporting
+{
+    public const MAX_DAYS = 31;
+    public const MAX_PAGE = 1000;
+    public const MAX_PER_PAGE = 100;
+    /**
+     * Resolve a selected coupon campaign.
+     *
+     * @param int $campaign_id Campaign term ID.
+     * @return WP_Term|WP_Error
+     */
+    public static function get_campaign($campaign_id)
+    {
+    }
+    /**
+     * Read one page of sales by creation date, including fully refunded orders.
+     *
+     * @param string $start_date First day in the store timezone, YYYY-MM-DD.
+     * @param string $end_date   Last day in the store timezone, YYYY-MM-DD.
+     * @param int    $page       One-based order page.
+     * @param int    $per_page   Maximum order candidates per page.
+     * @return array{rows: list<ReportOrder>, page: int, next_page: int}|WP_Error
+     */
+    public static function read_orders($start_date, $end_date, $page = 1, $per_page = self::MAX_PER_PAGE)
+    {
+    }
+    /**
+     * Compute one campaign's performance and readiness from the order cohort.
+     *
+     * @param int               $campaign_id Campaign term ID.
+     * @param list<ReportOrder> $rows        Report order rows.
+     * @return array{campaign_id: int, has_published_coupons: bool, currencies: list<CurrencyTotals>, orders_without_currency: int, unattributed_orders: int}
+     */
+    public static function summarize($campaign_id, $rows)
+    {
+    }
+    /**
+     * Total an already selected set of orders by its saved currencies.
+     *
+     * @param list<ReportOrder> $rows Report order rows, each included once.
+     * @return array{currencies: list<CurrencyTotals>, orders_without_currency: int}
+     */
+    public static function sum_by_currency($rows)
+    {
+    }
+    /**
+     * Check whether the campaign has a published coupon attached.
+     *
+     * @param int $campaign_id Campaign term ID.
+     * @return bool
+     */
+    private static function has_published_coupons($campaign_id)
+    {
+    }
+    /**
+     * Parse a real calendar date without accepting a normalized invalid day.
+     *
+     * @param string       $value    Date string.
+     * @param DateTimeZone $timezone Store timezone.
+     * @return DateTimeImmutable|false
+     */
+    private static function parse_day($value, $timezone)
     {
     }
 }
@@ -256,13 +577,114 @@ class WC_Coupon_Campaigns_Privacy extends \WC_Abstract_Privacy
     }
 }
 /**
+ * Read campaigns and filter the WooCommerce coupon collection.
+ *
+ * @version 1.3.0
+ */
+class WC_Coupon_Campaigns_REST
+{
+    /**
+     * Register campaign routes and the optional v3 coupon filter.
+     *
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Register the read-only campaign routes.
+     *
+     * @return void
+     */
+    public static function register_routes()
+    {
+    }
+    /**
+     * Match access to campaign management in wp-admin.
+     *
+     * @return bool
+     */
+    public static function check_permissions()
+    {
+    }
+    /**
+     * Read a page of campaigns, including campaigns that have no coupons yet.
+     *
+     * @param WP_REST_Request $request Request arguments.
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function get_campaigns($request)
+    {
+    }
+    /**
+     * Read a single campaign by its term ID.
+     *
+     * @param WP_REST_Request $request Request arguments.
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function get_campaign($request)
+    {
+    }
+    /**
+     * Format a campaign identity.
+     *
+     * @param mixed $term Result of a filterable term lookup.
+     * @return array{id: int, name: string, slug: string, parent: int}|null
+     */
+    private static function prepare_campaign($term)
+    {
+    }
+    /**
+     * Document and validate the parameter on WooCommerce's existing v3 route.
+     *
+     * @param array<string, array<array-key, mixed>> $endpoints Registered REST endpoints.
+     * @return array<string, array<array-key, mixed>>
+     */
+    public static function add_coupon_collection_parameter($endpoints)
+    {
+    }
+    /**
+     * Restrict the v3 coupon query to direct campaign membership.
+     *
+     * @param array<string, mixed> $args    WooCommerce coupon query arguments.
+     * @param WP_REST_Request      $request WooCommerce coupon request.
+     * @return array<string, mixed>
+     */
+    public static function filter_coupon_query($args, $request)
+    {
+    }
+    /**
+     * Prime relationships once the IDs-only query has selected this page of coupons.
+     *
+     * @since 1.3.0
+     * @param int   $found_posts Number of matching coupons.
+     * @param mixed $query       Query passed to the filter.
+     * @return int
+     */
+    public static function prime_coupon_campaign_terms($found_posts, $query = \null)
+    {
+    }
+}
+/**
  * Coupon Campaigns class.
  *
  * @class   WC_Coupon_Campaigns
- * @version 1.2.44
+ * @version 1.3.0
  */
 class WC_Coupon_Campaigns
 {
+    /**
+     * Campaigns grouped by coupon ID.
+     *
+     * @var array<int, array<int, WP_Term>>
+     */
+    private $column_campaigns = array();
+    /**
+     * Term cache version when the coupon list was read.
+     *
+     * @var string
+     */
+    private $column_terms_version = '';
     /**
      * Plugin directory.
      *
@@ -293,6 +715,15 @@ class WC_Coupon_Campaigns
      * @param string $file The main plugin filename.
      */
     public function __construct($file)
+    {
+    }
+    /**
+     * Add campaign membership to authenticated WooCommerce coupon reads.
+     *
+     * @since 1.3.0
+     * @return void
+     */
+    public function register_coupon_rest_fields()
     {
     }
     /**
@@ -336,16 +767,6 @@ class WC_Coupon_Campaigns
      * @return array<array-key, mixed>
      */
     public static function normalize_legacy_usage_map($usage)
-    {
-    }
-    /**
-     * Read a coupon usage map for an update.
-     *
-     * @param int    $coupon_id Coupon ID.
-     * @param string $meta_key  Usage meta key.
-     * @return array<array-key, mixed>
-     */
-    private function get_usage_map($coupon_id, $meta_key)
     {
     }
     /**
@@ -401,6 +822,17 @@ class WC_Coupon_Campaigns
      * @return string Custom column output.
      */
     public function edit_tax_column_data($value, $column_name, $term_id)
+    {
+    }
+    /**
+     * Use relationships primed by the list table for an unmodified campaign lookup.
+     * A filter may treat a single coupon differently from a bulk priming query.
+     *
+     * @since 1.3.0
+     * @param int $coupon_id Coupon ID.
+     * @return array<int, mixed> Campaign terms, including values supplied by term lookup filters.
+     */
+    private function get_column_campaigns($coupon_id)
     {
     }
     /**
@@ -523,6 +955,26 @@ class WC_Coupon_Campaigns
      * @return void
      */
     private function save_coupon_data($coupon, $order_id, $order_total, $discount, $user, $time, $billing_email)
+    {
+    }
+    /**
+     * Preserve the traditional read/write path when another callback can observe a conditional write.
+     *
+     * @return bool Whether usage values can be read together.
+     */
+    private function can_use_coupon_meta_snapshot()
+    {
+    }
+    /**
+     * Add one order's value to a coupon's saved usage data.
+     *
+     * @param string $key       Usage meta key.
+     * @param mixed  $previous  Saved usage value.
+     * @param mixed  $value     Value for this order.
+     * @param int    $order_id  Order being recorded.
+     * @return array<array-key, mixed>|string Updated usage data or formatted total.
+     */
+    private function calculate_coupon_usage_value($key, $previous, $value, $order_id)
     {
     }
     /**
@@ -797,4 +1249,4 @@ class WC_Report_Campaigns extends \WC_Admin_Report
 function wc_coupon_campaigns_tracking()
 {
 }
-\define('WC_COUPON_CAMPAIGNS_VERSION', '1.2.44');
+\define('WC_COUPON_CAMPAIGNS_VERSION', '1.3.0');
