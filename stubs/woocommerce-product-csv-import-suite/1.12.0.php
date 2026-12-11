@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-csv-import-suite 1.11.11.
+ * Generated stub declarations for woocommerce-product-csv-import-suite 1.12.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -125,6 +125,94 @@ class WC_PCSVIS_AJAX_Handler
     }
 }
 /**
+ * Inspect a local CSV before importing it.
+ *
+ * @version 1.12.0
+ */
+class WC_PCSVIS_CLI_Inspect
+{
+    /**
+     * Maximum bytes read from the CSV during inspection.
+     */
+    const SAMPLE_BYTES = 4194304;
+    /**
+     * JSON flags for the report: keep non-ASCII text and slashes readable.
+     */
+    const JSON_FLAGS = \JSON_INVALID_UTF8_SUBSTITUTE | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
+    /**
+     * Register the file inspection command.
+     *
+     * @since 1.12.0
+     * @return void
+     */
+    public static function register_command()
+    {
+    }
+    /**
+     * Print an inspection report.
+     *
+     * @param non-empty-list<string> $args Positional arguments.
+     * @param array<string, string>  $options Command options.
+     * @since 1.12.0
+     * @return void
+     */
+    public static function inspect($args, $options)
+    {
+    }
+    /**
+     * Read the CSV header and sample rows the way the importer reads them.
+     *
+     * @since 1.12.0
+     * @param string $file      Local file path.
+     * @param string $delimiter CSV delimiter.
+     * @param int    $limit     Sample size.
+     * @param int    $max_bytes Maximum bytes read from the beginning of the file.
+     * @return array{headers: list<string>, rows: list<array<array-key, string|false|null>>, warnings: list<string>}
+     * @throws RuntimeException When the file or a header cannot be read.
+     */
+    public static function read($file, $delimiter, $limit, $max_bytes = self::SAMPLE_BYTES)
+    {
+    }
+}
+/**
+ * Describe the importer and preview an existing private import upload.
+ *
+ * @version 1.12.0
+ */
+class WC_PCSVIS_Inspect_Import_Ability
+{
+    /** Maximum bytes to inspect in a web request. */
+    private const SAMPLE_BYTES = 65536;
+    /**
+     * Register the read-only ability.
+     *
+     * @since 1.12.0
+     * @return void
+     */
+    public static function register()
+    {
+    }
+    /**
+     * Discover supported mappings and optionally read a bounded sample.
+     *
+     * @since 1.12.0
+     * @param array{attachment_id?: int|numeric-string, rows?: int|numeric-string, delimiter?: string} $input Validated ability input.
+     * @return array{columns: list<string>, column_prefixes: list<string>, mapping_options: list<string>, sample?: array{headers: list<string>, rows: list<object>, warnings: list<string>}}|WP_Error
+     */
+    public static function inspect($input = array())
+    {
+    }
+    /**
+     * Resolve only an import upload owned by the caller inside the uploads directory.
+     *
+     * @param int $attachment_id Import attachment ID.
+     * @return string|false
+     */
+    private static function get_import_file($attachment_id)
+    {
+    }
+}
+/**
  * Adds tools for deleting products and variations to the WooCommerce system status tools.
  *
  * @class   WC_PCSVIS_System_Status_Tools
@@ -175,7 +263,7 @@ class WC_PCSVIS_System_Status_Tools
  * Exports products or product variations to a CSV file.
  *
  * @class   WC_PCSVIS_Exporter
- * @version 1.11.11
+ * @version 1.12.0
  */
 class WC_PCSVIS_Exporter
 {
@@ -239,7 +327,7 @@ class WC_PCSVIS_Exporter
  * WooCommerce CSV Importer class for managing parsing of CSV files.
  *
  * @class   WC_CSV_Parser
- * @version 1.11.11
+ * @version 1.12.0
  */
 class WC_CSV_Parser
 {
@@ -297,6 +385,18 @@ class WC_CSV_Parser
      */
     private $inserted_terms = array();
     /**
+     * Exact, unambiguous variation parents keyed by site and SKU during a variation import batch.
+     *
+     * @var array<int, array<int|string, int|string>>|null
+     */
+    private $variation_parent_skus;
+    /**
+     * Number of SKU changes observed while importing.
+     *
+     * @var int
+     */
+    private $variation_parent_sku_generation = 0;
+    /**
      * Constructor
      *
      * @param string $post_type Post type to parse: 'product' or 'product_variation'.
@@ -325,6 +425,35 @@ class WC_CSV_Parser
      * @return array{list<array<array-key, string|false|null>>, array<array-key, string>, int|false|null} Parsed rows keyed by heading, the raw CSV headers keyed by heading, and the file position after the last parsed row (null if the file could not be opened).
      */
     public function parse_data($file, $delimiter, $mapping, $start_pos = 0, $end_pos = \null)
+    {
+    }
+    /**
+     * Enable variation parent lookup reuse for the duration of one import batch.
+     *
+     * @internal
+     * @since 1.12.0
+     * @param callable $import Import callback.
+     * @return void
+     */
+    public function with_variation_parent_sku_cache($import)
+    {
+    }
+    /**
+     * Find the first eligible parent matching the supplied SKU.
+     *
+     * @param string $sku Parent SKU from the CSV.
+     * @return int|string|null
+     */
+    private function find_parent_by_sku($sku)
+    {
+    }
+    /**
+     * Check whether a post can be assigned as a variation parent.
+     *
+     * @param int|string $parent_id ID from the SKU lookup.
+     * @return bool
+     */
+    private function is_eligible_parent($parent_id)
     {
     }
     /**
@@ -393,7 +522,7 @@ class WC_PCSVIS_Product_Data_Store extends \WC_Product_Data_Store_CPT
  * Imports products from a CSV file.
  *
  * @class   WC_PCSVIS_Product_Import
- * @version 1.11.11
+ * @version 1.12.0
  */
 class WC_PCSVIS_Product_Import extends \WP_Importer
 {
@@ -506,7 +635,15 @@ class WC_PCSVIS_Product_Import extends \WP_Importer
     {
     }
     /**
-     * format_data_from_csv
+     * Restore the final request state from JSON or a browser running the older importer script.
+     *
+     * @return bool Whether the state has the expected shape.
+     */
+    private function restore_import_state()
+    {
+    }
+    /**
+     * Format a CSV cell for the preview.
      *
      * @param string       $data CSV cell.
      * @param string|false $enc  Detected encoding of the file, or false.
@@ -898,7 +1035,7 @@ class WC_PCSVIS_Product_Import extends \WP_Importer
  * Imports product variations from a CSV file.
  *
  * @class   WC_PCSVIS_Product_Variation_Import
- * @version 1.11.9
+ * @version 1.12.0
  */
 class WC_PCSVIS_Product_Variation_Import extends \WC_PCSVIS_Product_Import
 {
@@ -962,6 +1099,14 @@ class WC_PCSVIS_Product_Variation_Import extends \WC_PCSVIS_Product_Import
     {
     }
     /**
+     * Process a variation import batch with a scoped parent-SKU lookup cache.
+     *
+     * @return void
+     */
+    public function import()
+    {
+    }
+    /**
      * Parses the CSV file and prepares us for the task of processing parsed data
      *
      * @param string     $file      Path to the CSV file for importing
@@ -995,7 +1140,7 @@ class WC_PCSVIS_Product_Variation_Import extends \WC_PCSVIS_Product_Import
  * Main CSV Import class
  *
  * @class   WC_Product_CSV_Import_Suite
- * @version 1.11.11
+ * @version 1.12.0
  */
 class WC_Product_CSV_Import_Suite
 {
@@ -1117,6 +1262,25 @@ function wc_pcsvis_is_first_row_encoded_in($csv_file, $encoding)
 {
 }
 /**
+ * Use the first data line to retain the whole-file Latin-1 fallback.
+ *
+ * @param string $csv_file Path to the CSV file.
+ * @return string The encoding to start with when parsing the CSV.
+ */
+function wc_pcsvis_get_csv_encoding($csv_file)
+{
+}
+/**
+ * Decode a CSV cell, allowing Latin-1 cells after an ASCII first data line.
+ *
+ * @param string       $data CSV cell.
+ * @param string|false $encoding Initial encoding of the CSV.
+ * @return string|null UTF-8 cell without a leading BOM.
+ */
+function wc_pcsvis_format_csv_cell($data, $encoding)
+{
+}
+/**
  * Advance a file handle past a UTF-8 BOM if one is present.
  *
  * The exporter writes a BOM (EF BB BF) before the first byte of the CSV so
@@ -1201,7 +1365,7 @@ function woocommerce_product_csv_import_suite_missing_wc_notice()
 {
 }
 \define('WC_PCSVIS_FILE', __FILE__);
-\define('WC_PCSVIS_VERSION', '1.11.11');
+\define('WC_PCSVIS_VERSION', '1.12.0');
 /**
  * Initializes the extension.
  *
