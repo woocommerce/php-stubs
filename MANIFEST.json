@@ -1045,6 +1045,13 @@
                 "generated_at": "2026-12-03T10:26:14Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "2.13.0": {
+                "source_zip_sha256": "e8403e65c735ea37529f52a5d973547e07f2f0318c166a0597f25f1f48ade679",
+                "stub_sha256": "91b9c453ef929eb5632317dddb308ef7aae9bff6163c5a9b1bdc546dbc128358",
+                "generated_at": "2026-12-11T07:29:42Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-google-analytics-integration": {
