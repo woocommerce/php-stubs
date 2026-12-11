@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-composite-products 10.3.0.
+ * Generated stub declarations for woocommerce-composite-products 11.6.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -8,36 +8,40 @@
  * Admin Reports Class for syncing the lookup table.
  *
  * @class    WC_CP_Admin_Analytics_Sync
- * @version  9.0.4
+ * @version  11.2.2
  */
 class WC_CP_Admin_Analytics_Sync
 {
     /**
      * Keeps track of which order ID is being processed.
      *
-     * @var int
+     * @var int|false
      */
     protected static $updating_order_id = \false;
     /**
      * The last item in an order is the one to trigger the aggregation process.
      *
-     * @var int
+     * @var int|false
      */
     protected static $trigger_order_item_id = \false;
     /**
      * Keeps track of which composited order items need to be aggregated into their container.
      *
-     * @var int
+     * @var array
      */
     protected static $composited_order_item_ids = array();
     /**
      * Setup Admin class.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
      * Update order stats if triggered.
+     *
+     * @return void
      */
     public static function handle_trigger_order_item_stats_update()
     {
@@ -53,7 +57,7 @@ class WC_CP_Admin_Analytics_Sync
     /**
      * Updates all order stats table rows that involve composite products.
      *
-     * @return void
+     * @return string
      */
     public static function queue_order_item_stats_update()
     {
@@ -61,8 +65,8 @@ class WC_CP_Admin_Analytics_Sync
     /**
      * Schedules a batch of row regenerations for order stats.
      *
-     * @param  int $batch
-     * @param  int $batches
+     * @param  int       $batch
+     * @param  int|float $batches Total number of batches.
      * @return void
      */
     protected static function queue_order_item_stats_update_batch($batch, $batches)
@@ -104,8 +108,6 @@ class WC_CP_Admin_Analytics_Sync
     /**
      * Resets shared variables in context.
      *
-     * @param  int $batch
-     * @param  int $batches
      * @return void
      */
     protected static function reset_runtime_variables()
@@ -137,9 +139,21 @@ class WC_CP_Admin_Analytics_Sync
     {
     }
     /**
+     * Copy native refund metrics using the original order's container membership.
+     *
+     * @since 11.2.1
+     * @param WC_Order_Refund $refund Refund order.
+     * @param int             $order_item_id Native item ID, or zero to synchronize all refund rows.
+     * @return bool Whether the lookup writes succeeded.
+     */
+    public static function sync_refund_order_item_stats($refund, $order_item_id = 0)
+    {
+    }
+    /**
      * Clean composites data when an order is deleted.
      *
      * @param int $order_id Order ID.
+     * @return void
      */
     public static function sync_on_order_delete($order_id)
     {
@@ -147,7 +161,7 @@ class WC_CP_Admin_Analytics_Sync
     /**
      * Adds status tool to regenerate the order stats table.
      *
-     * @param  array
+     * @param  array $tools Status tools.
      * @return array
      */
     public static function add_regenerate_order_item_stats_tool($tools)
@@ -157,18 +171,22 @@ class WC_CP_Admin_Analytics_Sync
 /**
  * Composite Products WooCommerce Analytics.
  *
- * @version  10.0.0
+ * @version  11.2.1
  */
 class WC_CP_Admin_Analytics
 {
-    /*
+    /**
      * Init.
+     *
+     * @return void
      */
     public static function init()
     {
     }
-    /*
+    /**
      * Setup Analytics.
+     *
+     * @return void
      */
     public static function setup()
     {
@@ -194,6 +212,8 @@ class WC_CP_Admin_Analytics
     }
     /**
      * Register analytics JS.
+     *
+     * @return void
      */
     public static function register_script()
     {
@@ -264,7 +284,7 @@ abstract class WC_CP_Analytics_Data_Store extends \Automattic\WooCommerce\Admin\
 /**
  * WC_CP_Analytics_Revenue_Data_Store class.
  *
- * @version 8.3.0
+ * @version 11.2.2
  */
 class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
 {
@@ -314,12 +334,16 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
     protected $context = 'composites';
     /**
      * Assign report columns once full table name has been assigned.
+     *
+     * @return void
      */
     protected function assign_report_columns()
     {
     }
-    /*
+    /**
      * Set up all the hooks for maintaining and populating table data.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -330,6 +354,7 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
      * @param array  $query_args Parameters supplied by the user.
      * @param string $arg_name   Target of the JOIN sql param.
      * @param string $id_cell    ID cell identifier, like `table_name.id_column_name`.
+     * @return void
      */
     protected function add_from_sql_params($query_args, $arg_name, $id_cell)
     {
@@ -338,6 +363,7 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
      * Updates the database query with parameters used for Products report: categories and order status.
      *
      * @param array $query_args Query arguments supplied by the user.
+     * @return void
      */
     protected function add_sql_query_params($query_args)
     {
@@ -356,6 +382,7 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
      *
      * @param array $products_data Product data.
      * @param array $query_args  Query parameters.
+     * @return void
      */
     protected function include_extended_info(&$products_data, $query_args)
     {
@@ -371,6 +398,8 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
     }
     /**
      * Initialize query objects.
+     *
+     * @return void
      */
     protected function initialize_queries()
     {
@@ -379,7 +408,7 @@ class WC_CP_Analytics_Revenue_Data_Store extends \WC_CP_Analytics_Data_Store
 /**
  * WC_CP_Analytics_Revenue_Query class.
  *
- * @version 10.2.0
+ * @version 11.1.3
  */
 class WC_CP_Analytics_Revenue_Query extends \Automattic\WooCommerce\Admin\API\Reports\GenericQuery
 {
@@ -394,7 +423,7 @@ class WC_CP_Analytics_Revenue_Query extends \Automattic\WooCommerce\Admin\API\Re
     /**
      * Get product data based on the current query vars.
      *
-     * @return array
+     * @return stdClass|WP_Error
      */
     public function get_data()
     {
@@ -403,7 +432,7 @@ class WC_CP_Analytics_Revenue_Query extends \Automattic\WooCommerce\Admin\API\Re
 /**
  * WC_CP_Analytics_Revenue_REST_Controller class.
  *
- * @version 8.8.0
+ * @version 11.2.1
  */
 class WC_CP_Analytics_Revenue_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -438,7 +467,7 @@ class WC_CP_Analytics_Revenue_REST_Controller extends \WC_REST_Reports_Controlle
     /**
      * Prepare a report object for serialization.
      *
-     * @param Array           $report  Report data.
+     * @param array|stdClass  $report  Report data.
      * @param WP_REST_Request $request Request object.
      * @return WP_REST_Response
      */
@@ -491,7 +520,7 @@ class WC_CP_Analytics_Revenue_REST_Controller extends \WC_REST_Reports_Controlle
 /**
  * WC_CP_Analytics_Revenue_Stats_Data_Store class.
  *
- * @version 9.0.4
+ * @version 11.2.2
  */
 class WC_CP_Analytics_Revenue_Stats_Data_Store extends \WC_CP_Analytics_Revenue_Data_Store
 {
@@ -515,6 +544,8 @@ class WC_CP_Analytics_Revenue_Stats_Data_Store extends \WC_CP_Analytics_Revenue_
     protected $context = 'composites_stats';
     /**
      * Assign report columns once full table name has been assigned.
+     *
+     * @return void
      */
     protected function assign_report_columns()
     {
@@ -532,7 +563,7 @@ class WC_CP_Analytics_Revenue_Stats_Data_Store extends \WC_CP_Analytics_Revenue_
      * Returns the report data based on parameters supplied by the user.
      *
      * @param array $query_args  Query parameters.
-     * @return stdClass|WP_Error Data.
+     * @return stdClass|array|WP_Error Data.
      */
     public function get_data($query_args)
     {
@@ -548,6 +579,8 @@ class WC_CP_Analytics_Revenue_Stats_Data_Store extends \WC_CP_Analytics_Revenue_
     }
     /**
      * Initialize query objects.
+     *
+     * @return void
      */
     protected function initialize_queries()
     {
@@ -556,7 +589,7 @@ class WC_CP_Analytics_Revenue_Stats_Data_Store extends \WC_CP_Analytics_Revenue_
 /**
  * WC_CP_Analytics_Revenue_Stats_Query class.
  *
- * @version 10.2.0
+ * @version 11.2.1
  */
 class WC_CP_Analytics_Revenue_Stats_Query extends \Automattic\WooCommerce\Admin\API\Reports\GenericQuery
 {
@@ -571,7 +604,7 @@ class WC_CP_Analytics_Revenue_Stats_Query extends \Automattic\WooCommerce\Admin\
     /**
      * Get product data based on the current query vars.
      *
-     * @return array
+     * @return stdClass|array|WP_Error
      */
     public function get_data()
     {
@@ -580,7 +613,7 @@ class WC_CP_Analytics_Revenue_Stats_Query extends \Automattic\WooCommerce\Admin\
 /**
  * WC_CP_Analytics_Revenue_Stats_REST_Controller class.
  *
- * @version 8.8.0
+ * @version 11.2.2
  */
 class WC_CP_Analytics_Revenue_Stats_REST_Controller extends \WC_REST_Reports_Controller
 {
@@ -606,7 +639,7 @@ class WC_CP_Analytics_Revenue_Stats_REST_Controller extends \WC_REST_Reports_Con
      * Get all items.
      *
      * @param WP_REST_Request $request Request data.
-     * @return array|WP_Error
+     * @return WP_REST_Response|WP_Error
      */
     public function get_items($request)
     {
@@ -614,7 +647,7 @@ class WC_CP_Analytics_Revenue_Stats_REST_Controller extends \WC_REST_Reports_Con
     /**
      * Prepare a report object for serialization.
      *
-     * @param Array           $report  Report data.
+     * @param array|stdClass  $report  Report data.
      * @param WP_REST_Request $request Request object.
      * @return WP_REST_Response
      */
@@ -651,12 +684,14 @@ class WC_CP_Analytics_Revenue_Stats_REST_Controller extends \WC_REST_Reports_Con
  * Admin AJAX meta-box handlers.
  *
  * @class     WC_CP_Admin_Ajax
- * @version   10.2.3
+ * @version   11.2.1
  */
 class WC_CP_Admin_Ajax
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -733,6 +768,14 @@ class WC_CP_Admin_Ajax
     {
     }
     /**
+     * Handles importing components via ajax.
+     *
+     * @return void
+     */
+    public static function ajax_import_components()
+    {
+    }
+    /**
      * Search for products and variations in component.
      *
      * @since  3.14.0
@@ -761,6 +804,8 @@ class WC_CP_Admin_Ajax
     }
     /**
      * Ajax search for Component Options: Show results for supported product types only.
+     *
+     * @return void
      */
     public static function search_component_options()
     {
@@ -795,9 +840,22 @@ class WC_CP_Admin_Ajax
      *
      * @since  3.14.0
      *
-     * @return void
+     * @return boolean
      */
     public static function is_composite_edit_request()
+    {
+    }
+    /**
+     * Whether the current user can edit an order.
+     *
+     * Uses the registered order type's meta capability so this also works for subscriptions and custom order types.
+     *
+     * @since 11.1.2
+     *
+     * @param  WC_Order $order Order object.
+     * @return boolean
+     */
+    private static function current_user_can_edit_order($order)
     {
     }
     /**
@@ -846,16 +904,22 @@ class WC_CP_Admin_Ajax
  * Composite Products admin notices handling.
  *
  * @class    WC_CP_Admin_Notices
- * @version  10.0.0
+ * @version  11.2.2
  */
 class WC_CP_Admin_Notices
 {
     /**
-     * Notices presisting on the next request.
+     * Notices persisting on the next request.
      *
      * @var array
      */
     public static $meta_box_notices = array();
+    /**
+     * Product currently being saved by a validated editor request.
+     *
+     * @var int
+     */
+    private static $product_save_id = 0;
     /**
      * Notices displayed on the current request.
      *
@@ -877,11 +941,13 @@ class WC_CP_Admin_Notices
     /**
      * Array of maintenance notice types - name => callback.
      *
-     * @var array
+     * @var array<string, string>
      */
     private static $maintenance_notice_types = array('update' => 'update_notice', 'welcome' => 'welcome_notice', 'loopback' => 'loopback_notice');
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -889,9 +955,11 @@ class WC_CP_Admin_Notices
     /**
      * Add a notice/error.
      *
-     * @param  string  $text
-     * @param  mixed   $args
-     * @param  boolean $save_notice
+     * @param  string       $text
+     * @param  array|string $args Additional arguments for the notice.
+     * @param  boolean      $save_notice
+     * @phpstan-param array{type: string, dismiss_class?: string, unique_context?: string}|string $args
+     * @return void
      */
     public static function add_notice($text, $args, $save_notice = \false)
     {
@@ -915,7 +983,7 @@ class WC_CP_Admin_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $default
-     * @return array
+     * @return mixed
      */
     public static function get_notice_option($notice_name, $key, $default = \null)
     {
@@ -928,7 +996,7 @@ class WC_CP_Admin_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $value
-     * @return array
+     * @return void
      */
     public static function set_notice_option($notice_name, $key, $value)
     {
@@ -956,19 +1024,36 @@ class WC_CP_Admin_Notices
     {
     }
     /**
-     * Save notices to the DB.
+     * Begin a product save and discard its previous validation messages.
+     *
+     * @since 11.1.3
+     * @param int $product_id Product being saved.
+     * @return void
+     */
+    public static function start_product_save($product_id)
+    {
+    }
+    /**
+     * Save notices for the current authenticated user.
+     * Deferred notices queued without a current user are not persisted.
+     *
+     * @return void
      */
     public static function save_notices()
     {
     }
     /**
      * Show any stored error messages.
+     *
+     * @return void
      */
     public static function output_notices()
     {
     }
     /**
      * Show maintenance notices.
+     *
+     * @return void
      */
     public static function hook_maintenance_notices()
     {
@@ -978,8 +1063,10 @@ class WC_CP_Admin_Notices
      *
      * @since  3.14.0
      *
-     * @param  string $text
-     * @param  mixed  $args
+     * @param  string       $text
+     * @param  array|string $args Additional arguments for the notice.
+     * @phpstan-param array{type: string, dismiss_class?: string, unique_context?: string}|string $args
+     * @return void
      */
     public static function add_dismissible_notice($text, $args)
     {
@@ -990,6 +1077,7 @@ class WC_CP_Admin_Notices
      * @since  3.14.0
      *
      * @param  string $notice_name
+     * @return bool
      */
     public static function remove_dismissible_notice($notice_name)
     {
@@ -998,6 +1086,7 @@ class WC_CP_Admin_Notices
      * Add a maintenance notice to be displayed.
      *
      * @param  string $notice_name
+     * @return bool
      */
     public static function add_maintenance_notice($notice_name)
     {
@@ -1006,12 +1095,15 @@ class WC_CP_Admin_Notices
      * Remove a maintenance notice.
      *
      * @param  string $notice_name
+     * @return bool
      */
     public static function remove_maintenance_notice($notice_name)
     {
     }
     /**
      * Add 'update' maintenance notice.
+     *
+     * @return void
      */
     public static function update_notice()
     {
@@ -1020,6 +1112,7 @@ class WC_CP_Admin_Notices
      * Add 'welcome' notice.
      *
      * @since  3.15.0
+     * @return void
      */
     public static function welcome_notice()
     {
@@ -1028,6 +1121,7 @@ class WC_CP_Admin_Notices
      * Add 'loopback' notice.
      *
      * @since  7.0.3
+     * @return void
      */
     public static function loopback_notice()
     {
@@ -1068,6 +1162,7 @@ class WC_CP_Admin_Notices
      * @since  3.14.0
      *
      * @param  string $notice
+     * @return bool
      */
     public static function dismiss_notice($notice)
     {
@@ -1077,18 +1172,20 @@ class WC_CP_Admin_Notices
  * Composite Products edit-order functions and filters.
  *
  * @class    WC_CP_Admin_Order
- * @version  8.10.1
+ * @version  11.2.2
  */
 class WC_CP_Admin_Order
 {
     /**
      * Order object to use in 'display_edit_button'.
      *
-     * @var WC_Order
+     * @var WC_Order|null
      */
     protected static $order;
     /**
      * Setup Admin class.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -1110,9 +1207,9 @@ class WC_CP_Admin_Order
     /**
      * Auto-populate composited order-items for Composites that don't require configuration.
      *
-     * @param  $item_id  int
-     * @param  $item     WC_Order_Item
-     * @param  $order    WC_Order
+     * @param  int      $item_id Order item ID.
+     * @param  mixed    $item Order item.
+     * @param  WC_Order $order Order.
      * @return void
      */
     public static function add_components($item_id, $item, $order)
@@ -1124,6 +1221,7 @@ class WC_CP_Admin_Order
      * Although the order object can be retrieved via 'WC_Order_Item::get_order', we've seen a significant performance hit when using that method.
      *
      * @param  WC_Order $order
+     * @return void
      */
     public static function set_order($order)
     {
@@ -1131,9 +1229,9 @@ class WC_CP_Admin_Order
     /**
      * Display "Configure/Edit" button next to configurable composite container items in the edit-order screen.
      *
-     * @param  $item_id  int
-     * @param  $item     WC_Order_Item
-     * @param  $product  WC_Product
+     * @param  int                   $item_id Order item ID.
+     * @param  WC_Order_Item         $item Order item.
+     * @param  WC_Product|false|null $product Product of the order item, or null for shipping items.
      * @return void
      */
     public static function display_edit_button($item_id, $item, $product)
@@ -1141,6 +1239,8 @@ class WC_CP_Admin_Order
     }
     /**
      * JS template of modal for configuring/editing composites.
+     *
+     * @return void
      */
     public static function add_js_template()
     {
@@ -1150,12 +1250,14 @@ class WC_CP_Admin_Order
  * Add hooks to the edit posts view for the 'product' post type.
  *
  * @class    WC_CP_Admin_Post_Types
- * @version  3.15.2
+ * @version  11.2.1
  */
 class WC_CP_Admin_Post_Types
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -1174,7 +1276,7 @@ class WC_CP_Admin_Post_Types
  * Return configured admin restrictions.
  *
  * @class    WC_CP_Admin_Restrictions
- * @version  10.1.1
+ * @version  11.2.2
  */
 class WC_CP_Admin_Restrictions
 {
@@ -1246,7 +1348,7 @@ class WC_CP_Admin_Restrictions
      * This is tested for WC versions > 5.6.
      *
      * @param mixed $product_id The product ID.
-     * @return array|null the product subscription state or null iif the site is not connected.
+     * @return array|null the product subscription state or null if the site is not connected.
      */
     private static function get_product_subscription_state_compat($product_id)
     {
@@ -1274,7 +1376,7 @@ class WC_CP_Admin_Restrictions
      *
      * @param mixed $license
      *
-     * @return string|false. Returns a string representing the license state and false if the license state is invalid.
+     * @return string|false Returns a string representing the license state and false if the license state is invalid.
      */
     private static function map_license_state_from_wc_helper($license)
     {
@@ -1353,6 +1455,8 @@ class WC_CP_Admin_Restrictions
      *
      * @since 10.1.1
      *
+     * @param  int                  $product_id WCCOM product ID.
+     * @param  array<string, mixed> $restriction_data Contains data about the restriction, including its license state.
      * @return string
      */
     public static function get_url_to_renew_wccom_license($product_id, $restriction_data)
@@ -1373,13 +1477,25 @@ class WC_CP_Admin_Restrictions
  * Handles sending Tracks events.
  *
  * @class    WC_CP_Admin_Tracks
- * @version  10.1.1
+ * @version  11.2.1
  */
 class WC_CP_Admin_Tracks
 {
+    /**
+     * Records a Tracks event with the default Composite Products properties.
+     *
+     * @param  string               $event Event name.
+     * @param  array<string, mixed> $properties Event properties.
+     * @return void
+     */
     public static function record_event($event, $properties = array())
     {
     }
+    /**
+     * Returns the default Tracks event properties.
+     *
+     * @return array<string, int>
+     */
     public static function get_default_properties()
     {
     }
@@ -1388,7 +1504,7 @@ class WC_CP_Admin_Tracks
  * Setup admin hooks.
  *
  * @class    WC_CP_Admin
- * @version  10.1.1
+ * @version  11.5.0
  */
 class WC_CP_Admin
 {
@@ -1397,15 +1513,19 @@ class WC_CP_Admin
      *
      * @var string
      */
-    private static $bundled_selectsw_version = '1.2.3';
+    private static $bundled_selectsw_version = '1.2.4';
     /**
      * Setup admin hooks.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
      * Admin init.
+     *
+     * @return void
      */
     public static function admin_init()
     {
@@ -1414,6 +1534,7 @@ class WC_CP_Admin
      * Register own version of select2 library.
      *
      * @since 5.1.0
+     * @return void
      */
     public static function maybe_register_selectsw()
     {
@@ -1422,6 +1543,7 @@ class WC_CP_Admin
      * Load own version of select2 library.
      *
      * @since 5.1.0
+     * @return void
      */
     public static function maybe_load_selectsw()
     {
@@ -1430,6 +1552,7 @@ class WC_CP_Admin
      * Display notice when selectSW library is unsupported.
      *
      * @since 5.1.0
+     * @return void
      */
     public static function maybe_display_selectsw_notice()
     {
@@ -1456,6 +1579,8 @@ class WC_CP_Admin
     }
     /**
      * Include classes.
+     *
+     * @return void
      */
     public static function includes()
     {
@@ -1474,12 +1599,15 @@ class WC_CP_Admin
      * Add a message in the WP Privacy Policy Guide page.
      *
      * @since  3.13.10
+     * @return void
      */
     public static function add_privacy_policy_guide_content()
     {
     }
     /**
      * Include scripts.
+     *
+     * @return void
      */
     public static function composite_admin_scripts()
     {
@@ -1507,6 +1635,7 @@ class WC_CP_Admin
      * Add CP debug data in the system status.
      *
      * @since  3.13.9
+     * @return void
      */
     public static function render_system_status_items()
     {
@@ -1531,17 +1660,32 @@ class WC_CP_Admin
     public static function admin_onboarding_task_product_type_resources()
     {
     }
+    /**
+     * Sanitizes component (internal) data.
+     *
+     * Inspired from WC_CP_REST_API::sanitize_rest_api_component_data().
+     *
+     * @version 11.0.7
+     *
+     * @param  array $component_data Component data.
+     * @return array
+     */
+    public static function sanitize_component_data($component_data)
+    {
+    }
 }
 /**
  * WooCommerce core Product Exporter support.
  *
  * @class    WC_CP_Product_Export
- * @version  9.0.4
+ * @version  11.6.0
  */
 class WC_CP_Product_Export
 {
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -1560,7 +1704,7 @@ class WC_CP_Product_Export
      *
      * @param  mixed      $value
      * @param  WC_Product $product
-     * @return string      $value
+     * @return mixed       $value
      */
     public static function export_components($value, $product)
     {
@@ -1570,7 +1714,7 @@ class WC_CP_Product_Export
      *
      * @param  mixed      $value
      * @param  WC_Product $product
-     * @return string      $value
+     * @return mixed       $value
      */
     public static function export_scenarios($value, $product)
     {
@@ -1626,7 +1770,7 @@ class WC_CP_Product_Export
     {
     }
     /**
-     * "Composite Catalog Proce" column content.
+     * "Composite Catalog Price" column content.
      *
      * @param  mixed      $value
      * @param  WC_Product $product
@@ -1647,23 +1791,47 @@ class WC_CP_Product_Export
     public static function export_add_to_cart_form_location($value, $product)
     {
     }
+    /**
+     * Export the minimum composite size.
+     *
+     * @since 11.6.0
+     * @param mixed      $value Column value.
+     * @param WC_Product $product Product.
+     * @return mixed
+     */
+    public static function export_min_composite_size($value, $product)
+    {
+    }
+    /**
+     * Export the maximum composite size.
+     *
+     * @since 11.6.0
+     * @param mixed      $value Column value.
+     * @param WC_Product $product Product.
+     * @return mixed
+     */
+    public static function export_max_composite_size($value, $product)
+    {
+    }
 }
 /**
  * WooCommerce core Product Importer support.
  *
  * @class    WC_CP_Product_Import
- * @version  9.0.4
+ * @version  11.6.0
  */
 class WC_CP_Product_Import
 {
     /**
      * Working importer instance.
      *
-     * @var WC_Product_CSV_Importer
+     * @var WC_Product_CSV_Importer|null
      */
     private static $importer = \null;
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -1687,7 +1855,7 @@ class WC_CP_Product_Import
     {
     }
     /**
-     * Prevent JSON-encoded fields from being kses-posted.
+     * Preserve JSON fields and size limits for validation.
      *
      * @param  array                   $callbacks
      * @param  WC_Product_CSV_Importer $importer
@@ -1719,8 +1887,11 @@ class WC_CP_Product_Import
     /**
      * Set composite-type props.
      *
-     * @param  array $parsed_data
-     * @return array
+     * @param  WC_Product $product Product object.
+     * @param  array      $data    Import data.
+     * @return WC_Product
+     * @throws WC_Data_Exception If a size limit is invalid.
+     * @throws WC_REST_Exception If component or scenario data is invalid.
      */
     public static function set_composite_props($product, $data)
     {
@@ -1730,7 +1901,7 @@ class WC_CP_Product_Import
  * Product Data tabs/panels for the Composite type.
  *
  * @class    WC_CP_Meta_Box_Product_Data
- * @version  10.3.0
+ * @version  11.6.0
  */
 class WC_CP_Meta_Box_Product_Data
 {
@@ -1745,7 +1916,7 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @since 7.1.2
      *
-     * @var array
+     * @var array|null
      */
     private static $product_categories_tree;
     /**
@@ -1758,10 +1929,17 @@ class WC_CP_Meta_Box_Product_Data
     private static $generated_ids = array();
     /**
      * Hook in.
+     *
+     * @return void
      */
     public static function init()
     {
     }
+    /**
+     * Adds the Composite product data notices when a composite product is edited.
+     *
+     * @return void
+     */
     public static function maybe_add_metabox_load_notices()
     {
     }
@@ -1822,6 +2000,16 @@ class WC_CP_Meta_Box_Product_Data
      * @return void
      */
     public static function composite_layout($composite_product_object)
+    {
+    }
+    /**
+     * Display the optional combined quantity limits.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite $product Composite product.
+     * @return void
+     */
+    public static function composite_size_limits($product)
     {
     }
     /**
@@ -2023,6 +2211,18 @@ class WC_CP_Meta_Box_Product_Data
      * @return void
      */
     public static function component_selection_details_options($id, $data, $product_id)
+    {
+    }
+    /**
+     * Add component cart/order visibility options.
+     *
+     * @since 11.5.0
+     *
+     * @param  int                  $id   Component ID.
+     * @param  array<string, mixed> $data Component data.
+     * @return void
+     */
+    public static function component_visibility_options($id, $data)
     {
     }
     /**
@@ -2281,6 +2481,7 @@ class WC_CP_Meta_Box_Product_Data
      * Sets global data used in component/scenario metaboxes.
      *
      * @param WC_Product_Composite $composite_product_object
+     * @return void
      */
     public static function set_global_object_data($composite_product_object)
     {
@@ -2301,8 +2502,9 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @since  8.0.0
      *
-     * @param  WC_Product_Composite
-     * @return boolean
+     * @param  WC_Product_Composite $product Composite product.
+     * @param  string               $prop Property to get: 'has_states' or 'needs_migration'.
+     * @return bool|null
      */
     protected static function get_global_object_states_data($product, $prop = 'has_states')
     {
@@ -2312,7 +2514,7 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @since  8.0.0
      *
-     * @param  WC_Product_Composite
+     * @param  WC_Product_Composite $product Composite product.
      * @return void
      */
     protected static function set_global_object_states_data($product)
@@ -2379,6 +2581,7 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @param string $content
      * @param string $type
+     * @return void
      */
     public static function add_notice($content, $type)
     {
@@ -2388,7 +2591,7 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @since  3.14.0
      *
-     * @param  int  $product_id
+     * @param  int  $component_option_id Component option ID.
      * @param  bool $expanded
      * @return false|WC_Product
      */
@@ -2413,7 +2616,7 @@ class WC_CP_Meta_Box_Product_Data
      *
      * @param  string $error
      * @param  bool   $allow_html
-     * @return void
+     * @return string
      */
     protected static function add_error_tip($error = '', $allow_html = \false)
     {
@@ -2426,7 +2629,7 @@ class WC_CP_Meta_Box_Product_Data
      * @param  array $existing_ids
      * @return int
      */
-    protected static function generate_id($existing_ids)
+    public static function generate_id($existing_ids)
     {
     }
     /**
@@ -2505,7 +2708,9 @@ class WC_CP_Meta_Box_Product_Data
  * Add custom REST API fields.
  *
  * @class    WC_CP_REST_API
- * @version  10.0.0
+ * @version  11.6.0
+ * @phpstan-type CataloguePriceBound array{incl_tax: string, excl_tax: string}
+ * @phpstan-type CataloguePrice array{price: array{min: CataloguePriceBound|null, max: CataloguePriceBound|null}}
  */
 class WC_CP_REST_API
 {
@@ -2514,15 +2719,28 @@ class WC_CP_REST_API
      *
      * @var array
      */
-    private static $product_fields = array('composite_virtual' => array('get', 'update'), 'composite_layout' => array('get', 'update'), 'composite_add_to_cart_form_location' => array('get', 'update'), 'composite_editable_in_cart' => array('get', 'update'), 'composite_sold_individually_context' => array('get', 'update'), 'composite_shop_price_calc' => array('get', 'update'), 'composite_components' => array('get', 'update'), 'composite_scenarios' => array('get', 'update'));
+    private static $product_fields = array('composite_min_size' => array('get', 'update'), 'composite_max_size' => array('get', 'update'), 'composite_virtual' => array('get', 'update'), 'composite_aggregate_weight' => array('get', 'update'), 'composite_layout' => array('get', 'update'), 'composite_add_to_cart_form_location' => array('get', 'update'), 'composite_editable_in_cart' => array('get', 'update'), 'composite_sold_individually_context' => array('get', 'update'), 'composite_shop_price_calc' => array('get', 'update'), 'composite_price' => array('get'), 'composite_components' => array('get', 'update'), 'composite_scenarios' => array('get', 'update'));
     /**
      * Setup order class.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
+     * Register the composite product preview route.
+     *
+     * @since 11.6.0
+     * @return void
+     */
+    public static function register_product_preview_route()
+    {
+    }
+    /**
      * Filters REST API order responses to add custom data.
+     *
+     * @return void
      */
     public static function filter_order_fields()
     {
@@ -2536,6 +2754,7 @@ class WC_CP_REST_API
      * Filters WC REST API product responses to cast prices to string, as per the schema.
      *
      * @since  6.1.1
+     * @version 11.1.0
      *
      * @param  WP_REST_Response $response
      * @param  WC_Data          $product
@@ -2546,6 +2765,8 @@ class WC_CP_REST_API
     }
     /**
      * Register custom REST API fields for product requests.
+     *
+     * @return void
      */
     public static function register_product_fields()
     {
@@ -2555,7 +2776,18 @@ class WC_CP_REST_API
      *
      * @return array
      */
-    private static function get_extended_product_schema()
+    public static function get_extended_product_schema()
+    {
+    }
+    /**
+     * Convert a REST-shaped configuration to an unsaved composite.
+     *
+     * @internal
+     * @since 11.6.0
+     * @param mixed $draft Decoded composite configuration.
+     * @return WC_Product_Composite|WP_Error
+     */
+    public static function build_composite_draft($draft)
     {
     }
     /**
@@ -2573,18 +2805,30 @@ class WC_CP_REST_API
      * @param  array           $response
      * @param  string          $field_name
      * @param  WP_REST_Request $request
-     * @return array
+     * @return array|bool|int|string|null
      */
     public static function get_product_field_value($response, $field_name, $request)
     {
     }
     /**
+     * Reuses the product while WordPress reads the fields of the current response item.
+     *
+     * @since 11.6.0
+     *
+     * @param  int   $product_id Product ID.
+     * @param  mixed $request    Request passed to the field callback.
+     * @return WC_Product|false|null
+     */
+    private static function get_response_product($product_id, $request)
+    {
+    }
+    /**
      * Updates values for CP product fields.
      *
-     * @param  mixed  $value
+     * @param  mixed  $field_value Field value.
      * @param  mixed  $response
      * @param  string $field_name
-     * @return array
+     * @return bool
      */
     public static function update_product_field_value($field_value, $response, $field_name)
     {
@@ -2596,13 +2840,37 @@ class WC_CP_REST_API
      *
      * @param  string     $key
      * @param  WC_Product $product
-     * @return array
+     * @return ($key is 'composite_min_size'|'composite_max_size' ? int|string : ($key is 'composite_components'|'composite_scenarios' ? array : ($key is 'composite_virtual'|'composite_aggregate_weight'|'composite_editable_in_cart' ? bool : ($key is 'composite_layout'|'composite_add_to_cart_form_location'|'composite_sold_individually_context'|'composite_shop_price_calc' ? string : ($key is 'composite_price' ? CataloguePrice|null : null)))))
      */
-    private static function get_product_field($key, $product)
+    public static function get_product_field($key, $product)
+    {
+    }
+    /**
+     * Get the calculated catalogue price for the product API responses.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite $product Composite product.
+     * @return CataloguePrice|null
+     */
+    private static function get_catalogue_price($product)
+    {
+    }
+    /**
+     * Format a catalogue price bound, preserving both free and unavailable prices.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite $product Composite product.
+     * @param string               $bound Minimum or maximum price.
+     * @param int                  $decimals Currency decimal places.
+     * @return CataloguePriceBound|null
+     */
+    private static function get_catalogue_price_bound($product, $bound, $decimals)
     {
     }
     /**
      * Sanitizes component data supplied using the api schema.
+     *
+     * @version 11.0.7
      *
      * @param  array $component_data
      * @return array
@@ -2622,7 +2890,8 @@ class WC_CP_REST_API
     /**
      * Validates internal component data before saving.
      *
-     * @param  array $component_data
+     * @param  array  $component_data
+     * @param  string $context Validation context: 'rest' or 'import'.
      * @return array
      */
     public static function validate_internal_component_data($component_data, $context = 'rest')
@@ -2631,7 +2900,7 @@ class WC_CP_REST_API
     /**
      * Validates scenario data with REST API schema.
      *
-     * @param  array $scenario_data
+     * @param  array $data Scenario data.
      * @return array
      */
     public static function sanitize_rest_api_scenario_data($data)
@@ -2640,7 +2909,7 @@ class WC_CP_REST_API
     /**
      * Validates scenario data with REST API schema.
      *
-     * @param  array $scenario_data
+     * @param  array $data Scenario data.
      * @return array
      */
     public static function validate_rest_api_scenario_data($data)
@@ -2649,7 +2918,7 @@ class WC_CP_REST_API
     /**
      * Converts scenario data supplied using the REST API schema to the internal schema.
      *
-     * @param  array $scenario_rest_api_data
+     * @param  array $data Scenario REST API data.
      * @return array
      */
     public static function convert_rest_api_scenario_data($data)
@@ -2691,6 +2960,7 @@ class WC_CP_REST_API
      *
      * @param  WC_Order $order
      * @param  array    $request
+     * @return mixed
      */
     public static function add_composite_to_order($order, $request)
     {
@@ -2713,6 +2983,7 @@ class WC_CP_REST_API
      *
      * @param  WC_Order_Item $item
      * @param  array         $posted_item_data
+     * @return void
      */
     public static function set_order_item($item, $posted_item_data)
     {
@@ -2751,6 +3022,8 @@ class WC_CP_REST_API
     }
     /**
      * Filters WC v1-v3 REST API order response content to add composite container/children item references.
+     *
+     * @return void
      */
     private static function add_legacy_hooks()
     {
@@ -2780,34 +3053,154 @@ class WC_CP_REST_API
     }
 }
 /**
+ * Reads price and availability for one proposed composite configuration.
+ *
+ * @internal
+ * @version 11.6.0
+ */
+class WC_CP_REST_Preview
+{
+    /**
+     * Register the authenticated product preview route.
+     *
+     * @since 11.6.0
+     * @return void
+     */
+    public static function register_route()
+    {
+    }
+    /**
+     * Check editing access to the product named in the route.
+     *
+     * @since 11.6.0
+     * @param WP_REST_Request $request Scoped preview request.
+     * @return true|WP_Error
+     */
+    public static function check_permission($request)
+    {
+    }
+    /**
+     * Validate the selected options and return their configured subtotal in store currency.
+     * Native checks run without third-party add-to-cart validation actions.
+     *
+     * @since 11.6.0
+     * @param WP_REST_Request $request Scoped preview request.
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function get_preview($request)
+    {
+    }
+    /**
+     * Return a rejected configuration and the native validation message.
+     *
+     * @since 11.6.0
+     * @param array<string,mixed> $result  Preview result.
+     * @param string              $message Validation message.
+     * @return WP_REST_Response
+     */
+    private static function unavailable($result, $message)
+    {
+    }
+    /**
+     * Sum the base price and selected option prices with native component discounts.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite                  $saved         Saved product that supplies the base price.
+     * @param WC_Product_Composite                  $composite     Configuration under preview.
+     * @param array<int|string,array<string,mixed>> $configuration Selected options keyed by component ID.
+     * @param int                                   $quantity      Composite quantity.
+     * @return string
+     * @throws Exception When a previously validated price is unavailable.
+     */
+    private static function get_subtotal($saved, $composite, $configuration, $quantity)
+    {
+    }
+}
+/**
  * Extends the store public API with composite related data for each composite parent and child item.
  *
- * @version 9.0.3
+ * @version 11.6.0
  */
 class WC_CP_Store_API
 {
     /**
-     * Stores the cart item key of the last composited item.
+     * Cart item key of the last visible component, or null when none is visible.
      *
-     * @var string
+     * @var string|null
      */
     private static $last_composited_item_key;
     /**
-     * Plugin Identifier, unique to each plugin.
+     * Custom REST API product field names, indicating support for getting/updating.
+     *
+     * @var array
+     */
+    private static $product_fields = array('composite_virtual' => 1, 'composite_layout' => 1, 'composite_add_to_cart_form_location' => 0, 'composite_sold_individually_context' => 1, 'composite_shop_price_calc' => 1, 'composite_components' => array('id' => 1, 'title' => 1, 'description' => 1, 'query_type' => 1, 'query_ids' => 1, 'default_option_id' => 1, 'thumbnail_id' => 1, 'thumbnail_src' => 1, 'quantity_min' => 1, 'quantity_max' => 1, 'priced_individually' => 1, 'shipped_individually' => 1, 'optional' => 1, 'discount' => 1, 'options_style' => 1, 'pagination_style' => 1, 'display_prices' => 1, 'show_sorting_options' => 1, 'show_filtering_options' => 1, 'show_category_filter' => 1, 'attribute_filter_ids' => 1, 'select_action' => 1, 'product_title_visible' => 1, 'product_descr_visible' => 1, 'product_price_visible' => 1, 'product_thumb_visible' => 1, 'subtotal_visible_product' => 1, 'subtotal_visible_cart' => 1, 'subtotal_visible_orders' => 1), 'composite_scenarios' => 0);
+    /**
+     * Cache to store Store API product schema extension, as it's called multiple times in each request.
+     *
+     * @var array|null
+     */
+    private static $product_item_schema_cache;
+    /**
+     * Store API requests that WooCommerce Blocks hydrates while it renders a page. Created in init().
+     *
+     * @var SplObjectStorage<WP_REST_Request, bool>
+     */
+    private static $hydration_requests;
+    /**
+     * Stores the cart item key of the last composited item.
      *
      * @var string
      */
     const IDENTIFIER = 'composites';
     /**
      * Bootstraps the class and hooks required data.
+     *
+     * @return void
      */
     public static function init()
     {
     }
     /**
      * Registers the actual data into each endpoint.
+     *
+     * @return void
      */
     public static function extend_store()
+    {
+    }
+    /**
+     * Remembers a request that WooCommerce Blocks hydrates while it renders a page.
+     *
+     * @since 11.6.0
+     * @param mixed $result  Hydration result from earlier callbacks.
+     * @param mixed $request Hydrated request.
+     * @return mixed
+     */
+    public static function mark_hydration_request($result, $request)
+    {
+    }
+    /**
+     * Forgets a hydrated request once WooCommerce Blocks has its response.
+     *
+     * @since 11.6.0
+     * @param mixed $response Hydrated response.
+     * @param mixed $handler  Route handler used for the request.
+     * @param mixed $request  Hydrated request.
+     * @return mixed
+     */
+    public static function unmark_hydration_request($response, $handler, $request)
+    {
+    }
+    /**
+     * Declare composited children to core's cart quantity display.
+     *
+     * @since 11.3.0
+     * @param mixed $parent_item_key Parent key from earlier callbacks.
+     * @param mixed $cart_item Cart item supplied to the filter.
+     * @return mixed
+     */
+    public static function filter_cart_item_parent_key($parent_item_key, $cart_item)
     {
     }
     /**
@@ -2832,6 +3225,7 @@ class WC_CP_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_container_cart_item_prices(&$item_data, $cart_item)
     {
@@ -2841,6 +3235,7 @@ class WC_CP_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_container_cart_item_totals(&$item_data, $cart_item)
     {
@@ -2850,6 +3245,7 @@ class WC_CP_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_container_cart_item_quantity_limits(&$item_data, $cart_item)
     {
@@ -2859,6 +3255,7 @@ class WC_CP_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_container_cart_item_permalink(&$item_data, $cart_item)
     {
@@ -2868,6 +3265,7 @@ class WC_CP_Store_API
      *
      * @param array $item_data
      * @param array $cart_item
+     * @return void
      */
     private static function filter_composited_cart_item_quantity_limits(&$item_data, $cart_item)
     {
@@ -2902,6 +3300,77 @@ class WC_CP_Store_API
     public static function is_container_cart_item_subtotal_aggregated($cart_item)
     {
     }
+    /**
+     * Map attribute filter IDs to global attribute names.
+     *
+     * @param array $selected_taxonomies The selected taxonomy ids.
+     * @return array The mapped attribute names.
+     */
+    private static function map_attribute_filter_ids_to_names($selected_taxonomies)
+    {
+    }
+    /**
+     * Transform REST API data to Store API data.
+     *
+     * @param string $field The field to transform.
+     * @param mixed  $value The value to transform.
+     * @return mixed The transformed value.
+     */
+    private static function transform_rest_to_store_data($field, $value)
+    {
+    }
+    /**
+     * Extend Store API's product item data to include composite product fields.
+     *
+     * Reuses REST API's methods, but filters the properties using self::$product_fields.
+     *
+     * @param WC_Product $product Product to extend the API data with.
+     *
+     * @return array
+     */
+    public static function extend_product_item_data(\WC_Product $product): array
+    {
+    }
+    /**
+     * Whether the current Store API request reads a single product, by ID or slug.
+     *
+     * Collections, cart cross-sells and block hydration render products too, but leave out scenario rules to keep those responses and pages light.
+     *
+     * @since 11.6.0
+     * @return bool
+     */
+    private static function is_single_product_request()
+    {
+    }
+    /**
+     * Scenario rules for the component options, in the shape of the product page's scenario data.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite $product    Composite in the Store API response.
+     * @param array<string, int[]> $option_ids Public option IDs, by component ID.
+     * @return array<string, mixed>
+     */
+    private static function get_product_scenario_data($product, $option_ids)
+    {
+    }
+    /**
+     * Format the catalogue price in the Store API's currency minor units.
+     *
+     * @since 11.6.0
+     * @param WC_Product $product Product in the Store API response.
+     * @return array<string, mixed>|null
+     */
+    private static function get_product_catalogue_price($product)
+    {
+    }
+    /**
+     * Extend product item schema to include composite product fields.
+     *
+     * @return array
+     */
+    public static function extend_product_item_schema(): array
+    {
+    }
     /*
     |--------------------------------------------------------------------------
     | Callbacks.
@@ -2913,10 +3382,10 @@ class WC_CP_Store_API
      * - aggregate composite container prices/subtotals;
      * - keep min/max/step quantity fields in sync.
      *
-     * @param  $response  WP_REST_Response
-     * @param  $server    WP_REST_Server
-     * @param  $request   WP_REST_Request
-     * @return WP_REST_Response
+     * @param  mixed                $response Result to send to the client.
+     * @param  array<string, mixed> $server Route handler used for the request.
+     * @param  WP_REST_Request      $request Request used to generate the response.
+     * @return mixed
      */
     public static function filter_cart_item_data($response, $server, $request)
     {
@@ -2926,11 +3395,25 @@ class WC_CP_Store_API
      *
      * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException
      *
-     * @param  array      $data
-     * @param  WC_Product $product
-     * @return array
+     * @param  WC_Product $composite Product object.
+     * @param  array      $cart_item Cart item data.
+     * @return void
      */
     public static function validate_cart_item($composite, $cart_item)
+    {
+    }
+    /**
+     * Applies the classic cart's component quantity rules to quantities updated through the Store API.
+     *
+     * @since 11.5.0
+     *
+     * @param  true|WP_Error        $valid     Validation result.
+     * @param  int                  $quantity  Requested cart item quantity.
+     * @param  WC_Product           $product   Cart item product.
+     * @param  array<string, mixed> $cart_item Cart item data.
+     * @return true|WP_Error
+     */
+    public static function validate_cart_item_quantity($valid, $quantity, $product, $cart_item)
     {
     }
     /**
@@ -2939,7 +3422,7 @@ class WC_CP_Store_API
      * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException
      *
      * @param  WC_Order $order
-     * @return array
+     * @return void
      */
     public static function validate_draft_order($order)
     {
@@ -2960,10 +3443,25 @@ class WC_CP_Store_API
 /**
  * Class for integrating with WooCommerce Blocks scripts.
  *
- * @version 10.2.0
+ * @version 11.2.1
  */
 class WC_CP_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface
 {
+    /**
+     * Escape a value for use inside a double-quoted CSS string.
+     *
+     * Uses CSS escapes only: HTML entities are not decoded inside a style element, so encoding
+     * `&` as `&amp;` would render literally. `<` is escaped so a stored `</style>` cannot
+     * terminate the inline style element.
+     *
+     * @since 11.1.2
+     *
+     * @param  string $value Value to escape.
+     * @return string
+     */
+    protected static function escape_css_string($value)
+    {
+    }
     /**
      * Whether the integration has been initialized.
      *
@@ -2973,7 +3471,7 @@ class WC_CP_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Block
     /**
      * The single instance of the class.
      *
-     * @var WC_CP_Checkout_Blocks_Integration
+     * @var WC_CP_Checkout_Blocks_Integration|null
      */
     protected static $_instance = \null;
     /**
@@ -3007,6 +3505,8 @@ class WC_CP_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Block
     }
     /**
      * When called invokes any initialization/setup for the integration.
+     *
+     * @return void
      */
     public function initialize()
     {
@@ -3037,18 +3537,16 @@ class WC_CP_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Block
     }
 }
 /**
- * Class for handling the Configuration Summary Block.
+ * WC_CP_Configuration_Summary_Block class.
  *
- * @package  WooCommerce Composite Products
- * @since    8.10.4
- * @version 8.10.4
+ * @version 11.2.1
  */
 class WC_CP_Configuration_Summary_Block
 {
     /**
      * The single instance of the class.
      *
-     * @var WC_CP_Configuration_Summary_Block
+     * @var WC_CP_Configuration_Summary_Block|null
      */
     protected static $_instance = \null;
     /**
@@ -3080,12 +3578,16 @@ class WC_CP_Configuration_Summary_Block
     }
     /**
      * Init.
+     *
+     * @return void
      */
     public function init()
     {
     }
     /**
      * Register the block.
+     *
+     * @return void
      */
     private function register_block()
     {
@@ -3104,29 +3606,100 @@ class WC_CP_Configuration_Summary_Block
     }
 }
 /**
+ * Registers Composite Products abilities.
+ *
+ * @class    WC_CP_Abilities
+ * @version  11.6.0
+ */
+class WC_CP_Abilities
+{
+    /**
+     * Setup ability registration hooks.
+     *
+     * @version 11.0.7
+     * @return void
+     */
+    public static function init()
+    {
+    }
+    /**
+     * Adds Composite Products ability definitions to WooCommerce's ability loader.
+     *
+     * @param  array $classes Ability definition class names.
+     * @version 11.0.7
+     * @return array
+     */
+    public static function add_ability_definition_classes(array $classes)
+    {
+    }
+    /**
+     * Loads WooCommerce ability definition classes.
+     *
+     * @version 11.0.7
+     * @return void
+     */
+    private static function load_ability_definition_classes()
+    {
+    }
+}
+/**
  * Composited Products AJAX Handlers.
  *
  * @class    WC_CP_AJAX
- * @version  10.2.3
+ * @version  11.5.0
  */
 class WC_CP_AJAX
 {
+    /**
+     * Loads a composite that the current request may render.
+     *
+     * @since  11.1.3
+     *
+     * @param  int $composite_id Composite product ID.
+     * @return WC_Product_Composite|false Public composite, or false when access is denied.
+     */
+    public static function get_public_composite($composite_id)
+    {
+    }
+    /**
+     * Adds the AJAX hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Display paged component options via ajax. Effective in 'thumbnails' mode only.
+     *
+     * @return void
      */
     public static function show_component_options_ajax()
+    {
+    }
+    /**
+     * Builds the component options query args from the public request.
+     *
+     * The request may only pick among the sorting, filtering and scenario controls that the component itself exposes:
+     * anything else -- including random ordering, the most expensive sort -- falls back to the component defaults.
+     *
+     * @since  11.1.3
+     *
+     * @param  WC_CP_Component $component       Component being queried.
+     * @param  int|string      $selected_option Selected option ID, or '' when none.
+     * @param  int             $load_page       Page to load.
+     * @return array
+     */
+    private static function get_component_options_query_args($component, $selected_option, $load_page)
     {
     }
     /**
      * Ajax listener that fetches product markup when a new selection is made.
      *
      * @param  mixed $product_id
-     * @param  mixed $item_id
-     * @param  mixed $container_id
-     * @return string
+     * @param  mixed $component_id Component ID.
+     * @param  mixed $composite_id Composite ID.
+     * @return void
      */
     public static function show_composited_product_ajax($product_id = '', $component_id = '', $composite_id = '')
     {
@@ -3134,6 +3707,8 @@ class WC_CP_AJAX
 }
 /**
  * Abstract WC_CP_Async_Request class.
+ *
+ * @version 11.2.1
  */
 abstract class WC_CP_Async_Request
 {
@@ -3223,6 +3798,8 @@ abstract class WC_CP_Async_Request
      * Maybe handle
      *
      * Check for correct nonce and pass to handler.
+     *
+     * @return void
      */
     public function maybe_handle()
     {
@@ -3232,8 +3809,46 @@ abstract class WC_CP_Async_Request
      *
      * Override this method to perform any actions required
      * during the async request.
+     *
+     * @return void
      */
     abstract protected function handle();
+}
+/**
+ * Audit specific saved composites and preview a repair when available.
+ *
+ * @version 11.6.0
+ */
+class WC_CP_Audit_Catalog_Health_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 11.6.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @since 11.6.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Audit requested products and include a checked preview for a missing option.
+     *
+     * @since 11.6.0
+     * @param array{product_ids: list<int>} $input Validated ability input.
+     * @return array<string, mixed>|WP_Error
+     */
+    public static function execute(array $input)
+    {
+    }
 }
 /**
  * Abstract WC_CP_Background_Process class.
@@ -3282,7 +3897,7 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      * Dispatch
      *
      * @access public
-     * @return void
+     * @return array|WP_Error
      */
     public function dispatch()
     {
@@ -3344,6 +3959,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      *
      * Checks whether data exists within the queue and that
      * the process is not already running.
+     *
+     * @return void
      */
     public function maybe_handle()
     {
@@ -3361,6 +3978,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      *
      * Check whether the current process is already running
      * in a background process.
+     *
+     * @return bool
      */
     protected function is_process_running()
     {
@@ -3371,6 +3990,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      * Lock the process so that multiple instances can't run simultaneously.
      * Override if applicable, but the duration should be greater than that
      * defined in the time_exceeded() method.
+     *
+     * @return void
      */
     protected function lock_process()
     {
@@ -3398,6 +4019,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      *
      * Pass each queue item to the task handler, while remaining
      * within server memory and time limit constraints.
+     *
+     * @return void
      */
     protected function handle()
     {
@@ -3437,6 +4060,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      *
      * Override if applicable, but ensure that the below actions are
      * performed, or, call parent::complete().
+     *
+     * @return void
      */
     protected function complete()
     {
@@ -3456,18 +4081,24 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      *
      * Restart the background process if not already running
      * and data exists in the queue.
+     *
+     * @return void
      */
     public function handle_cron_healthcheck()
     {
     }
     /**
      * Schedule event
+     *
+     * @return void
      */
     protected function schedule_event()
     {
     }
     /**
      * Clear scheduled event
+     *
+     * @return void
      */
     protected function clear_scheduled_event()
     {
@@ -3476,6 +4107,8 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
      * Cancel Process
      *
      * Stop processing queue items, clear cronjob and delete batch.
+     *
+     * @return void
      */
     public function cancel_process()
     {
@@ -3501,7 +4134,7 @@ abstract class WC_CP_Background_Process extends \WC_CP_Async_Request
  * updates in the background.
  *
  * @class    WC_CP_Background_Updater
- * @version  10.0.0
+ * @version  11.2.1
  */
 class WC_CP_Background_Updater extends \WC_CP_Background_Process
 {
@@ -3523,6 +4156,8 @@ class WC_CP_Background_Updater extends \WC_CP_Background_Process
     }
     /**
      * Dispatch updater.
+     *
+     * @return array|WP_Error
      */
     public function dispatch()
     {
@@ -3531,12 +4166,16 @@ class WC_CP_Background_Updater extends \WC_CP_Background_Process
      * Handle cron healthcheck.
      *
      * Restart the background process if not already running and data exists in the queue.
+     *
+     * @return void
      */
     public function handle_cron_healthcheck()
     {
     }
     /**
      * Schedule event.
+     *
+     * @return void
      */
     protected function schedule_event()
     {
@@ -3590,6 +4229,8 @@ class WC_CP_Background_Updater extends \WC_CP_Background_Process
     }
     /**
      * When all tasks complete, update plugin db version and create log entry.
+     *
+     * @return void
      */
     protected function complete()
     {
@@ -3599,7 +4240,7 @@ class WC_CP_Background_Updater extends \WC_CP_Background_Process
  * Composite products cart API and hooks.
  *
  * @class    WC_CP_Cart
- * @version  10.3.0
+ * @version  11.6.0
  */
 class WC_CP_Cart
 {
@@ -3613,13 +4254,19 @@ class WC_CP_Cart
     /**
      * Flag to avoid infinite loops when removing a composite parent via a child.
      *
-     * @var string
+     * @var string|null
      */
     protected $removing_container_key = \null;
     /**
+     * Cart snapshots and blocked state for composited item removals, keyed by cart item key.
+     *
+     * @var array<string, array{cart: array<mixed>, blocked: bool}>
+     */
+    protected $cart_item_removals = array();
+    /**
      * The single instance of the class.
      *
-     * @var WC_CP_Cart
+     * @var WC_CP_Cart|null
      *
      * @since 3.7.0
      */
@@ -3662,6 +4309,7 @@ class WC_CP_Cart
      * Add hooks.
      *
      * @since  8.4.0
+     * @return void
      */
     public function add_hooks()
     {
@@ -3674,9 +4322,12 @@ class WC_CP_Cart
     /**
      * Add Store API validation hooks.
      *
+     * @param mixed $result The result.
+     * @return mixed
+     *
      * @since 10.3.0
      */
-    public function add_store_api_validation_hooks()
+    public function add_store_api_validation_hooks($result)
     {
     }
     /**
@@ -3684,8 +4335,7 @@ class WC_CP_Cart
      *
      * @since  3.14.6
      *
-     * @param  string $context
-     * @return string
+     * @return int
      */
     public function is_cart_session_loaded()
     {
@@ -3707,7 +4357,7 @@ class WC_CP_Cart
      * @param  mixed $quantity        Quantity of the composite.
      * @param  array $configuration   Composite configuration - @see 'get_posted_composite_configuration()'.
      * @param  array $cart_item_data  Custom cart item data to pass to 'WC_Cart::add_to_cart()'.
-     * @return string|WP_Error
+     * @return string|bool|WP_Error
      */
     public function add_composite_to_cart($product_id, $quantity, $configuration = array(), $cart_item_data = array())
     {
@@ -3830,9 +4480,8 @@ class WC_CP_Cart
      *
      * @since  3.14.0
      *
-     * @param  WC_Product_Composite $composite
-     * @param  array                $configuration
-     * @return boolean
+     * @param  array $configuration
+     * @return array
      */
     public function rebuild_posted_composite_form_data($configuration)
     {
@@ -3852,9 +4501,21 @@ class WC_CP_Cart
     {
     }
     /**
+     * Checks whether a variation belongs to a product.
+     *
+     * @since 11.1.2
+     *
+     * @param  mixed $variation  Variation to check.
+     * @param  mixed $product_id Product ID to check.
+     * @return boolean
+     */
+    private function is_valid_variation_for_product($variation, $product_id)
+    {
+    }
+    /**
      * Validates the components in a composite configuration.
      *
-     * @param  mixed        $product
+     * @param  mixed        $composite Composite product.
      * @param  int          $composite_quantity
      * @param  array        $configuration
      * @param  array|string $args
@@ -3888,11 +4549,10 @@ class WC_CP_Cart
     /**
      * Get composited products prices with discounts.
      *
-     * @param  int                  $product_id
-     * @param  mixed                $variation_id
+     * @param  array                $cart_item Cart item data.
      * @param  string               $component_id
      * @param  WC_Product_Composite $composite
-     * @return double
+     * @return array
      */
     private function set_composited_cart_item_price($cart_item, $component_id, $composite)
     {
@@ -3930,13 +4590,13 @@ class WC_CP_Cart
      * Add a composited product to the cart. Must be done without updating session data, recalculating totals or calling 'woocommerce_add_to_cart' recursively.
      * For the recursion issue, see: https://core.trac.wordpress.org/ticket/17817.
      *
-     * @param  int    $composite_id
-     * @param  mixed  $product
-     * @param  string $quantity
-     * @param  int    $variation_id
-     * @param  array  $variation
-     * @param  array  $cart_item_data
-     * @return bool
+     * @param  int          $composite_id
+     * @param  mixed        $product
+     * @param  string|int   $quantity Quantity.
+     * @param  int|string   $variation_id Variation ID.
+     * @param  array|string $variation Variation attributes.
+     * @param  array        $cart_item_data
+     * @return string|false
      */
     private function composited_add_to_cart($composite_id, $product, $quantity = 1, $variation_id = '', $variation = '', $cart_item_data = array())
     {
@@ -3946,8 +4606,8 @@ class WC_CP_Cart
      *
      * @since  8.3.0
      *
-     * @param  string $item_key
-     * @return string
+     * @param  string $cart_item_key Cart item key.
+     * @return bool
      */
     public function is_removing_container_cart_item($cart_item_key)
     {
@@ -3969,7 +4629,7 @@ class WC_CP_Cart
     /**
      * Filter the displayed notice after redirecting to the cart when updating a composite cart item.
      *
-     * @param  string $url
+     * @param  string $message Notice message.
      * @return string
      */
     public function update_composite_cart_redirect_message($message)
@@ -3977,6 +4637,8 @@ class WC_CP_Cart
     }
     /**
      * Check composite cart item configurations on cart load.
+     *
+     * @return void
      */
     public function check_cart_items()
     {
@@ -3996,9 +4658,12 @@ class WC_CP_Cart
     /**
      * Validates that all composited items chosen can be added-to-cart before actually starting to add items.
      *
-     * @param  bool $add
-     * @param  int  $product_id
-     * @param  int  $quantity
+     * @param  bool  $add
+     * @param  int   $product_id
+     * @param  int   $quantity
+     * @param  mixed $variation_id Variation ID.
+     * @param  mixed $variations Variation attributes.
+     * @param  mixed $cart_item_data Cart item data.
      * @return bool
      */
     public function add_to_cart_validation($add, $product_id, $quantity, $variation_id = '', $variations = array(), $cart_item_data = array())
@@ -4009,9 +4674,21 @@ class WC_CP_Cart
      *
      * @param  array $cart_item_data
      * @param  int   $product_id
-     * @return void
+     * @return array
      */
     public function add_cart_item_data($cart_item_data, $product_id)
+    {
+    }
+    /**
+     * Returns a posted 'update-composite' cart item key only if it points to an editable container of the composite being added.
+     *
+     * @since  11.1.3
+     *
+     * @param  string $cart_item_key Posted cart item key.
+     * @param  int    $product_id    ID of the composite being added.
+     * @return string
+     */
+    public function get_valid_composite_update_cart_key($cart_item_key, $product_id)
     {
     }
     /**
@@ -4043,7 +4720,7 @@ class WC_CP_Cart
      *
      * @param  array $cart_item
      * @param  array $item_session_values
-     * @return void
+     * @return array
      */
     public function get_cart_item_from_session($cart_item, $item_session_values)
     {
@@ -4059,6 +4736,8 @@ class WC_CP_Cart
     }
     /**
      * Keeps composited items' quantities in sync with container item.
+     *
+     * @version 11.0.6
      *
      * @param  string $cart_item_key
      * @param  int    $quantity
@@ -4102,6 +4781,39 @@ class WC_CP_Cart
     {
     }
     /**
+     * Keep live product objects before extension callbacks remove descendants.
+     *
+     * @since 11.2.2
+     * @param string  $cart_item_key Cart item key.
+     * @param WC_Cart $cart          Cart instance.
+     * @return void
+     */
+    public function snapshot_composited_cart_item_removal($cart_item_key, $cart)
+    {
+    }
+    /**
+     * Undo a blocked mandatory composited cart item removal.
+     *
+     * @since  11.2.2
+     *
+     * @param  string  $cart_item_key Removed cart item key.
+     * @param  WC_Cart $cart          Cart instance.
+     * @return void
+     */
+    public function restore_blocked_cart_item_removal($cart_item_key, $cart)
+    {
+    }
+    /**
+     * Notice shown when a mandatory composited cart item cannot be removed.
+     *
+     * @since  11.2.2
+     *
+     * @return string
+     */
+    private function get_mandatory_composited_cart_item_notice()
+    {
+    }
+    /**
      * Restore child cart items with parent.
      *
      * @param  string  $cart_item_key
@@ -4136,10 +4848,183 @@ class WC_CP_Cart
     }
 }
 /**
+ * Read-only checks for saved composites.
+ *
+ * @internal
+ * @version 11.6.0
+ */
+class WC_CP_CLI_Audit
+{
+    /**
+     * Audit one page of saved composite products and print the next checkpoint.
+     *
+     * ## OPTIONS
+     *
+     * [--after-id=<id>]
+     * : Resume after this composite product ID. Omit for the first page.
+     *
+     * [--limit=<count>]
+     * : Scan this many composites per page, from 1 to 25. Default 10.
+     *
+     * ## EXAMPLES
+     *
+     *     wp wc cp audit --limit=10 --user=admin
+     *     wp wc cp audit --after-id=123 --limit=10 --user=admin
+     *
+     * @since 11.6.0
+     * @param list<string>              $args    CLI positional arguments.
+     * @param array<string,string|bool> $options CLI options.
+     * @return void
+     */
+    public static function run($args, $options)
+    {
+    }
+    /**
+     * Scan a page in product-ID order so a removed product cannot shift the next page.
+     *
+     * @since 11.6.0
+     * @param int $after_id Last scanned product ID, or zero to start.
+     * @param int $limit    Number of products to examine.
+     * @return array{products_examined: int, products_skipped: int, next_after_id: int|null, findings: list<array<string,int|string>>}|WP_Error
+     */
+    public static function inspect_page($after_id, $limit)
+    {
+    }
+    /**
+     * Collect the base validator's findings and look for a sellable scenario.
+     *
+     * @internal
+     * @since 11.6.0
+     * @param WC_Product_Composite $composite     Product to audit.
+     * @param int                  $finding_limit Maximum findings to collect, or zero to return all findings.
+     * @return list<array<string,int|string>>
+     */
+    public static function inspect_product($composite, $finding_limit = 0)
+    {
+    }
+    /**
+     * Find a bounded set of purchasable choices with real variation IDs.
+     *
+     * @since 11.6.0
+     * @param WC_CP_Component $component Component to check.
+     * @param bool            $truncated Whether some choices remain unexamined.
+     * @return list<array{product_id?: int, variation_id?: int}>
+     */
+    private static function get_choices($component, &$truncated)
+    {
+    }
+    /**
+     * Use the storefront scenario matcher to reject incompatible prefixes early.
+     *
+     * @since 11.6.0
+     * @param WC_CP_Scenarios_Manager                                             $scenarios     Scenario evaluator.
+     * @param list<int|string>                                                    $remaining     IDs yet to configure.
+     * @param array<int|string,list<array{product_id?: int, variation_id?: int}>> $choices       Purchasable choices by component.
+     * @param array<int|string,array{product_id?: int, variation_id?: int}>       $configuration Current selection prefix.
+     * @param int                                                                 $budget        Remaining matcher calls.
+     * @return bool
+     */
+    private static function can_match($scenarios, $remaining, $choices, $configuration, &$budget)
+    {
+    }
+}
+/**
+ * Read-only configuration validation.
+ *
+ * @internal
+ * @version 11.6.0
+ */
+class WC_CP_CLI
+{
+    /**
+     * Register composite commands when WP-CLI loads WordPress.
+     *
+     * @since 11.6.0
+     * @return void
+     */
+    public static function register()
+    {
+    }
+    /**
+     * Validate a saved composite, a shopper selection, or a REST-shaped JSON draft.
+     *
+     * ## OPTIONS
+     *
+     * [<product-id>]
+     * : ID of the saved composite to validate.
+     *
+     * [--selection=<json>]
+     * : JSON array of component_id, product_id and optional variation_id objects for the saved composite.
+     *
+     * [--draft=<file>]
+     * : Local JSON file with composite_components and optional composite_scenarios, using the product REST API shape.
+     *   Set enabled to true on each scenario you want evaluated.
+     *
+     * ## EXAMPLES
+     *
+     *     wp wc cp validate 123 --user=admin
+     *     wp wc cp validate 123 --selection='[{"component_id":"456","product_id":789}]' --user=admin
+     *     wp wc cp validate --draft=composite.json --user=admin
+     *
+     * @since 11.6.0
+     * @param list<string>              $args    CLI positional arguments.
+     * @param array<string,string|bool> $options CLI options.
+     * @return void
+     */
+    public static function run_validate($args, $options)
+    {
+    }
+    /**
+     * Resolve CLI input and validate it without saving configuration or creating a cart.
+     *
+     * @since 11.6.0
+     * @param list<string>              $args    CLI positional arguments.
+     * @param array<string,string|bool> $options CLI options.
+     * @return array{valid: bool, findings: list<array{component_id: string, field: string, code: string}>}|WP_Error
+     */
+    public static function validate($args, $options)
+    {
+    }
+    /**
+     * Validate a draft using the existing product REST schema and in-memory setters.
+     *
+     * @internal
+     * @since 11.6.0
+     * @param mixed $draft Decoded JSON draft.
+     * @return array{valid: bool, findings: list<array{component_id: string, field: string, code: string}>}|WP_Error
+     */
+    public static function validate_draft($draft)
+    {
+    }
+    /**
+     * Inspect component options, quantities and defaults without mutating a product.
+     *
+     * @internal
+     * @since 11.6.0
+     * @param WC_Product_Composite $composite Composite to inspect.
+     * @return array{valid: bool, findings: list<array{component_id: string, field: string, code: string}>}
+     */
+    public static function inspect($composite)
+    {
+    }
+    /**
+     * Format a finding for scripts.
+     *
+     * @since 11.6.0
+     * @param int|string $id    Component ID.
+     * @param string     $field Field with the problem.
+     * @param string     $code  Stable finding code.
+     * @return array{component_id: string, field: string, code: string}
+     */
+    private static function finding($id, $field, $code)
+    {
+    }
+}
+/**
  * Maintains component view state.
  *
  * @class    WC_CP_Component_View
- * @version  8.4.2
+ * @version  11.2.2
  */
 class WC_CP_Component_View
 {
@@ -4158,7 +5043,7 @@ class WC_CP_Component_View
     /**
      * The current component options query instance.
      *
-     * @var WC_CP_Query
+     * @var WC_CP_Query|null
      */
     private $query = \null;
     /**
@@ -4180,6 +5065,8 @@ class WC_CP_Component_View
     /**
      * True if the component view has been set.
      *
+     * @phpstan-assert-if-true WC_CP_Query $this->query
+     *
      * @return boolean
      */
     public function is_set()
@@ -4189,7 +5076,7 @@ class WC_CP_Component_View
      * Get the query object that was used to build the component options view of a component.
      * Should be called after {@see get_options} has been used to initialize the component view.
      *
-     * @return WC_CP_Query
+     * @return WC_CP_Query|false
      */
     public function get_options_query()
     {
@@ -4219,7 +5106,7 @@ class WC_CP_Component_View
      * @since  8.0.0
      *
      * @param  array $options
-     * @param  array $scenarios
+     * @param  array $states State IDs.
      * @return array
      */
     private function filter_options_in_states($options, $states)
@@ -4267,7 +5154,7 @@ class WC_CP_Component_View
     /**
      * Get the currently selected option (product ID) in a component view.
      *
-     * @return int
+     * @return int|string
      */
     public function get_selected_option()
     {
@@ -4299,7 +5186,7 @@ class WC_CP_Component_View
     /**
      * Get pagination data.
      *
-     * @return int|false
+     * @return array
      */
     public function get_pagination_data()
     {
@@ -4309,7 +5196,9 @@ class WC_CP_Component_View
  * Component abstraction. Contains data and maintains view state.
  *
  * @class    WC_CP_Component
- * @version  9.0.0
+ * @version  11.5.0
+ *
+ * @implements ArrayAccess<int|string, mixed>
  */
 class WC_CP_Component implements \ArrayAccess
 {
@@ -4340,7 +5229,7 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Component options.
      *
-     * @var array
+     * @var array|null
      */
     public $options;
     /**
@@ -4358,12 +5247,13 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Index of this component.
      *
-     * @var int
+     * @var int|false|null
      */
     public $index;
     /**
      * Constructor.
      *
+     * @param  int|string           $id Component ID.
      * @param  WC_Product_Composite $composite
      */
     public function __construct($id, $composite)
@@ -4380,7 +5270,7 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Composite product getter.
      *
-     * @return WC_Product_Composite
+     * @return int
      */
     public function get_composite_id()
     {
@@ -4447,7 +5337,7 @@ class WC_CP_Component implements \ArrayAccess
      * Get the component min/max quantity.
      *
      * @param  string $min_or_max
-     * @return boolean
+     * @return int|string
      */
     public function get_quantity($min_or_max)
     {
@@ -4497,7 +5387,7 @@ class WC_CP_Component implements \ArrayAccess
      * Get the default option/product ID.
      *
      * @param  bool $check_posted
-     * @return int|''
+     * @return int|string
      */
     public function get_default_option($check_posted = \false)
     {
@@ -4509,6 +5399,42 @@ class WC_CP_Component implements \ArrayAccess
      * @return WC_CP_Product|false
      */
     public function get_option($product_id)
+    {
+    }
+    /**
+     * Creates an option only when it belongs to this component and is readable.
+     *
+     * @since  11.1.3
+     *
+     * @param  int $product_id Product ID.
+     * @return WC_CP_Product|false Public component option, or false when access is denied.
+     */
+    public function get_public_option($product_id)
+    {
+    }
+    /**
+     * Creates readable options from a list of assigned product IDs.
+     *
+     * Builds the assignment map for this call so public mutations of the component's
+     * option list cannot leave a stale authorization cache behind.
+     *
+     * @since  11.1.3
+     *
+     * @param  array $product_ids Product IDs.
+     * @param  bool  $preload     Whether to preload product post data.
+     * @return WC_CP_Product[] Public component options, indexed by product ID.
+     */
+    public function get_public_options($product_ids, $preload = \false)
+    {
+    }
+    /**
+     * Get readable assigned IDs without loading option prices or metadata.
+     *
+     * @since 11.1.3
+     * @param array $product_ids Product IDs.
+     * @return int[] Readable product IDs.
+     */
+    public function get_public_option_ids($product_ids)
     {
     }
     /**
@@ -4532,7 +5458,7 @@ class WC_CP_Component implements \ArrayAccess
      *
      * @since  3.14.0
      *
-     * @return array
+     * @return bool
      */
     public function show_sorting_options()
     {
@@ -4540,7 +5466,7 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Get component sorting options, if enabled.
      *
-     * @return array
+     * @return array|false
      */
     public function get_sorting_options()
     {
@@ -4550,9 +5476,27 @@ class WC_CP_Component implements \ArrayAccess
      *
      * @since  3.14.0
      *
-     * @return array
+     * @return bool
      */
     public function show_filtering_options()
+    {
+    }
+    /**
+     * Indicates whether the category filter is enabled.
+     *
+     * @since 11.3.0
+     * @return bool
+     */
+    public function show_category_filter()
+    {
+    }
+    /**
+     * Indicates whether product name search is enabled.
+     *
+     * @since 11.5.0
+     * @return bool
+     */
+    public function show_search_filter()
     {
     }
     /**
@@ -4568,7 +5512,7 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Get component filtering options, if enabled.
      *
-     * @return array
+     * @return array|false
      */
     public function get_filtering_options()
     {
@@ -4583,7 +5527,7 @@ class WC_CP_Component implements \ArrayAccess
      *
      * @since  7.0.0
      *
-     * @return int
+     * @return int|false
      */
     public function get_index()
     {
@@ -4612,6 +5556,15 @@ class WC_CP_Component implements \ArrayAccess
      * @return string
      */
     public function get_options_style()
+    {
+    }
+    /**
+     * Component selection style used for rendering and pagination.
+     *
+     * @since 11.1.3
+     * @return string
+     */
+    public function get_options_style_for_display()
     {
     }
     /**
@@ -4678,7 +5631,7 @@ class WC_CP_Component implements \ArrayAccess
     /**
      * Get component placeholder image data.
      *
-     * @return array
+     * @return array|string
      */
     public function get_image_data()
     {
@@ -4741,8 +5694,20 @@ class WC_CP_Component implements \ArrayAccess
     {
     }
     /**
+     * Component visibility in customer cart and order displays.
+     *
+     * @since 11.5.0
+     *
+     * @param string $where Display context: cart or orders.
+     * @return boolean
+     */
+    public function is_component_visible($where = 'cart')
+    {
+    }
+    /**
      * Subtotal visibility in the product/cart/order templates.
      *
+     * @param  string $where Template context: 'product', 'cart' or 'orders'.
      * @return boolean
      */
     public function is_subtotal_visible($where = 'product')
@@ -4763,7 +5728,7 @@ class WC_CP_Component implements \ArrayAccess
      *
      * @since  5.0.0
      *
-     * @return string
+     * @return array
      */
     public function get_price_display_settings()
     {
@@ -4891,12 +5856,14 @@ class WC_CP_Component implements \ArrayAccess
  * Composite Products Coupon functions and filters.
  *
  * @class    WC_CP_Coupon
- * @version  4.1.0
+ * @version  11.2.2
  */
 class WC_CP_Coupon
 {
-    /*
-     * Initilize.
+    /**
+     * Initialize.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -4907,10 +5874,10 @@ class WC_CP_Coupon
      * - Coupon is invalid for child item if parent is excluded.
      * - Coupon is valid for child item if valid for parent, unless child item is excluded.
      *
-     * @param  bool       $valid
-     * @param  WC_Product $product
-     * @param  WC_Coupon  $coupon
-     * @param  array      $item
+     * @param  bool                        $valid   Whether the coupon is valid for the product.
+     * @param  WC_Product                  $product The product.
+     * @param  WC_Coupon                   $coupon  The coupon.
+     * @param  array|WC_Order_Item_Product $item    The cart item or order item.
      * @return bool
      */
     public static function coupon_validity($valid, $product, $coupon, $item)
@@ -4921,7 +5888,7 @@ class WC_CP_Coupon
  * Composite Products display functions and filters.
  *
  * @class    WC_CP_Display
- * @version  9.1.1
+ * @version  11.6.0
  */
 class WC_CP_Display
 {
@@ -4938,15 +5905,28 @@ class WC_CP_Display
      */
     private $order_item_order = \false;
     /**
+     * Admin e-mail context for each active order or fulfillment items template.
+     *
+     * @var bool[]
+     */
+    private $admin_email_context = array();
+    /**
      * Runtime cache.
      *
-     * @var bool
+     * @var bool|null
      */
     private $display_cart_prices_incl_tax;
     /**
+     * Product whose notice was prepared before template rendering.
+     *
+     * @since 11.2.2
+     * @var int
+     */
+    private $price_calc_notice_product_id = 0;
+    /**
      * The single instance of the class.
      *
-     * @var WC_CP_Display
+     * @var WC_CP_Display|null
      *
      * @since 3.7.0
      */
@@ -4987,18 +5967,22 @@ class WC_CP_Display
     }
     /**
      * Front-end JS templates.
+     *
+     * @return void
      */
     public function frontend_js_templates()
     {
     }
     /**
      * Front-end styles and scripts.
+     *
+     * @return void
      */
     public function frontend_scripts()
     {
     }
     /**
-     * Enqeue js that wraps child line items in a div in order to apply indentation reliably.
+     * Enqueue js that wraps child line items in a div in order to apply indentation reliably.
      * This obviously sucks but if you can find a CSS-only way to do it better that works reliably with any theme out there, drop us a line, will you?
      *
      * @return void
@@ -5013,12 +5997,16 @@ class WC_CP_Display
     */
     /**
      * Display info notice when calculating the price of a composite product.
+     *
+     * @return void
      */
     public function add_price_calc_task_notice()
     {
     }
     /**
      * Display info notice when editing a composite product.
+     *
+     * @return void
      */
     public function add_edit_in_cart_notice()
     {
@@ -5039,11 +6027,23 @@ class WC_CP_Display
     |--------------------------------------------------------------------------
     */
     /**
+     * Hide the cart items of components that are hidden in the cart/checkout.
+     *
+     * @since 11.5.0
+     *
+     * @param  bool                 $visible   Current visibility.
+     * @param  array<string, mixed> $cart_item Cart item.
+     * @return bool
+     */
+    public function cart_item_visible($visible, $cart_item)
+    {
+    }
+    /**
      * Back-compat wrapper for 'WC_Cart::display_price_including_tax'.
      *
      * @since  7.0.5
      *
-     * @return string
+     * @return bool
      */
     public function display_cart_prices_including_tax()
     {
@@ -5051,8 +6051,8 @@ class WC_CP_Display
     /**
      * Outputs a formatted subtotal.
      *
-     * @param  WC_Product $product
-     * @param  string     $subtotal
+     * @param  WC_Product   $product
+     * @param  string|float $subtotal The subtotal.
      * @return string
      */
     public function format_subtotal($product, $subtotal)
@@ -5084,10 +6084,12 @@ class WC_CP_Display
     /**
      * Aggregates parent + child cart item prices.
      *
-     * @since  8.4.0
+     * @since   8.4.0
+     * @version 11.0.6
      *
-     * @param  array $cart_item
-     * @return string
+     * @param  array  $cart_item
+     * @param  string $type Price type: 'price', 'regular_price' or 'sale_price'.
+     * @return float
      */
     public function get_container_cart_item_price_amount($cart_item, $type)
     {
@@ -5145,7 +6147,7 @@ class WC_CP_Display
     /**
      * Modifies line item subtotals in the 'cart.php' & 'review-order.php' templates.
      *
-     * @param  string $price
+     * @param  string $subtotal Line item subtotal.
      * @param  array  $cart_item
      * @param  string $cart_item_key
      * @return string
@@ -5155,6 +6157,8 @@ class WC_CP_Display
     }
     /**
      * Composited item quantities may be changed between min_q and max_q.
+     *
+     * The classic cart quantity filter also passes the rendered cart item as a third argument.
      *
      * @param  string $quantity
      * @param  string $cart_item_key
@@ -5199,6 +6203,7 @@ class WC_CP_Display
      * @param  string $content
      * @param  array  $cart_item
      * @param  string $cart_item_key
+     * @param  bool   $append_qty Whether to append the quantity.
      * @return string
      */
     public function cart_item_component_name($content, $cart_item, $cart_item_key, $append_qty = \false)
@@ -5218,8 +6223,7 @@ class WC_CP_Display
     /**
      * Filters the reported number of cart items - counts only composite containers.
      *
-     * @param  int      $count
-     * @param  WC_Order $order
+     * @param  int $count
      * @return int
      */
     public function cart_contents_count($count)
@@ -5246,12 +6250,16 @@ class WC_CP_Display
     }
     /**
      * Add cart widget filters.
+     *
+     * @return void
      */
     public function add_cart_widget_filters()
     {
     }
     /**
      * Remove cart widget filters.
+     *
+     * @return void
      */
     public function remove_cart_widget_filters()
     {
@@ -5270,7 +6278,7 @@ class WC_CP_Display
     /**
      * Do not show composited items.
      *
-     * @param  bool   $qty
+     * @param  bool   $show Whether to show the item.
      * @param  array  $cart_item
      * @param  string $cart_item_key
      * @return bool
@@ -5281,10 +6289,10 @@ class WC_CP_Display
     /**
      * Tweak composite container/child name.
      *
-     * @param  bool   $qty
+     * @param  string $name Item name.
      * @param  array  $cart_item
      * @param  string $cart_item_key
-     * @return bool
+     * @return string
      */
     public function cart_widget_item_name($name, $cart_item, $cart_item_key)
     {
@@ -5304,7 +6312,8 @@ class WC_CP_Display
      *
      * @since  3.14.0
      *
-     * @param  array $cart_item
+     * @param  array                                      $cart_item
+     * @param  array{html?: bool, aggregated?: bool}|bool $arg Arguments, or whether to return HTML.
      * @return array
      */
     public function get_composite_container_cart_item_data($cart_item, $arg = array())
@@ -5315,6 +6324,40 @@ class WC_CP_Display
     | Orders.
     |--------------------------------------------------------------------------
     */
+    /**
+     * Hide the order items of components that are hidden in order details and e-mails.
+     *
+     * @since 11.5.0
+     *
+     * @param  bool  $visible    Current visibility.
+     * @param  mixed $order_item Order item.
+     * @return bool
+     */
+    public function order_item_visible($visible, $order_item)
+    {
+    }
+    /**
+     * Flags admin e-mails, where the order items of hidden components must remain visible.
+     *
+     * @since 11.5.0
+     *
+     * @param  mixed $args Template arguments.
+     * @return mixed
+     */
+    public function email_order_items_args($args)
+    {
+    }
+    /**
+     * Restores the previous e-mail context after rendering the items.
+     *
+     * @since 11.5.0
+     *
+     * @param  string $html Order items table.
+     * @return string
+     */
+    public function email_order_items_table($html)
+    {
+    }
     /**
      * Modify the subtotal of order items depending on their pricing setup.
      *
@@ -5329,8 +6372,8 @@ class WC_CP_Display
     /**
      * Adds component title preambles to order-details template.
      *
-     * @param  string $content
-     * @param  array  $order_item
+     * @param  string        $content
+     * @param  WC_Order_Item $order_item Order item.
      * @return string
      */
     public function order_item_component_name($content, $order_item)
@@ -5339,8 +6382,8 @@ class WC_CP_Display
     /**
      * Delete composited item quantity from order-details template. Quantity is inserted into the product name by 'order_item_component_name'.
      *
-     * @param  string $content
-     * @param  array  $order_item
+     * @param  string        $content
+     * @param  WC_Order_Item $order_item Order item.
      * @return string
      */
     public function order_item_component_quantity($content, $order_item)
@@ -5349,8 +6392,9 @@ class WC_CP_Display
     /**
      * Add 'component_table_item' class to child items in order templates.
      *
-     * @param  string $classname
-     * @param  array  $order_item
+     * @param  string        $classname
+     * @param  WC_Order_Item $order_item Order item.
+     * @param  WC_Order      $order Order object.
      * @return string
      */
     public function order_item_class($classname, $order_item, $order)
@@ -5370,7 +6414,8 @@ class WC_CP_Display
     /**
      * Sets the 'order_item_order' prop.
      *
-     * @param  WC_Order $order
+     * @param  WC_Order|false $order The order, or false to reset it.
+     * @return void
      */
     public function set_order_item_order($order)
     {
@@ -5405,7 +6450,7 @@ class WC_CP_Display
      * @param  double $price
      * @param  array  $item
      * @param  array  $wishlist
-     * @return string  $price
+     * @return float|string  $price
      */
     public function wishlist_list_item_price($price, $item, $wishlist)
     {
@@ -5425,7 +6470,7 @@ class WC_CP_Display
  * Helper functions.
  *
  * @class    WC_CP_Helpers
- * @version  9.0.5
+ * @version  11.2.1
  */
 class WC_CP_Helpers
 {
@@ -5466,7 +6511,6 @@ class WC_CP_Helpers
      * Simple runtime cache unsetter.
      *
      * @param  string $key
-     * @param  mixed  $value
      * @param  string $group_key
      * @return void
      */
@@ -5478,9 +6522,7 @@ class WC_CP_Helpers
      *
      * @since  7.1.4
      *
-     * @param  string $key
      * @param  string $group_key
-     * @param  mixed  $value
      * @return void
      */
     public static function cache_invalidate($group_key = '')
@@ -5496,12 +6538,16 @@ class WC_CP_Helpers
     }
     /**
      * Filters the 'woocommerce_price_num_decimals' option to use the internal WC rounding precision.
+     *
+     * @return void
      */
     public static function extend_price_display_precision()
     {
     }
     /**
      * Reset applied filters to the 'woocommerce_price_num_decimals' option.
+     *
+     * @return void
      */
     public static function reset_price_display_precision()
     {
@@ -5521,7 +6567,7 @@ class WC_CP_Helpers
      * Loads variation IDs for a given variable product.
      *
      * @param  WC_Product_Variable|int $product
-     * @return array
+     * @return array|false
      */
     public static function get_product_variations($product)
     {
@@ -5540,9 +6586,9 @@ class WC_CP_Helpers
      * Return a formatted variation title.
      *
      * @param  WC_Product_Variation|int $variation
-     * @param  string                   $format
+     * @param  string|bool              $format Format.
      *
-     * @return string
+     * @return string|false
      */
     public static function get_product_variation_title($variation, $format = 'flat')
     {
@@ -5553,7 +6599,7 @@ class WC_CP_Helpers
      * @param  WC_Product|int $product
      * @param  string         $title
      * @param  string         $meta
-     * @return string
+     * @return string|false
      */
     public static function get_product_title($product, $title = '', $meta = '')
     {
@@ -5561,13 +6607,24 @@ class WC_CP_Helpers
     /**
      * Format a product title.
      *
-     * @param  string $title
-     * @param  string $identifier
-     * @param  string $meta
-     * @param  string $paren
+     * @param  string      $title
+     * @param  string      $identifier
+     * @param  string      $meta
+     * @param  string|bool $paren Whether to wrap the identifier in parentheses.
      * @return string
      */
     public static function format_product_title($title, $identifier = '', $meta = '', $paren = \true)
+    {
+    }
+    /**
+     * Format the discount string, using the source format if the translated placeholders are invalid.
+     *
+     * @since 11.2.1
+     *
+     * @param mixed $discount Discount percentage.
+     * @return string
+     */
+    public static function format_discount_string($discount)
     {
     }
     /**
@@ -5594,12 +6651,11 @@ class WC_CP_Helpers
     {
     }
     /**
-     * Recursive version of 'urlencode' for multidimensional assosciative arrays.
+     * Recursive version of 'urlencode' for multidimensional associative arrays.
      *
      * @since  3.14.0
      *
-     * @param  function $array
-     * @param  array    $escaped_array
+     * @param  array $array Array to encode.
      * @return array
      */
     public static function urlencode_recursive($array)
@@ -5622,6 +6678,8 @@ class WC_CP_Helpers
  *
  * @class  WC_CP_Array
  * @since  9.0.0
+ *
+ * @implements ArrayAccess<int|string, mixed>
  */
 class WC_CP_Array implements \ArrayAccess
 {
@@ -5653,32 +6711,38 @@ class WC_CP_Array implements \ArrayAccess
  * Handles installation and updating tasks. Not much to see here, folks!
  *
  * @class    WC_CP_Install
- * @version  9.0.3
+ * @version  11.6.0
  */
 class WC_CP_Install
 {
-    /** @var array DB updates and callbacks that need to be run per version */
-    private static $db_updates = array('3.7.0' => array('wc_cp_update_370_main', 'wc_cp_update_370_delete_unused_meta', 'wc_cp_update_370_db_version'), '3.8.0' => array('wc_cp_update_380_main', 'wc_cp_update_380_delete_unused_meta', 'wc_cp_update_380_db_version'));
+    /**
+     * DB updates and callbacks that need to be run per version.
+     *
+     * @var array<string, string[]>
+     */
+    private static $db_updates = array('3.7.0' => array('wc_cp_update_370_main', 'wc_cp_update_370_delete_unused_meta', 'wc_cp_update_370_db_version'), '3.8.0' => array('wc_cp_update_380_main', 'wc_cp_update_380_delete_unused_meta', 'wc_cp_update_380_db_version'), '11.2.1' => array('wc_cp_update_1121_refund_analytics', 'wc_cp_update_1121_db_version'));
     /**
      * Background update class.
      *
-     * @var WC_CP_Background_Updater
+     * @var WC_CP_Background_Updater|null
      */
     private static $background_updater;
     /**
      * Current plugin version.
      *
-     * @var string
+     * @var string|null
      */
     private static $current_version;
     /**
      * Current DB version.
      *
-     * @var string
+     * @var string|null
      */
     private static $current_db_version;
     /**
      * Hook in tabs.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -5694,8 +6758,20 @@ class WC_CP_Install
     }
     /**
      * Init background updates.
+     *
+     * @return void
      */
     public static function init_background_updater()
+    {
+    }
+    /**
+     * Get the background updater, creating it when read before the 'init' hook has run.
+     *
+     * @since  11.2.2
+     *
+     * @return WC_CP_Background_Updater
+     */
+    private static function get_background_updater()
     {
     }
     /**
@@ -5721,6 +6797,7 @@ class WC_CP_Install
      * Check version and run the installer if necessary.
      *
      * @since  3.12.0
+     * @return void
      */
     public static function maybe_install()
     {
@@ -5750,18 +6827,23 @@ class WC_CP_Install
      * Run the updater if triggered.
      *
      * @since  3.12.0
+     * @return void
      */
     public static function maybe_update()
     {
     }
     /**
-     * If the DB version is out-of-date, a DB update must be in progress: define a 'WC_CP_UPDATING' constant.
+     * Block catalog access only while legacy product-data migrations are pending.
+     *
+     * @return void
      */
     public static function define_updating_constant()
     {
     }
     /**
      * Install CP.
+     *
+     * @return void
      */
     public static function install()
     {
@@ -5773,14 +6855,36 @@ class WC_CP_Install
      *     wc_order_composite_lookup - Used for the analytics.
      *
      * @since  8.3.0
+     * @since  11.1.3 Made public for activation before the admin installer runs.
+     * @return void
      */
-    private static function create_tables()
+    public static function create_tables()
+    {
+    }
+    /**
+     * Widen the lookup primary key so refund rows can reuse the item IDs of their sales.
+     *
+     * @since 11.2.1
+     * @return bool Whether the lookup table accepts refund rows.
+     */
+    public static function upgrade_refund_analytics_schema()
+    {
+    }
+    /**
+     * Upgrade the lookup key and backfill refunds within the worker resource budget.
+     *
+     * @since 11.2.1
+     * @param object|null $updater Optional background worker resource monitor.
+     * @return int Zero when complete or stopped, or minus one to restart the native worker.
+     */
+    public static function update_refund_analytics($updater = \null)
     {
     }
     /**
      * Schedule cron events.
      *
      * @since 8.5.1
+     * @return void
      */
     public static function create_events()
     {
@@ -5797,12 +6901,16 @@ class WC_CP_Install
     }
     /**
      * Update WC CP version to current.
+     *
+     * @return void
      */
     private static function update_version()
     {
     }
     /**
      * Push all needed DB updates to the queue for processing.
+     *
+     * @return void
      */
     private static function update()
     {
@@ -5821,18 +6929,23 @@ class WC_CP_Install
      * Trigger DB update.
      *
      * @since  3.12.0
+     * @return void
      */
     public static function trigger_update()
     {
     }
     /**
      * Force re-start the update cron if everything else fails.
+     *
+     * @return void
      */
     public static function force_update()
     {
     }
     /**
      * Updates plugin DB version when all updates have been processed.
+     *
+     * @return void
      */
     public static function update_complete()
     {
@@ -5877,6 +6990,7 @@ class WC_CP_Install
      * Update DB version to current.
      *
      * @param  string $version
+     * @return void
      */
     public static function update_db_version($version = \null)
     {
@@ -5886,7 +7000,7 @@ class WC_CP_Install
      *
      * @since  3.12.0
      *
-     * @return array
+     * @return array<string, string[]>
      */
     public static function get_db_update_callbacks()
     {
@@ -5896,9 +7010,71 @@ class WC_CP_Install
      *
      * @param   mixed $links
      * @param   mixed $file
-     * @return  array
+     * @return  mixed
      */
     public static function plugin_row_meta($links, $file)
+    {
+    }
+}
+/**
+ * Previews a narrow change to explicit component assignments.
+ *
+ * An apply command would need to recheck the finding and atomically guard both
+ * the component and scenario revisions. Product CRUD saves rewrite both records.
+ *
+ * @internal
+ * @version 11.6.0
+ */
+class WC_CP_Missing_Option_Repair
+{
+    /**
+     * Preview removing a missing product from one component's assigned options.
+     *
+     * ## OPTIONS
+     *
+     * <product-id>
+     * : Composite product ID reported by the audit.
+     *
+     * <component-id>
+     * : Component ID reported with the missing option.
+     *
+     * <option-id>
+     * : Missing option ID reported by the audit.
+     *
+     * ## EXAMPLES
+     *
+     *     wp wc cp preview-repair 123 456 789 --user=admin
+     *
+     * @since 11.6.0
+     * @param list<string> $args Reported IDs.
+     * @return void
+     */
+    public static function run($args)
+    {
+    }
+    /**
+     * Recheck the latest assignments and show the exact change for one missing option.
+     *
+     * @since 11.6.0
+     * @param int    $product_id   Composite product ID.
+     * @param string $component_id Component ID.
+     * @param int    $option_id    Missing product ID.
+     * @return array{product_id: int, component_id: string, option_id: int, field: string, before: list<int|string>, after: list<int|string>}|WP_Error
+     */
+    public static function preview($product_id, $component_id, $option_id)
+    {
+    }
+    /**
+     * Detect persisted default and scenario references, including disabled scenarios.
+     *
+     * @since 11.6.0
+     * @param int    $product_id   Composite product ID.
+     * @param string $component_id Component ID.
+     * @param int    $option_id    Missing product ID.
+     * @param mixed  $default_id   Saved default option.
+     * @return bool
+     */
+    private static function has_reference($product_id, $component_id, $option_id, $default_id)
     {
     }
 }
@@ -5906,7 +7082,7 @@ class WC_CP_Install
  * Admin notices handling.
  *
  * @class    WC_CP_Notices
- * @version  8.3.2
+ * @version  11.2.1
  */
 class WC_CP_Notices
 {
@@ -5924,6 +7100,8 @@ class WC_CP_Notices
     private static $should_update = \false;
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -5934,7 +7112,7 @@ class WC_CP_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $default
-     * @return array
+     * @return mixed
      */
     public static function get_notice_option($notice_name, $key, $default = \null)
     {
@@ -5945,13 +7123,15 @@ class WC_CP_Notices
      * @param  string $notice_name
      * @param  string $key
      * @param  mixed  $value
-     * @return array
+     * @return void
      */
     public static function set_notice_option($notice_name, $key, $value)
     {
     }
     /**
      * Save notice options to the DB.
+     *
+     * @return void
      */
     public static function save_notice_options()
     {
@@ -5961,12 +7141,14 @@ class WC_CP_Notices
  * Order-again functions and filters.
  *
  * @class    WC_CP_Order_Again
- * @version  8.3.0
+ * @version  11.2.1
  */
 class WC_CP_Order_Again
 {
-    /*
-     * Initilize.
+    /**
+     * Initialize.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -5977,12 +7159,12 @@ class WC_CP_Order_Again
     |--------------------------------------------------------------------------
     */
     /**
-     * Inialize cart item data when re-ordering.
+     * Initialize cart item data when re-ordering.
      * Depending on whether cart session data is loaded, a different technique is needed.
      *
-     * @param  array    $cart_item
-     * @param  array    $order_item
-     * @param  WC_Order $order
+     * @param  array                 $cart_item
+     * @param  WC_Order_Item_Product $order_item Order item.
+     * @param  WC_Order              $order
      * @return array
      */
     public static function order_again_cart_item_data($cart_item, $order_item, $order)
@@ -6013,7 +7195,7 @@ class WC_CP_Order_Again
  * Composite order-related filters and functions.
  *
  * @class    WC_CP_Order
- * @version  10.0.0
+ * @version  11.5.0
  */
 class WC_CP_Order
 {
@@ -6032,7 +7214,7 @@ class WC_CP_Order
     /**
      * The single instance of the class.
      *
-     * @var WC_CP_Order
+     * @var WC_CP_Order|null
      *
      * @since 3.7.0
      */
@@ -6079,11 +7261,12 @@ class WC_CP_Order
     /**
      * Reads the configuration array stored on a container order item and modifies it based on the actual state of the composite.
      *
-     * @since  3.14.0
+     * @since   3.14.0
+     * @version 11.0.6
      *
      * @param  WC_Order_Item $order_item
      * @param  WC_Order      $order
-     * @return array
+     * @return array|false
      */
     public static function get_current_composite_configuration($order_item, $order)
     {
@@ -6107,7 +7290,7 @@ class WC_CP_Order
      *        )
      *    );
      *
-     * Returns the container order item ID if sucessful, or false otherwise.
+     * Returns the container order item ID if successful, or false otherwise.
      *
      * Note: Container/child order item totals are calculated without taxes, based on their pricing setup.
      * - Container item totals can be overridden by passing a 'totals' array in $args, as with 'WC_Order::add_product()'.
@@ -6143,9 +7326,9 @@ class WC_CP_Order
      *
      * Used in combination with 'get_order_items', right above.
      *
-     * @param  WC_Product $product
-     * @param  array      $item
-     * @param  WC_Order   $order
+     * @param  WC_Product            $product
+     * @param  WC_Order_Item_Product $item Order item.
+     * @param  WC_Order|false        $order Order.
      * @return WC_Product
      */
     public function get_product_from_item($product, $item, $order = \false)
@@ -6156,8 +7339,8 @@ class WC_CP_Order
      *
      * @since  3.14.0
      *
-     * @param  WC_Order_Item_Product $item
-     * @param  WC_Order              $order
+     * @param  WC_Order_Item_Product    $item
+     * @param  WC_Order|WC_Order_Item[] $order The order, or its order items.
      * @return array
      */
     public function get_assembled_items($item, $order)
@@ -6176,9 +7359,9 @@ class WC_CP_Order
      * - ensure that they are included in the exported data, by having 'needs_shipping' return 'true', but also
      * - minimize the impact of their inclusion on shipping costs.
      *
-     * @param  WC_Product $product
-     * @param  array      $item
-     * @param  WC_Order   $order
+     * @param  WC_Product    $product
+     * @param  WC_Order_Item $item Order item.
+     * @param  WC_Order      $order
      * @return WC_Product
      */
     public function get_legacy_shipstation_product_from_item($product, $item, $order)
@@ -6234,9 +7417,9 @@ class WC_CP_Order
     /**
      * Filters the order item admin class.
      *
-     * @param  string   $class
-     * @param  array    $item
-     * @param  WC_Order $order
+     * @param  string        $class
+     * @param  WC_Order_Item $item Order item.
+     * @param  WC_Order      $order
      * @return string
      */
     public function html_order_item_class($class, $item, $order)
@@ -6263,11 +7446,32 @@ class WC_CP_Order
     /**
      * Filters 'woocommerce_order_item_product' to add data used by 'woocommerce_order_item_needs_processing'.
      *
-     * @param  WC_Product $product
-     * @param  array      $item
+     * @param  WC_Product            $product
+     * @param  WC_Order_Item_Product $item Order item.
      * @return WC_Product
      */
     public function get_processing_order_item_product($product, $item)
+    {
+    }
+    /**
+     * Modify the receipt output for composited items.
+     *
+     * @since 10.3.4
+     * @param array $line_item_display_data Data to use to generate the HTML table row to be rendered for the line item.
+     * @param array $line_item_data The relevant data for the line item for which the HTML table row is being generated.
+     * @return array The actual data to use to generate the HTML for the line item.
+     */
+    public function add_composited_item_order_receipt_data(array $line_item_display_data, array $line_item_data): array
+    {
+    }
+    /**
+     * Style the indent arrow for composited items products.
+     *
+     * @since 10.3.4
+     * @param string $css The style rules for the receipt engine.
+     * @return string The updated css rules.
+     */
+    public function add_composited_item_order_receipt_styles(string $css): string
     {
     }
 }
@@ -6277,7 +7481,7 @@ class WC_CP_Order
  * Uses https://github.com/A5hleyRich/wp-background-processing to handle tasks in the background.
  *
  * @class    WC_CP_Price_Calc_Task_Runner
- * @version  10.0.0
+ * @version  11.6.0
  */
 class WC_CP_Price_Calc_Task_Runner extends \WC_CP_Background_Process
 {
@@ -6330,6 +7534,8 @@ class WC_CP_Price_Calc_Task_Runner extends \WC_CP_Background_Process
     }
     /**
      * Dispatch updater.
+     *
+     * @return array|WP_Error
      */
     public function dispatch()
     {
@@ -6338,12 +7544,16 @@ class WC_CP_Price_Calc_Task_Runner extends \WC_CP_Background_Process
      * Handle cron healthcheck.
      *
      * Restart the background process if not already running and data exists in the queue.
+     *
+     * @return void
      */
     public function handle_cron_healthcheck()
     {
     }
     /**
      * Schedule event.
+     *
+     * @return void
      */
     protected function schedule_event()
     {
@@ -6403,6 +7613,7 @@ class WC_CP_Price_Calc_Task_Runner extends \WC_CP_Background_Process
      *
      * Pass each queue item to the task handler, while remaining
      * within server memory and time limit constraints.
+     * @return void
      */
     protected function handle()
     {
@@ -6412,12 +7623,12 @@ class WC_CP_Price_Calc_Task_Runner extends \WC_CP_Background_Process
  * Product data parallel structure for storing product properties.
  *
  * @class    WC_CP_Product_Data
- * @version  9.0.1
+ * @version  11.5.0
  */
 class WC_CP_Product_Data
 {
     /**
-     * @var WC_CP_Product_Data - the single instance of the class.
+     * @var WC_CP_Product_Data|null - the single instance of the class.
      *
      * @since 9.0.0
      */
@@ -6469,11 +7680,11 @@ class WC_CP_Product_Data
      *
      * @since 9.0.0
      *
-     * @param WC_Product  $product
-     * @param string      $key
-     * @param null|string $default
+     * @param WC_Product|WC_Order_Item $product The product or order item object.
+     * @param string                   $key
+     * @param null|string              $default
      *
-     * @return string
+     * @return mixed
      */
     public function get($product, $key, $default = \null)
     {
@@ -6483,9 +7694,10 @@ class WC_CP_Product_Data
      *
      * @since 9.0.0
      *
-     * @param WC_Product $product
-     * @param string     $key
-     * @param string     $value
+     * @param WC_Product|WC_Order_Item $product The product or order item object.
+     * @param string                   $key
+     * @param mixed                    $value The data value.
+     * @return void
      */
     public function set($product, $key, $value)
     {
@@ -6503,31 +7715,72 @@ class WC_CP_Product_Data
     public function delete($product, $key)
     {
     }
+    /**
+     * Builds the key under which an object's data is stored.
+     *
+     * Object IDs vary in length, so a separator keeps the object ID and the product ID apart.
+     *
+     * @since 11.5.0
+     *
+     * @param WC_Product|WC_Order_Item $product The product or order item object.
+     *
+     * @return string
+     */
+    private function get_identifier($product)
+    {
+    }
 }
 /**
  * Composited Product wrapper class.
  *
  * @class    WC_CP_Product
- * @version  10.3.0
+ * @version  11.2.2
  */
 class WC_CP_Product
 {
     /**
      * Product instance of the associated composited product.
      *
-     * @var WC_Product
+     * Stays unset (null) when the product ID does not resolve to a supported product type.
+     *
+     * @var WC_Product|null
      */
-    private $product = \false;
+    private $product;
     /**
      * Raw meta prices used in the min/max composite price calculation.
      *
-     * @var string
+     * @var string|int|float|null
      */
     public $min_price;
+    /**
+     * Raw min price incl tax.
+     *
+     * @var mixed
+     */
     public $min_price_incl_tax;
+    /**
+     * Raw min price excl tax.
+     *
+     * @var mixed
+     */
     public $min_price_excl_tax;
+    /**
+     * Raw max price.
+     *
+     * @var mixed
+     */
     public $max_price;
+    /**
+     * Raw min regular price.
+     *
+     * @var mixed
+     */
     public $min_regular_price;
+    /**
+     * Raw max regular price.
+     *
+     * @var mixed
+     */
     public $max_regular_price;
     /**
      * Products corresponding to the min/max (regular) price at which the composited product can be purchased. If the product is variable, these will contain the associated variations, otherwise they are identical to the 'product' property.
@@ -6535,8 +7788,23 @@ class WC_CP_Product
      * @var WC_Product
      */
     public $min_price_product;
+    /**
+     * Product corresponding to the max price.
+     *
+     * @var WC_Product|null
+     */
     public $max_price_product;
+    /**
+     * Product corresponding to the min regular price.
+     *
+     * @var WC_Product|null
+     */
     public $min_regular_price_product;
+    /**
+     * Product corresponding to the max regular price.
+     *
+     * @var WC_Product|null
+     */
     public $max_regular_price_product;
     /**
      * Flag to indicate whether min/max props have been synced.
@@ -6553,7 +7821,7 @@ class WC_CP_Product
     /**
      * Composite that this product belongs to.
      *
-     * @var WC_Product_Composite
+     * @var WC_Product_Composite|null
      */
     private $composite = \null;
     /**
@@ -6565,25 +7833,25 @@ class WC_CP_Product
     /**
      * True if the product can be bought.
      *
-     * @var boolean
+     * @var boolean|null
      */
     private $purchasable;
     /**
      * True if the composited product is marked as individually-sold item.
      *
-     * @var boolean
+     * @var boolean|null
      */
     private $sold_individually;
     /**
      * Variations data.
      *
-     * @var array
+     * @var array|false|null
      */
     private $variations_data;
     /**
      * True if currently renewing a subscription.
      *
-     * @var boolean
+     * @var boolean|null
      */
     public $is_subscription_renewal;
     /**
@@ -6598,6 +7866,8 @@ class WC_CP_Product
     }
     /**
      * True if the composited product is a valid product.
+     *
+     * @phpstan-assert-if-true WC_Product $this->product
      *
      * @return boolean
      */
@@ -6624,7 +7894,7 @@ class WC_CP_Product
     /**
      * Get the composite product.
      *
-     * @return WC_Product_Composite|false
+     * @return WC_Product_Composite|null
      */
     public function get_composite()
     {
@@ -6648,7 +7918,7 @@ class WC_CP_Product
     /**
      * Get raw component data.
      *
-     * @return array|false
+     * @return array|false|null
      */
     public function get_component_data()
     {
@@ -6658,7 +7928,7 @@ class WC_CP_Product
      *
      * @since  3.7.0
      *
-     * @return array|false
+     * @return WC_CP_Component|false|null
      */
     public function get_component()
     {
@@ -6667,18 +7937,23 @@ class WC_CP_Product
      * Sync price data, if needed.
      *
      * @param  bool $force
+     * @return bool
      */
     public function sync_prices($force = \false)
     {
     }
     /**
      * Adds price filters to account for component discounts.
+     *
+     * @return false|void
      */
     public function add_filters()
     {
     }
     /**
      * Removes attached price filters.
+     *
+     * @return void
      */
     public function remove_filters()
     {
@@ -6694,7 +7969,7 @@ class WC_CP_Product
     /**
      * True if the composited product is priced individually.
      *
-     * @return boolean
+     * @return bool|null
      */
     public function is_priced_individually()
     {
@@ -6702,7 +7977,8 @@ class WC_CP_Product
     /**
      * True if the composited product is shipped individually.
      *
-     * @return boolean
+     * @param  WC_Product|false $product Composited product.
+     * @return bool|null
      */
     public function is_shipped_individually($product = \false)
     {
@@ -6710,8 +7986,8 @@ class WC_CP_Product
     /**
      * True if the weight of the composited product is added to the weight of the container.
      *
-     * @param  WC_Product $composited_product
-     * @return boolean
+     * @param  WC_Product|false $product Composited product.
+     * @return bool|null
      */
     public function is_weight_aggregated($product = \false)
     {
@@ -6735,7 +8011,7 @@ class WC_CP_Product
     /**
      * True if the composited product is configurable.
      *
-     * @return boolean
+     * @return bool|null
      */
     public function is_configurable()
     {
@@ -6745,7 +8021,7 @@ class WC_CP_Product
      *
      * @param mixed $type
      *
-     * @return boolean
+     * @return bool|null
      */
     public function has_addons($type = '')
     {
@@ -6753,6 +8029,8 @@ class WC_CP_Product
     /**
      * Get composited product price after discount, price filters excluded.
      *
+     * @param  WC_Product|false $product Composited product.
+     * @param  string           $context Context.
      * @return mixed
      */
     public function get_raw_price($product = \false, $context = '')
@@ -6761,6 +8039,7 @@ class WC_CP_Product
     /**
      * Get composited product regular price before discounts, price filters excluded.
      *
+     * @param  WC_Product|false $product Composited product.
      * @return mixed
      */
     public function get_raw_regular_price($product = \false)
@@ -6782,6 +8061,7 @@ class WC_CP_Product
      *
      * @param  string  $min_or_max
      * @param  boolean $display
+     * @param  int     $qty Quantity.
      * @return double
      */
     public function get_price($min_or_max = 'min', $display = \false, $qty = 1)
@@ -6793,6 +8073,7 @@ class WC_CP_Product
      * @param  string  $min_or_max
      * @param  boolean $display
      * @param  boolean $strict
+     * @param  int     $qty Quantity.
      * @return double
      */
     public function get_regular_price($min_or_max = 'min', $display = \false, $strict = \false, $qty = 1)
@@ -6801,6 +8082,8 @@ class WC_CP_Product
     /**
      * Min composited product price incl tax.
      *
+     * @param  string $min_or_max 'min' or 'max'.
+     * @param  int    $qty Quantity.
      * @return double
      */
     public function get_price_including_tax($min_or_max = 'min', $qty = 1)
@@ -6809,6 +8092,8 @@ class WC_CP_Product
     /**
      * Min composited product price excl tax.
      *
+     * @param  string $min_or_max 'min' or 'max'.
+     * @param  int    $qty Quantity.
      * @return double
      */
     public function get_price_excluding_tax($min_or_max = 'min', $qty = 1)
@@ -6852,7 +8137,7 @@ class WC_CP_Product
      * Selection html.
      *
      * @since  4.0.0
-     * @return array
+     * @return string|false
      */
     private function get_product_html()
     {
@@ -6914,6 +8199,8 @@ class WC_CP_Product
     }
     /**
      * Indicates whether discounts can be applied on sale prices.
+     *
+     * @return bool
      */
     public function is_discount_allowed_on_sale_price()
     {
@@ -6929,9 +8216,8 @@ class WC_CP_Product
     /**
      * Composited product max quantity.
      *
-     * @param  string               $min_or_max
-     * @param  boolean              $bound_by_stock
-     * @param  WC_Product_Variation $variation
+     * @param  boolean                    $bound_by_stock
+     * @param  WC_Product_Variation|false $variation Product variation.
      * @return mixed
      */
     public function get_quantity_max($bound_by_stock = \false, $variation = \false)
@@ -6953,6 +8239,7 @@ class WC_CP_Product
      *
      * @since  3.7.0
      *
+     * @param  WC_Product|false $product Composited product.
      * @return array
      */
     public function get_availability($product = \false)
@@ -6963,6 +8250,7 @@ class WC_CP_Product
      *
      * @since  3.7.0
      *
+     * @param  WC_Product|false $product Composited product.
      * @return string
      */
     private function get_availability_text($product = \false)
@@ -6973,6 +8261,7 @@ class WC_CP_Product
      *
      * @since  3.7.0
      *
+     * @param  WC_Product|false $product Composited product.
      * @return string
      */
     private function get_availability_class($product = \false)
@@ -7022,7 +8311,8 @@ class WC_CP_Product
      * Placeholder product data array.
      *
      * @since  4.0.0
-     * @param  string $context
+     * @param  string               $context
+     * @param  array<string, mixed> $args Template arguments.
      * @return array
      */
     public static function get_placeholder_product_data($context = 'no-product', $args = array())
@@ -7033,7 +8323,7 @@ class WC_CP_Product
  * API functions to support product modifications when contained in Composites.
  *
  * @class    WC_CP_Products
- * @version  10.3.0
+ * @version  11.4.0
  */
 class WC_CP_Products
 {
@@ -7046,29 +8336,31 @@ class WC_CP_Products
     /**
      * Composited products being filtered -- all states.
      *
-     * @var WC_Bundled_Item
+     * @var WC_CP_Product[]|null
      */
     private static $filtered_component_option_pre;
     /**
      * Price calc task data to add to the queue.
      *
-     * @var array
+     * @var array<int, array<string, mixed>>
      */
     private static $price_calc_tasks_to_queue = array();
     /**
      * Task runner.
      *
-     * @var WC_CP_Price_Calc_Task_Runner
+     * @var WC_CP_Price_Calc_Task_Runner|null
      */
     private static $price_calc_task_runner;
     /**
      * IDs of composites updated in this request.
      *
-     * @var array
+     * @var int[]
      */
     private static $updated_composite_ids = array();
     /**
      * Setup hooks.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -7083,8 +8375,8 @@ class WC_CP_Products
      *
      * @since  6.0.0
      *
-     * @param  WC_Product|WC_Bundled_Item $product
-     * @param  string                     $context
+     * @param  WC_Product $product Product.
+     * @param  string     $context
      * @return boolean
      */
     public static function is_component_option_pricing_context($product, $context = 'any')
@@ -7095,8 +8387,7 @@ class WC_CP_Products
      *
      * @since  6.0.4
      *
-     * @param  WC_CP_Product $product
-     * @return boolean
+     * @return WC_CP_Product|false|null
      */
     public static function get_filtered_component_option()
     {
@@ -7121,10 +8412,20 @@ class WC_CP_Products
     {
     }
     /**
+     * Get the task runner, spawning it when read before the 'init' hook has run.
+     *
+     * @since  11.2.2
+     * @return WC_CP_Price_Calc_Task_Runner
+     */
+    private static function get_price_calc_task_runner()
+    {
+    }
+    /**
      * Schedule task.
      *
      * @since  4.0.0
-     * @param  $data
+     * @param  array<string, mixed> $data Task data.
+     * @return void
      */
     public static function schedule_price_calc_task($data)
     {
@@ -7134,6 +8435,7 @@ class WC_CP_Products
      *
      * @since  4.0.0
      * @param  $data
+     * @return array<int, array<string, mixed>>
      */
     public static function get_price_calc_tasks_to_queue()
     {
@@ -7143,6 +8445,7 @@ class WC_CP_Products
      *
      * @since  7.0.0
      * @param  $data
+     * @return int[]
      */
     public static function get_updated_composite_ids()
     {
@@ -7150,7 +8453,7 @@ class WC_CP_Products
     /**
      * Add filters to modify products when contained in Composites.
      *
-     * @param  WC_CP_Product $product
+     * @param  WC_CP_Product $component_option Component option.
      * @return void
      */
     public static function add_filters($component_option)
@@ -7181,7 +8484,7 @@ class WC_CP_Products
      * @since  3.12.0
      *
      * @param  WC_Product $product
-     * @param  array      $args
+     * @param  array      $args Price, qty, calc and optional round (default true). Internal aggregations pass false to retain subtotal precision.
      * @return mixed
      */
     public static function get_product_price($product, $args)
@@ -7236,8 +8539,8 @@ class WC_CP_Products
      * Filters variation data in the show_product function.
      *
      * @param  mixed                $variation_data
-     * @param  WC_Product           $bundled_product
-     * @param  WC_Product_Variation $bundled_variation
+     * @param  WC_Product           $product Variable product.
+     * @param  WC_Product_Variation $variation Product variation.
      * @return mixed
      */
     public static function filter_available_variation($variation_data, $product, $variation)
@@ -7277,9 +8580,9 @@ class WC_CP_Products
     /**
      * Filters get_price to include component discounts.
      *
-     * @param  double     $price
-     * @param  WC_Product $product
-     * @return string
+     * @param  string|float $price The price.
+     * @param  WC_Product   $product
+     * @return float|int|string
      */
     public static function filter_get_price($price, $product)
     {
@@ -7289,7 +8592,7 @@ class WC_CP_Products
      *
      * @param  double     $price
      * @param  WC_Product $product
-     * @return string
+     * @return float|int|string
      */
     public static function filter_get_regular_price($price, $product)
     {
@@ -7297,9 +8600,9 @@ class WC_CP_Products
     /**
      * Filters get_sale_price to include component discounts.
      *
-     * @param  double     $sale_price
-     * @param  WC_Product $product
-     * @return string
+     * @param  string|float $sale_price The sale price.
+     * @param  WC_Product   $product
+     * @return float|int|string
      */
     public static function filter_get_sale_price($sale_price, $product)
     {
@@ -7323,7 +8626,7 @@ class WC_CP_Products
      *
      * @param  double     $price
      * @param  WC_Product $product
-     * @return double
+     * @return float|int|string
      */
     public static function filter_get_price_cart($price, $product)
     {
@@ -7335,7 +8638,7 @@ class WC_CP_Products
      *
      * @param  double     $price
      * @param  WC_Product $product
-     * @return double
+     * @return float|int|string
      */
     public static function filter_get_sale_price_cart($price, $product)
     {
@@ -7347,7 +8650,7 @@ class WC_CP_Products
      *
      * @param  double     $price
      * @param  WC_Product $product
-     * @return double
+     * @return float|int|string
      */
     public static function filter_get_regular_price_cart($price, $product)
     {
@@ -7378,7 +8681,7 @@ class WC_CP_Products
      * @since  4.0.0
      *
      * @param  WC_Product $product
-     * @param  array      $changed_props
+     * @param  array      $updated_props Updated props.
      * @return void
      */
     public static function invalidate_price_data($product, $updated_props)
@@ -7415,10 +8718,255 @@ class WC_CP_Products
     }
 }
 /**
+ * Query Composite Products ability definition.
+ *
+ * @version 11.6.0
+ */
+class WC_CP_Query_Composite_Products_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Composite Products ability category.
+     */
+    const CATEGORY = 'woocommerce';
+    /**
+     * Composite Products query ability ID.
+     */
+    const NAME = 'woocommerce-composite-products/query-composite-products';
+    /**
+     * Maximum number of collection candidates to check per call.
+     */
+    private const SCAN_LIMIT = 300;
+    /**
+     * Get the ability name.
+     *
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @return array
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Query composite products.
+     *
+     * @param  mixed $input Ability input.
+     * @return array|WP_Error
+     */
+    public static function query_composite_products($input = array())
+    {
+    }
+    /**
+     * Check composite product query permissions.
+     *
+     * @param  mixed $input Ability input.
+     * @return bool
+     */
+    public static function can_query_composite_products($input = array())
+    {
+    }
+    /**
+     * Format a composite product for the ability response.
+     *
+     * @param  WC_Product_Composite $product Composite product.
+     * @param  bool                 $resolve_component_options Whether to resolve component option queries.
+     * @return array
+     */
+    private static function format_composite_product_for_response($product, $resolve_component_options = \true)
+    {
+    }
+    /**
+     * Get curated composite prices for the ability response.
+     *
+     * @param  WC_Product_Composite $product Composite product.
+     * @return array
+     */
+    private static function get_composite_prices($product)
+    {
+    }
+    /**
+     * Get curated component data for the ability response.
+     *
+     * @param  WC_Product_Composite $product Composite product.
+     * @param  bool                 $resolve_component_options Whether to resolve component option queries.
+     * @return array
+     */
+    private static function get_components($product, $resolve_component_options = \true)
+    {
+    }
+    /**
+     * Format component data for the ability response.
+     *
+     * @param  WC_CP_Component $component Component object.
+     * @param  bool            $resolve_options Whether to resolve component option queries.
+     * @return array
+     */
+    private static function format_component_for_response($component, $resolve_options = \true)
+    {
+    }
+    /**
+     * Get a component's stored query type.
+     *
+     * @param  array $data Component data.
+     * @return string
+     */
+    private static function get_component_query_type($data)
+    {
+    }
+    /**
+     * Get component query IDs for the stored query type.
+     *
+     * @param  array  $data Component data.
+     * @param  string $query_type Component query type.
+     * @return array
+     */
+    private static function get_component_query_ids($data, $query_type)
+    {
+    }
+    /**
+     * Get curated scenario summaries for the ability response.
+     *
+     * @param  WC_Product_Composite $product Composite product.
+     * @return array
+     */
+    private static function get_scenarios($product)
+    {
+    }
+    /**
+     * Clean formatted component/scenario text for agent responses.
+     *
+     * @param  string $text Text.
+     * @return string
+     */
+    private static function clean_text($text)
+    {
+    }
+    /**
+     * Cast scalar values to strings for stable ability output.
+     *
+     * @param  mixed $value Value.
+     * @return string
+     */
+    private static function stringify_value($value)
+    {
+    }
+    /**
+     * Cast price values to strings while preserving unavailable prices as null.
+     *
+     * @param  mixed $value Price value.
+     * @return string|null
+     */
+    private static function stringify_price_value($value)
+    {
+    }
+    /**
+     * Get query-composite-products input schema.
+     *
+     * @return array
+     */
+    private static function get_input_schema()
+    {
+    }
+    /**
+     * Get query-composite-products output schema.
+     *
+     * @return array
+     */
+    private static function get_output_schema()
+    {
+    }
+    /**
+     * Get composite product output schema.
+     *
+     * @return array
+     */
+    private static function get_composite_product_output_schema()
+    {
+    }
+    /**
+     * Get composite settings output schema.
+     *
+     * @return array
+     */
+    private static function get_composite_settings_schema()
+    {
+    }
+    /**
+     * Get composite prices output schema.
+     *
+     * @return array
+     */
+    private static function get_composite_prices_schema()
+    {
+    }
+    /**
+     * Get base price output schema.
+     *
+     * @return array
+     */
+    private static function get_base_price_schema()
+    {
+    }
+    /**
+     * Get price range output schema.
+     *
+     * @param string $description Schema description.
+     * @return array
+     */
+    private static function get_price_range_schema($description)
+    {
+    }
+    /**
+     * Get tax price output schema.
+     *
+     * @return array
+     */
+    private static function get_tax_price_schema()
+    {
+    }
+    /**
+     * Get component output schema.
+     *
+     * @return array
+     */
+    private static function get_component_output_schema()
+    {
+    }
+    /**
+     * Get component visibility output schema.
+     *
+     * @return array
+     */
+    private static function get_component_visibility_schema()
+    {
+    }
+    /**
+     * Get scenario output schema.
+     *
+     * @return array
+     */
+    private static function get_scenario_output_schema()
+    {
+    }
+    /**
+     * Get product status values.
+     *
+     * @return string[]
+     */
+    private static function get_product_status_values()
+    {
+    }
+}
+/**
  * Compresses and expands query strings.
  *
  * @class    WC_CP_Query_String
- * @version  6.3.0
+ * @version  11.2.2
  */
 class WC_CP_Query_String
 {
@@ -7428,8 +8976,10 @@ class WC_CP_Query_String
      * @var string
      */
     protected static $compressed_component_id_prefix = 'c';
-    /*
-     * Initilize.
+    /**
+     * Initialize.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -7480,7 +9030,7 @@ class WC_CP_Query_String
  * To implement it, hook into 'woocommerce_composite_component_options_query_args'.
  *
  * @class    WC_CP_Query
- * @version  3.14.0
+ * @version  11.2.1
  */
 class WC_CP_Query
 {
@@ -7544,6 +9094,7 @@ class WC_CP_Query
      *
      * @param  array $component_data
      * @param  array $query_args
+     * @return void
      */
     private function query($component_data, $query_args)
     {
@@ -7553,7 +9104,7 @@ class WC_CP_Query
  * Scenario object.
  *
  * @class    WC_CP_Scenario
- * @version  8.0.0
+ * @version  11.2.1
  */
 class WC_CP_Scenario
 {
@@ -7646,7 +9197,7 @@ class WC_CP_Scenario
     /**
      * Get components masked in scenario.
      *
-     * @return array
+     * @return string[]
      */
     public function get_masked_components()
     {
@@ -7654,7 +9205,7 @@ class WC_CP_Scenario
     /**
      * Get components with all options in scenario.
      *
-     * @return array
+     * @return string[]
      */
     public function get_any_components()
     {
@@ -7671,7 +9222,7 @@ class WC_CP_Scenario
     /**
      * Get components hidden by the scenario.
      *
-     * @return array
+     * @return string[]
      */
     public function get_hidden_components()
     {
@@ -7728,7 +9279,7 @@ class WC_CP_Scenario
      * @since  8.1.0
      *
      * @param  string $component_id
-     * @return array
+     * @return string|null
      */
     public function get_modifier($component_id)
     {
@@ -7738,7 +9289,7 @@ class WC_CP_Scenario
      *
      * @param  string      $component_id
      * @param  int         $id
-     * @param  array|false $data
+     * @param  array|false $configuration Composite configuration.
      * @return boolean
      */
     public function contains_id($component_id, $id, $configuration = \false)
@@ -7749,14 +9300,14 @@ class WC_CP_Scenario
  * Validates configurations against scenarios.
  *
  * @class    WC_CP_Scenarios_Manager
- * @version  8.10.2
+ * @version  11.6.0
  */
 class WC_CP_Scenarios_Manager
 {
     /**
      * Scenario objects.
      *
-     * @var array
+     * @var WC_CP_Scenario[]
      */
     private $scenarios;
     /**
@@ -7781,6 +9332,7 @@ class WC_CP_Scenarios_Manager
      * Constructor.
      *
      * @param  WC_Product_Composite|array $data
+     * @param  string                     $context Context.
      */
     public function __construct($data, $context = 'view')
     {
@@ -7799,7 +9351,7 @@ class WC_CP_Scenarios_Manager
      *
      * @param  array $configuration
      * @param  array $args
-     * @return boolean
+     * @return bool|WP_Error
      */
     public function validate_configuration($configuration, $args = array())
     {
@@ -7809,7 +9361,7 @@ class WC_CP_Scenarios_Manager
      *
      * @param  array $configuration
      * @param  array $args
-     * @return boolean
+     * @return array|WP_Error
      */
     public function find_matching($configuration, $args = array())
     {
@@ -7826,8 +9378,8 @@ class WC_CP_Scenarios_Manager
     /**
      * Filter scenarios by action type.
      *
-     * @param  string $action_id
-     * @param  array  $subset_ids
+     * @param  string      $action_id
+     * @param  array|false $subset_ids Subset of scenario IDs to filter.
      * @return array
      */
     public function get_ids_by_action($action_id, $subset_ids = \false)
@@ -7844,7 +9396,7 @@ class WC_CP_Scenarios_Manager
     /**
      * Get all scenarios.
      *
-     * @return array
+     * @return WC_CP_Scenario[]
      */
     public function get_scenarios()
     {
@@ -7860,9 +9412,9 @@ class WC_CP_Scenarios_Manager
     /**
      * Maps component options to scenario IDs.
      *
-     * @param  array  $component_options_subset  Subset of the available component options (product IDs only) to use, indexed by component ID. Optional.
-     * @param  array  $scenarios_subset          Subset of the available scenarios to use. Optional.
-     * @param  string $map_type                  Map type. Optional.
+     * @param  array|false $component_options_subset  Subset of the available component options (product IDs only) to use, indexed by component ID. Optional.
+     * @param  array|false $scenarios_subset          Subset of the available scenarios to use. Optional.
+     * @param  string      $map_type                  Map type. Optional.
      * @return array                              Map of product IDs and variation IDs (indexed by component ID) to scenario IDs.
      */
     public function get_map($component_options_subset = \false, $scenarios_subset = \false, $map_type = 'conditions')
@@ -7883,7 +9435,7 @@ class WC_CP_Scenarios_Manager
     /**
      * Get scenarios data array.
      *
-     * @param  array $component_options_subset  Subset of the available component options (product IDs only) to use, indexed by component ID. Optional.
+     * @param  array|false $component_options_subset  Subset of the available component options (product IDs only) to use, indexed by component ID. Optional.
      * @return array
      */
     public function get_data($component_options_subset = \false)
@@ -7910,8 +9462,8 @@ class WC_CP_Scenarios_Manager
      * Doubling the components increases the complexity by a factor of ~1.5.
      * A complexity index of 10 should be below the PHP timeout.
      *
-     * @param  int $permutations      Number of permutations to test.
-     * @param  int $components_count  Number of components in passed configuration.
+     * @param  int        $permutations      Number of permutations to test.
+     * @param  int|string $components_count  Number of components in passed configuration.
      * @return float
      */
     public function get_validation_complexity_index($permutations = 1, $components_count = '')
@@ -7922,11 +9474,21 @@ class WC_CP_Scenarios_Manager
  * Used to create and store a product_id / variation_id representation of a product collection based on the included items' inventory requirements.
  *
  * @class    WC_CP_Stock_Manager
- * @version  4.0.0
+ * @version  11.6.0
  */
 class WC_CP_Stock_Manager
 {
+    /**
+     * Stock-managed items.
+     *
+     * @var WC_CP_Stock_Manager_Item[]
+     */
     private $items;
+    /**
+     * Product managing the collection.
+     *
+     * @var WC_Product_Composite
+     */
     public $product;
     /**
      * Constructor.
@@ -7939,9 +9501,10 @@ class WC_CP_Stock_Manager
     /**
      * Add a product to the collection.
      *
-     * @param  WC_Product|int                 $product
+     * @param  WC_Product|int|string          $product Product object or ID.
      * @param  false|WC_Product_Variation|int $variation
      * @param  integer                        $quantity
+     * @return void
      */
     public function add_item($product, $variation = \false, $quantity = 1)
     {
@@ -7949,7 +9512,7 @@ class WC_CP_Stock_Manager
     /**
      * Return the items of this collection.
      *
-     * @return array
+     * @return WC_CP_Stock_Manager_Item[]
      */
     public function get_items()
     {
@@ -7958,6 +9521,7 @@ class WC_CP_Stock_Manager
      * Merge another collection with this one.
      *
      * @param WC_CP_Stock_Manager $stock
+     * @return bool
      */
     public function add_stock($stock)
     {
@@ -8006,10 +9570,37 @@ class WC_CP_Stock_Manager
  */
 class WC_CP_Stock_Manager_Item
 {
+    /**
+     * Product ID.
+     *
+     * @var int|string
+     */
     public $product_id;
+    /**
+     * Variation ID, or false for non-variable products.
+     *
+     * @var int|false
+     */
     public $variation_id;
+    /**
+     * Quantity.
+     *
+     * @var int|float
+     */
     public $quantity;
+    /**
+     * ID of the product managing stock.
+     *
+     * @var int|string
+     */
     public $managed_by_id;
+    /**
+     * Constructor.
+     *
+     * @param  WC_Product|int|string          $product   Product object or ID.
+     * @param  false|WC_Product_Variation|int $variation Variation object or ID.
+     * @param  int|float                      $quantity  Quantity.
+     */
     public function __construct($product, $variation = \false, $quantity = 1)
     {
     }
@@ -8018,7 +9609,7 @@ class WC_CP_Stock_Manager_Item
  * Composite Products Tracker.
  *
  * @class    WC_CP_Tracker
- * @version  8.7.6
+ * @version  11.2.1
  */
 class WC_CP_Tracker
 {
@@ -8054,6 +9645,8 @@ class WC_CP_Tracker
     private static $pending_products = array();
     /**
      * Initialize the Tracker.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -8095,6 +9688,7 @@ class WC_CP_Tracker
      * Maybe calculate tracking data.
      * Used by Action Scheduler to execute the next batch.
      *
+     * @param  mixed $args Action arguments.
      * @return bool Returns true if the data are re-calculated, false otherwise.
      */
     public static function maybe_calculate_tracking_data($args = array())
@@ -8104,7 +9698,7 @@ class WC_CP_Tracker
      * Calculates all tracking-related data for the current month.
      * Runs independently in a background task.
      *
-     * @return array All the tracking data.
+     * @return void
      * @see ::maybe_calculate_tracking_data().
      */
     private static function calculate_tracking_data()
@@ -8194,7 +9788,7 @@ class WC_CP_Tracker
     /**
      * Get any reusable data, without re-querying the DB.
      *
-     * @param  array $key  Reusable data key.
+     * @param  array|string $key  Reusable data key.
      * @return mixed
      */
     private static function get_reusable_data($key = '')
@@ -8267,7 +9861,7 @@ class WC_CP_Tracker
     /**
      * Get number of iterations.
      *
-     * @return void
+     * @return int
      */
     private static function get_iterations()
     {
@@ -8298,10 +9892,73 @@ class WC_CP_Tracker
     }
 }
 /**
+ * Validates selections using the composite's components and scenarios.
+ *
+ * @version 11.6.0
+ */
+class WC_CP_Validate_Component_Selections_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
+{
+    /**
+     * Get the ability name.
+     *
+     * @since 11.6.0
+     * @return string
+     */
+    public static function get_name(): string
+    {
+    }
+    /**
+     * Get the ability registration arguments.
+     *
+     * @since 11.6.0
+     * @return array<string, mixed>
+     */
+    public static function get_registration_args(): array
+    {
+    }
+    /**
+     * Validate submitted choices and check the whole configuration against scenarios.
+     *
+     * @since 11.6.0
+     * @param array{product_id: int, selections: list<array{component_id: string, product_id: int, variation_id?: int}>, explain_scenario?: bool} $input Validated ability input.
+     * @return array{valid: bool, findings: list<array{component_id: string, field: string, code: string}>, scenario_explanation?: array<string,mixed>}|WP_Error
+     */
+    public static function execute(array $input)
+    {
+    }
+    /**
+     * Check normalized selections against the composite's components and scenarios.
+     *
+     * @internal
+     * @since 11.6.0
+     * @param WC_Product_Composite                                                                   $composite                Composite product.
+     * @param list<array{component_id: string, product_id: int, variation_id?: int, quantity?: int}> $selections Shopper selections.
+     * @param bool|'trace'                                                                           $explain                  Include alternatives or only the decisive scenario trace.
+     * @param string                                                                                 $replacement_component_id Check existing choices plus this component, even if it is omitted.
+     * @return array{valid: bool, findings: list<array{component_id: string, field: string, code: string}>, scenario_explanation?: array<string,mixed>}
+     */
+    public static function validate_selections($composite, $selections, $explain = \false, $replacement_component_id = '')
+    {
+    }
+    /**
+     * Check replacement choices against the same validator and remaining selections.
+     *
+     * @since 11.6.0
+     * @param WC_Product_Composite                                                   $composite  Composite product.
+     * @param WC_CP_Component                                                        $component  Component rejected by the scenario.
+     * @param list<array{component_id: string, product_id: int, variation_id?: int}> $selections Shopper selections.
+     * @param array{action_id: string, scenario_ids: array<string>}                  $trace      Information from the scenario matcher.
+     * @return array<string,mixed>
+     */
+    private static function explain_failure($composite, $component, $selections, $trace)
+    {
+    }
+}
+/**
  * Composite Product Class.
  *
  * @class    WC_Product_Composite
- * @version  10.0.2
+ * @version  11.6.0
  */
 class WC_Product_Composite extends \WC_Product
 {
@@ -8325,6 +9982,8 @@ class WC_Product_Composite extends \WC_Product
         // "Edit in cart" option.
         'aggregate_weight' => \false,
         // "Assembled weight" option.
+        'min_composite_size' => '',
+        'max_composite_size' => '',
         'min_raw_price' => '',
         // Min raw price of the composite based on raw prices, as stored in the DB.
         'max_raw_price' => '',
@@ -8339,7 +9998,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Indicates whether composite meta have been changed.
      *
-     * @var array
+     * @var bool
      */
     private $composite_meta_save_pending = \false;
     /**
@@ -8364,6 +10023,8 @@ class WC_Product_Composite extends \WC_Product
     private $composite_price_data = array();
     /**
      * Composite object instance context.
+     *
+     * @var string
      */
     private $object_context = '';
     /**
@@ -8393,25 +10054,25 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Composite-specific add to cart form settings.
      *
-     * @var array
+     * @var array|null
      */
     private $form_settings;
     /**
      * True if Composite is a NYP product.
      *
-     * @var boolean
+     * @var boolean|null
      */
     private $is_nyp;
     /**
      * Composite base layout.
      *
-     * @var string
+     * @var string|null
      */
     private $base_layout;
     /**
      * Composite base layout variation.
      *
-     * @var string
+     * @var string|null
      */
     private $base_layout_variation;
     /**
@@ -8423,7 +10084,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Total number of component options.
      *
-     * @var int
+     * @var int|null
      */
     public $options_count;
     /**
@@ -8448,6 +10109,7 @@ class WC_Product_Composite extends \WC_Product
      * Load property and runtime cache defaults to trigger a re-sync.
      *
      * @since 3.9.0
+     * @return void
      */
     public function load_defaults()
     {
@@ -8456,6 +10118,7 @@ class WC_Product_Composite extends \WC_Product
      * Define type-specific data.
      *
      * @since  3.9.0
+     * @return void
      */
     private function load_extended_data()
     {
@@ -8523,6 +10186,8 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Get min/max composite price including tax.
      *
+     * @param  string $min_or_max 'min' or 'max'.
+     * @param  int    $qty Quantity.
      * @return mixed
      */
     public function get_composite_price_including_tax($min_or_max = 'min', $qty = 1)
@@ -8531,6 +10196,8 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Get min/max composite price excluding tax.
      *
+     * @param  string $min_or_max 'min' or 'max'.
+     * @param  int    $qty Quantity.
      * @return double
      */
     public function get_composite_price_excluding_tax($min_or_max = 'min', $qty = 1)
@@ -8620,7 +10287,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Get composite-specific add to cart form settings.
      *
-     * @return  string
+     * @return  array
      */
     public function add_to_cart_form_settings()
     {
@@ -8694,6 +10361,26 @@ class WC_Product_Composite extends \WC_Product
      * @return string
      */
     public function get_shop_price_calc($context = 'any')
+    {
+    }
+    /**
+     * Get the minimum combined quantity of selected component options.
+     *
+     * @since 11.6.0
+     * @param string $context View or edit context.
+     * @return int|''
+     */
+    public function get_min_composite_size($context = 'view')
+    {
+    }
+    /**
+     * Get the maximum combined quantity of selected component options.
+     *
+     * @since 11.6.0
+     * @param string $context View or edit context.
+     * @return int|''
+     */
+    public function get_max_composite_size($context = 'view')
     {
     }
     /**
@@ -8771,7 +10458,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.9.0
      *
      * @param  string $context
-     * @return string
+     * @return string|float
      */
     public function get_max_raw_price($context = 'view')
     {
@@ -8779,6 +10466,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Get data for all Components, indexed by component ID.
      *
+     * @param  string $context Context.
      * @return array
      */
     public function get_composite_data($context = 'any')
@@ -8787,6 +10475,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Get raw scenario data, indexed by scenario ID.
      *
+     * @param  string $context Context.
      * @return array
      */
     public function get_scenario_data($context = 'view')
@@ -8807,6 +10496,7 @@ class WC_Product_Composite extends \WC_Product
      * @since 8.2.0
      *
      * @param  string|boolean $virtual
+     * @return void
      */
     public function set_virtual_composite($virtual)
     {
@@ -8817,8 +10507,39 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.12.0
      *
      * @param  string $value
+     * @return void
      */
     public function set_shop_price_calc($value)
+    {
+    }
+    /**
+     * Set the minimum combined quantity of selected component options.
+     *
+     * @since 11.6.0
+     * @param int|string $size Size limit, or empty for no limit.
+     * @return void
+     */
+    public function set_min_composite_size($size)
+    {
+    }
+    /**
+     * Set the maximum combined quantity of selected component options.
+     *
+     * @since 11.6.0
+     * @param int|string $size Size limit, or empty for no limit.
+     * @return void
+     */
+    public function set_max_composite_size($size)
+    {
+    }
+    /**
+     * Normalize a size limit from a product setting or filter.
+     *
+     * @since 11.6.0
+     * @param mixed $size Size limit.
+     * @return int|''
+     */
+    private static function normalize_composite_size($size)
     {
     }
     /**
@@ -8827,6 +10548,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.13.0
      *
      * @param  string $value
+     * @return void
      */
     public function set_add_to_cart_form_location($value)
     {
@@ -8837,16 +10559,18 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.9.0
      *
      * @param  string $layout
+     * @return void
      */
     public function set_layout($layout)
     {
     }
     /**
-     * Edtiable-in-cart setter.
+     * Editable-in-cart setter.
      *
      * @since  3.9.0
      *
      * @param  string $editable_in_cart
+     * @return void
      */
     public function set_editable_in_cart($editable_in_cart)
     {
@@ -8857,6 +10581,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  6.0.0
      *
      * @param  string $aggregate_weight
+     * @return void
      */
     public function set_aggregate_weight($aggregate_weight)
     {
@@ -8867,6 +10592,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.9.0
      *
      * @param  string $context
+     * @return void
      */
     public function set_sold_individually_context($context)
     {
@@ -8877,6 +10603,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.9.0
      *
      * @param  mixed $value
+     * @return void
      */
     public function set_min_raw_price($value)
     {
@@ -8890,6 +10617,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.9.0
      *
      * @param  mixed $value
+     * @return void
      */
     public function set_max_raw_price($value)
     {
@@ -8900,6 +10628,8 @@ class WC_Product_Composite extends \WC_Product
      * @internal
      *
      * @since 3.9.0
+     * @param  mixed $data Components data.
+     * @return void
      */
     public function set_composite_data($data)
     {
@@ -8910,6 +10640,8 @@ class WC_Product_Composite extends \WC_Product
      * @internal
      *
      * @since 3.9.0
+     * @param  mixed $data Scenarios data.
+     * @return void
      */
     public function set_scenario_data($data)
     {
@@ -8931,6 +10663,7 @@ class WC_Product_Composite extends \WC_Product
      * Ensure scenarios are consistent with components before saving.
      *
      * @since 4.0.0
+     * @return void
      */
     protected function validate_scenarios()
     {
@@ -8939,6 +10672,8 @@ class WC_Product_Composite extends \WC_Product
      * Alias for 'set_props'.
      *
      * @since 3.9.0
+     * @param  array<string, mixed> $properties Key value pairs to set.
+     * @return bool|WP_Error
      */
     public function set($properties)
     {
@@ -8994,6 +10729,7 @@ class WC_Product_Composite extends \WC_Product
      *
      * @since  4.0.0
      *
+     * @param  string $context Context.
      * @return string
      */
     public function get_shop_price_calc_status($context = 'view')
@@ -9030,6 +10766,7 @@ class WC_Product_Composite extends \WC_Product
      * Sets Composite object instance context.
      *
      * @param  string $context
+     * @return void
      */
     public function set_object_context($context)
     {
@@ -9037,7 +10774,6 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Retrieves Composite object instance context.
      *
-     * @param  string $context
      * @return string
      */
     public function get_object_context()
@@ -9089,8 +10825,7 @@ class WC_Product_Composite extends \WC_Product
      * Build scenario data arrays for specific components, adapted to the data present in the current component options queries.
      * Make sure this is always called after component options queries have run, otherwise component options queries will be populated with results for the initial composite state.
      *
-     * @param  array   $component_ids
-     * @param  boolean $use_current_query
+     * @param  array $component_ids
      * @return array
      */
     public function get_current_scenario_data($component_ids = array())
@@ -9114,8 +10849,8 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Component object getter.
      *
-     * @param  string $component_id
-     * @return WC_CP_Component
+     * @param  string|int $component_id Component ID.
+     * @return WC_CP_Component|false
      */
     public function get_component($component_id)
     {
@@ -9123,7 +10858,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Checks if a specific component ID exists.
      *
-     * @param  string $component_id
+     * @param  string|int $component_id Component ID.
      * @return boolean
      */
     public function has_component($component_id)
@@ -9149,7 +10884,7 @@ class WC_Product_Composite extends \WC_Product
      * Get component data array by component id.
      *
      * @param  string $component_id
-     * @return array
+     * @return array|false
      */
     public function get_component_data($component_id)
     {
@@ -9173,7 +10908,7 @@ class WC_Product_Composite extends \WC_Product
      *
      * @param  string $component_id
      * @param  int    $product_id
-     * @return WC_CP_Product|null
+     * @return WC_CP_Product|false|null
      */
     public function get_component_option($component_id, $product_id)
     {
@@ -9218,7 +10953,7 @@ class WC_Product_Composite extends \WC_Product
      * Get component sorting options, if enabled.
      *
      * @param  int $component_id
-     * @return array|null
+     * @return array|false|null
      */
     public function get_component_sorting_options($component_id)
     {
@@ -9227,7 +10962,7 @@ class WC_Product_Composite extends \WC_Product
      * Get component filtering options, if enabled.
      *
      * @param  int $component_id
-     * @return array|null
+     * @return array|false|null
      */
     public function get_component_filtering_options($component_id)
     {
@@ -9269,7 +11004,7 @@ class WC_Product_Composite extends \WC_Product
      * When incompatible component options are set to be hidden, pagination cannot be used since results are filtered via js on the client side.
      *
      * @param  string $component_id
-     * @return boolean
+     * @return bool|null
      */
     public function paginate_component_options($component_id)
     {
@@ -9323,7 +11058,7 @@ class WC_Product_Composite extends \WC_Product
      * @since  3.6.0
      *
      * @param  string $component_id
-     * @return int
+     * @return int|string|null
      */
     public function get_current_component_selection($component_id)
     {
@@ -9336,6 +11071,7 @@ class WC_Product_Composite extends \WC_Product
     /**
      * Supported types for use as Component Options.
      *
+     * @param  bool $expanded Whether to include variations.
      * @return array
      */
     public static function get_supported_component_option_types($expanded = \false)
@@ -9390,14 +11126,14 @@ class WC_Product_Composite extends \WC_Product
  * 3rd-party Extensions Compatibility.
  *
  * @class    WC_CP_Compatibility
- * @version  10.1.0
+ * @version  11.2.1
  */
 class WC_CP_Compatibility
 {
     /**
      * Array of min required plugin versions.
      *
-     * @var array
+     * @var array<string, string>
      */
     private $required = array();
     /**
@@ -9409,7 +11145,7 @@ class WC_CP_Compatibility
     /**
      * The single instance of the class.
      *
-     * @var WC_CP_Compatibility
+     * @var WC_CP_Compatibility|null
      *
      * @since 3.7.0
      */
@@ -9462,6 +11198,7 @@ class WC_CP_Compatibility
      * Prevent deprecated mini-extensions from initializing.
      *
      * @since 3.7.0
+     * @return void
      */
     protected function unload_modules()
     {
@@ -9470,6 +11207,7 @@ class WC_CP_Compatibility
      * Core compatibility functions.
      *
      * @since  3.10.2
+     * @return void
      */
     public static function core_includes()
     {
@@ -9478,6 +11216,7 @@ class WC_CP_Compatibility
      * Declare HPOS( Custom Order tables) compatibility.
      *
      * @since 8.6.1
+     * @return void
      */
     public function declare_hpos_compatibility()
     {
@@ -9486,6 +11225,7 @@ class WC_CP_Compatibility
      * Declare cart/checkout Blocks compatibility.
      *
      * @since 8.10.4
+     * @return void
      */
     public function declare_blocks_compatibility()
     {
@@ -9493,6 +11233,7 @@ class WC_CP_Compatibility
     /**
      * Checks if a module has been loaded.
      *
+     * @param  string $name Module name.
      * @return boolean
      */
     public function is_module_loaded($name)
@@ -9500,6 +11241,8 @@ class WC_CP_Compatibility
     }
     /**
      * Init compatibility classes.
+     *
+     * @return void
      */
     public function module_includes()
     {
@@ -9508,13 +11251,16 @@ class WC_CP_Compatibility
      * Get min module version.
      *
      * @since  6.0.0
-     * @return bool
+     * @param  string $module Module name.
+     * @return string|null
      */
     public function get_required_module_version($module)
     {
     }
     /**
      * Checks minimum required versions of compatible/integrated extensions.
+     *
+     * @return void
      */
     public function check_required_versions()
     {
@@ -9544,8 +11290,8 @@ class WC_CP_Compatibility
      *
      * @since  4.0.0
      *
-     * @param  mixed   $product
-     * @param  boolean $required
+     * @param  mixed $product
+     * @param  mixed $required Add-on type, such as 'required', or a boolean for back-compat.
      * @return boolean
      */
     public function has_addons($product, $required = \false)
@@ -9565,7 +11311,7 @@ class WC_CP_Compatibility
  * Functions related to WC core backwards compatibility.
  *
  * @class    WC_CP_Core_Compatibility
- * @version  10.2.0
+ * @version  11.2.2
  */
 class WC_CP_Core_Compatibility
 {
@@ -9577,34 +11323,34 @@ class WC_CP_Core_Compatibility
     /**
      * Cache 'gte' comparison results.
      *
-     * @var array
+     * @var array<string, bool>
      */
     private static $is_wc_version_gte = array();
     /**
      * Cache 'gt' comparison results.
      *
-     * @var array
+     * @var array<string, bool>
      */
     private static $is_wc_version_gt = array();
     /**
      * Cache 'gt' comparison results for WP version.
      *
      * @since  5.0.5
-     * @var    array
+     * @var array<string, bool>
      */
     private static $is_wp_version_gt = array();
     /**
      * Cache 'gte' comparison results for WP version.
      *
      * @since  5.0.5
-     * @var    array
+     * @var array<string, bool>
      */
     private static $is_wp_version_gte = array();
     /**
      * Cache 'is_wc_admin_active' result.
      *
      * @since 8.3.0
-     * @var   bool
+     * @var bool|null
      */
     private static $is_wc_admin_active;
     /**
@@ -9613,11 +11359,13 @@ class WC_CP_Core_Compatibility
      *
      * @since 9.0.3
      *
-     * @var array
+     * @var WP_REST_Request[]
      */
     private static $requests = array();
     /**
      * Constructor.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -9632,9 +11380,7 @@ class WC_CP_Core_Compatibility
      *
      * @since  9.0.3
      *
-     * @param  WP_REST_Response     $response
-     * @param  WP_REST_Server|array $handler
-     * @param  WP_REST_Request      $request
+     * @param  WP_REST_Response $response
      * @return mixed
      */
     public static function pop_rest_request($response)
@@ -9675,7 +11421,7 @@ class WC_CP_Core_Compatibility
      *
      * @since  3.2.0
      *
-     * @return string
+     * @return string|null
      */
     public static function get_wc_version()
     {
@@ -9778,6 +11524,7 @@ class WC_CP_Core_Compatibility
      * @param  string $message
      * @param  string $level
      * @param  string $context
+     * @return void
      */
     public static function log($message, $level, $context)
     {
@@ -9809,6 +11556,7 @@ class WC_CP_Core_Compatibility
      *
      * @since  8.10.3
      *
+     * @param  string $route Route to look for.
      * @return boolean
      */
     public static function is_block_editor_api_request($route = '')
@@ -9834,28 +11582,38 @@ class WC_CP_Core_Compatibility
     public static function is_admin_or_embed_page()
     {
     }
-    /**
-     * Returns true if site is using block theme.
-     *
-     * @since  8.10.0
-     *
-     * @return boolean
-     */
-    public static function wc_current_theme_is_fse_theme()
-    {
-    }
 }
 /**
  * Adds hooks for Product Add-Ons Compatibility.
  *
- * @version 10.2.0
+ * @version 11.5.0
  */
 class WC_CP_Addons_Compatibility
 {
     // phpcs:disable WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
+    /**
+     * Prefix of the Product Add-Ons fields being rendered or processed.
+     *
+     * @var int|string
+     */
     public static $addons_prefix = '';
+    /**
+     * Composited product whose Product Add-Ons are being rendered.
+     *
+     * @var WC_Product|string
+     */
     public static $compat_composited_product = '';
+    /**
+     * Component whose Product Add-Ons are being rendered.
+     *
+     * @var WC_CP_Component|false
+     */
     private static $current_component = \false;
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -9876,7 +11634,7 @@ class WC_CP_Addons_Compatibility
      *
      * @since  8.7.0
      *
-     * @param  array  add_script_dependency
+     * @param  array $dependencies Script dependencies.
      * @return array
      */
     public static function add_script_dependency($dependencies)
@@ -9912,7 +11670,7 @@ class WC_CP_Addons_Compatibility
     /**
      * Outputs add-ons for composited products.
      *
-     * @param  WC_Product           $product
+     * @param  WC_Product           $composited_product Composited product.
      * @param  int                  $component_id
      * @param  WC_Product_Composite $composite_product
      * @return void
@@ -9945,7 +11703,7 @@ class WC_CP_Addons_Compatibility
      * @param  bool                 $add
      * @param  int                  $composite_id
      * @param  int                  $component_id
-     * @param  int                  $product_id
+     * @param  int|string           $product_id The composited product ID.
      * @param  int                  $quantity
      * @param  array                $cart_item_data
      * @param  WC_Product_Composite $composite
@@ -9959,9 +11717,24 @@ class WC_CP_Addons_Compatibility
      *
      * @param  array  $composited_item_identifier
      * @param  string $composited_item_id
+     * @param  mixed  $composite_id                Composite product ID.
      * @return array
      */
-    public static function composited_item_addons_identifier($composited_item_identifier, $composited_item_id)
+    public static function composited_item_addons_identifier($composited_item_identifier, $composited_item_id, $composite_id = 0)
+    {
+    }
+    /**
+     * Map each component's addons_configuration (add-on ID => value) using Product Add-Ons.
+     *
+     * @since 11.1.3
+     *
+     * @param array           $data    Store API cart data.
+     * @param WP_REST_Request $request Store API request.
+     * @return array
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException For invalid or unsupported add-ons.
+     * @throws Exception When Product Add-Ons validation fails.
+     */
+    public static function store_api_addons($data, $request)
     {
     }
     /**
@@ -10007,7 +11780,7 @@ class WC_CP_Addons_Compatibility
      *
      * @param  array                $cart_item
      * @param  WC_Product_Composite $composite
-     * @param  array|boolean        $cart_contents
+     * @param  array|false          $cart_contents The cart contents.
      * @return array
      */
     public static function preprocess_composited_cart_item_addon_data($cart_item, $composite, $cart_contents = \false)
@@ -10029,6 +11802,7 @@ class WC_CP_Addons_Compatibility
      * Adds filter that discards component add-on prices in composite product pages.
      *
      * @since  6.0.4
+     * @return void
      */
     public static function add_addon_price_zero_filter()
     {
@@ -10036,9 +11810,10 @@ class WC_CP_Addons_Compatibility
     /**
      * Removes filter that discards component add-on prices in composite product pages.
      *
-     * @param  WC_CP_Product $filtered_component_option
+     * @param  WC_CP_Product $component_option Component option.
      *
      * @since  6.0.4
+     * @return void
      */
     public static function remove_addon_price_zero_filter($component_option)
     {
@@ -10049,6 +11824,7 @@ class WC_CP_Addons_Compatibility
      * @since  6.0.4
      *
      * @param  mixed $price
+     * @return string
      */
     public static function option_price_raw_zero_filter($price)
     {
@@ -10069,9 +11845,9 @@ class WC_CP_Addons_Compatibility
      *
      * @since  9.0.2
      *
-     * @param  array        $component_data        Component data to be passed to the REST API.
-     * @param  array|object $component             Component object.
-     * @param  int          $composite_product_id  Composite product ID.
+     * @param  array           $component_data       Component data to be passed to the REST API.
+     * @param  WC_CP_Component $component             Component object.
+     * @param  int             $composite_product_id  Composite product ID.
      *
      * @return array
      */
@@ -10099,6 +11875,7 @@ class WC_CP_Addons_Compatibility
      * @param WC_Product_Composite $product The product.
      * @param WC_Order_Item        $item The item.
      * @param WC_Order             $order The order.
+     * @return void
      */
     public static function admin_render_composite_addons($product, $item, $order)
     {
@@ -10106,7 +11883,9 @@ class WC_CP_Addons_Compatibility
     /**
      * Support for component item addons.
      *
-     * @param  WC_Product           $product            The product object.
+     * @version 11.1.1
+     *
+     * @param  WC_Product           $composited_product The product object.
      * @param  int                  $component_id       The component ID.
      * @param  WC_Product_Composite $composite_product  The composite product object.
      *
@@ -10116,16 +11895,59 @@ class WC_CP_Addons_Compatibility
     {
     }
     /**
+     * Locates the component line item that the add-on values of a component option should be pre-filled from.
+     *
+     * Component line items are matched by component ID, and not by product ID alone: the same option product may be
+     * selected in more than one component, each with its own add-on configuration.
+     *
+     * @since 11.1.1
+     *
+     * @param  WC_Order_Item_Product $container_item      The composite container line item.
+     * @param  WC_Order              $order               The order.
+     * @param  int|string            $component_id        The component ID.
+     * @param  WC_Product            $composited_product  The rendered component option.
+     *
+     * @return WC_Order_Item_Product|null
+     */
+    public static function get_component_order_item($container_item, $order, $component_id, $composited_product)
+    {
+    }
+    /**
      * Add addons to the posted configuration when editing in order.
      *
-     * @param  array $configuration  The configuration.
-     * @param  array $product        The product.
-     * @param  array $item           The item.
-     * @param  array $order          The order.
+     * @version 11.1.1
+     *
+     * @param  array                 $configuration  The configuration.
+     * @param  WC_Product_Composite  $product        The product.
+     * @param  WC_Order_Item_Product $item           The item.
+     * @param  WC_Order              $order          The order.
      *
      * @return array
      */
     public static function editing_composite_item_addons($configuration, $product, $item, $order)
+    {
+    }
+    /**
+     * Returns the stored add-on data of a component, when its add-on form is not part of the edit-in-order modal.
+     *
+     * Editing a composite in an order rebuilds its line items from the posted configuration, which means that any add-on
+     * data that is not posted back is lost. The modal omits the add-on form of a component when add-ons are disabled at
+     * component level, or when the selected option has no add-ons anymore -- in these cases, the data stored in the
+     * container line item is the only remaining source of truth for the add-ons the customer has paid for.
+     *
+     * When the add-on form of a component is part of the modal, the posted values always win: admins must be able to
+     * clear the add-ons of a component.
+     *
+     * @since 11.1.1
+     *
+     * @param  WC_Order_Item_Product $item                     The composite container line item being edited.
+     * @param  WC_Product_Composite  $composite                The composite product.
+     * @param  int|string            $component_id             The component ID.
+     * @param  array                 $component_configuration  The posted configuration of the component.
+     *
+     * @return array
+     */
+    private static function get_stored_component_addons($item, $composite, $component_id, $component_configuration)
     {
     }
     /**
@@ -10163,6 +11985,7 @@ class WC_CP_Addons_Compatibility
      * @param  WC_Product_Composite $composite
      * @param  int                  $quantity
      * @param  array                $args
+     * @return void
      */
     public static function store_component_item_addons($composited_order_item, $order, $composite, $quantity, $args)
     {
@@ -10184,8 +12007,8 @@ class WC_CP_Addons_Compatibility
     /**
      * Maybe hide the edit button for addons in the order editing screen.
      *
-     * @param  boolean $display
-     * @param  array   $item
+     * @param  boolean       $display
+     * @param  WC_Order_Item $item Order item.
      *
      * @return boolean
      */
@@ -10197,7 +12020,7 @@ class WC_CP_Addons_Compatibility
      *
      * @param  boolean              $editable   Whether the composite is editable.
      * @param  WC_Product_Composite $composite  The composite product.
-     * @param  array                $item       The cart item.
+     * @param  array|WC_Order_Item  $item       The cart item, or the order item when editing an order.
      *
      * @return boolean
      */
@@ -10247,10 +12070,15 @@ class WC_CP_Addons_Compatibility
 /**
  * Adds hooks for AutomateWoo Compatibility.
  *
- * @version  8.7.4
+ * @version  11.2.1
  */
 class WC_CP_AutomateWoo_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10269,12 +12097,14 @@ class WC_CP_AutomateWoo_Compatibility
 /**
  * WooCommerce Blocks Compatibility.
  *
- * @version 8.4.0
+ * @version 11.2.1
  */
 class WC_CP_Blocks_Compatibility
 {
     /**
      * Initialize.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -10283,10 +12113,15 @@ class WC_CP_Blocks_Compatibility
 /**
  * Cost of Goods Compatibility.
  *
- * @version  4.1.0
+ * @version  11.2.2
  */
 class WC_CP_COG_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10305,9 +12140,9 @@ class WC_CP_COG_Compatibility
     /**
      * Cost of goods compatibility: Zero order item cost for composited products that belong to statically priced composites.
      *
-     * @param  double   $cost
-     * @param  array    $item
-     * @param  WC_Order $order
+     * @param  double                $cost
+     * @param  WC_Order_Item_Product $item The order item.
+     * @param  WC_Order              $order
      * @return double
      */
     public static function set_composited_order_item_cost($cost, $item, $order)
@@ -10317,10 +12152,15 @@ class WC_CP_COG_Compatibility
 /**
  * Elementor compatibility.
  *
- * @version  7.1.2
+ * @version  11.2.1
  */
 class WC_CP_Elementor_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10341,15 +12181,22 @@ class WC_CP_Elementor_Compatibility
 /**
  * Divi 3.0+ integration.
  *
- * @version  7.1.2
+ * @version  11.2.1
  */
 class WC_CP_ET_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Add hooks if the active parent theme is Divi.
+     *
+     * @return void
      */
     public static function maybe_add_hooks()
     {
@@ -10357,6 +12204,8 @@ class WC_CP_ET_Compatibility
     /**
      * Unhook woocommerce_after_single_product_summary set inside /includes/wc-cp-template-hooks.php
      * if the Divi builder is used. No need to check the value of the form location
+     *
+     * @return void
      */
     public static function form_displayed_twice()
     {
@@ -10366,6 +12215,7 @@ class WC_CP_ET_Compatibility
      * If the Divi builder is used deactivate the form location
      *
      * @param  WC_Product_Composite $composite_product_object
+     * @return void
      */
     public static function admin_disable_form_location($composite_product_object)
     {
@@ -10386,15 +12236,22 @@ class WC_CP_ET_Compatibility
 /**
  * Flatsome integration.
  *
- * @version  8.10.5
+ * @version  11.2.1
  */
 class WC_CP_FS_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Add hooks if the active parent theme is Flatsome.
+     *
+     * @return void
      */
     public static function maybe_add_hooks()
     {
@@ -10402,7 +12259,7 @@ class WC_CP_FS_Compatibility
     /**
      * Initializes bundles in quick view modals.
      *
-     * @return array
+     * @return void
      */
     public static function add_quickview_integration()
     {
@@ -10411,10 +12268,15 @@ class WC_CP_FS_Compatibility
 /**
  * Jetpack compatibility.
  *
- * @version  4.0.0
+ * @version  11.2.1
  */
 class WC_CP_JP_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10431,7 +12293,7 @@ class WC_CP_JP_Compatibility
 /**
  * Memberships Integration: Discounts inheritance.
  *
- * @version  10.0.0
+ * @version  11.2.2
  */
 class WC_CP_Members_Compatibility
 {
@@ -10455,6 +12317,8 @@ class WC_CP_Members_Compatibility
     private static $inherit_member_discount;
     /**
      * Initialization.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -10489,12 +12353,16 @@ class WC_CP_Members_Compatibility
     }
     /**
      * Enables discount filtering.
+     *
+     * @return void
      */
     public static function enable_member_discount_inheritance()
     {
     }
     /**
      * Disables discount filtering.
+     *
+     * @return void
      */
     public static function disable_member_discount_inheritance()
     {
@@ -10503,22 +12371,27 @@ class WC_CP_Members_Compatibility
 /**
  * Min/Max Quantities Compatibility.
  *
- * @version  10.3.0
+ * @version  11.2.1
  */
 class WC_CP_Min_Max_Compatibility
 {
     /**
      * The composited item object whose qty input is being filtered.
      *
-     * @var WC_CP_Product
+     * @var WC_CP_Product|false
      */
     public static $composited_item = \false;
     /**
      * Unfiltered quantity input data used at restoration time.
      *
-     * @var array
+     * @var array|false
      */
     public static $unfiltered_args = \false;
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10553,8 +12426,8 @@ class WC_CP_Min_Max_Compatibility
     /**
      * Restore min/max composited product quantities to the values they had before min/max interference.
      *
-     * @param  array  $data
-     * @param  object $product
+     * @param  array        $data
+     * @param  object|false $product The product object, or false outside a product context.
      * @return array
      */
     public static function restore_quantity_input_args($data, $product)
@@ -10578,7 +12451,7 @@ class WC_CP_Min_Max_Compatibility
      * @param  string $checking_id
      * @param  string $cart_item_key
      * @param  array  $cart_item
-     * @return array
+     * @return string
      */
     public static function restore_allowed_quantity($qty_meta, $checking_id, $cart_item_key, $cart_item)
     {
@@ -10621,7 +12494,7 @@ class WC_CP_Min_Max_Compatibility
     /**
      * Returns the "Group of" quantity of a composited item.
      *
-     * @param  WC_CP_Product $composited_item
+     * @param  WC_CP_Product|WC_Product $composited_item The composited item or product.
      *
      * @return int
      */
@@ -10630,6 +12503,8 @@ class WC_CP_Min_Max_Compatibility
     }
     /**
      * Trigger Min/Max Quantities validation script when components load.
+     *
+     * @return void
      */
     public static function load_scripts()
     {
@@ -10638,20 +12513,20 @@ class WC_CP_Min_Max_Compatibility
 /**
  * Adds hooks for NYP Compatibility.
  *
- * @version  10.0.0
+ * @version  11.2.1
  */
 class WC_CP_NYP_Compatibility
 {
     /**
      * NYP form field name suffix.
      *
-     * @var string
+     * @var int|string
      */
     private static $nyp_suffix = '';
     /**
      * Current component being worked on.
      *
-     * @var boolean
+     * @var WC_CP_Component|false
      */
     private static $current_component = \false;
     /**
@@ -10662,6 +12537,8 @@ class WC_CP_NYP_Compatibility
     private static $is_nyp_3 = \false;
     /**
      * Initialize!
+     *
+     * @return void
      */
     public static function init()
     {
@@ -10679,12 +12556,16 @@ class WC_CP_NYP_Compatibility
     }
     /**
      * Add NYP component price html filter.
+     *
+     * @return void
      */
     public static function add_nyp_price_filter()
     {
     }
     /**
      * Remove NYP component price html filter.
+     *
+     * @return void
      */
     public static function remove_nyp_price_filter()
     {
@@ -10714,7 +12595,7 @@ class WC_CP_NYP_Compatibility
      * @param  bool                 $add
      * @param  int                  $composite_id
      * @param  int                  $component_id
-     * @param  int                  $product_id
+     * @param  int|string           $product_id The composited product ID.
      * @param  int                  $quantity
      * @param  array                $cart_item_data
      * @param  WC_Product_Composite $composite
@@ -10773,10 +12654,15 @@ class WC_CP_NYP_Compatibility
 /**
  * Hooks for One Page Checkout compatibility.
  *
- * @version  8.8.0
+ * @version  11.2.1
  */
 class WC_CP_OPC_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10805,11 +12691,15 @@ class WC_CP_OPC_Compatibility
 /**
  * PayPal Compatibility.
  *
- * @version 9.0.5
+ * @version 11.2.1
  */
 class WC_CP_PayPal_Compatibility
 {
-    // Hide smart buttons in product pages when product is a Composite product.
+    /**
+     * Hide smart buttons in product pages when product is a Composite product.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -10828,14 +12718,14 @@ class WC_CP_PayPal_Compatibility
 /**
  * PIP Compatibility.
  *
- * @version  8.8.0
+ * @version  11.2.2
  */
 class WC_CP_PIP_Compatibility
 {
     /**
      * The document being processed.
      *
-     * @var WC_PIP_Document
+     * @var WC_PIP_Document|null
      */
     public static $document;
     /**
@@ -10846,6 +12736,8 @@ class WC_CP_PIP_Compatibility
     private static $recounting_items = \false;
     /**
      * Add hooks.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -10893,6 +12785,7 @@ class WC_CP_PIP_Compatibility
      * Modify the returned order items and products to return the correct items/weights/values for shipping.
      *
      * @since  3.12.0
+     * @return void
      */
     public static function add_filters()
     {
@@ -10901,6 +12794,7 @@ class WC_CP_PIP_Compatibility
      * Remove filters above.
      *
      * @since  3.12.0
+     * @return void
      */
     public static function remove_filters()
     {
@@ -10934,6 +12828,7 @@ class WC_CP_PIP_Compatibility
      * @param  array  $items
      * @param  string $order_id
      * @param  string $type
+     * @param  mixed  $pip_document PIP document.
      * @return array
      */
     public static function table_rows($table_rows, $items, $order_id, $type, $pip_document = \null)
@@ -10942,10 +12837,10 @@ class WC_CP_PIP_Compatibility
     /**
      * Add 'composited-product' class to pip row classes.
      *
-     * @param  array      $classes
-     * @param  WC_Product $product
-     * @param  array      $item
-     * @param  string     $type
+     * @param  array                 $classes
+     * @param  WC_Product            $product
+     * @param  WC_Order_Item_Product $item Order item.
+     * @param  string                $type
      * @return array
      */
     public static function bundled_item_class($classes, $product, $item, $type)
@@ -10972,6 +12867,7 @@ class WC_CP_PIP_Compatibility
      *
      * @param  int           $item_id
      * @param  WC_Order_Item $item
+     * @return void
      */
     public static function add_assembled_order_item_meta($item_id, $item)
     {
@@ -10979,10 +12875,10 @@ class WC_CP_PIP_Compatibility
     /**
      * Ensure container line items are always displayed, otherwise we will not be able to collect their children in 'table_rows'.
      *
-     * @param  boolean    $hide
-     * @param  WC_Product $product
-     * @param  array      $order_item
-     * @param  WC_Order   $order
+     * @param  boolean               $hide
+     * @param  WC_Product            $product
+     * @param  WC_Order_Item_Product $order_item Order item.
+     * @param  WC_Order              $order
      * @return boolean
      */
     public static function hide_item($hide, $product, $order_item, $order)
@@ -10991,9 +12887,9 @@ class WC_CP_PIP_Compatibility
     /**
      * Prevent composited order items from being sorted/categorized.
      *
-     * @param  boolean  $uncategorize
-     * @param  array    $order_item
-     * @param  WC_Order $order
+     * @param  boolean               $uncategorize
+     * @param  WC_Order_Item_Product $order_item Order item.
+     * @param  WC_Order              $order
      * @return boolean
      */
     public static function group_bundled_items_as_uncategorized($uncategorize, $order_item, $order)
@@ -11001,6 +12897,8 @@ class WC_CP_PIP_Compatibility
     }
     /**
      * Add composited item class CSS rule.
+     *
+     * @return void
      */
     public static function add_styles()
     {
@@ -11009,7 +12907,7 @@ class WC_CP_PIP_Compatibility
 /**
  * Points and Rewards Compatibility.
  *
- * @version  8.10.0
+ * @version  11.2.2
  */
 class WC_CP_PnR_Compatibility
 {
@@ -11019,6 +12917,11 @@ class WC_CP_PnR_Compatibility
      * @var boolean
      */
     private static $composite_price_max = \false;
+    /**
+     * Composite min price - @see 'WC_CP_PnR_Compatibility::replace_points'.
+     *
+     * @var mixed
+     */
     private static $composite_price_min = \false;
     /**
      * Bypass 'wc_points_rewards_single_product_message' filter.
@@ -11028,6 +12931,8 @@ class WC_CP_PnR_Compatibility
     private static $single_product_message_filter_active = \true;
     /**
      * Initialization.
+     *
+     * @return void
      */
     public static function init()
     {
@@ -11046,10 +12951,11 @@ class WC_CP_PnR_Compatibility
     /**
      * Return zero points for composited cart items if container item has product level points.
      *
-     * @param  int      $points
-     * @param  string   $item_key
-     * @param  array    $item
-     * @param  WC_Order $order
+     * @param  int                   $points
+     * @param  WC_Product            $product Product object.
+     * @param  string                $item_key
+     * @param  WC_Order_Item_Product $item Order item.
+     * @param  WC_Order              $order
      * @return int
      */
     public static function points_earned_for_composited_order_item($points, $product, $item_key, $item, $order)
@@ -11067,12 +12973,18 @@ class WC_CP_PnR_Compatibility
     }
     /**
      * Filter option_wc_points_rewards_single_product_message in order to force 'WC_Points_Rewards_Product::render_variation_message' to display nothing.
+     *
+     * @param  mixed $args Action arguments.
+     * @return void
      */
     public static function points_rewards_remove_price_html_messages($args)
     {
     }
     /**
      * Restore option_wc_points_rewards_single_product_message. Forced in order to force 'WC_Points_Rewards_Product::render_variation_message' to display nothing.
+     *
+     * @param  mixed $args Action arguments.
+     * @return void
      */
     public static function points_rewards_restore_price_html_messages($args)
     {
@@ -11081,7 +12993,7 @@ class WC_CP_PnR_Compatibility
      * @see points_rewards_remove_price_html_messages
      *
      * @param  string $message
-     * @return void
+     * @return false
      */
     public static function return_empty_message($message)
     {
@@ -11099,7 +13011,7 @@ class WC_CP_PnR_Compatibility
     /**
      * True if the composite has fixed product- or category-level points.
      *
-     * @param  WC_Product_Composite $composite
+     * @param  WC_Product $composite  The composite product.
      * @return boolean
      */
     private static function has_fixed_points($composite)
@@ -11109,10 +13021,15 @@ class WC_CP_PnR_Compatibility
 /**
  * Pre Orders compatibility.
  *
- * @version  3.7.0
+ * @version  11.2.1
  */
 class WC_CP_PO_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11141,10 +13058,15 @@ class WC_CP_PO_Compatibility
 /**
  * PayPal Express Checkout Compatibility.
  *
- * @version  7.1.4
+ * @version  11.2.1
  */
 class WC_CP_PPEC_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11152,6 +13074,7 @@ class WC_CP_PPEC_Compatibility
      * Enable/Disable PayPal Express Checkout Quick-pay buttons based on the validity of the Composite's configuration.
      *
      * @since 7.1.4
+     * @return void
      */
     public static function handle_ppec_quickpay_buttons_visibility()
     {
@@ -11160,10 +13083,15 @@ class WC_CP_PPEC_Compatibility
 /**
  * WooCommerce Quantity Increment compatibility.
  *
- * @version 3.3.0
+ * @version 11.2.1
  */
 class WC_CP_QI_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11179,14 +13107,23 @@ class WC_CP_QI_Compatibility
 }
 /**
  * QuickView compatibility.
+ *
+ * @version  11.2.1
  */
 class WC_CP_QV_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Load scripts for use by QV on non-product pages.
+     *
+     * @return void
      */
     public static function load_scripts()
     {
@@ -11195,7 +13132,7 @@ class WC_CP_QV_Compatibility
      * Fixes QuickView support for Composites when ajax add-to-cart is active and QuickView operates without a separate button.
      *
      * @param   string $selector
-     * @return  void
+     * @return  string
      */
     public static function qv_selector($selector)
     {
@@ -11204,15 +13141,22 @@ class WC_CP_QV_Compatibility
 /**
  * Storefront integration.
  *
- * @version  4.0.3
+ * @version  11.2.1
  */
 class WC_CP_SF_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Add hooks if the active parent theme is Storefront.
+     *
+     * @return void
      */
     public static function maybe_add_hooks()
     {
@@ -11229,7 +13173,7 @@ class WC_CP_SF_Compatibility
     {
     }
     /**
-     * Set corrent sticky add to cart button trigger element when "Form Location" is "After Summary".
+     * Set correct sticky add to cart button trigger element when "Form Location" is "After Summary".
      *
      * @param  array $params
      * @return array
@@ -11241,15 +13185,22 @@ class WC_CP_SF_Compatibility
 /**
  * Shipstation Integration.
  *
- * @version  3.12.0
+ * @version  11.2.1
  */
 class WC_CP_Shipstation_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Modify the returned order items and products to return the correct items/weights/values for shipping.
+     *
+     * @return void
      */
     public static function add_filters()
     {
@@ -11258,21 +13209,30 @@ class WC_CP_Shipstation_Compatibility
 /**
  * Shipwire Integration.
  *
- * @version  3.8.0
+ * @version  11.2.1
  */
 class WC_CP_Shipwire_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Modify the returned order items and products to return the correct items/weights/values for shipping.
+     *
+     * @return void
      */
     public static function add_filters()
     {
     }
     /**
      * Remove filters.
+     *
+     * @return void
      */
     public static function remove_filters()
     {
@@ -11281,10 +13241,15 @@ class WC_CP_Shipwire_Compatibility
 /**
  * Stripe Compatibility.
  *
- * @version  9.0.5
+ * @version  11.2.1
  */
 class WC_CP_Stripe_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11292,6 +13257,9 @@ class WC_CP_Stripe_Compatibility
      * Hide Stripe Quick-pay buttons for non-static Composites.
      *
      * @since 7.1.4
+     * @param  mixed $hide_button Whether to hide the button.
+     * @param  mixed $post Product post.
+     * @return mixed
      */
     public static function hide_stripe_quickpay($hide_button, $post)
     {
@@ -11300,10 +13268,15 @@ class WC_CP_Stripe_Compatibility
 /**
  * Subscriptions Integration.
  *
- * @version  3.7.0
+ * @version  11.2.1
  */
 class WC_CP_Subscriptions_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11325,10 +13298,15 @@ class WC_CP_Subscriptions_Compatibility
 /**
  * ThemeAlien Variation Swatches for WooCommerce
  *
- * @version  8.8.0
+ * @version  11.2.1
  */
 class WC_CP_TAWS_Variation_Swatches_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11344,11 +13322,15 @@ class WC_CP_TAWS_Variation_Swatches_Compatibility
 /**
  * WooPayments Integration.
  *
- * @version  9.0.5
+ * @version  11.2.1
  */
 class WC_CP_WC_Payments_Compatibility
 {
-    // Hide quick-pay buttons when product is a Composite product.
+    /**
+     * Hide quick-pay buttons when product is a Composite product.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11366,39 +13348,59 @@ class WC_CP_WC_Payments_Compatibility
 /**
  * WooCommerce Services Integration.
  *
- * @version  7.0.6
+ * @version  11.2.1
  */
 class WC_CP_WC_Services_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
     /**
      * Adds the necessary filters when processing requests on the `connect/label' endpoint.
+     *
+     * @param  mixed           $dispatch_result Dispatch result.
+     * @param  WP_REST_Request $request Request object.
+     * @param  string          $route Route.
+     * @return mixed
      */
     public static function add_rest_filters($dispatch_result, $request, $route)
     {
     }
     /**
      * Adds the necessary filters at the beginning of the edit-order postboxes created by WC Services.
+     *
+     * @param  mixed $classes Postbox classes.
+     * @return mixed
      */
     public static function add_postbox_filters($classes)
     {
     }
     /**
      * Adds the necessary filters at the beginning of the edit-order postboxes created by WC Services.
+     *
+     * @param  mixed $payload Meta box payload.
+     * @return mixed
      */
     public static function remove_postbox_filters($payload)
     {
     }
     /**
      * Modify the returned order items and products to return the correct items/weights/values for shipping.
+     *
+     * @return void
      */
     public static function add_filters()
     {
     }
     /**
      * Modify the returned order items and products to return the correct items/weights/values for shipping.
+     *
+     * @return void
      */
     public static function remove_filters()
     {
@@ -11407,10 +13409,15 @@ class WC_CP_WC_Services_Compatibility
 /**
  * WooCommerce Wishlists Compatibility.
  *
- * @version  9.0.2
+ * @version  11.2.1
  */
 class WC_CP_Wishlists_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11430,7 +13437,7 @@ class WC_CP_Wishlists_Compatibility
      * @param  double $price
      * @param  array  $item
      * @param  array  $wishlist
-     * @return string  $price
+     * @return float|string  $price
      */
     public static function wishlist_list_item_price($price, $item, $wishlist)
     {
@@ -11439,10 +13446,15 @@ class WC_CP_Wishlists_Compatibility
 /**
  * Zapier compatibility.
  *
- * @version  8.1.1
+ * @version  11.2.1
  */
 class WC_CP_Zapier_Compatibility
 {
+    /**
+     * Adds the compatibility hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11462,10 +13474,15 @@ class WC_CP_Zapier_Compatibility
  * Composite Products Data filters and includes.
  *
  * @class    WC_CP_Data
- * @version  3.9.0
+ * @version  11.2.1
  */
 class WC_CP_Data
 {
+    /**
+     * Loads the Composite product data store and adds its hooks.
+     *
+     * @return void
+     */
     public static function init()
     {
     }
@@ -11485,7 +13502,7 @@ class WC_CP_Data
  * Composite data stored as Custom Post Type. For use with the WC 3.0+ CRUD API.
  *
  * @class    WC_Product_Composite_Data_Store_CPT
- * @version  10.2.1
+ * @version  11.6.0
  */
 class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
 {
@@ -11494,13 +13511,13 @@ class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
      *
      * @var array
      */
-    protected $extended_internal_meta_keys = array('_bto_data', '_bto_virtual_composite', '_bto_scenario_data', '_bto_base_price', '_bto_base_regular_price', '_bto_base_sale_price', '_bto_shop_price_calc', '_bto_style', '_bto_add_to_cart_form_location', '_bto_edit_in_cart', '_bto_aggregate_weight', '_bto_sold_individually', '_wc_sw_max_price');
+    protected $extended_internal_meta_keys = array('_bto_data', '_bto_virtual_composite', '_bto_scenario_data', '_bto_base_price', '_bto_base_regular_price', '_bto_base_sale_price', '_bto_shop_price_calc', '_bto_style', '_bto_add_to_cart_form_location', '_bto_edit_in_cart', '_bto_min_composite_size', '_bto_max_composite_size', '_bto_aggregate_weight', '_bto_sold_individually', '_wc_sw_max_price');
     /**
      * Maps extended properties to meta keys.
      *
      * @var array
      */
-    protected $props_to_meta_keys = array('virtual_composite' => '_bto_virtual_composite', 'price' => '_bto_base_price', 'regular_price' => '_bto_base_regular_price', 'sale_price' => '_bto_base_sale_price', 'layout' => '_bto_style', 'add_to_cart_form_location' => '_bto_add_to_cart_form_location', 'shop_price_calc' => '_bto_shop_price_calc', 'editable_in_cart' => '_bto_edit_in_cart', 'aggregate_weight' => '_bto_aggregate_weight', 'sold_individually_context' => '_bto_sold_individually', 'min_raw_price' => '_price', 'max_raw_price' => '_wc_sw_max_price');
+    protected $props_to_meta_keys = array('virtual_composite' => '_bto_virtual_composite', 'price' => '_bto_base_price', 'regular_price' => '_bto_base_regular_price', 'sale_price' => '_bto_base_sale_price', 'layout' => '_bto_style', 'add_to_cart_form_location' => '_bto_add_to_cart_form_location', 'shop_price_calc' => '_bto_shop_price_calc', 'editable_in_cart' => '_bto_edit_in_cart', 'min_composite_size' => '_bto_min_composite_size', 'max_composite_size' => '_bto_max_composite_size', 'aggregate_weight' => '_bto_aggregate_weight', 'sold_individually_context' => '_bto_sold_individually', 'min_raw_price' => '_price', 'max_raw_price' => '_wc_sw_max_price');
     /**
      * Callback to exclude composite-specific meta data.
      *
@@ -11551,6 +13568,7 @@ class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
      * Writes composite raw price meta to the DB.
      *
      * @param  WC_Product_Composite $product
+     * @return void
      */
     public function save_raw_prices(&$product)
     {
@@ -11579,7 +13597,8 @@ class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
     /**
      * Calculates the price of a permutation.
      *
-     * @since  4.0.0
+     * @since   4.0.0
+     * @version 11.1.0
      *
      * @param  array  $permutation
      * @param  array  $components
@@ -11604,7 +13623,8 @@ class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
      *
      * @since  3.14.0
      *
-     * @param  array $product_ids
+     * @param  array  $product_ids
+     * @param  string $return Return format: 'expanded', 'mapped', 'merged' or 'all'.
      * @return array
      */
     public static function get_expanded_component_options($product_ids, $return = 'expanded')
@@ -11641,8 +13661,7 @@ class WC_Product_Composite_Data_Store_CPT extends \WC_Product_Data_Store_CPT
  * Displays configuration summary of the currently displayed composite product.
  * By default applicable to Multi-page Composites only.
  *
- * @version  8.10.4
- * @extends  WC_Widget
+ * @version  11.2.1
  */
 class WC_Widget_Composite extends \WC_Widget
 {
@@ -11690,7 +13709,7 @@ class WC_Widget_Composite extends \WC_Widget
     /**
      * True if the widget is visible.
      *
-     * @return boolean
+     * @return string|false
      */
     public static function is_active()
     {
@@ -11708,7 +13727,12 @@ class WC_Widget_Composite extends \WC_Widget
  * Main plugin class.
  *
  * @class    WC_Composite_Products
- * @version  10.3.0
+ * @version  11.6.0
+ *
+ * @property-read WC_CP_Compatibility $compatibility
+ * @property-read WC_CP_Cart          $cart
+ * @property-read WC_CP_Order         $order
+ * @property-read WC_CP_Display       $display
  */
 class WC_Composite_Products
 {
@@ -11717,13 +13741,13 @@ class WC_Composite_Products
      *
      * @var string
      */
-    public $version = '10.3.0';
+    public $version = '11.6.0';
     /**
      * The minimum required WooCommerce version.
      *
      * @var string
      */
-    public $required = '8.2.0';
+    public $required = '11.2.0';
     /**
      * The product ID for Composite Products at WooCommerce.com
      *
@@ -11735,7 +13759,7 @@ class WC_Composite_Products
     /**
      * The single instance of the class.
      *
-     * @var WC_Composite_Products
+     * @var WC_Composite_Products|null
      *
      * @since 3.2.3
      */
@@ -11778,7 +13802,7 @@ class WC_Composite_Products
     {
     }
     /**
-     * Contructor.
+     * Constructor.
      *
      * @since 1.0.0
      */
@@ -11839,7 +13863,9 @@ class WC_Composite_Products
      *
      * @since  6.2.0
      *
-     * @return boolean
+     * @param  string $name Constant name.
+     * @param  mixed  $value Constant value.
+     * @return void
      */
     protected function maybe_define_constant($name, $value)
     {
@@ -11857,19 +13883,49 @@ class WC_Composite_Products
     {
     }
     /**
+     * Queues the WooCommerce version incompatibility notice.
+     *
+     * Runs on 'admin_notices' before 'WC_CP_Admin_Notices::output_notices()' so that no translation
+     * function is called before 'init'.
+     *
+     * @since 11.1.2
+     *
+     * @return void
+     */
+    public function wc_incompatibility_notice()
+    {
+    }
+    /**
+     * Queues the PHP version incompatibility notice.
+     *
+     * Runs on 'admin_notices' before 'WC_CP_Admin_Notices::output_notices()' so that no translation
+     * function is called before 'init'.
+     *
+     * @since 11.1.2
+     *
+     * @return void
+     */
+    public function php_incompatibility_notice()
+    {
+    }
+    /**
      * Fire in the hole!
+     *
+     * @return void
      */
     public function initialize_plugin()
     {
     }
     /**
      * Constants.
+     *
+     * @return void
      */
     public function define_constants()
     {
     }
     /**
-     * A simple dumb datastore for sharing information accross our plugins.
+     * A simple dumb datastore for sharing information across our plugins.
      *
      * @since  7.0.3
      *
@@ -11880,18 +13936,24 @@ class WC_Composite_Products
     }
     /**
      * Includes.
+     *
+     * @return void
      */
     public function includes()
     {
     }
     /**
      * Loads the Admin filters / hooks.
+     *
+     * @return void
      */
     private function admin_includes()
     {
     }
     /**
      * Load textdomain.
+     *
+     * @return void
      */
     public function load_translation()
     {
@@ -11902,7 +13964,7 @@ class WC_Composite_Products
      * @since  7.0.3
      *
      * @param  string $handle
-     * @return string
+     * @return string|false URL, or false for an unknown handle.
      */
     public function get_resource_url($handle)
     {
@@ -11913,7 +13975,7 @@ class WC_Composite_Products
      * @since 8.4.0
      *
      * @param  string $file
-     * @return string
+     * @return string|int|false
      */
     public function get_file_version($file)
     {
@@ -11947,9 +14009,9 @@ class WC_Composite_Products
 /**
  * Given a composited cart item, find and return its container cart item - the Composite - or its cart id when the $return_id arg is true.
  *
- * @param  array   $maybe_composited_cart_item
- * @param  array   $cart_contents
- * @param  boolean $return_id
+ * @param  array       $maybe_composited_cart_item
+ * @param  array|false $cart_contents Cart contents.
+ * @param  boolean     $return_id
  * @return mixed
  */
 function wc_cp_get_composited_cart_item_container($maybe_composited_cart_item, $cart_contents = \false, $return_id = \false)
@@ -11959,10 +14021,10 @@ function wc_cp_get_composited_cart_item_container($maybe_composited_cart_item, $
  * Given a composite container cart item, find and return its child cart items - or their cart ids when the $return_ids arg is true.
  * Includes a deep mode argument to allow filtering the result of the internal cart item comparison.
  *
- * @param  array   $maybe_composite_container_cart_item
- * @param  array   $cart_contents
- * @param  boolean $return_ids
- * @param  boolean $deep_mode
+ * @param  array       $maybe_composite_container_cart_item
+ * @param  array|false $cart_contents Cart contents.
+ * @param  boolean     $return_ids
+ * @param  boolean     $deep_mode
  * @return mixed
  */
 function wc_cp_get_composited_cart_items($maybe_composite_container_cart_item, $cart_contents = \false, $return_ids = \false, $deep_mode = \false)
@@ -11972,8 +14034,8 @@ function wc_cp_get_composited_cart_items($maybe_composite_container_cart_item, $
  * True if a cart item is part of a composite.
  * Instead of relying solely on cart item data, the function also checks that the alleged parent item actually exists.
  *
- * @param  array $maybe_composited_cart_item
- * @param  array $cart_contents
+ * @param  array       $maybe_composited_cart_item
+ * @param  array|false $cart_contents Cart contents.
  * @return boolean
  */
 function wc_cp_is_composited_cart_item($maybe_composited_cart_item, $cart_contents = \false)
@@ -11992,7 +14054,7 @@ function wc_cp_maybe_is_composited_cart_item($maybe_composited_cart_item)
 /**
  * True if a cart item appears to be a composite container item.
  *
- * @param  array $cart_item
+ * @param  array $maybe_composite_container_cart_item Cart item.
  * @return boolean
  */
 function wc_cp_is_composite_container_cart_item($maybe_composite_container_cart_item)
@@ -12006,9 +14068,9 @@ function wc_cp_is_composite_container_cart_item($maybe_composite_container_cart_
 /**
  * Given a composited order item, find and return its container order item - the Composite - or its order item id when the $return_id arg is true.
  *
- * @param  array    $maybe_composited_order_item
- * @param  WC_Order $order
- * @param  boolean  $return_id
+ * @param  WC_Order_Item                                  $maybe_composited_order_item Order item.
+ * @param  WC_Order|WC_Order_Refund|WC_Order_Item[]|false $order Order, or its order items.
+ * @param  boolean                                        $return_id
  * @return mixed
  */
 function wc_cp_get_composited_order_item_container($maybe_composited_order_item, $order = \false, $return_id = \false)
@@ -12018,10 +14080,10 @@ function wc_cp_get_composited_order_item_container($maybe_composited_order_item,
  * Given a composite container order item, find and return its child order items - or their order item ids when the $return_ids arg is true.
  * Includes a deep mode argument to allow filtering the result of the internal order item comparison.
  *
- * @param  array    $item
- * @param  WC_Order $order
- * @param  boolean  $return_ids
- * @param  boolean  $deep_mode
+ * @param  WC_Order_Item                                  $maybe_composite_container_order_item Order item.
+ * @param  WC_Order|WC_Order_Refund|WC_Order_Item[]|false $order Order, or its order items.
+ * @param  boolean                                        $return_ids
+ * @param  boolean                                        $deep_mode
  * @return mixed
  */
 function wc_cp_get_composited_order_items($maybe_composite_container_order_item, $order = \false, $return_ids = \false, $deep_mode = \false)
@@ -12031,8 +14093,8 @@ function wc_cp_get_composited_order_items($maybe_composite_container_order_item,
  * True if an order item is part of a composite.
  * Instead of relying solely on the existence of item meta, the function also checks that the alleged parent item actually exists.
  *
- * @param  array    $maybe_composited_order_item
- * @param  WC_Order $order
+ * @param  WC_Order_Item                                  $maybe_composited_order_item Order item.
+ * @param  WC_Order|WC_Order_Refund|WC_Order_Item[]|false $order Order, or its order items.
  * @return boolean
  */
 function wc_cp_is_composited_order_item($maybe_composited_order_item, $order = \false)
@@ -12042,7 +14104,7 @@ function wc_cp_is_composited_order_item($maybe_composited_order_item, $order = \
  * True if an order item appears to be part of a composite.
  * The result is purely based on item meta - the function does not check that a valid parent item actually exists.
  *
- * @param  array $maybe_composited_order_item
+ * @param  WC_Order_Item|array $maybe_composited_order_item Order item, or an array of its data.
  * @return boolean
  */
 function wc_cp_maybe_is_composited_order_item($maybe_composited_order_item)
@@ -12051,7 +14113,7 @@ function wc_cp_maybe_is_composited_order_item($maybe_composited_order_item)
 /**
  * True if an order item appears to be a composite container item.
  *
- * @param  array $maybe_composited_container_order_item
+ * @param  WC_Order_Item|array $maybe_composited_container_order_item Order item, or an array of its data.
  * @return boolean
  */
 function wc_cp_is_composite_container_order_item($maybe_composited_container_order_item)
@@ -12118,7 +14180,8 @@ function wc_cp_price_thousand_sep()
 /**
  * Wrapper around 'wc_get_rounding_precision' and 'wc_get_price_decimals' that caches results to avoid callback hell.
  *
- * @return string
+ * @param  string $context Context.
+ * @return int
  */
 function wc_cp_price_num_decimals($context = '')
 {
@@ -12140,10 +14203,9 @@ function wc_cp_build_taxonomy_tree($terms, $parent_id = 0)
  *
  * @since  7.0.0
  *
- * @param  array  $terms Array of WP_Term objects.
- * @param  array  $selected_ids
- * @param  string $prefix_html
- * @param  array  $args
+ * @param  array $terms Array of WP_Term objects.
+ * @param  array $selected_ids
+ * @param  array $args
  * @return void
  */
 function wc_cp_print_taxonomy_tree_options($terms, $selected_ids = array(), $args = array())
@@ -12153,7 +14215,7 @@ function wc_cp_print_taxonomy_tree_options($terms, $selected_ids = array(), $arg
  * Cartesian product based on generator.
  *
  * @param  array $vectors
- * @return array
+ * @return Generator
  */
 function wc_cp_cartesian($vectors)
 {
@@ -12179,12 +14241,15 @@ function wc_cp_has_legacy_product_template($product)
  * Add-to-cart template for composite products. Form location: After summary.
  *
  * @since  3.13.0
+ * @return void
  */
 function wc_cp_add_to_cart_after_summary()
 {
 }
 /**
  * Add-to-cart template for composite products. Form location: Default.
+ *
+ * @return void
  */
 function wc_cp_add_to_cart()
 {
@@ -12192,7 +14257,8 @@ function wc_cp_add_to_cart()
 /**
  * Add-to-cart button and quantity template for composite products.
  *
- * @param  WC_Product_Composite $composite
+ * @param  WC_Product_Composite|false $composite Composite product.
+ * @return void
  */
 function wc_cp_add_to_cart_button($composite = \false)
 {
@@ -12207,9 +14273,10 @@ function wc_cp_add_to_cart_button($composite = \false)
  *
  * @since  3.6.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_content($components, $composite, $widget_options)
 {
@@ -12219,9 +14286,10 @@ function wc_cp_summary_widget_content($components, $composite, $widget_options)
  *
  * @since  3.12.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_details_wrapper_start($components, $composite, $widget_options)
 {
@@ -12231,9 +14299,10 @@ function wc_cp_summary_widget_details_wrapper_start($components, $composite, $wi
  *
  * @since  3.12.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_details_wrapper_end($components, $composite, $widget_options)
 {
@@ -12243,9 +14312,10 @@ function wc_cp_summary_widget_details_wrapper_end($components, $composite, $widg
  *
  * @since  3.12.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_ui_wrapper_start($components, $composite, $widget_options)
 {
@@ -12255,9 +14325,10 @@ function wc_cp_summary_widget_ui_wrapper_start($components, $composite, $widget_
  *
  * @since  3.12.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_ui_wrapper_end($components, $composite, $widget_options)
 {
@@ -12267,8 +14338,9 @@ function wc_cp_summary_widget_ui_wrapper_end($components, $composite, $widget_op
  *
  * @since  3.6.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_summary_widget_price($components, $composite)
 {
@@ -12278,8 +14350,9 @@ function wc_cp_summary_widget_price($components, $composite)
  *
  * @since  3.6.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_summary_widget_message($components, $composite)
 {
@@ -12289,8 +14362,9 @@ function wc_cp_summary_widget_message($components, $composite)
  *
  * @since  3.6.0
  *
- * @param  array                $components
- * @param  WC_Product_Composite $composite
+ * @param  WC_CP_Component[]    $components Components.
+ * @param  WC_Product_Composite $product Composite product.
+ * @return void
  */
 function wc_cp_summary_widget_availability($components, $product)
 {
@@ -12300,8 +14374,9 @@ function wc_cp_summary_widget_availability($components, $product)
  *
  * @since  3.6.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_summary_widget_button($components, $composite)
 {
@@ -12311,9 +14386,10 @@ function wc_cp_summary_widget_button($components, $composite)
  *
  * @since  4.0.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_message_default($components, $composite, $widget_options)
 {
@@ -12323,9 +14399,10 @@ function wc_cp_summary_widget_message_default($components, $composite, $widget_o
  *
  * @since  4.0.0
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $composite
  * @param  array                $widget_options
+ * @return void
  */
 function wc_cp_summary_widget_message_fixed($components, $composite, $widget_options)
 {
@@ -12342,6 +14419,7 @@ function wc_cp_summary_widget_message_fixed($components, $composite, $widget_opt
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_scroll_target_paged_top($component_id, $product)
 {
@@ -12353,6 +14431,7 @@ function wc_cp_component_selection_scroll_target_paged_top($component_id, $produ
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_message_paged_top($component_id, $product)
 {
@@ -12364,6 +14443,7 @@ function wc_cp_component_selection_message_paged_top($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_paged_top($component_id, $product)
 {
@@ -12375,6 +14455,7 @@ function wc_cp_component_selection_paged_top($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_progressive_start($component_id, $product)
 {
@@ -12386,17 +14467,19 @@ function wc_cp_component_options_progressive_start($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_sorting($component_id, $product)
 {
 }
 /**
- * Add attribute filters.
+ * Add the product search field and attribute filters.
  *
  * @since  4.0.0
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_filtering($component_id, $product)
 {
@@ -12408,6 +14491,7 @@ function wc_cp_component_options_filtering($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_title($component_id, $product)
 {
@@ -12419,6 +14503,7 @@ function wc_cp_component_options_title($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_pagination_top($component_id, $product)
 {
@@ -12430,6 +14515,7 @@ function wc_cp_component_options_pagination_top($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options($component_id, $product)
 {
@@ -12441,6 +14527,7 @@ function wc_cp_component_options($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_pagination_bottom($component_id, $product)
 {
@@ -12452,6 +14539,7 @@ function wc_cp_component_options_pagination_bottom($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_progressive_end($component_id, $product)
 {
@@ -12475,6 +14563,7 @@ function wc_cp_component_selection($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_paged_bottom($component_id, $product)
 {
@@ -12484,6 +14573,7 @@ function wc_cp_component_selection_paged_bottom($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_message_paged_bottom($component_id, $product)
 {
@@ -12493,7 +14583,8 @@ function wc_cp_component_selection_message_paged_bottom($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
- * @param  array                $classes
+ * @param  string[]             $classes CSS classes.
+ * @return void
  */
 function wc_cp_component_options_pagination($component_id, $product, $classes = array())
 {
@@ -12503,6 +14594,7 @@ function wc_cp_component_options_pagination($component_id, $product, $classes = 
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_dropdown($component_id, $product)
 {
@@ -12512,6 +14604,7 @@ function wc_cp_component_options_dropdown($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_thumbnails($component_id, $product)
 {
@@ -12521,6 +14614,7 @@ function wc_cp_component_options_thumbnails($component_id, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_options_radios($component_id, $product)
 {
@@ -12532,6 +14626,8 @@ function wc_cp_component_options_radios($component_id, $product)
 /*----------------------------------------------------------------------------------*/
 /**
  * Add Composite Summary on the 'woocommerce_before_add_to_cart_button' hook.
+ *
+ * @return void
  */
 function wc_cp_before_add_to_cart_button()
 {
@@ -12540,14 +14636,19 @@ function wc_cp_before_add_to_cart_button()
  * Add Review/Summary with current configuration details.
  * The Summary template must be loaded if the summary widget is active.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_summary($components, $product)
 {
 }
 /**
  * Hook layout/style-specific content on the 'woocommerce_composite_before_components' action.
+ *
+ * @param  WC_CP_Component[]    $components Components.
+ * @param  WC_Product_Composite $product Composite product.
+ * @return void
  */
 function wc_cp_before_components($components, $product)
 {
@@ -12555,6 +14656,8 @@ function wc_cp_before_components($components, $product)
 /**
  * Hook layout/style-specific content on the 'woocommerce_composite_after_components' action.
  *
+ * @param  WC_CP_Component[]    $components Components.
+ * @param  WC_Product_Composite $product Composite product.
  * @return void
  */
 function wc_cp_after_components($components, $product)
@@ -12562,6 +14665,8 @@ function wc_cp_after_components($components, $product)
 }
 /**
  * Loading status message.
+ *
+ * @return void
  */
 function wc_cp_status()
 {
@@ -12569,8 +14674,9 @@ function wc_cp_status()
 /**
  * Add-to-cart section.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_add_to_cart_section($components, $product)
 {
@@ -12578,8 +14684,9 @@ function wc_cp_add_to_cart_section($components, $product)
 /**
  * Add previous/next navigation buttons in paged mode -- added on bottom of page under the component options section.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_navigation_bottom($components, $product)
 {
@@ -12587,8 +14694,9 @@ function wc_cp_navigation_bottom($components, $product)
 /**
  * Add previous/next navigation buttons in paged mode -- added on top of page under the composite pagination section when component options are viewed as thumbnails.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_navigation_top($components, $product)
 {
@@ -12596,8 +14704,9 @@ function wc_cp_navigation_top($components, $product)
 /**
  * Add previous/next navigation buttons in multi-page mode -- added on top of page under the composite pagination section.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_navigation_movable($components, $product)
 {
@@ -12605,8 +14714,9 @@ function wc_cp_navigation_movable($components, $product)
 /**
  * Add previous/next navigation buttons in multi-page mode.
  *
- * @param  array                $classes
+ * @param  string[]             $classes CSS classes.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_navigation($classes, $product)
 {
@@ -12616,6 +14726,7 @@ function wc_cp_navigation($classes, $product)
  *
  * @param  string               $component_id
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_selection_message_progressive($component_id, $product)
 {
@@ -12623,7 +14734,8 @@ function wc_cp_component_selection_message_progressive($component_id, $product)
 /**
  * Component selection notices container displayed in progressive/paged layouts.
  *
- * @param  array $classes
+ * @param  string[] $classes CSS classes.
+ * @return void
  */
 function wc_cp_component_message($classes)
 {
@@ -12632,8 +14744,9 @@ function wc_cp_component_message($classes)
  * When changing between components in paged mode, the viewport will scroll to this div if it's not visible.
  * Adding the 'scroll_bottom' class to the element will scroll the bottom of the viewport to the target.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_transition_scroll_target($components, $product)
 {
@@ -12641,8 +14754,9 @@ function wc_cp_component_transition_scroll_target($components, $product)
 /**
  * Div for blocking form content during transitions.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_component_blocker($components, $product)
 {
@@ -12650,8 +14764,9 @@ function wc_cp_component_blocker($components, $product)
 /**
  * Adds composite pagination in paged mode.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_pagination($components, $product)
 {
@@ -12660,8 +14775,9 @@ function wc_cp_pagination($components, $product)
  * When selecting the final step in paged mode, the viewport will scroll to this div.
  * Adding the 'scroll_bottom' class to the element will scroll the bottom of the viewport to the target.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_final_step_scroll_target($components, $product)
 {
@@ -12669,8 +14785,9 @@ function wc_cp_final_step_scroll_target($components, $product)
 /**
  * No js notice.
  *
- * @param  array                $components
+ * @param  WC_CP_Component[]    $components Components.
  * @param  WC_Product_Composite $product
+ * @return void
  */
 function wc_cp_no_js_msg($components, $product)
 {
@@ -12684,6 +14801,7 @@ function wc_cp_no_js_msg($components, $product)
  * Composited product title template.
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_title($component_option)
 {
@@ -12694,6 +14812,7 @@ function wc_cp_composited_product_title($component_option)
  * @since  4.0.0
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_wrapper_open($component_option)
 {
@@ -12702,6 +14821,7 @@ function wc_cp_composited_product_wrapper_open($component_option)
  * Composited product thumbnail template.
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_thumbnail($component_option)
 {
@@ -12712,6 +14832,7 @@ function wc_cp_composited_product_thumbnail($component_option)
  * @since  4.0.0
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_single($component_option)
 {
@@ -12722,6 +14843,7 @@ function wc_cp_composited_product_single($component_option)
  * @since  4.0.0
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_wrapper_close($component_option)
 {
@@ -12732,6 +14854,7 @@ function wc_cp_composited_product_wrapper_close($component_option)
  * @since  4.0.0
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_simple($component_option)
 {
@@ -12742,6 +14865,7 @@ function wc_cp_composited_product_simple($component_option)
  * @since  4.0.0
  *
  * @param  WC_CP_Product $component_option
+ * @return void
  */
 function wc_cp_composited_product_variable($component_option)
 {
@@ -12752,6 +14876,7 @@ function wc_cp_composited_product_variable($component_option)
  * @param  WC_Product           $product
  * @param  string               $component_id
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_composited_product_excerpt($product, $component_id, $composite)
 {
@@ -12762,6 +14887,7 @@ function wc_cp_composited_product_excerpt($product, $component_id, $composite)
  * @param  WC_Product           $product
  * @param  string               $component_id
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_composited_product_price($product, $component_id, $composite)
 {
@@ -12774,6 +14900,7 @@ function wc_cp_composited_product_price($product, $component_id, $composite)
  * @param  WC_Product_Variable  $product
  * @param  string               $component_id
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_composited_single_variation($product, $component_id, $composite)
 {
@@ -12786,6 +14913,7 @@ function wc_cp_composited_single_variation($product, $component_id, $composite)
  * @param  WC_Product_Variable  $product
  * @param  string               $component_id
  * @param  WC_Product_Composite $composite
+ * @return void
  */
 function wc_cp_composited_single_variation_template($product, $component_id, $composite)
 {
@@ -12796,6 +14924,7 @@ function wc_cp_composited_single_variation_template($product, $component_id, $co
  * @since  3.14.3
  *
  * @param  array $args
+ * @return string
  */
 function wc_cp_composited_single_variation_attribute_options($args)
 {
@@ -12811,28 +14940,80 @@ function wc_cp_composited_single_variation_attribute_options($args)
 function wc_cp_wp_theme_get_element_class_name($element)
 {
 }
+/**
+ * Deletes unused composite price meta.
+ *
+ * @return void
+ */
 function wc_cp_update_370_delete_unused_meta()
 {
 }
+/**
+ * Runs the 3.7.0 composite data update.
+ *
+ * @param  WC_CP_Background_Updater|false $updater Background updater.
+ * @return int|void
+ */
 function wc_cp_update_370_main($updater = \false)
 {
 }
+/**
+ * Updates the DB version to 3.7.0.
+ *
+ * @return void
+ */
 function wc_cp_update_370_db_version()
 {
 }
+/**
+ * Runs the 3.8.0 composite data update.
+ *
+ * @param  WC_CP_Background_Updater|false $updater Background updater.
+ * @return int|void
+ */
 function wc_cp_update_380_main($updater = \false)
 {
 }
+/**
+ * Deletes unused composite price meta.
+ *
+ * @return void
+ */
 function wc_cp_update_380_delete_unused_meta()
 {
 }
+/**
+ * Updates the DB version to 3.8.0.
+ *
+ * @return void
+ */
 function wc_cp_update_380_db_version()
+{
+}
+/**
+ * Include historical refund metrics in the Analytics lookup.
+ *
+ * @since 11.2.1
+ * @param object|null $updater Optional background worker resource monitor.
+ * @return int Native updater continuation code.
+ */
+function wc_cp_update_1121_refund_analytics($updater = \null)
+{
+}
+/**
+ * Complete the refund Analytics database update.
+ *
+ * @since 11.2.1
+ * @return void
+ */
+function wc_cp_update_1121_db_version()
 {
 }
 /**
  * Register Widgets.
  *
  * @since 3.0.0
+ * @return void
  */
 function wc_cp_register_widgets()
 {
@@ -12841,6 +15022,7 @@ function wc_cp_register_widgets()
  * Adds a filter to conditionally remove the Composite Summary Widget instead of short-circuiting the widget() callback.
  *
  * @since 3.6.0
+ * @return void
  */
 function wc_cp_add_widgets_filter()
 {
@@ -12849,6 +15031,7 @@ function wc_cp_add_widgets_filter()
  * Conditionally removes the Composite Summary Widget.
  *
  * @since 3.6.0
+ * @param  mixed $widget_areas Sidebars and their widgets.
  */
 function wc_cp_remove_composite_summary_widget($widget_areas)
 {
@@ -12863,4 +15046,4 @@ function wc_cp_remove_composite_summary_widget($widget_areas)
 function WC_CP()
 {
 }
-\define('WC_CP_VERSION', '10.3.0');
+\define('WC_CP_VERSION', '11.6.0');
