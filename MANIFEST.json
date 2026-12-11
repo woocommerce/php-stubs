@@ -656,6 +656,13 @@
                 "generated_at": "2026-12-03T10:38:53Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "3.19.0": {
+                "source_zip_sha256": "223459b457cf265c774feb696fa6567a5799af0e7fa3ea8c4379f14778cf756c",
+                "stub_sha256": "3193286a117b8288e4f1ade075d76beaadca213c416d550f4661cc60a3605cfe",
+                "generated_at": "2026-12-11T07:45:15Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-box-office": {
