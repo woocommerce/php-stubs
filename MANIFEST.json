@@ -797,6 +797,13 @@
                 "generated_at": "2026-12-03T10:07:52Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "3.5.0": {
+                "source_zip_sha256": "e808570bc8181006fe708b4f97e8f2c77d6f2e315371fe52fa0fc6eb326ceb4f",
+                "stub_sha256": "e4995ddd9c374e97ed9c8550978897ddf05d468e2aa1ea70f70b01e25596c02b",
+                "generated_at": "2026-12-11T07:24:35Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-coupon-campaigns": {
