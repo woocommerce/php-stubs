@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-accommodation-bookings 1.4.1.
+ * Generated stub declarations for woocommerce-accommodation-bookings 1.5.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -360,7 +360,7 @@ class WC_Accommodation_Booking_Cart_Manager
  * Hooks into the Bookings Date Picker so we can customize it a bit.
  *
  * @class   WC_Accommodation_Booking_Date_Picker
- * @version 1.3.16
+ * @version 1.5.0
  */
 class WC_Accommodation_Booking_Date_Picker
 {
@@ -429,8 +429,9 @@ class WC_Accommodation_Booking_Date_Picker
     /**
      * Update the fully booked, fully booked start day, and fully booked end day accommodation bookings,
      *
-     * @param array                            $booked_data_array Array of booked days.
+     * @param mixed                            $booked_data_array Filtered booked days.
      * @param WC_Product_Accommodation_Booking $product           Product.
+     * @return mixed
      */
     public function update_fully_booked_dates($booked_data_array, $product)
     {
@@ -449,10 +450,12 @@ class WC_Accommodation_Booking_Date_Picker
     /**
      * Calculates array that contains the start and the end time of all bookings for given product.
      *
-     * @param \WC_Product_Booking $product Product.
+     * @param \WC_Product_Booking $product  Product.
+     * @param int                 $min_date Start of the date range.
+     * @param int                 $max_date End of the date range.
      * @return array{in: array<int, int[]>, out: array<int, int[]>} Booking start (in) and end (out) timestamps, keyed by resource ID.
      */
-    private function get_check_in_and_out_times($product)
+    private function get_check_in_and_out_times($product, $min_date = 0, $max_date = 0)
     {
     }
     /**
@@ -586,6 +589,85 @@ class WC_Accommodation_Booking_Product_Tabs
      * @return void
      */
     public function add_time_tab_content()
+    {
+    }
+}
+/**
+ * Expose store defaults and effective product policies through existing resources.
+ *
+ * @internal
+ * @version 1.5.0
+ */
+class WC_Accommodation_Booking_Stay_REST
+{
+    private const GROUP = 'accommodation-bookings';
+    private const OPTION = 'woocommerce_accommodation_bookings_times_settings';
+    /**
+     * Register the settings group and the read-only product field.
+     *
+     * @return void
+     */
+    public static function register()
+    {
+    }
+    /**
+     * Add Accommodation Bookings to the core settings index.
+     *
+     * @param mixed $groups Existing settings groups.
+     * @return mixed
+     */
+    public static function add_group($groups)
+    {
+    }
+    /**
+     * Register the existing nested option keys with core's settings controller.
+     *
+     * @param mixed $settings Existing settings.
+     * @return mixed
+     */
+    public static function add_settings($settings)
+    {
+    }
+    /**
+     * Validate the time format before core updates the nested option.
+     *
+     * @param mixed               $response Earlier callback result.
+     * @param array<string,mixed> $handler  Matched route handler.
+     * @param WP_REST_Request     $request  Matched request.
+     * @return mixed
+     */
+    public static function validate_settings($response, $handler, $request)
+    {
+    }
+    /**
+     * Recompute single-property rules after a default, filter, or permission changes.
+     *
+     * @param mixed           $enabled Cache decision from WooCommerce and earlier filters.
+     * @param mixed           $controller REST controller.
+     * @param WP_REST_Request $request Incoming request.
+     * @return mixed
+     */
+    public static function cache_product_response($enabled, $controller, $request)
+    {
+    }
+    /**
+     * Get the effective stay policy without creating or changing the product.
+     *
+     * @param array<string,mixed> $data    Prepared WooCommerce product data.
+     * @param string              $field   Additional field name.
+     * @param WP_REST_Request     $request Product request.
+     * @return array<string,mixed>|null
+     */
+    public static function get_product_rules($data, $field, $request)
+    {
+    }
+    /**
+     * Project saved Bookings pricing rows onto the declared REST fields.
+     *
+     * @param mixed $pricing Saved pricing rows.
+     * @return list<array<string,string|int>>
+     */
+    private static function format_rate_rules($pricing)
     {
     }
 }
@@ -740,10 +822,82 @@ class WC_Accommodation_Booking
     }
 }
 /**
+ * Report stay configuration without changing products or resources.
+ *
+ * @version 1.5.0
+ */
+class WC_Accommodation_Bookings_CLI
+{
+    private const PRODUCTS_PER_PAGE = 25;
+    private const RATE_LIMIT = 100;
+    /**
+     * Register the read-only CLI command.
+     *
+     * @since 1.5.0
+     * @return void
+     */
+    public static function register()
+    {
+    }
+    /**
+     * Audit one product or one bounded page of accommodation products.
+     *
+     * @since 1.5.0
+     * @param string[]             $args       Positional arguments.
+     * @param array<string,string> $assoc_args Named options.
+     * @return void
+     */
+    public static function audit($args, $assoc_args)
+    {
+    }
+    /**
+     * Report effective settings and saved configuration findings.
+     *
+     * @internal
+     * @since 1.5.0
+     * @param array<mixed> $products Products in this audit page.
+     * @return Generator<int, array<string, mixed>>
+     */
+    public static function inspect($products)
+    {
+    }
+    /**
+     * Read saved associations, including IDs the Bookings product getter drops if their posts are missing.
+     *
+     * @since 1.5.0
+     * @param list<int> $product_ids Rooms that use resources.
+     * @return array<int, array<int, bool>>|null Whether each saved resource link points to a resource post, or null on query failure.
+     */
+    private static function resource_links($product_ids)
+    {
+    }
+    /**
+     * Inspect one room using the batch's resource associations.
+     *
+     * @since 1.5.0
+     * @param WC_Product_Accommodation_Booking $product   Accommodation product.
+     * @param array<int, bool>|null            $resources Saved resource IDs and their validity, or null on query failure.
+     * @return array<string, mixed>
+     */
+    private static function inspect_product($product, $resources)
+    {
+    }
+    /**
+     * Find overlapping ranges with different nightly rates before extras.
+     *
+     * @since 1.5.0
+     * @param WC_Product_Accommodation_Booking $product Accommodation product.
+     * @return list<array<string, mixed>>
+     */
+    private static function rate_findings($product)
+    {
+    }
+}
+/**
  * WC Accommodation Bookings class
  *
  * @class   WC_Accommodation_Bookings_Plugin
- * @version 1.4.0
+ * @version 1.5.0
  */
 class WC_Accommodation_Bookings_Plugin
 {
@@ -818,6 +972,35 @@ class WC_Accommodation_Bookings_Plugin
      */
     // phpcs:ignore
     private function _register_hooks()
+    {
+    }
+    /**
+     * Expose accommodation settings through the WooCommerce REST API.
+     *
+     * @internal
+     * @since 1.5.0
+     * @return void
+     */
+    public function register_stay_rules_rest()
+    {
+    }
+    /**
+     * Invalidate registered Bookings slot responses after a store time changes.
+     *
+     * @internal
+     * @since 1.5.0
+     * @return void
+     */
+    public function refresh_booking_slots()
+    {
+    }
+    /**
+     * Register the read-only accommodation settings ability.
+     *
+     * @since 1.5.0
+     * @return void
+     */
+    public function register_stay_rules_ability()
     {
     }
     /**
@@ -1026,7 +1209,7 @@ class WC_Product_Accommodation_Booking_Resource extends \WC_Product_Booking_Reso
  * Mostly inherited from WC_Product_Booking (code reuse!) but overrides a few methods
  *
  * @class   WC_Product_Accommodation_Booking
- * @version 1.3.17
+ * @version 1.5.0
  */
 class WC_Product_Accommodation_Booking extends \WC_Product_Booking
 {
@@ -1232,6 +1415,27 @@ class WC_Product_Accommodation_Booking extends \WC_Product_Booking
     {
     }
     /**
+     * Read a check time before applying product filters.
+     *
+     * @internal
+     * @since 1.5.0
+     * @param string $type Time type, in or out.
+     * @return mixed Stored value or the Bookings default.
+     */
+    public static function get_store_check_time($type)
+    {
+    }
+    /**
+     * Read effective times and stay limits for this product.
+     *
+     * @internal
+     * @since 1.5.0
+     * @return array{check_in: string, check_out: string, min_nights: int, max_nights: int, check_in_source: string, check_out_source: string}
+     */
+    public function get_effective_stay_rules()
+    {
+    }
+    /**
      * Get duration.
      *
      * Duration unit is always one night.
@@ -1302,4 +1506,4 @@ class WC_Accommodation_Booking_Addons
     {
     }
 }
-\define('WC_ACCOMMODATION_BOOKINGS_VERSION', '1.4.1');
+\define('WC_ACCOMMODATION_BOOKINGS_VERSION', '1.5.0');

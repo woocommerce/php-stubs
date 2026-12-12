@@ -541,11 +541,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "1.4.1": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-accommodation-bookings.1.4.1.zip",
-                "source_zip_sha256": "859a494589e28ae0c1609c11b6557bf6dfbafe3e58d546895c36072027b8dc41",
-                "stub_sha256": "a9c4ef976d4fe36f251d7e17d9a18e97556baca55ba7d956816c76f4ab926815",
-                "generated_at": "2026-11-19T03:04:04Z",
+            "1.5.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-accommodation-bookings.1.5.0.zip",
+                "source_zip_sha256": "cbba146bfa2402f64f6dd6bdaa30f439d0dbbed70176e687d07294a0e09ba075",
+                "stub_sha256": "ff8e8b26eb9e47aed1fe3134ed422bdea3038e3896bfecbeb844bba047b6f424",
+                "generated_at": "2026-12-12T03:03:57Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
