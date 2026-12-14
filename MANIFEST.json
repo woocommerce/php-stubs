@@ -1327,10 +1327,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "1.18.26": {
-                "source_zip_sha256": "02df6338ea458fcc46a3ffa5acf538c64b280fa2cd54eed32fb9b828c4ff061e",
-                "stub_sha256": "341890205167935c0322f178ab023e5d79db642e5d6954cc23bd00f8b3754a68",
-                "generated_at": "2026-11-12T17:50:32Z",
+            "1.18.27": {
+                "source_zip_sha256": "56779bd809814b8d908b85ef946bc6f3dfa8b242a5f2afdaa76a6069c782ddbc",
+                "stub_sha256": "666a456416a8ae94b8ffe58d233ef492e4f9e24da8534aa8d8a0e2eaa82f548a",
+                "generated_at": "2026-12-14T15:42:46Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
