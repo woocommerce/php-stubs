@@ -1932,6 +1932,13 @@
                 "generated_at": "2026-12-07T13:59:13Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "9.5.1": {
+                "source_zip_sha256": "b5b5baeddd1c3ae802ed824e1ad1a50adfb263647ea4c307ccae25f0ef72cf63",
+                "stub_sha256": "a46d745c1849074f2a562a53b85966fd908380baeb85505b827df4bd56239202",
+                "generated_at": "2026-12-14T20:45:24Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-table-rate-shipping": {
