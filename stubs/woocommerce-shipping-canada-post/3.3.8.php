@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-shipping-canada-post 3.3.7.
+ * Generated stub declarations for woocommerce-shipping-canada-post 3.3.8.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -893,6 +893,35 @@ namespace {
          */
         private const RATE_FAILURE_LOG_TRANSIENT_PREFIX = 'cp_rate_failure_';
         /**
+         * Prefix of the transients that remember a rate request Canada Post rejected.
+         * It must not start with `cp_quote_`, the prefix of cached quotes.
+         *
+         * @var string
+         */
+        private const REJECTED_REQUEST_TRANSIENT_PREFIX = 'cp_rejected_';
+        /**
+         * Default maximum number of units in a cart that Canada Post calculates rates for.
+         *
+         * @since 3.3.8
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_CART_UNITS = 100000;
+        /**
+         * Default maximum number of parcels one calculation sends for quoting.
+         *
+         * @since 3.3.8
+         *
+         * @var int
+         */
+        const DEFAULT_MAX_PACKAGES = 500;
+        /**
+         * Maximum number of parcels the current calculation sends for quoting.
+         *
+         * @var int
+         */
+        private $max_packages = self::DEFAULT_MAX_PACKAGES;
+        /**
          * Canada post API endpoints.
          *
          * @var array
@@ -1156,13 +1185,17 @@ namespace {
         {
         }
         /**
-         * Handle CP registration.
+         * Disconnect the Canada Post account.
+         *
+         * Needs manage_options, the same as connecting an account.
+         *
+         * @return void
          */
         public function revoke_registration()
         {
         }
         /**
-         * Display a notice when the account is connected.
+         * Show whether a Canada Post account is connected, above the settings.
          *
          * @return void
          */
@@ -1268,8 +1301,9 @@ namespace {
         {
         }
         /**
-         * Log a rate request that gave no usable quotes, at most once an hour per
-         * reason, so the merchant can see why rates are missing without Debug Mode.
+         * Log a rate request that gave no usable quotes, or a cart refused by a work
+         * limit, at most once an hour per reason, so the merchant can see why rates
+         * are missing without Debug Mode.
          * Never pass the response body or the request headers.
          *
          * @param string $reason  Throttle key, such as the HTTP status.
@@ -1304,6 +1338,84 @@ namespace {
          * @return void
          */
         public function calculate_shipping($package = array())
+        {
+        }
+        /**
+         * Get the price quotes for one rate request, from the cache or from Canada Post.
+         *
+         * @since 3.3.8
+         *
+         * @param string $transient Name of the transient that caches the quotes for this request.
+         * @param string $request   Request XML.
+         * @param array  $headers   Request headers.
+         *
+         * @return SimpleXMLElement|null|false The price-quotes document, null when the reply has
+         *                                     no usable quotes or Canada Post rejected the same
+         *                                     request a short time ago, or false when the request failed.
+         */
+        private function fetch_price_quotes($transient, $request, $headers)
+        {
+        }
+        /**
+         * Count the units to ship in a package.
+         *
+         * Each cart line counts its quantity rounded up, as the per-item parcels do.
+         *
+         * @since 3.3.8
+         *
+         * @param array $package Package to ship.
+         *
+         * @return float Number of units. A float, so a very large quantity cannot overflow.
+         */
+        public function get_package_units($package)
+        {
+        }
+        /**
+         * Get the maximum number of units one Canada Post quote calculates rates for.
+         *
+         * @since 3.3.8
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_cart_units($package)
+        {
+        }
+        /**
+         * Get the maximum number of parcels one Canada Post calculation sends for quoting.
+         *
+         * @since 3.3.8
+         *
+         * @param array $package Package to ship.
+         *
+         * @return int
+         */
+        public function get_max_packages($package)
+        {
+        }
+        /**
+         * Turn a filtered work limit into a positive integer.
+         *
+         * A callback that forgets to return a value must not set the limit to 0 and
+         * refuse every cart, so anything that is not a positive number keeps the default.
+         *
+         * @param mixed $limit         Filtered limit.
+         * @param int   $default_limit Limit to use when the filtered value is not valid.
+         *
+         * @return int
+         */
+        private function sanitize_work_limit($limit, $default_limit)
+        {
+        }
+        /**
+         * Check a parcel count against the parcel limit of the current calculation.
+         *
+         * @param int|float $package_count Number of parcels. A float, so a very large count cannot overflow.
+         *
+         * @return bool True when the count is over the limit.
+         */
+        private function exceeds_max_packages($package_count)
         {
         }
         /**
@@ -1413,6 +1525,53 @@ namespace {
         {
         }
         /**
+         * Get the most one parcel may weigh with the "weight only" packing method, in kg.
+         *
+         * Uses the Maximum weight setting, capped at the Canada Post parcel maximum.
+         * A setting that rounds to 0 g or less means the Canada Post maximum.
+         *
+         * @return float
+         */
+        private function get_weight_only_parcel_limit(): float
+        {
+        }
+        /**
+         * Get a weight and a parcel limit in the whole grams that the weight split uses.
+         *
+         * @param float $weight Total weight, in kg.
+         * @param float $limit  Most one parcel may weigh, in kg.
+         *
+         * @return int[] The weight and the limit, in grams. The limit is at least 1 g.
+         */
+        private function get_weight_split_grams(float $weight, float $limit): array
+        {
+        }
+        /**
+         * Count the parcels that split_weight_into_parcels() makes, without building them.
+         *
+         * @param float $weight Total weight, in kg.
+         * @param float $limit  Most one parcel may weigh, in kg.
+         *
+         * @return int|float Number of parcels. A float when the weight is too large for an int.
+         */
+        private function count_weight_parcels(float $weight, float $limit)
+        {
+        }
+        /**
+         * Split a weight into parcels of at most the given limit.
+         *
+         * Full parcels of the limit come first, then one parcel for the rest. The split is done
+         * in whole grams, so the parcels add up to the weight (rounded to the gram).
+         *
+         * @param float $weight Total weight, in kg.
+         * @param float $limit  Most one parcel may weigh, in kg. Must be at least 0.001.
+         *
+         * @return float[] Parcel weights, in kg.
+         */
+        private function split_weight_into_parcels(float $weight, float $limit): array
+        {
+        }
+        /**
          * Generate XML when using Box packing method.
          *
          * @param array $package Cart package.
@@ -1430,6 +1589,16 @@ namespace {
          * @return array|false
          */
         private function maybe_get_packed_box_details($package_requests)
+        {
+        }
+        /**
+         * Get the meta data label of a parcel, for example "Package 3".
+         *
+         * @param int|string $index Parcel number, starting at 1.
+         *
+         * @return string
+         */
+        private function get_package_number_label($index)
         {
         }
         /**
@@ -1525,11 +1694,29 @@ namespace {
         {
         }
         /**
+         * Get the first shippable product in a package that is missing a dimension or its weight.
+         *
+         * @param array $package Cart package.
+         *
+         * @return int Product ID, or 0 if every shippable product has its dimensions and weight.
+         */
+        private function get_incomplete_product_id(array $package): int
+        {
+        }
+        /**
          * How long a Canada Post rate quote is cached, in seconds.
          *
          * @return int Seconds; 0 means quotes are not cached.
          */
         private function get_quote_cache_expiration(): int
+        {
+        }
+        /**
+         * How long a rate request that Canada Post rejected is not sent again, in seconds.
+         *
+         * @return int Seconds; 0 means a rejected request is sent again every time.
+         */
+        private function get_rejected_request_expiration(): int
         {
         }
         /**
@@ -1552,7 +1739,7 @@ namespace {
     function wc_canada_post_activation_check()
     {
     }
-    \define('WC_CANADA_POST_VERSION', '3.3.7');
+    \define('WC_CANADA_POST_VERSION', '3.3.8');
     /**
      * Initialize plugin.
      */
