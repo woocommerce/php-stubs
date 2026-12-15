@@ -152,6 +152,14 @@
                 "generated_at": "2026-12-09T03:05:06Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "3.13.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/google-listings-and-ads.3.13.0.zip",
+                "source_zip_sha256": "cbe062f8da26627723ecc886492d72abb32b16f5c5f08b41841d840fbf684e7d",
+                "stub_sha256": "ddc9810957d5b092591c97a1dc5d918d36ff2680bca4e40c811951d18b83f2a3",
+                "generated_at": "2026-12-15T03:04:03Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "gtm-kit": {
@@ -1234,11 +1242,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "1.7.10": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payfast-gateway.1.7.10.zip",
-                "source_zip_sha256": "0d9b8bd1b872e98a013aee8aac19d72b63c9060d6aacd9aa542bee8bb299d368",
-                "stub_sha256": "0895b94a6ce1a6c93eef4aa26b9f102102f1d56e94d86222722526c41d8abcd2",
-                "generated_at": "2026-12-11T03:05:35Z",
+            "1.7.11": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payfast-gateway.1.7.11.zip",
+                "source_zip_sha256": "89b5bd02a592afdacad6ea92c1fff08252e8be7b78bd752bcd9161be69ac8e43",
+                "stub_sha256": "fad5f0b08126d86b257dc546edc62b4d65f685ea6d9e870c2e6c62843c2bc479",
+                "generated_at": "2026-12-15T03:05:00Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

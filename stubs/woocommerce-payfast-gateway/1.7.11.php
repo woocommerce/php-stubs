@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-payfast-gateway 1.7.10.
+ * Generated stub declarations for woocommerce-payfast-gateway 1.7.11.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -478,6 +478,20 @@ class WC_Gateway_PayFast extends \WC_Payment_Gateway
      * @since 1.0.0
      */
     public function handle_itn_request($data)
+    {
+    }
+    /**
+     * Add a note to the order if the payment was completed at Payfast, but could not be applied to the order.
+     *
+     * @since 1.7.11
+     *
+     * @param WC_Order|false $order     The order object, when available.
+     * @param string         $order_key Order key.
+     * @param array          $data      ITN data.
+     * @param string         $reason    The reason for the unapplied payment. Must be one of 'no_order' or 'subscription'.
+     * @return void
+     */
+    private function maybe_add_unapplied_payment_note($order, $order_key, $data, string $reason): void
     {
     }
     /**
@@ -1008,7 +1022,7 @@ class WC_Gateway_PayFast extends \WC_Payment_Gateway
     {
     }
 }
-\define('WC_GATEWAY_PAYFAST_VERSION', '1.7.10');
+\define('WC_GATEWAY_PAYFAST_VERSION', '1.7.11');
 // WRCS: DEFINED_VERSION.
 \define('WC_GATEWAY_PAYFAST_URL', \untrailingslashit(\plugins_url('/', __FILE__)));
 \define('WC_GATEWAY_PAYFAST_PATH', \untrailingslashit(\plugin_dir_path(__FILE__)));
