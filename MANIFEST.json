@@ -861,10 +861,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "3.2.4": {
-                "source_zip_sha256": "cefb524e7750c6a9182cd8e13f785ecec984c6de949450311d57f15a6e89b6eb",
-                "stub_sha256": "ae47d9c6ebfd997d75b1c87febb0ac15deba476d99da591b59f2ef2b5e10367c",
-                "generated_at": "2026-11-17T13:53:39Z",
+            "3.2.5": {
+                "source_zip_sha256": "a0a077ac51f89569c9f77a3558cd40fce0d794e65317f3cb453f8b6269631aba",
+                "stub_sha256": "fdac19c1753a0d82cc18b93c2aa3d5810f34a603c2e224f045560491528b0882",
+                "generated_at": "2026-12-15T14:21:44Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

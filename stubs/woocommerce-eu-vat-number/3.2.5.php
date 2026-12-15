@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-eu-vat-number 3.2.4.
+ * Generated stub declarations for woocommerce-eu-vat-number 3.2.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -355,6 +355,19 @@ class WC_EU_VAT_Extend_Store_Endpoint
      * @return array
      */
     public function get_cart_data()
+    {
+    }
+    /**
+     * Whether an empty VAT number submitted through `set_cart_data()` would change anything.
+     *
+     * The block checkout clears leftover VAT state when it loads with an empty VAT field.
+     * That request's cart response can overwrite an address the customer is already typing,
+     * so the client only sends it when this reports there is state to clear.
+     *
+     * @since 3.2.5
+     * @return bool
+     */
+    private function has_vat_state_to_reset()
     {
     }
     /**
@@ -1751,8 +1764,9 @@ class WC_EU_VAT_UK_Number_API
      *
      * @param string $vat_number UK VAT Number to be validate.
      *
-     * @return array|WP_Error A WordPress HTTP response.
-     * @throws Exception When remote request fails.
+     * @return bool Whether HMRC confirmed the VAT number. False when HMRC could not find it.
+     * @throws Exception When the remote request fails.
+     * @throws UnexpectedValueException When HMRC returns an unusable response.
      */
     public function check_vat_number($vat_number)
     {
@@ -2344,7 +2358,7 @@ function wc_eu_vat_maybe_add_order_note($order, $vat_number, $is_valid)
 {
 }
 // phpcs:disable WordPress.Files.FileName
-\define('WC_EU_VAT_VERSION', '3.2.4');
+\define('WC_EU_VAT_VERSION', '3.2.5');
 // WRCS: DEFINED_VERSION.
 \define('WC_EU_VAT_FILE', __FILE__);
 \define('WC_EU_ABSPATH', __DIR__ . '/');
