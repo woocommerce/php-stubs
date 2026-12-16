@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-gateway-gocardless 3.0.4.
+ * Generated stub declarations for woocommerce-gateway-gocardless 3.0.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -2492,7 +2492,7 @@ class WC_GoCardless
      *
      * @var string
      */
-    public $version = '3.0.4';
+    public $version = '3.0.5';
     // WRCS: DEFINED_VERSION.
     /**
      * Plugin's absolute path.

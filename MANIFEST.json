@@ -954,11 +954,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "3.0.4": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-gocardless.3.0.4.zip",
-                "source_zip_sha256": "92e3ec68f86f305b3ee70e841fe6d8a0a2248e50230037720f782fcb24a81d47",
-                "stub_sha256": "76392ca5613cc725d1c6d0fa042d5773debe3c5386c74c6b47a98b4206d93789",
-                "generated_at": "2026-11-05T03:09:03Z",
+            "3.0.5": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-gateway-gocardless.3.0.5.zip",
+                "source_zip_sha256": "b4eac2522c57e7e7a3245aec1440219f241f7376dfbcbfa6e35f8918d4f7bf08",
+                "stub_sha256": "d98744683694e01237798317bd600fa6ffd94c6eec8cf4ad10db06fc4c77fbb6",
+                "generated_at": "2026-12-16T03:03:52Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
