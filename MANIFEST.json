@@ -1918,11 +1918,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "5.5.5": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.5.zip",
-                "source_zip_sha256": "a7a75aa457f6ea3e02271ba3f7861f5240816cf266699d76d4e0b321a36c077e",
-                "stub_sha256": "7e68c59d8b86a42066827abdf9e46d8724106b0ae714d21b94034909575b0b83",
-                "generated_at": "2026-12-09T03:05:45Z",
+            "5.5.6": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-square.5.5.6.zip",
+                "source_zip_sha256": "6bb8cb967d1a6c08b65b44ad7b98a82def6c81188e6c1fba8583b1e076955f13",
+                "stub_sha256": "a2557dacd03877fbc5d7d0abdcf0606d855d6b1690e471ba1ec90326ff354df9",
+                "generated_at": "2026-12-17T03:04:06Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

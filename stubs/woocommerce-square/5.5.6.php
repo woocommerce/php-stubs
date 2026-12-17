@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-square 5.5.5.
+ * Generated stub declarations for woocommerce-square 5.5.6.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -14071,6 +14071,30 @@ namespace WooCommerce\Square\Gateway\API\Requests {
         {
         }
         /**
+         * Gets the Square tax object for a WooCommerce tax rate ID.
+         *
+         * @since 5.5.6
+         *
+         * @param \Square\Models\OrderLineItemTax[] $taxes   Order taxes keyed by rate_id, from get_order_taxes().
+         * @param int|string                        $rate_id WooCommerce tax rate ID.
+         * @return \Square\Models\OrderLineItemTax|null The tax object, or null if the order has no tax for the rate.
+         */
+        protected function get_order_tax_for_rate_id(array $taxes, $rate_id)
+        {
+        }
+        /**
+         * Logs a line item tax that references a tax rate missing from the order's taxes.
+         *
+         * @since 5.5.6
+         *
+         * @param \WC_Order      $order   WooCommerce order object.
+         * @param \WC_Order_Item $item    Order item carrying the tax.
+         * @param int|string     $rate_id WooCommerce tax rate ID that could not be resolved.
+         */
+        protected function log_missing_order_tax(\WC_Order $order, $item, $rate_id)
+        {
+        }
+        /**
          * Creates applied taxes array for each Square line item.
          *
          * @since 2.0.4
@@ -23815,9 +23839,9 @@ namespace {
         /** minimum PHP version required by this plugin */
         const MINIMUM_PHP_VERSION = '7.4.0';
         /** minimum WordPress version required by this plugin */
-        const MINIMUM_WP_VERSION = '6.9';
+        const MINIMUM_WP_VERSION = '7.0';
         /** minimum WooCommerce version required by this plugin */
-        const MINIMUM_WC_VERSION = '11.1';
+        const MINIMUM_WC_VERSION = '11.2';
         /**
          * SkyVerge plugin framework version used by this plugin
          * Constant is left as it is for legacy purposes.
@@ -24047,7 +24071,7 @@ namespace {
     function wc_square()
     {
     }
-    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.5');
+    \define('WC_SQUARE_PLUGIN_VERSION', '5.5.6');
     \define('WC_SQUARE_PLUGIN_URL', \plugin_dir_url(__FILE__));
     \define('WC_SQUARE_PLUGIN_PATH', \plugin_dir_path(__FILE__));
     \define('WC_SQUARE_OPTION_ANY', 'Any');
