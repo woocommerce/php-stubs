@@ -1537,6 +1537,13 @@
                 "generated_at": "2026-12-17T10:30:50Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "8.9.1": {
+                "source_zip_sha256": "647881db43cdeb82b4749a0cf2b2dc737d28ab1553e405be63e77159b7ccd7fb",
+                "stub_sha256": "5daae57167a815aa4588c545fcd7eb6b8b3a4ff8d1a4c2c286b382df2265d11a",
+                "generated_at": "2026-12-17T17:38:07Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-product-csv-import-suite": {
