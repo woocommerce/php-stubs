@@ -850,6 +850,13 @@
                 "generated_at": "2026-12-11T06:53:37Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "1.4.0": {
+                "source_zip_sha256": "c0bc4c1aee4ae13254765fef2d98fa591a401facfeaa15d865ebb9e3ed6a0770",
+                "stub_sha256": "923a2f39e48f5f40367884cca82001071fb46cfb23f5b489373545c7e3f8c7f2",
+                "generated_at": "2026-12-17T09:38:52Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-deposits": {
