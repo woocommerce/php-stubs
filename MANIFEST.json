@@ -610,13 +610,6 @@
             }
         },
         "woocommerce-bookings": {
-            "3.10.0": {
-                "source_zip_sha256": "71142936ee0a1e95f4d9a4fc5ad456dfcf85f9f673f8001ea4ed39d6174a8ad8",
-                "stub_sha256": "b2737103cc8fcd1c504e3e71cf4b6e4caee102dc6ec2303ad5c05b47c3b80dd9",
-                "generated_at": "2026-10-21T21:31:02Z",
-                "generator": "php-stubs/generator v0.9.0",
-                "frameworks": []
-            },
             "3.11.0": {
                 "source_zip_sha256": "825490b40be97d95cafd8f7c39be3dade5f6045797031b6f1ea60d2ce25deee1",
                 "stub_sha256": "0f963b76c92c1e209a22bb4bd4d05fb8be73de48897862bf7122836d2308fc26",
@@ -677,6 +670,13 @@
                 "source_zip_sha256": "223459b457cf265c774feb696fa6567a5799af0e7fa3ea8c4379f14778cf756c",
                 "stub_sha256": "3193286a117b8288e4f1ade075d76beaadca213c416d550f4661cc60a3605cfe",
                 "generated_at": "2026-12-11T07:45:15Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "3.20.0": {
+                "source_zip_sha256": "3c20be3c0d911c87d207e3bb6c68fda2b2ad3d4db49876bc40a5f93c6284d358",
+                "stub_sha256": "70d46f8afcfd756f15011646379b8a66bbed649ddd03caa1edf1c2f5f5935c03",
+                "generated_at": "2026-12-17T10:52:57Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

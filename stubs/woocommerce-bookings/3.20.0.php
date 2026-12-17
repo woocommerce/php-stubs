@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-bookings 3.10.0.
+ * Generated stub declarations for woocommerce-bookings 3.20.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -9,6 +9,8 @@ namespace {
      * WC_Bookable_Resource_CPT class.
      *
      * Handles custom post type for bookable resources.
+     *
+     * @version 3.15.0
      */
     class WC_Bookable_Resource_CPT
     {
@@ -21,8 +23,8 @@ namespace {
         /**
          * Change title boxes in admin.
          *
-         * @param  string $text
-         * @param  object $post
+         * @param  string  $text Current title-field placeholder.
+         * @param  WP_Post $post Post being edited.
          * @return string
          */
         public function enter_title_here($text, $post)
@@ -30,6 +32,8 @@ namespace {
         }
         /**
          * Change the columns shown in admin.
+         *
+         * @param mixed $existing_columns Existing columns.
          */
         public function edit_columns($existing_columns)
         {
@@ -40,7 +44,7 @@ namespace {
          * https://gist.github.com/906872
          *
          * @access public
-         * @param mixed $columns
+         * @param mixed $columns Sortable list-table columns.
          * @return array
          */
         public function custom_columns_sort($columns)
@@ -49,7 +53,8 @@ namespace {
         /**
          * Define our custom columns shown in admin.
          *
-         * @param  string $column
+         * @param  string $column Column identifier.
+         * @return void
          */
         public function custom_columns($column)
         {
@@ -59,6 +64,8 @@ namespace {
      * WC_Bookable_Resource_Details_Meta_Box class.
      *
      * Handles the details meta box for bookable resources.
+     *
+     * @version 3.15.0
      */
     class WC_Bookable_Resource_Details_Meta_Box
     {
@@ -88,7 +95,8 @@ namespace {
         public $priority;
         /**
          * Meta box post types.
-         * @var array
+         *
+         * @var string[]
          */
         public $post_types;
         /**
@@ -105,6 +113,9 @@ namespace {
         }
         /**
          * Show meta box.
+         *
+         * @param WP_Post $post Post object.
+         * @return void
          */
         public function meta_box_inner($post)
         {
@@ -120,8 +131,9 @@ namespace {
         /**
          * Save handler.
          *
-         * @param  int     $post_id
-         * @param  WP_Post $post
+         * @param  int     $post_id ID of the post being saved.
+         * @param  WP_Post $post Post being saved.
+         * @return void
          */
         public function meta_box_save($post_id, $post)
         {
@@ -131,6 +143,8 @@ namespace {
      * WC_Bookings_Admin_Add_Ons class.
      *
      * Handles the booking addons screen in admin.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Admin_Add_Ons
     {
@@ -142,6 +156,9 @@ namespace {
         }
         /**
          * Adds a new section for "bookings" add-ons
+         *
+         * @param mixed $sections Add-on sections.
+         * @return mixed
          */
         public function add_section($sections)
         {
@@ -154,7 +171,7 @@ namespace {
      * one AJAX endpoint drives the multi-step batch export, and an admin_init hook serves
      * the generated file. The screen entry point is the WP CPT list table for `wc_booking`.
      *
-     * @version 3.6.0
+     * @version 3.12.1
      */
     class WC_Bookings_Admin_Exporters
     {
@@ -207,24 +224,32 @@ namespace {
         }
         /**
          * Register the hidden export submenu page.
+         *
+         * @return void
          */
         public function add_to_menus()
         {
         }
         /**
          * Hide the submenu item — the page exists but isn't reachable from the nav.
+         *
+         * @return void
          */
         public function hide_from_menus()
         {
         }
         /**
          * Highlight Bookings → All Bookings while on the export screen.
+         *
+         * @return void
          */
         public function menu_highlight_for_export()
         {
         }
         /**
          * Enqueue export script + localised params on the export screen.
+         *
+         * @return void
          */
         public function enqueue_assets()
         {
@@ -233,12 +258,16 @@ namespace {
          * Inject an "Export" button on the Bookings list screen as a `page-title-action`.
          *
          * Carries over the active list-table filter URL params so they pre-populate on the export screen.
+         *
+         * @return void
          */
         public function render_list_screen_button()
         {
         }
         /**
          * Render the export page.
+         *
+         * @return void
          */
         public function render_export_page()
         {
@@ -253,12 +282,16 @@ namespace {
         }
         /**
          * Serve the generated CSV file.
+         *
+         * @return void
          */
         public function download_export_file()
         {
         }
         /**
          * AJAX callback for processing one batch of the export.
+         *
+         * @return void
          */
         public function do_ajax_export()
         {
@@ -271,7 +304,7 @@ namespace {
      * import flow, an AJAX endpoint drives the batched processing, and an "Import" button
      * appears on the Bookings list screen alongside the existing "Export" button.
      *
-     * @version 3.10.0
+     * @version 3.12.1
      */
     class WC_Bookings_Admin_Importers
     {
@@ -315,48 +348,64 @@ namespace {
         }
         /**
          * Register the hidden importer submenu page.
+         *
+         * @return void
          */
         public function add_to_menus()
         {
         }
         /**
          * Hide the submenu item — the page exists but isn't reachable from the nav.
+         *
+         * @return void
          */
         public function hide_from_menus()
         {
         }
         /**
          * Highlight Bookings → All Bookings while on the importer screen.
+         *
+         * @return void
          */
         public function menu_highlight_for_import()
         {
         }
         /**
          * Register the importer with WordPress core's Tools → Import screen.
+         *
+         * @return void
          */
         public function register_importers()
         {
         }
         /**
          * Register the import script (enqueued lazily on the import step).
+         *
+         * @return void
          */
         public function admin_scripts()
         {
         }
         /**
          * Render the importer screen — delegates to WC_Bookings_CSV_Importer_Controller.
+         *
+         * @return void
          */
         public function render_import_page()
         {
         }
         /**
          * Inject an "Import" button on the Bookings list screen as a `page-title-action`.
+         *
+         * @return void
          */
         public function render_list_screen_button()
         {
         }
         /**
          * AJAX callback for processing one batch of bookings from the CSV.
+         *
+         * @return void
          */
         public function do_ajax_import()
         {
@@ -367,10 +416,15 @@ namespace {
      *
      * Handles booking admin functionality.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_Admin
     {
+        /**
+         * The instance, set by the constructor.
+         *
+         * @var WC_Bookings_Admin|null
+         */
         private static $_this;
         /**
          * Constructor.
@@ -380,13 +434,30 @@ namespace {
         public function __construct()
         {
         }
+        /**
+         * Hook the admin actions that are registered on init.
+         *
+         * @return void
+         */
         public function init()
+        {
+        }
+        /**
+         * Mark duplicated booking products so they keep the source's person types and receive no defaults.
+         *
+         * @since 3.18.0
+         *
+         * @param WC_Product $duplicate Duplicated product before its first save.
+         * @param WC_Product $product   Source product.
+         * @return void
+         */
+        public static function prepare_product_duplicate($duplicate, $product)
         {
         }
         /**
          * Bookings debug tools in WooCommerce > Status > Tools.
          *
-         * @param array $tools
+         * @param array<string, array<string, mixed>> $tools Registered WooCommerce status tools.
          */
         public function bookings_debug_tools($tools)
         {
@@ -410,6 +481,7 @@ namespace {
         /**
          * Get posted person types.
          *
+         * @param WC_Product_Booking $product Bookable product being saved.
          * @return array
          */
         private function get_posted_person_types($product)
@@ -418,6 +490,7 @@ namespace {
         /**
          * Get posted resources. Resources are global, but booking products store information about the relationship.
          *
+         * @param WC_Product_Booking $product Bookable product being saved.
          * @return array
          */
         private function get_posted_resources($product)
@@ -427,13 +500,16 @@ namespace {
          * Set data in 3.0.x
          *
          * @version  3.6.0
-         * @param    WC_Product $product
+         * @param    WC_Product $product Product being processed.
+         * @return void
          */
         public function set_props($product)
         {
         }
         /**
          * Init product edit tabs.
+         *
+         * @return void
          */
         public function init_tabs()
         {
@@ -441,7 +517,7 @@ namespace {
         /**
          * Add tabs to WC 2.6+
          *
-         * @param  array $tabs
+         * @param  array $tabs Existing product data tabs.
          * @return array
          */
         public function register_tab($tabs)
@@ -450,7 +526,7 @@ namespace {
         /**
          * Public access to instance object
          *
-         * @return object
+         * @return WC_Bookings_Admin|null Null before the admin class is constructed.
          */
         public static function get_instance()
         {
@@ -460,6 +536,7 @@ namespace {
          *
          * @param  int     $new_post_id Duplicated product ID.
          * @param  WP_Post $post        Original product post.
+         * @return void
          */
         public function woocommerce_duplicate_product_pre_wc_30($new_post_id, $post)
         {
@@ -469,6 +546,7 @@ namespace {
          *
          * @param  WC_Product $new_product Duplicated product.
          * @param  WC_Product $product     Original product.
+         * @return void
          */
         public function woocommerce_duplicate_product($new_product, $product)
         {
@@ -476,7 +554,7 @@ namespace {
         /**
          * Change messages when a post type is updated.
          *
-         * @param  array $messages
+         * @param  array $messages Existing post-update messages grouped by post type.
          * @return array
          */
         public function post_updated_messages($messages)
@@ -484,24 +562,35 @@ namespace {
         }
         /**
          * Show booking data if a line item is linked to a booking ID.
+         *
+         * @param int   $item_id Order item ID.
+         * @param mixed $item    Order item.
+         * @param mixed $product Product of the order item, if any.
+         * @return void
          */
         public function booking_display($item_id, $item, $product)
         {
         }
         /**
          * Include CPT handlers
+         *
+         * @return void
          */
         public function include_post_type_handlers()
         {
         }
         /**
          * Include meta box handlers
+         *
+         * @return void
          */
         public function include_meta_box_handlers()
         {
         }
         /**
          * Redirect the default add booking url to the custom one
+         *
+         * @return void
          */
         public function redirect_new_add_booking_url()
         {
@@ -515,6 +604,39 @@ namespace {
         {
         }
         /**
+         * Get the admin dropdown options of booking products, each followed by its published resources.
+         *
+         * Reads post titles instead of loading every product, which ran large stores out of memory.
+         *
+         * @since 3.13.0
+         *
+         * @param bool $include_resources Whether to list each product's resources below it.
+         * @return string[] Labels keyed by product or resource ID.
+         */
+        public static function get_booking_product_filters($include_resources = \true)
+        {
+        }
+        /**
+         * Get the booked-product options, with one value for each product and resource pair.
+         *
+         * @since 3.19.0
+         * @internal
+         * @return string[]
+         */
+        public static function get_booking_edit_product_options()
+        {
+        }
+        /**
+         * Read product and resource options for the admin dropdowns.
+         *
+         * @param bool $include_resources Whether to include resources.
+         * @param bool $pair_resources Whether to key each resource by its product and resource IDs.
+         * @return string[]
+         */
+        private static function get_booking_product_options($include_resources, $pair_resources)
+        {
+        }
+        /**
          * Get booking product resources.
          *
          * @return array
@@ -525,7 +647,7 @@ namespace {
         /**
          * Tweak product type options
          *
-         * @param  array $options
+         * @param  array $options Existing product type options.
          * @return array
          */
         public function product_type_options($options)
@@ -533,24 +655,32 @@ namespace {
         }
         /**
          * Show the booking tab
+         *
+         * @return void
          */
         public function add_tab()
         {
         }
         /**
          * Show the booking data view
+         *
+         * @return void
          */
         public function booking_data()
         {
         }
         /**
          * Show the booking panels views
+         *
+         * @return void
          */
         public function booking_panels()
         {
         }
         /**
          * Add admin styles
+         *
+         * @return void
          */
         public function styles_and_scripts()
         {
@@ -558,7 +688,7 @@ namespace {
         /**
          * Add extra product type options
          *
-         * @param  array $options
+         * @param  array $options Existing product type options.
          * @return array
          */
         public function booking_product_type_options($options)
@@ -579,7 +709,7 @@ namespace {
          * Override product type for New Product screen, if a request parameter is set.
          *
          * @param string $override Product Type
-         * @param int    $product_id
+         * @param int    $product_id Product ID.
          *
          * @return string
          */
@@ -591,6 +721,7 @@ namespace {
          *
          * @since 1.14.0
          * @param int $post_id The post ID.
+         * @return void
          */
         public function handle_deleted_bookable_product($post_id)
         {
@@ -613,7 +744,7 @@ namespace {
      *
      * Handles AJAX callbacks for bookings.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_Ajax
     {
@@ -625,30 +756,40 @@ namespace {
         }
         /**
          * Add resource link to product.
+         *
+         * @return void
          */
         public function add_bookable_resource()
         {
         }
         /**
          * Remove resource link from product.
+         *
+         * @return void
          */
         public function remove_bookable_resource()
         {
         }
         /**
          * Add person type.
+         *
+         * @return void
          */
         public function add_bookable_person()
         {
         }
         /**
          * Remove person type.
+         *
+         * @return void
          */
         public function unlink_bookable_person()
         {
         }
         /**
          * Mark a booking confirmed.
+         *
+         * @return void
          */
         public function mark_booking_confirmed()
         {
@@ -666,30 +807,51 @@ namespace {
          *
          * @since 1.0.0
          * @since 3.7.0 Added selected dates/months string to the response.
+         * @since 3.20.0 Include the booking selection in successful quotes.
          *
          * Take posted booking form values and then use these to quote a price for what has been chosen.
          * Returns a string which is appended to the booking form.
+         * @return void
          */
         public function calculate_costs()
         {
         }
         /**
          * Get a list of time blocks available on a date.
+         *
+         * @return void
          */
         public function get_time_blocks_for_date()
+        {
+        }
+        /**
+         * Resolve the customer-selected duration used to build public time blocks.
+         *
+         * The posted multiplier is clamped to the product's own maximum duration, which is what
+         * the storefront selector offers, so it cannot expand the requested range any further.
+         *
+         * @since 3.11.0
+         *
+         * @param mixed              $duration Posted duration.
+         * @param WC_Product_Booking $product  Bookable product.
+         * @return int[] Requested and base duration in minutes.
+         */
+        private function get_duration_intervals($duration, $product)
         {
         }
         /**
          * Gets the end time html dropdown.
          *
          * @since 1.13.0
-         * @return HTML
+         * @return void
          */
         public function get_end_time_html()
         {
         }
         /**
          * Search for customers and return json.
+         *
+         * @return void
          */
         public function json_search_order()
         {
@@ -745,7 +907,7 @@ namespace {
     /**
      * WC_Bookings_Calendar.
      *
-     * @version 3.9.0
+     * @version 3.19.0
      */
     class WC_Bookings_Calendar
     {
@@ -764,13 +926,13 @@ namespace {
         /**
          * Stores the available minutes for a day.
          *
-         * @var array
+         * @var int[]
          */
         private $global_availability_minutes;
         /**
          * Stores the days for the schedule view.
          *
-         * @var array
+         * @var DatePeriod<DateTime, DateTime, null>|null
          */
         private $days;
         /**
@@ -780,21 +942,39 @@ namespace {
          */
         private $events_data;
         /**
-         * Stores the day for the day view.
-         *
-         * @var int
-         */
-        private $day;
-        /**
          * Stores the colors for the bookings.
          *
          * @var array
          */
         private $colours;
         /**
+         * Month view rows held by multi-day bookings, keyed by booking ID.
+         *
+         * @var array<int, int|null>
+         */
+        private $month_rows = array();
+        /**
          * Output the calendar view.
+         *
+         * @return void
          */
         public function output()
+        {
+        }
+        /**
+         * Get the calendar events in a date range, ordering same-time bookings by product.
+         *
+         * Bookings that share a start and end time sit side by side. Each such group follows the shop's
+         * product order (menu order, then name); every other event keeps its place.
+         *
+         * @since 3.13.0
+         *
+         * @param int   $start_time     Range start timestamp.
+         * @param int   $end_time       Range end timestamp.
+         * @param int[] $booking_filter Product and resource IDs to include, or none for all.
+         * @return array<int, WC_Booking|WC_Global_Availability> Bookings and Google Calendar events.
+         */
+        protected function get_calendar_events($start_time, $end_time, $booking_filter)
         {
         }
         /**
@@ -817,8 +997,8 @@ namespace {
          * Pull out array of event data needed for schedule view from an
          * array of bookings and global availability rules for a range of days.
          *
-         * @param array $days   Array of dates to generate event data array for.
-         * @param array $events Mixed array of 'WC_Global_Availability' and 'WC_Booking' objects.
+         * @param array|DatePeriod $days   Array of dates to generate event data array for.
+         * @param array            $events Mixed array of 'WC_Global_Availability' and 'WC_Booking' objects.
          *
          * @return array Array of data needed for schedule view.
          */
@@ -827,13 +1007,30 @@ namespace {
         }
         /**
          * List bookings for a day.
+         *
+         * @param int|string $day Day of the month.
+         * @param int|string $month Month number.
+         * @param int|string $year Four-digit year.
+         * @return void
          */
         public function list_bookings($day, $month, $year)
         {
         }
+        /**
+         * Get the minutes of a calendar day that the store availability rules leave open.
+         *
+         * @param string $day Date of the day (Y-m-d).
+         * @return int[] Available minutes after midnight.
+         */
         private function get_available_minutes_for_calendar_day($day)
         {
         }
+        /**
+         * Whether the store availability rules leave no minute of a calendar day open.
+         *
+         * @param string $day Date of the day (Y-m-d).
+         * @return bool
+         */
         protected function is_day_unavailable($day)
         {
         }
@@ -851,7 +1048,7 @@ namespace {
         /**
          * Get color CSS styles for a given list of events.
          *
-         * @param array $events
+         * @param array $events Calendar events to assign product colors to.
          * @return array Hash event_id => color styles
          */
         protected function get_event_color_styles($events)
@@ -861,6 +1058,7 @@ namespace {
          * List bookings on a day.
          *
          * @version  1.10.7 [<description>]
+         * @return void
          */
         public function list_bookings_for_day()
         {
@@ -882,6 +1080,7 @@ namespace {
          * Add global availability areas to calendar.
          *
          * @since  1.13.0
+         * @return void
          */
         public function list_global_availability_for_day()
         {
@@ -889,8 +1088,9 @@ namespace {
         /**
          * Build <li> element for rendering a bookings block.
          *
-         * @param array $data Bookings data
-         * @param array $color Color data for the event
+         * @param array    $data        Bookings data.
+         * @param array    $color_style Color data for the event.
+         * @param string[] $classes     CSS classes of the element.
          *
          * @return string
          */
@@ -900,9 +1100,9 @@ namespace {
         /**
          * From a list of minutes it creates ranges of consecutive minutes blocks
          *
-         * @param array $minutes array of minutes
+         * @param int[] $minutes Array of minutes.
          *
-         * @return array $array of time ranges.
+         * @return array<int, array{'data-start': int, 'data-end': int, 'data-global-availability-id': int}> $array of time ranges.
          *
          * @since 1.13.0
          */
@@ -914,9 +1114,9 @@ namespace {
          *
          * @version 3.8.0
          *
-         * @param WC_Booking $booking
-         * @param integer    $check_date Timestamp during day to be checked. Defaults to $_REQUEST['calendar_day'] or current day.
-         * @param bool       $apply_ended_guard Whether to skip events that ended at or before the start of the viewed day (midnight). True for single-day views; the schedule view passes false so past-but-in-month bookings remain listed.
+         * @param WC_Booking|WC_Global_Availability $event             Booking or global availability rule to describe.
+         * @param integer                           $check_date        Timestamp during day to be checked. Defaults to $_REQUEST['calendar_day'] or current day.
+         * @param bool                              $apply_ended_guard Whether to skip events that ended at or before the start of the viewed day (midnight). True for single-day views; the schedule view passes false so past-but-in-month bookings remain listed.
          * @return array|null
          */
         protected function get_booking_data($event, $check_date = \null, $apply_ended_guard = \true)
@@ -937,6 +1137,8 @@ namespace {
         }
         /**
          * Get a random colour.
+         *
+         * @return string
          */
         public function random_color()
         {
@@ -944,7 +1146,7 @@ namespace {
         /**
          * Get a tooltip in day view.
          *
-         * @param  object $booking
+         * @param  object $booking Booking whose calendar tooltip is rendered.
          * @return string
          */
         public function get_tip($booking)
@@ -954,15 +1156,74 @@ namespace {
          * Filters products for narrowing search.
          *
          * @param bool $include_resources If true, each product's resources will be included.
-         * @return array list of bookable products.
+         * @return array<int, string> list of bookable products.
          */
         public function product_filters($include_resources = \true)
         {
         }
         /**
          * Filters resources for narrowing search.
+         *
+         * @return array<int, string> Resource names keyed by resource ID.
          */
         public function resources_filters()
+        {
+        }
+    }
+    /**
+     * Finds the bookings that, together with a given booking, exceed the capacity of a slot.
+     *
+     * Admins can save a booking at any time, since availability is not checked in admin. This
+     * class only reports the result, so the edit screen can warn about an overbooking.
+     *
+     * @since 3.17.0
+     * @version 3.17.0
+     */
+    class WC_Bookings_Conflict_Checker
+    {
+        /**
+         * Get the bookings that share capacity with a booking and exceed it at some point of its range.
+         *
+         * Follows the quota rules of the availability check, without buffers or the block grid:
+         * a booking counts when it holds a slot (`fully_booked` statuses), overlaps the booking's
+         * range and draws from the same pool (product, resource, or the product's shared quantity).
+         * Each booking consumes its person count when the product multiplies quantity by persons.
+         * Pools are checked one at a time, so under a shared quantity a resource without its own
+         * quantity is not also charged for this product's bookings on other such resources.
+         *
+         * @since 3.17.0
+         *
+         * @param WC_Booking $booking Booking to check.
+         * @return WC_Booking[] Conflicting bookings, ordered by start time.
+         */
+        public static function get_conflicting_bookings($booking)
+        {
+        }
+        /**
+         * Get the bookings active at any moment where their combined quantity exceeds the places left.
+         *
+         * @since 3.17.0
+         *
+         * @param WC_Booking[]    $bookings Bookings overlapping the range.
+         * @param array<int, int> $qtys     Places each booking consumes, keyed by booking ID.
+         * @param int             $start    Range start.
+         * @param int             $end      Range end.
+         * @param int             $places   Places left once the checked booking is counted.
+         * @return array<int, WC_Booking> Bookings keyed by ID.
+         */
+        private static function get_bookings_over_capacity($bookings, $qtys, $start, $end, $places)
+        {
+        }
+        /**
+         * Get the places a booking consumes.
+         *
+         * @since 3.17.0
+         *
+         * @param WC_Booking                           $booking  Booking.
+         * @param array<int, WC_Product_Booking|false> $products Products loaded so far, keyed by ID. Filled in as products load.
+         * @return int
+         */
+        private static function get_booking_qty($booking, &$products)
         {
         }
     }
@@ -970,6 +1231,8 @@ namespace {
      * WC_Bookings_CPT class.
      *
      * Handles custom post type for bookings.
+     *
+     * @version 3.15.0
      */
     class WC_Bookings_CPT
     {
@@ -988,8 +1251,8 @@ namespace {
         /**
          * Remove edit from the bulk actions.
          *
-         * @param mixed $actions
-         * @return array
+         * @param mixed $actions Existing booking-list bulk actions.
+         * @return mixed The received bulk actions, without the edit action.
          */
         public function bulk_actions($actions)
         {
@@ -1016,6 +1279,8 @@ namespace {
         }
         /**
          * Show confirmation message that order status changed for number of orders.
+         *
+         * @return void
          */
         public function bulk_admin_notices()
         {
@@ -1023,8 +1288,8 @@ namespace {
         /**
          * Change title boxes in admin.
          *
-         * @param  string $text
-         * @param  object $post
+         * @param  string  $text Current title-field placeholder.
+         * @param  WP_Post $post Post being edited.
          * @return string
          */
         public function enter_title_here($text, $post)
@@ -1032,6 +1297,8 @@ namespace {
         }
         /**
          * Change the columns shown in admin.
+         *
+         * @param mixed $existing_columns Existing columns.
          */
         public function edit_columns($existing_columns)
         {
@@ -1042,7 +1309,7 @@ namespace {
          * https://gist.github.com/906872
          *
          * @access public
-         * @param mixed $columns
+         * @param mixed $columns Sortable list-table columns.
          * @return array
          */
         public function custom_columns_sort($columns)
@@ -1051,8 +1318,9 @@ namespace {
         /**
          * Define our custom columns shown in admin.
          *
-         * @param  string $column
-         * @param  string $post_id
+         * @param  string $column Column identifier.
+         * @param  int    $post_id Post ID.
+         * @return void
          * @global WC_Booking $booking
          */
         public function custom_columns($column, $post_id)
@@ -1064,14 +1332,16 @@ namespace {
          * http://scribu.net/wordpress/custom-sortable-columns.html#comment-4732
          *
          * @access public
-         * @param mixed $vars
-         * @return array
+         * @param mixed $vars Query variables used to sort the booking list.
+         * @return mixed The received query variables, with the booking column ordering applied.
          */
         public function custom_columns_orderby($vars)
         {
         }
         /**
          * Show a filter box.
+         *
+         * @return void
          */
         public function booking_filters()
         {
@@ -1079,7 +1349,8 @@ namespace {
         /**
          * Filter the products in admin based on options.
          *
-         * @param mixed $query
+         * @param mixed $query Booking-list query to filter.
+         * @return void
          */
         public function booking_filters_query($query)
         {
@@ -1087,7 +1358,8 @@ namespace {
         /**
          * Search custom fields.
          *
-         * @param mixed $wp
+         * @param mixed $wp WordPress query containing the booking search term.
+         * @return void
          */
         public function search_custom_fields($wp)
         {
@@ -1095,8 +1367,8 @@ namespace {
         /**
          * Change the label when searching orders.
          *
-         * @param mixed $query
-         * @return string
+         * @param mixed $query Current search label.
+         * @return mixed
          */
         public function search_label($query)
         {
@@ -1117,7 +1389,7 @@ namespace {
      *
      * Handles the create new bookings page functionality.
      *
-     * @version 3.9.0
+     * @version 3.15.0
      */
     class WC_Bookings_Create
     {
@@ -1131,8 +1403,45 @@ namespace {
          * Output the form.
          *
          * @version  1.10.7
+         * @return void
          */
         public function output()
+        {
+        }
+        /**
+         * Whether a booking for this product can carry a customer timezone.
+         *
+         * Mirrors the customer-facing form, which records a timezone on the time picker only and
+         * only while "Display visitor's local time" is on. This form itself stays in store time.
+         *
+         * @since 3.12.0
+         *
+         * @param WC_Product_Booking $product Bookable product.
+         * @return bool
+         */
+        private function has_customer_timezone($product)
+        {
+        }
+        /**
+         * Get the timezones a manual booking can be assigned to.
+         *
+         * @since 3.12.0
+         *
+         * @return string[]
+         */
+        private function get_customer_timezone_choices()
+        {
+        }
+        /**
+         * Get the customer timezone for the booking being added.
+         *
+         * @since 3.12.0
+         *
+         * @param WC_Product_Booking $product      Bookable product.
+         * @param array              $booking_data Posted booking data, when the booking is being saved.
+         * @return string Timezone identifier, or an empty string when the booking is not converted.
+         */
+        private function get_customer_timezone($product, $booking_data = array())
         {
         }
         /**
@@ -1152,16 +1461,27 @@ namespace {
          * @since 3.9.0
          *
          * @param int $order_id Order ID.
+         * @return void
          * @throws Exception When the order is invalid or cannot be edited.
          */
         private function validate_existing_order($order_id)
         {
         }
         /**
+         * Get the initial status for a manual booking.
+         *
+         * @since 3.14.0
+         * @param mixed $booking_order Existing order ID or order creation mode.
+         * @return string
+         */
+        private function get_default_booking_status($booking_order)
+        {
+        }
+        /**
          * Create order.
          *
-         * @param  float $total
-         * @param  int   $customer_id
+         * @param  float $total Total to assign to the new order.
+         * @param  int   $customer_id Customer user ID.
          * @return int
          */
         public function create_order($total, $customer_id)
@@ -1169,6 +1489,8 @@ namespace {
         }
         /**
          * Output any errors
+         *
+         * @return void
          */
         public function show_errors()
         {
@@ -1181,6 +1503,12 @@ namespace {
          *
          * @since 1.9.11
          * @see https://github.com/woothemes/woocommerce-bookings/issues/773
+         * @param mixed $located Located template path.
+         * @param mixed $template_name Template name.
+         * @param mixed $args Template arguments.
+         * @param mixed $template_path Template path.
+         * @param mixed $default_path Default path.
+         * @return mixed
          */
         public function use_default_form_template($located, $template_name, $args, $template_path, $default_path)
         {
@@ -1188,6 +1516,8 @@ namespace {
     }
     /**
      * WC_Bookings_Customer_Meta_Box class.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Customer_Meta_Box
     {
@@ -1217,7 +1547,8 @@ namespace {
         public $priority;
         /**
          * Meta box post types.
-         * @var array
+         *
+         * @var string[]
          */
         public $post_types;
         /**
@@ -1228,6 +1559,9 @@ namespace {
         }
         /**
          * Meta box content.
+         *
+         * @param WP_Post $post Post object.
+         * @return void
          */
         public function meta_box_inner($post)
         {
@@ -1235,6 +1569,8 @@ namespace {
     }
     /**
      * WC_Bookings_Details_Meta_Box.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Details_Meta_Box
     {
@@ -1265,7 +1601,7 @@ namespace {
         /**
          * Meta box post types.
          *
-         * @var array
+         * @var string[]
          */
         public $post_types;
         /**
@@ -1283,18 +1619,48 @@ namespace {
         /**
          * Check data and output warnings.
          *
-         * @param WC_Booking         $booking Booking object.
-         * @param WC_Product_Booking $product Product object.
+         * @param WC_Booking                    $booking Booking object.
+         * @param WC_Product_Booking|false|null $product Product object, or false/null when it cannot be loaded.
+         * @return void
          */
         private function sanity_check_notices($booking, $product)
         {
         }
         /**
+         * Warn when a current or upcoming booking is at a time customers could not book.
+         *
+         * Manual date edits skip availability, so this only informs. Only bookings that hold a
+         * slot are checked. Bookings that ended, or started before today, are left out:
+         * availability rules that have ended say nothing about them.
+         *
+         * @since 3.20.0
+         *
+         * @param WC_Booking $booking Booking object.
+         * @return void
+         */
+        private function slot_notice($booking)
+        {
+        }
+        /**
+         * Warn when the booking and other bookings exceed the capacity of the slot.
+         *
+         * Availability is not checked when an admin saves a booking, so this only informs.
+         *
+         * @since 3.17.0
+         *
+         * @param WC_Booking $booking Booking object.
+         * @return void
+         */
+        private function conflict_notice($booking)
+        {
+        }
+        /**
          * Meta box content.
          *
-         * @version 1.10.2
+         * @version 3.12.0
          *
          * @param WP_Post $post Post object.
+         * @return void
          */
         public function meta_box_inner($post)
         {
@@ -1302,7 +1668,7 @@ namespace {
         /**
          * Returns an array of labels (statuses wrapped in gettext)
          *
-         * @param  array $statuses
+         * @param  array $statuses Status keys whose translated labels are required.
          * @deprecated since 1.9.13. $this->get_wc_booking_statuses now also comes with globalised strings.
          * @return array
          */
@@ -1318,8 +1684,20 @@ namespace {
          * @param  WP_Post $post    Post object.
          *
          * @throws Exception If error occurs, show it.
+         * @return void
          */
         public function meta_box_save($post_id, $post)
+        {
+        }
+        /**
+         * Check whether the current user may link a booking to, or unlink it from, an order.
+         *
+         * @since 3.11.0
+         *
+         * @param int $order_id Order ID; zero or a missing order needs no permission.
+         * @return bool
+         */
+        private function can_edit_order($order_id)
         {
         }
     }
@@ -1328,7 +1706,7 @@ namespace {
      *
      * Handles export functionality for booking products.
      *
-     * @version 3.9.0
+     * @version 3.15.0
      */
     class WC_Bookings_Single_Export
     {
@@ -1356,6 +1734,13 @@ namespace {
          */
         protected $authorized_product_id = 0;
         /**
+         * ZIP file created by create_zip(), the only file clean_up() removes.
+         *
+         * @since 3.11.0
+         * @var string
+         */
+        private $zip_file = '';
+        /**
          * Constructor.
          */
         public function __construct()
@@ -1363,6 +1748,8 @@ namespace {
         }
         /**
          * Catches form requests.
+         *
+         * @return void
          */
         public function catch_export_requests()
         {
@@ -1376,6 +1763,7 @@ namespace {
          * an authorized export be pointed at a different product.
          *
          * @throws Exception Show error if no product exists.
+         * @return void
          */
         public function export_product_with_global_rules()
         {
@@ -1384,6 +1772,7 @@ namespace {
          * Gets global availability rules.
          *
          * @throws Exception If error occurs, show it.
+         * @return string|false
          */
         public function get_global_rules()
         {
@@ -1393,6 +1782,7 @@ namespace {
          *
          * @param string $data   Data to add to file.
          * @param string $prefix File prefix to use.
+         * @return void
          *
          * @throws Exception Show error if something goes wrong.
          */
@@ -1400,9 +1790,12 @@ namespace {
         {
         }
         /**
-         * Cleans up lingering files and folder during transfer.
+         * Removes the ZIP file created by this exporter and its now-empty directory.
          *
-         * @param string|null $path Folder path.
+         * Never recurses, so a link or entry it did not create is left untouched.
+         *
+         * @param string|null $path Unused since 3.11.0; kept for backwards compatibility.
+         * @return void
          */
         public function clean_up($path = \null)
         {
@@ -1410,8 +1803,8 @@ namespace {
         /**
          * Creates the zip file.
          *
-         * @param string $filename Name of file.
-         * @param string $data     Data to be zipped.
+         * @param string       $filename Name of file.
+         * @param string|false $data     Data to be zipped.
          *
          * @return bool
          */
@@ -1421,7 +1814,9 @@ namespace {
         /**
          * Prepares the directory for file transfer.
          *
-         * @return bool|void
+         * Fails when the path already exists, so a directory or link planted there is never adopted.
+         *
+         * @return bool Whether a new private directory was created.
          */
         public function prep_transfer()
         {
@@ -1430,22 +1825,32 @@ namespace {
          * Renders the HTTP headers
          *
          * @param string $filename Path to file.
+         * @return void
          */
         public function render_headers($filename)
         {
         }
     }
+    /**
+     * Adds the Bookings welcome note to the WooCommerce Admin inbox.
+     *
+     * @version 3.13.0
+     */
     class WC_Bookings_Inbox_Notice
     {
         const NOTE_NAME = 'woocommerce-bookings-welcome-note';
         /**
          * Adds a note to the merchant' inbox.
+         *
+         * @return void
          */
         public static function add_activity_panel_inbox_welcome_note()
         {
         }
         /**
          * Removes any notes this plugin created.
+         *
+         * @return void
          */
         public static function remove_activity_panel_inbox_notes()
         {
@@ -1456,7 +1861,7 @@ namespace {
      *
      * Handles admin menu functionality for bookings.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_Menus
     {
@@ -1468,6 +1873,8 @@ namespace {
         }
         /**
          * output buffer.
+         *
+         * @return void
          */
         public function buffer()
         {
@@ -1475,20 +1882,24 @@ namespace {
         /**
          * Screen IDS.
          *
-         * @param  array $ids
-         * @return array
+         * @param  string[] $ids Existing WooCommerce screen IDs.
+         * @return string[]
          */
         public function woocommerce_screen_ids($ids)
         {
         }
         /**
          * Removes the default add new booking link from the main admin menu.
+         *
+         * @return void
          */
         public function remove_default_add_booking_url()
         {
         }
         /**
          * Add a submenu for managing bookings pages.
+         *
+         * @return void
          */
         public function admin_menu()
         {
@@ -1497,6 +1908,7 @@ namespace {
          * Registers bookings pages.
          *
          * @since 2.0.0
+         * @return void
          */
         public function register_pages()
         {
@@ -1513,36 +1925,48 @@ namespace {
         }
         /**
          * Create booking scripts.
+         *
+         * @return void
          */
         public function create_booking_page_scripts()
         {
         }
         /**
          * Create booking page.
+         *
+         * @return void
          */
         public function create_booking_page()
         {
         }
         /**
          * calendar_page_scripts.
+         *
+         * @return void
          */
         public function calendar_page_scripts()
         {
         }
         /**
          * Output the calendar page.
+         *
+         * @return void
          */
         public function calendar_page()
         {
         }
         /**
          * Provides an email notification form.
+         *
+         * @return void
          */
         public function notifications_page()
         {
         }
         /**
          * settings_page_scripts.
+         *
+         * @return void
          */
         public function settings_page_scripts()
         {
@@ -1551,6 +1975,7 @@ namespace {
          * Output the store availability page.
          *
          * @since 1.16.0
+         * @return void
          */
         public function settings_page()
         {
@@ -1558,7 +1983,7 @@ namespace {
         /**
          * Reorder the WC menu items in admin.
          *
-         * @param mixed $menu_order
+         * @param mixed $menu_order Current admin menu order.
          * @return array
          */
         public function menu_order($menu_order)
@@ -1579,13 +2004,15 @@ namespace {
      * WC_Bookings_Meta_Boxes class.
      *
      * Handles meta boxes for bookings.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Meta_Boxes
     {
         /**
          * Stores an array of meta boxes we include.
          *
-         * @var array
+         * @var array<int, WC_Bookings_Details_Meta_Box|WC_Bookings_Customer_Meta_Box|WC_Bookings_Notes_Meta_Box|WC_Bookings_Save_Meta_Box|WC_Bookable_Resource_Details_Meta_Box>
          */
         private $meta_boxes = array();
         /**
@@ -1596,6 +2023,8 @@ namespace {
         }
         /**
          * Add meta boxes to edit product page.
+         *
+         * @return void
          */
         public function add_meta_boxes()
         {
@@ -1611,6 +2040,7 @@ namespace {
          * @since 1.10.0
          *
          * @version 1.10.0
+         * @return void
          */
         public function remove_submitdiv()
         {
@@ -1623,6 +2053,8 @@ namespace {
      */
     /**
      * WC_Bookings_Notes_Meta_Box class.
+     *
+     * @version 3.17.0
      */
     class WC_Bookings_Notes_Meta_Box
     {
@@ -1653,7 +2085,7 @@ namespace {
         /**
          * Meta box post types.
          *
-         * @var array
+         * @var string[]
          */
         public $post_types;
         /**
@@ -1667,7 +2099,8 @@ namespace {
          *
          * @since 2.0.8
          *
-         * @param object $post Post object.
+         * @param WP_Post $post Post object.
+         * @return void
          */
         public function meta_box_inner($post)
         {
@@ -1678,7 +2111,7 @@ namespace {
      *
      * Handles exporting of bookable products.
      *
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Booking_Products_Export
     {
@@ -1687,7 +2120,7 @@ namespace {
          *
          * @deprecated 3.6.0 Use WC_Booking_Products_Export::get_column_labels() instead.
          *
-         * @var array
+         * @var array<string, string>
          */
         protected $properties = array();
         /**
@@ -1702,6 +2135,7 @@ namespace {
          * Set up the bookable properties that should also be exported.
          *
          * @deprecated 3.6.0 Labels now live in WC_Booking_Products_Export::get_column_labels().
+         * @return void
          */
         public function set_default_properties()
         {
@@ -1717,7 +2151,7 @@ namespace {
          *
          * @since 3.6.0
          *
-         * @return array
+         * @return array<string, string>
          */
         public static function get_column_labels()
         {
@@ -1728,7 +2162,7 @@ namespace {
          *
          * @since 1.11.0
          *
-         * @param array $default_columns
+         * @param array $default_columns Default product export column names.
          *
          * @return array
          */
@@ -1740,8 +2174,8 @@ namespace {
          *
          * @since 1.11.0
          *
-         * @param array $row
-         * @param WC_Product
+         * @param array $row Product data prepared for export.
+         * @param mixed $product Product being exported.
          *
          * @return array
          */
@@ -1755,7 +2189,7 @@ namespace {
          *
          * @since 1.11.0
          *
-         * @param array $types
+         * @param WC_Product_Booking_Person_Type[] $types Person types to convert.
          *
          * @return string|boolean
          */
@@ -1767,6 +2201,8 @@ namespace {
      * WC_Booking_Products_Import class.
      *
      * Handles importing of bookable products.
+     *
+     * @version 3.18.0
      */
     class WC_Booking_Products_Import
     {
@@ -1775,7 +2211,7 @@ namespace {
          *
          * @deprecated 3.6.0 Use WC_Booking_Products_Export::get_column_labels() instead.
          *
-         * @var array
+         * @var array<string, string>
          */
         protected $properties = array();
         /**
@@ -1790,6 +2226,7 @@ namespace {
          * Set up the bookable properties used during import.
          *
          * @deprecated 3.6.0 Labels now live in WC_Booking_Products_Export::get_column_labels().
+         * @return void
          */
         public function set_default_properties()
         {
@@ -1833,7 +2270,7 @@ namespace {
          * @param WC_Product $product Could be bookable or standard product.
          * @param array $data Raw import data added tot the WC_Product.
          *
-         * @return array
+         * @return WC_Product
          */
         public function convert_person_types($product, $data)
         {
@@ -1843,6 +2280,8 @@ namespace {
      * WC_Bookings_Report_Dashboard class.
      *
      * Handles WooCommerce dashboard display logic for bookings.
+     *
+     * @version 3.15.0
      */
     class WC_Bookings_Report_Dashboard
     {
@@ -1854,6 +2293,8 @@ namespace {
         }
         /**
          * Add the Bookings specific details to the bottom of the dashboard widget
+         *
+         * @return void
          */
         public static function add_stats_to_dashboard()
         {
@@ -1861,6 +2302,8 @@ namespace {
     }
     /**
      * WC_Bookings_Reschedule class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Reschedule
     {
@@ -1897,12 +2340,19 @@ namespace {
         {
         }
         /**
-         * Whether a booking is in a status that allows rescheduling.
+         * Leave the booking being rescheduled out of the availability shown by the booking form.
          *
-         * @param WC_Booking $booking Booking.
-         * @return bool
+         * The reschedule dialog reuses the booking form endpoints; without this the booking's own
+         * dates and times show as booked and block moving it to an overlapping slot.
+         *
+         * @internal
+         *
+         * @since 3.15.0
+         *
+         * @param mixed $posted Request parameters of a booking form endpoint.
+         * @return void
          */
-        private function is_reschedulable($booking)
+        public static function exclude_current_booking($posted)
         {
         }
         /**
@@ -1911,6 +2361,7 @@ namespace {
          * @since 3.8.0
          *
          * @param WC_Booking $booking The booking being edited.
+         * @return void
          */
         public function render_panel($booking)
         {
@@ -1967,6 +2418,20 @@ namespace {
         {
         }
         /**
+         * Hide person type costs in the reschedule dialog, since the booking keeps its price.
+         *
+         * A method rather than __return_false, so removing it can't remove a site's own callback.
+         *
+         * @internal
+         *
+         * @since 3.20.0
+         *
+         * @return bool
+         */
+        public function suppress_person_type_costs()
+        {
+        }
+        /**
          * Enqueue reschedule styles on the booking edit screen.
          *
          * The companion JS handle is enqueued from {@see render_panel()} so that its
@@ -1977,6 +2442,7 @@ namespace {
          * @internal
          *
          * @since 3.8.0
+         * @return void
          */
         public function enqueue_styles()
         {
@@ -1985,6 +2451,8 @@ namespace {
          * Enqueue the reschedule script. Called from {@see render_panel()} after
          * `WC_Booking_Form::output()` has registered the `wc-bookings-booking-form`
          * handle we declare as a dependency.
+         *
+         * @return void
          */
         private function enqueue_script()
         {
@@ -1995,6 +2463,9 @@ namespace {
          * @internal
          *
          * @since 3.8.0
+         *
+         * @throws WC_Data_Exception If a non-lock data error occurs.
+         * @return void
          */
         public function ajax_apply_reschedule()
         {
@@ -2003,7 +2474,7 @@ namespace {
     /**
      * WC_Bookings_Save_Meta_Box.
      *
-     * @version 3.6.0
+     * @version 3.12.1
      */
     class WC_Bookings_Save_Meta_Box
     {
@@ -2033,7 +2504,8 @@ namespace {
         public $priority;
         /**
          * Meta box post types.
-         * @var array
+         *
+         * @var string[]
          */
         public $post_types;
         /**
@@ -2046,15 +2518,71 @@ namespace {
          * Render inner part of meta box.
          *
          * @param WP_Post $post The post object.
+         * @return void
          */
         public function meta_box_inner($post)
         {
         }
     }
     /**
+     * Checks whether a booking's time is one customers could book.
+     *
+     * Manual date edits in admin skip availability, so the edit screen uses this to warn when a
+     * booking is off the product's slots or outside its availability rules.
+     *
+     * @since 3.20.0
+     * @version 3.20.0
+     */
+    class WC_Bookings_Slot_Checker
+    {
+        /**
+         * Whether the booking's time fits the product's slots and availability rules.
+         *
+         * Minute and hour bookings must start on a slot of the product's grid (first block time,
+         * block length and buffers), last a length the product allows and stay within its
+         * availability; only the first block has to when the product checks the start block only.
+         * Longer units check the availability rules of each day, as the booking form does; their
+         * length and time of day are not checked. Every booking must start on a weekday the
+         * product allows.
+         *
+         * Capacity, lead time and the booking window are left out: other bookings are covered by
+         * the conflict notice, and the window only limits new bookings. The booking's status is
+         * not considered.
+         *
+         * @since 3.20.0
+         *
+         * @param WC_Booking $booking Booking to check.
+         * @return bool False when customers could not book this time. True when it fits, or when
+         *              there is no bookable product or time range to check.
+         */
+        public static function fits_bookable_slots($booking)
+        {
+        }
+        /**
+         * Check the availability rules of the days of a range, as the booking form does.
+         *
+         * Only the first day counts when the product checks the start block only. Only the days
+         * of the first year and the end day are checked, so a mistyped end date cannot stall the
+         * edit screen.
+         *
+         * @see wc_bookings_get_total_available_bookings_for_range()
+         *
+         * @since 3.20.0
+         *
+         * @param WC_Product_Booking $product     Product.
+         * @param int                $start       Range start.
+         * @param int                $end         Range end.
+         * @param int                $resource_id Resource ID, or 0.
+         * @return bool
+         */
+        private static function days_are_available($product, $start, $end, $resource_id)
+        {
+        }
+    }
+    /**
      * WC_Bookings_Templates.
      *
-     * @version 3.9.0
+     * @version 3.18.0
      */
     class WC_Bookings_Templates
     {
@@ -2069,6 +2597,7 @@ namespace {
          * One-time cleanup of the legacy upgrade notice introduced in 2.0.0.
          *
          * @since 3.2.0
+         * @return void
          */
         public function maybe_cleanup_upgrade_notice()
         {
@@ -2077,6 +2606,7 @@ namespace {
          * Redirect users to the templates screen on plugin activation.
          *
          * @since 2.0.0
+         * @return void
          */
         public function wc_bookings_templates_page_redirect()
         {
@@ -2085,6 +2615,7 @@ namespace {
          * Add a submenu for managing bookings pages.
          *
          * @since 2.0.0
+         * @return void
          */
         public function admin_menu()
         {
@@ -2093,6 +2624,7 @@ namespace {
          * A Templates page content.
          *
          * @since 2.0.0
+         * @return void
          */
         public function product_templates()
         {
@@ -2114,6 +2646,7 @@ namespace {
          *
          * Take posted booking form values and then use these to quote a price for what has been chosen.
          * Returns a string which is appended to the booking form.
+         * @return void
          */
         public function wc_bookings_get_product_template()
         {
@@ -2159,12 +2692,21 @@ namespace {
     }
     /**
      * Booking tools
+     *
+     * @version 3.16.0
      */
     class WC_Bookings_Tools
     {
+        /**
+         * Tool ID, used as the log source.
+         *
+         * @var string
+         */
         public static $id = 'bookings-tools';
-        /*
+        /**
          * Clean person types tool.
+         *
+         * @return void
          */
         public static function clean_person_types()
         {
@@ -2172,7 +2714,7 @@ namespace {
         /**
          * Removes In Cart bookings
          *
-         * @param  string  $remove  If set to 'all' it will remove all In Cart, otherwise, just expired ones.
+         * @param  string $remove  If set to 'all' it will remove all In Cart, otherwise, just expired ones.
          *
          * @return string  Message being returned after the system tool is run.
          */
@@ -2200,6 +2742,8 @@ namespace {
     }
     /**
      * Logic for displaying on WooCommerce Status page.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_WC_Status_Dashboard
     {
@@ -2211,6 +2755,8 @@ namespace {
         }
         /**
          * Display WC Bookings template overrides in theme.
+         *
+         * @return void
          */
         public function add_template_overrides_panel()
         {
@@ -2224,7 +2770,7 @@ namespace {
      * subclassing. Exports booking-related fields only (not bookable product configuration —
      * that is handled by WC_Booking_Products_Export / WC_Bookings_Single_Export).
      *
-     * @version 3.6.0
+     * @version 3.20.0
      */
     class WC_Bookings_CSV_Exporter extends \WC_CSV_Batch_Exporter
     {
@@ -2253,6 +2799,60 @@ namespace {
          */
         protected $booking_ids = array();
         /**
+         * Stage exports in WooCommerce's protected uploads directory instead of the public uploads root.
+         *
+         * WooCommerce creates woocommerce_uploads with index.html and .htaccess on install. Fall back to the
+         * parent location only when the directory cannot be created or written, so exports keep working on every host.
+         *
+         * @since 3.11.0
+         * @return string
+         */
+        protected function get_file_path()
+        {
+        }
+        /**
+         * Name shown to the browser when the export is downloaded.
+         *
+         * Applies the woocommerce_bookings_export_get_filename filter like WooCommerce does, but only to the download
+         * name: the staged file keeps its generated name. Falls back to that name when the filter returns no usable name.
+         *
+         * @since 3.11.0
+         * @return string
+         */
+        public function get_filename()
+        {
+        }
+        /**
+         * Name of the staged export file, as set by generate_filename() or set_filename().
+         *
+         * Later export steps and the download request carry this name, never the filtered get_filename().
+         *
+         * @since 3.11.0
+         * @return string
+         */
+        public function get_generated_filename()
+        {
+        }
+        /**
+         * Give a new export an unguessable filename.
+         *
+         * @since 3.11.0
+         * @return void
+         */
+        public function generate_filename()
+        {
+        }
+        /**
+         * Whether a requested filename has the shape generate_filename() produces.
+         *
+         * @since 3.11.0
+         * @param mixed $filename Requested filename.
+         * @return bool
+         */
+        public static function is_generated_filename($filename)
+        {
+        }
+        /**
          * Force-cast percent to integer (matches gift cards override; avoids client-side string compare quirks).
          *
          * @return int
@@ -2264,6 +2864,7 @@ namespace {
          * Limit the export to a specific set of booking IDs (selected from the list table).
          *
          * @param array $ids Booking post IDs.
+         * @return void
          */
         public function set_booking_ids_to_export($ids)
         {
@@ -2272,6 +2873,7 @@ namespace {
          * Toggle meta export.
          *
          * @param mixed $export_meta Whether to export meta data.
+         * @return void
          */
         public function set_export_meta($export_meta)
         {
@@ -2286,6 +2888,8 @@ namespace {
         }
         /**
          * Prepare data to export.
+         *
+         * @return void
          */
         public function prepare_data_to_export()
         {
@@ -2323,6 +2927,7 @@ namespace {
          *
          * @param WC_Booking $booking Booking.
          * @param array      $row     Row data (by reference).
+         * @return void
          */
         protected function prepare_meta_for_export($booking, &$row)
         {
@@ -2335,6 +2940,7 @@ namespace {
          * so the export form can pass them through verbatim from hidden inputs.
          *
          * @param array $post_data $_POST data.
+         * @return void
          */
         public function set_filters($post_data)
         {
@@ -2406,6 +3012,8 @@ namespace {
         /**
          * Cancelled date as ISO 8601 with site offset.
          *
+         * Unlike the other date columns, `date_cancelled` is stored as a true UTC timestamp.
+         *
          * @param WC_Booking $booking Booking object.
          * @return string
          */
@@ -2416,7 +3024,7 @@ namespace {
          * Person counts as JSON ("{type_id: count}").
          *
          * @param WC_Booking $booking Booking object.
-         * @return string
+         * @return string|false
          */
         protected function get_column_value_person_counts($booking)
         {
@@ -2483,7 +3091,7 @@ namespace {
      * upload → mapping → import (driven by AJAX) → done. The AJAX work happens in
      * WC_Bookings_Admin_Importers; this class only renders/handles the form steps.
      *
-     * @version 3.6.0
+     * @version 3.12.1
      */
     class WC_Bookings_CSV_Importer_Controller
     {
@@ -2500,7 +3108,7 @@ namespace {
         /**
          * The active step key.
          *
-         * @var string
+         * @var int|string|false
          */
         protected $step = '';
         /**
@@ -2538,9 +3146,22 @@ namespace {
          *
          * @param string $file File to import.
          * @param array  $args Importer arguments.
-         * @return WC_Bookings_CSV_Importer
+         * @return WC_Bookings_CSV_Importer The CSV importer, or an instance of the filtered importer class when it has the importer methods.
          */
         public static function get_importer($file, $args = array())
+        {
+        }
+        /**
+         * Whether a filtered importer class can be instantiated and has every method the importer flow calls.
+         *
+         * Classes that do not extend WC_Bookings_Importer have always worked when they provide these
+         * methods, so only a class that would fatal is replaced.
+         *
+         * @since 3.12.1
+         * @param mixed $importer_class Class name returned by the woocommerce_bookings_csv_importer_class filter.
+         * @return bool
+         */
+        private static function is_usable_importer_class($importer_class)
         {
         }
         /**
@@ -2581,6 +3202,19 @@ namespace {
         {
         }
         /**
+         * Delete the current user's uploaded import file once it has been imported.
+         *
+         * Files chosen with the server file path option are not import attachments and are kept.
+         *
+         * @since 3.11.0
+         *
+         * @param string $file Imported file path.
+         * @return void
+         */
+        public static function delete_uploaded_file($file)
+        {
+        }
+        /**
          * Allow-list of CSV-ish MIME types accepted by the uploader.
          *
          * @return array
@@ -2605,18 +3239,24 @@ namespace {
         }
         /**
          * Render the importer header.
+         *
+         * @return void
          */
         protected function output_header()
         {
         }
         /**
          * Render the step indicator.
+         *
+         * @return void
          */
         protected function output_steps()
         {
         }
         /**
          * Render the importer footer.
+         *
+         * @return void
          */
         protected function output_footer()
         {
@@ -2626,30 +3266,39 @@ namespace {
          *
          * @param string $message Error message.
          * @param array  $actions Action links { url, label }.
+         * @return void
          */
         protected function add_error($message, $actions = array())
         {
         }
         /**
          * Render any collected form errors.
+         *
+         * @return void
          */
         protected function output_errors()
         {
         }
         /**
          * Run the active step (and its save handler if a form was submitted).
+         *
+         * @return void
          */
         public function dispatch()
         {
         }
         /**
          * Upload step view.
+         *
+         * @return void
          */
         protected function upload_form()
         {
         }
         /**
          * Upload step handler — validates the upload then redirects to the mapping step.
+         *
+         * @return void
          */
         public function upload_form_handler()
         {
@@ -2664,18 +3313,24 @@ namespace {
         }
         /**
          * Mapping step view — read the file headers and let the user assign them to internal column ids.
+         *
+         * @return void
          */
         protected function mapping_form()
         {
         }
         /**
          * Import step view — kicks off the AJAX import loop.
+         *
+         * @return void
          */
         public function import()
         {
         }
         /**
          * Done step view — show counts of imported / updated / skipped / failed.
+         *
+         * @return void
          */
         protected function done()
         {
@@ -2757,7 +3412,7 @@ namespace {
      * to subclasses via process_item(). Booking creation is implemented here so the only
      * thing CSV-format-specific lives in WC_Bookings_CSV_Importer.
      *
-     * @version 3.9.0
+     * @version 3.20.0
      */
     abstract class WC_Bookings_Importer implements \WC_Importer_Interface
     {
@@ -2782,7 +3437,7 @@ namespace {
         /**
          * Raw CSV header row.
          *
-         * @var array
+         * @var string[]
          */
         protected $raw_keys = array();
         /**
@@ -2818,7 +3473,7 @@ namespace {
         /**
          * Get the raw CSV header row.
          *
-         * @return array
+         * @return string[]
          */
         public function get_raw_keys()
         {
@@ -2882,6 +3537,31 @@ namespace {
         {
         }
         /**
+         * Validate permissions for the booking and changed object references.
+         *
+         * @since 3.11.0
+         *
+         * @param array           $data     Parsed row data.
+         * @param WC_Booking|null $booking  Existing booking, if this is an update.
+         * @param bool            $updating Whether an existing booking will be updated.
+         * @return true|WP_Error
+         * @throws Exception When the row references an invalid bookable product.
+         */
+        private function validate_item_permissions($data, $booking, $updating)
+        {
+        }
+        /**
+         * Build a consistent authorization error for an import row.
+         *
+         * @since 3.11.0
+         *
+         * @param string $message Error message.
+         * @return WP_Error
+         */
+        private function permission_error($message)
+        {
+        }
+        /**
          * Memory exceeded — abort batch when usage hits 90% of the limit.
          *
          * @return bool
@@ -2910,7 +3590,7 @@ namespace {
          *
          * @param string $value     Raw cell value.
          * @param string $separator Delimiter (default: comma).
-         * @return array
+         * @return string[]
          */
         protected function explode_values($value, $separator = ',')
         {
@@ -2946,6 +3626,7 @@ namespace {
          * @param string $code    Warning code.
          * @param string $message Human-readable message.
          * @param array  $context Structured context.
+         * @return void
          */
         abstract public function record_row_warning($code, $message, $context = array());
     }
@@ -2957,7 +3638,7 @@ namespace {
      * a TZ-less wall clock interpreted as destination-site-local. Bare numeric epochs
      * are rejected. The mapping step lets users adapt arbitrary CSVs to those internal ids.
      *
-     * @version 3.6.0
+     * @version 3.17.0
      */
     class WC_Bookings_CSV_Importer extends \WC_Bookings_Importer
     {
@@ -2976,7 +3657,7 @@ namespace {
         /**
          * Per-parsed-row failures, keyed by raw data row index.
          *
-         * @var array<int, array>
+         * @var array<int, array{message: string, value: string}>
          */
         private $row_failures_by_index = array();
         /**
@@ -2990,6 +3671,8 @@ namespace {
         }
         /**
          * Read the CSV file into memory for the current batch.
+         *
+         * @return void
          */
         protected function read_file()
         {
@@ -3005,6 +3688,8 @@ namespace {
         }
         /**
          * Translate raw CSV header values to internal column ids using the user's mapping.
+         *
+         * @return void
          */
         protected function set_mapped_keys()
         {
@@ -3038,6 +3723,8 @@ namespace {
         }
         /**
          * Map and format the raw rows into known fields.
+         *
+         * @return void
          */
         protected function set_parsed_data()
         {
@@ -3070,16 +3757,33 @@ namespace {
          * Parse a CSV datetime cell into a fake-UTC booking timestamp.
          *
          * Accepts ISO 8601 with offset (preferred) or a TZ-less wall-clock string in
-         * destination-site time. Numeric epochs and unparseable strings are rejected: 0 is
+         * destination-site time. Numeric epochs and unparsable strings are rejected: 0 is
          * returned and a warning is recorded on the row for the caller. An offset that does
          * not match the site offset is NOT a rejection — a valid non-zero timestamp is
          * returned with a warning attached. 0 is therefore returned only on empty or invalid
          * input, never on the offset-mismatch path.
          *
-         * @param string $value Field value.
+         * @param string|null $value Field value.
          * @return int Fake-UTC timestamp, or 0 only when the value is empty / invalid.
          */
         public function parse_timestamp_field($value)
+        {
+        }
+        /**
+         * Parse a CSV datetime cell into a true UTC timestamp.
+         *
+         * For columns stored as real instants (`date_cancelled`), unlike the fake-UTC
+         * columns handled by parse_timestamp_field(). The value's offset is honoured, so
+         * the instant is kept whatever the source site's timezone; a value without an
+         * offset is read as site time. Invalid input fails the row, as in
+         * parse_timestamp_field().
+         *
+         * @since 3.17.0
+         *
+         * @param string|null $value Field value.
+         * @return int UTC timestamp, or 0 when the value is empty / invalid.
+         */
+        public function parse_utc_timestamp_field($value)
         {
         }
         /**
@@ -3094,6 +3798,7 @@ namespace {
          * @param string $code    Warning code.
          * @param string $message Human-readable message.
          * @param array  $context Structured context.
+         * @return void
          */
         public function record_row_warning($code, $message, $context = array())
         {
@@ -3107,6 +3812,7 @@ namespace {
          *
          * @param string $message Human-readable failure reason.
          * @param string $value   Original CSV value that triggered the failure.
+         * @return void
          */
         private function stash_row_failure($message, $value)
         {
@@ -3151,7 +3857,7 @@ namespace {
          * Parse the person-counts JSON column produced by the exporter.
          *
          * @param string $value Field value.
-         * @return array
+         * @return array<int, int>
          */
         public function parse_person_counts_field($value)
         {
@@ -3182,6 +3888,8 @@ namespace {
      */
     /**
      * Bookings-specific Tracks implementation.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Tracks
     {
@@ -3202,6 +3910,7 @@ namespace {
          *
          * @param string $event_name The name of the event.
          * @param array  $properties Custom properties to send with the event.
+         * @return void
          */
         public static function record_event($event_name, $properties = array())
         {
@@ -3209,11 +3918,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Bookings Bookings.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Bookings_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3223,6 +3936,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the post.
+         * @return void
          */
         public function on_save_post($post_id)
         {
@@ -3232,6 +3946,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the booking.
+         * @return void
          */
         public function record_saved_booking($post_id)
         {
@@ -3241,6 +3956,7 @@ namespace {
          *
          * @since 1.15.0
          * @param object $booking The booking object created.
+         * @return void
          */
         public function create_manual_booking($booking)
         {
@@ -3249,7 +3965,8 @@ namespace {
          * Before the page has rendered to the screen.
          *
          * @since 1.15.0
-         * @param object $screen Current screen.
+         * @param WP_Screen $screen Current screen.
+         * @return void
          */
         public function current_screen($screen)
         {
@@ -3257,11 +3974,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Bookings Calendar.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Calendar_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3271,6 +3992,7 @@ namespace {
          *
          * @since 1.15.0
          * @param object $calendar The calendar object.
+         * @return void
          */
         public function calendar_settings_on_save($calendar)
         {
@@ -3279,7 +4001,8 @@ namespace {
          * Before the page has rendered to the screen.
          *
          * @since 1.15.0
-         * @param object $screen Current screen.
+         * @param WP_Screen $screen Current screen.
+         * @return void
          */
         public function current_screen($screen)
         {
@@ -3287,11 +4010,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Bookings Global Availability.
+     *
+     * @version 3.13.0
      */
     class WC_Bookings_Global_Availability_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3300,7 +4027,7 @@ namespace {
          * When global availability page is saved.
          *
          * @since 1.15.0
-         * @param object $availability The availability object.
+         * @return void
          */
         public function global_availability_on_save()
         {
@@ -3308,11 +4035,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Bookings Notification.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Notification_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3321,6 +4052,7 @@ namespace {
          * When manual booking notification is sent.
          *
          * @since 1.15.0
+         * @return void
          */
         public function on_notification_sent()
         {
@@ -3329,7 +4061,8 @@ namespace {
          * Before the page has rendered to the screen.
          *
          * @since 1.15.0
-         * @param object $screen Current screen.
+         * @param WP_Screen $screen Current screen.
+         * @return void
          */
         public function current_screen($screen)
         {
@@ -3338,12 +4071,14 @@ namespace {
     /**
      * This class adds actions to track usage of WooCommerce Booking Products.
      *
-     * @version 3.10.0
+     * @version 3.12.1
      */
     class WC_Bookings_Products_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3353,6 +4088,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the post.
+         * @return void
          */
         public function on_save_post($post_id)
         {
@@ -3362,6 +4098,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the post.
+         * @return void
          */
         public function record_saved_product($post_id)
         {
@@ -3370,7 +4107,8 @@ namespace {
          * Before the page has rendered to the screen.
          *
          * @since 1.15.0
-         * @param object $screen Current screen.
+         * @param WP_Screen $screen Current screen.
+         * @return void
          */
         public function current_screen($screen)
         {
@@ -3378,11 +4116,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Booking Resources.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Resources_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3392,6 +4134,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the post.
+         * @return void
          */
         public function on_save_post($post_id)
         {
@@ -3401,6 +4144,7 @@ namespace {
          *
          * @since 1.15.0
          * @param int $post_id The ID of the resource.
+         * @return void
          */
         public function record_saved_resource($post_id)
         {
@@ -3409,7 +4153,8 @@ namespace {
          * Before the page has rendered to the screen.
          *
          * @since 1.15.0
-         * @param object $screen Current screen.
+         * @param WP_Screen $screen Current screen.
+         * @return void
          */
         public function current_screen($screen)
         {
@@ -3419,6 +4164,8 @@ namespace {
      * Integrates Tracks with Bookings product templates.
      *
      * @since 2.0.0
+     *
+     * @version 3.15.0
      */
     class WC_Bookings_Templates_Tracking
     {
@@ -3432,6 +4179,8 @@ namespace {
         }
         /**
          * Tracks when the Bookings > Add Product page is shown.
+         *
+         * @return void
          */
         public function track_add_product_screen_view()
         {
@@ -3449,7 +4198,8 @@ namespace {
         /**
          * Tracks when a bookable product is created from a template.
          *
-         * @param int $product_id
+         * @param int $product_id Product ID.
+         * @return void
          */
         public function track_product_from_template_created($product_id)
         {
@@ -3457,10 +4207,11 @@ namespace {
         /**
          * Tracks when a bookable product that was created from a template is published.
          *
-         * @param int          $post_id
-         * @param object       $post
-         * @param bool         $update
-         * @param null|WP_Post $post_before
+         * @param int          $post_id Product post ID.
+         * @param WP_Post      $post Post object.
+         * @param bool         $update Whether this saves an existing post.
+         * @param null|WP_Post $post_before Product post before saving, or null when newly created.
+         * @return void
          */
         public function track_product_from_template_published($post_id, $post, $update, $post_before)
         {
@@ -3468,7 +4219,8 @@ namespace {
         /**
          * Tracks when a bookable product that was created from a template is trashed or deleted.
          *
-         * @param int $post_id
+         * @param int $post_id Post ID.
+         * @return void
          */
         public function track_product_from_template_trashed_or_deleted($post_id)
         {
@@ -3476,11 +4228,15 @@ namespace {
     }
     /**
      * This class adds actions to track usage of WooCommerce Bookings Timezone.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Timezone_Tracking
     {
         /**
          * Init tracking.
+         *
+         * @return void
          */
         public function init()
         {
@@ -3490,6 +4246,7 @@ namespace {
          *
          * @since 1.15.0
          * @param object $timezone_settings The timezone_settings object.
+         * @return void
          */
         public function timezone_settings_on_save($timezone_settings)
         {
@@ -3499,6 +4256,7 @@ namespace {
      * Add custom REST API product fields.
      *
      * @class WC_Bookings_Product_Rest_API
+     * @version 3.20.0
      */
     class WC_Bookings_Product_Rest_API
     {
@@ -3525,7 +4283,7 @@ namespace {
         /**
          * Custom REST API product field names.
          *
-         * @var array
+         * @var array<string, string[]>
          */
         private $product_fields = array('booking_location' => array('get', 'update'), 'booking_location_type' => array('get', 'update'), 'booking_duration' => array('get', 'update'), 'booking_duration_unit' => array('get', 'update'), 'booking_buffer' => array('get', 'update'), 'booking_cost' => array('get', 'update'), 'booking_resources' => array('get', 'update'));
         /**
@@ -3536,6 +4294,8 @@ namespace {
         }
         /**
          * Register custom REST API fields for product requests.
+         *
+         * @return void
          */
         public function register_product_fields()
         {
@@ -3543,7 +4303,7 @@ namespace {
         /**
          * Gets extended schema properties for products.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_extended_product_schema()
         {
@@ -3600,8 +4360,8 @@ namespace {
          * - booking_location_type:          filter by in-person or online location type.
          * - exclude_booking_location_type:  exclude products with a specific location type.
          *
-         * @param array $params Existing collection params.
-         * @return array
+         * @param array<string, mixed> $params Existing collection params.
+         * @return array<string, mixed>
          */
         public function add_collection_params($params)
         {
@@ -3689,7 +4449,7 @@ namespace {
     /**
      * Abstract REST API CRUD controller class.
      *
-     * @version 3.10.0
+     * @version 3.12.1
      */
     abstract class WC_Bookings_REST_CRUD_Controller extends \WC_REST_CRUD_Controller
     {
@@ -3705,13 +4465,15 @@ namespace {
          * @since 3.10.0
          *
          * @param WP_REST_Request $request Request object.
-         * @return true|WP_Error
+         * @return bool|WP_Error
          */
         public function get_item_permissions_check($request)
         {
         }
         /**
          * Register the routes for products.
+         *
+         * @return void
          */
         public function register_routes()
         {
@@ -3727,6 +4489,8 @@ namespace {
      */
     /**
      * REST API Products controller class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Booking_Controller extends \WC_Bookings_REST_CRUD_Controller
     {
@@ -3789,6 +4553,8 @@ namespace {
     }
     /**
      * REST API Products categories controller class.
+     *
+     * @version 3.13.0
      */
     class WC_Bookings_REST_Products_Categories_Controller extends \WC_REST_Product_Categories_Controller
     {
@@ -3832,9 +4598,21 @@ namespace {
         public function add_bookable_product_category_filter($pieces, $taxonomies, $args)
         {
         }
+        /**
+         * Get normalized product type slugs registered as bookable.
+         *
+         * @since 3.11.0
+         *
+         * @return string[]
+         */
+        private function get_bookable_product_types()
+        {
+        }
     }
     /**
      * Trait WC_Bookings_Rest_Permission_Check.
+     *
+     * @version 3.11.0
      */
     trait WC_Bookings_Rest_Permission_Check
     {
@@ -3867,7 +4645,7 @@ namespace {
         }
         /**
          * Filter to override how wc_rest_check_post_permissions works.
-         * Allows non-store owners to see published products and categories.
+         * Allows non-editors to read products that meet the public slots visibility policy.
          *
          * @param bool   $permission Current permission.
          * @param string $context   Request context.
@@ -3880,7 +4658,7 @@ namespace {
         }
         /**
          * Overrides the behavior of wc_rest_check_post_permissions for a specific item.
-         * This method is intended for single item requests and reuses the rest_check_permissions method.
+         * Single products retain native public-status and password access without catalog filtering.
          *
          * @param bool   $permission Current permission.
          * @param string $context   Request context.
@@ -3895,11 +4673,17 @@ namespace {
     /**
      * REST API Products controller class.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Products_Controller extends \WC_REST_Products_Controller
     {
         use \WC_Bookings_Rest_Permission_Check;
+        /**
+         * Product fields used by the public Bookings Availability blocks.
+         *
+         * @var string[]
+         */
+        private const PUBLIC_RESPONSE_FIELDS = array('id', 'name', 'permalink', 'price_html', 'images', 'duration', 'duration_unit', 'duration_type', 'has_persons', 'has_resources', 'has_restricted_days', 'restricted_days', 'min_duration', 'max_duration');
         /**
          * Endpoint namespace.
          *
@@ -3907,11 +4691,23 @@ namespace {
          */
         protected $namespace = \WC_Bookings_REST_API::V1_NAMESPACE;
         /**
+         * Prepare a product response.
+         *
+         * @since 3.11.0
+         *
+         * @param WC_Data         $object  Product object.
+         * @param WP_REST_Request $request Request object.
+         * @return WP_REST_Response|WP_Error
+         */
+        public function prepare_object_for_response($object, $request)
+        {
+        }
+        /**
          * Add support for filtering by resource.
          *
          * @param WP_REST_Request $request Request data.
          *
-         * @return array
+         * @return array Query arguments, or an array containing WP_Error for the native CRUD controller.
          */
         protected function prepare_objects_query($request)
         {
@@ -3953,7 +4749,7 @@ namespace {
          *
          * Adds new options for 'orderby', and new parameters 'cat_operator', 'attr_operator'.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_collection_params()
         {
@@ -3967,13 +4763,18 @@ namespace {
         protected function prepare_object_for_database($request, $creating = \false)
         {
         }
+        /**
+         * Get the schema properties of a bookable product.
+         *
+         * @return array<string, array<string, mixed>>
+         */
         protected function get_booking_product_properties()
         {
         }
         /**
          * Get the Product's schema, conforming to JSON Schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_item_schema()
         {
@@ -3990,7 +4791,7 @@ namespace {
     /**
      * REST API Products controller class.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Products_Slots_Controller extends \WC_REST_Controller
     {
@@ -4008,8 +4809,46 @@ namespace {
         protected $rest_base = 'products/slots';
         /**
          * Register the route for bookings slots.
+         *
+         * @return void
          */
         public function register_routes()
+        {
+        }
+        /**
+         * Inspect a single product's slot request without generating or invalidating availability.
+         *
+         * @since 3.20.0
+         * @param WP_REST_Request $request Slot parameters.
+         * @return WP_REST_Response|WP_Error
+         */
+        public function get_cache_status($request)
+        {
+        }
+        /**
+         * Read slot times and display flags exactly as supplied to the public endpoint.
+         *
+         * @since 3.20.0
+         * @param WP_REST_Request $request Slot parameters.
+         * @return array{min_date:int|false,max_date:int|false,get_past_times:bool,hide_unavailable:bool}
+         */
+        private static function slot_options($request)
+        {
+        }
+        /**
+         * Identify the full slot result before pagination.
+         *
+         * @since 3.20.0
+         * @param int[]     $product_ids Product IDs.
+         * @param int[]     $category_ids Category IDs.
+         * @param int[]     $resource_ids Resource IDs.
+         * @param bool      $get_past_times Include past times.
+         * @param int|false $min_date Requested start.
+         * @param int|false $max_date Requested end.
+         * @param bool      $hide_unavailable Exclude unavailable slots.
+         * @return string
+         */
+        private static function slot_cache_key($product_ids, $category_ids, $resource_ids, $get_past_times, $min_date, $max_date, $hide_unavailable)
         {
         }
         /**
@@ -4020,15 +4859,18 @@ namespace {
         const DATE = 'd';
         const DURATION = 'du';
         const ID = 'i';
+        const RESOURCES = 'r';
         /**
          * Mapping of abbrieviations to expanded versions of labels.
          * Used to minimize stored transient size.
-         */
-        protected $transient_keys_mapping = array(self::AVAILABLE => 'available', self::BOOKED => 'booked', self::DATE => 'date', self::DURATION => 'duration', self::ID => 'product_id');
-        /**
-         * @param $availablity with abbreviated lables.
          *
-         * @return object with lables expanded to their full version.
+         * @var array<string, string>
+         */
+        protected $transient_keys_mapping = array(self::AVAILABLE => 'available', self::BOOKED => 'booked', self::DATE => 'date', self::DURATION => 'duration', self::ID => 'product_id', self::RESOURCES => 'resource_ids');
+        /**
+         * @param $availability with abbreviated labels.
+         *
+         * @return array with labels expanded to their full version.
          */
         public function transient_expand($availability)
         {
@@ -4036,8 +4878,8 @@ namespace {
         /**
          * Format timestamp to the shortest reasonable format usable in API.
          *
-         * @param $timestamp
-         * @param $timezone DateTimeZone
+         * @param int          $timestamp Timestamp.
+         * @param DateTimeZone $timezone  Timezone.
          *
          * @return string
          */
@@ -4048,9 +4890,67 @@ namespace {
          * Get available bookings slots.
          *
          * @param WP_REST_Request $request Full details about the request.
-         * @return WP_REST_Response|WP_Error
+         * @return array|WP_Error
          */
         public function get_items($request)
+        {
+        }
+        /**
+         * Return slot rows with the resource IDs needed by the open slots ability.
+         *
+         * @internal
+         *
+         * @since 3.19.0
+         * @param WP_REST_Request $request Slot search parameters.
+         * @return array<string, mixed>|WP_Error
+         */
+        public function get_slots_with_resources($request)
+        {
+        }
+        /**
+         * Calculate slots for the requested products.
+         *
+         * @since 3.19.0
+         * @param WP_REST_Request $request            Slot search parameters.
+         * @param bool            $include_resource  Include resource IDs in each row.
+         * @return array<string, mixed>|WP_Error
+         */
+        private function get_slots($request, $include_resource)
+        {
+        }
+        /**
+         * Resolve the native calculation window and resource selection once.
+         *
+         * @since 3.11.0
+         * @param WC_Product_Booking $bookable_product Product.
+         * @param int|false $min_date Requested start; 0 or false when absent or unparsable.
+         * @param int|false $max_date Requested end; 0 or false when absent or unparsable.
+         * @param int[] $resource_ids Requested resources.
+         * @param bool $include_resource Use only enabled resource settings for resource-aware results.
+         * @return array Calculation bounds and resources.
+         */
+        private function get_product_request_data($bookable_product, $min_date, $max_date, $resource_ids, $include_resource)
+        {
+        }
+        /**
+         * Scale the request budget to the memory this request can still use.
+         *
+         * The base budget fits a 256 MB memory_limit. Rejected requests are ones that would
+         * otherwise exhaust memory, so larger hosts keep serving larger calendars.
+         *
+         * @since 3.11.0
+         * @return float Multiplier of at least 1.
+         */
+        private function get_request_budget_scale()
+        {
+        }
+        /**
+         * Return a retryable response for a selection that exceeds the request budget.
+         *
+         * @since 3.11.0
+         * @return WP_Error
+         */
+        private function request_too_large()
         {
         }
         /**
@@ -4074,7 +4974,7 @@ namespace {
     /**
      * REST API Resources controller class.
      *
-     * @version 3.9.0
+     * @version 3.19.0
      */
     class WC_Bookings_REST_Resources_Controller extends \WC_Bookings_REST_CRUD_Controller
     {
@@ -4111,6 +5011,48 @@ namespace {
         public function prepare_object_for_response($object, $request)
         {
         }
+        /**
+         * Prepare a resource for saving.
+         *
+         * @since 3.19.0
+         *
+         * @param WP_REST_Request $request  Request object.
+         * @param bool            $creating Whether a new resource is being created.
+         *
+         * @return WC_Product_Booking_Resource|WP_Error
+         */
+        protected function prepare_object_for_database($request, $creating = \false)
+        {
+        }
+        /**
+         * Save and reload a resource, or report a failed write to the REST client.
+         *
+         * @since 3.19.0
+         *
+         * @param WP_REST_Request $request  Request object.
+         * @param bool            $creating Whether the resource is being created.
+         * @return WC_Product_Booking_Resource|WP_Error
+         */
+        protected function save_object($request, $creating = \false)
+        {
+        }
+        /**
+         * Delete a resource, unless it has bookings.
+         *
+         * @since 3.19.0
+         *
+         * @param WP_REST_Request $request Request object.
+         *
+         * @return WP_REST_Response|WP_Error
+         */
+        public function delete_item($request)
+        {
+        }
+        /**
+         * Get the resource schema.
+         *
+         * @return array<string, mixed>
+         */
         public function get_item_schema()
         {
         }
@@ -4124,6 +5066,8 @@ namespace {
      */
     /**
      * REST API date overrides controller class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Availability_Date_Overrides_V2_Controller extends \WC_REST_Data_Controller
     {
@@ -4141,6 +5085,8 @@ namespace {
         protected $namespace = \WC_Bookings_REST_API::V2_NAMESPACE;
         /**
          * Register the routes for date overrides.
+         *
+         * @return void
          */
         public function register_routes()
         {
@@ -4265,7 +5211,7 @@ namespace {
         /**
          * Get the date overrides schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_item_schema()
         {
@@ -4280,6 +5226,8 @@ namespace {
      */
     /**
      * REST API Weekly Schedule controller class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Availability_Weekly_Schedule_V2_Controller extends \WC_REST_Data_Controller
     {
@@ -4297,6 +5245,8 @@ namespace {
         protected $namespace = \WC_Bookings_REST_API::V2_NAMESPACE;
         /**
          * Register the routes for weekly schedule.
+         *
+         * @return void
          */
         public function register_routes()
         {
@@ -4376,7 +5326,7 @@ namespace {
         /**
          * Get the weekly schedule schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_item_schema()
         {
@@ -4392,7 +5342,7 @@ namespace {
     /**
      * REST API Products controller class.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Booking_V2_Controller extends \WC_Bookings_REST_CRUD_Controller
     {
@@ -4450,8 +5400,8 @@ namespace {
          *
          * @since 3.0.0
          *
-         * @param array $request  The request data.
-         * @param bool  $creating Whether the request is for creating a new booking.
+         * @param WP_REST_Request $request  The request.
+         * @param bool            $creating Whether the request is for creating a new booking.
          * @return WP_Error|true Returns a WP_Error object if the request is invalid, otherwise returns true.
          */
         private function validate_update_request($request, $creating = \false)
@@ -4586,7 +5536,7 @@ namespace {
         /**
          * Get the booking schema, conforming to JSON Schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_item_schema()
         {
@@ -4603,7 +5553,7 @@ namespace {
         /**
          * Get collection parameters.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_collection_params()
         {
@@ -4612,7 +5562,7 @@ namespace {
          * Sanitize callback for integer array parameters.
          *
          * @param mixed $value The value to sanitize.
-         * @return array Array of sanitized integers.
+         * @return int[] Array of sanitized integers.
          */
         public function sanitize_integer_array($value)
         {
@@ -4621,7 +5571,7 @@ namespace {
          * Sanitize callback for string array parameters.
          *
          * @param mixed $value The value to sanitize.
-         * @return array Array of sanitized strings.
+         * @return string[] Array of sanitized strings.
          */
         public function sanitize_string_array($value)
         {
@@ -4636,6 +5586,8 @@ namespace {
      */
     /**
      * REST API Google Calendar controller class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Google_Calendar_V2_Controller extends \WC_REST_Data_Controller
     {
@@ -4653,6 +5605,8 @@ namespace {
         protected $namespace = \WC_Bookings_REST_API::V2_NAMESPACE;
         /**
          * Register the routes for Google Calendar.
+         *
+         * @return void
          */
         public function register_routes()
         {
@@ -4732,7 +5686,7 @@ namespace {
         /**
          * Get the connection schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_connection_schema()
         {
@@ -4740,7 +5694,7 @@ namespace {
         /**
          * Get the calendars schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_calendars_schema()
         {
@@ -4748,21 +5702,16 @@ namespace {
         /**
          * Get the settings schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_settings_schema()
         {
         }
     }
     /**
-     * REST API Quotes controller.
-     *
-     * Handles requests to the /quotes endpoint.
-     *
-     * @package WooCommerce\Bookings\Rest\Controller
-     */
-    /**
      * REST API Quotes controller class.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_REST_Quotes_V2_Controller extends \WC_REST_Controller
     {
@@ -4780,6 +5729,8 @@ namespace {
         protected $rest_base = 'quotes';
         /**
          * Register the route for quotes.
+         *
+         * @return void
          */
         public function register_routes()
         {
@@ -4825,14 +5776,14 @@ namespace {
     /**
      * REST API Team Members controller class.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_REST_Team_Members_V2_Controller extends \WC_Bookings_REST_CRUD_Controller
     {
         /**
          * Team-member fields exposed to readers without management access.
          *
-         * @var array
+         * @var array<string, true>
          */
         private const PUBLIC_RESPONSE_FIELDS = array('id' => \true, 'status' => \true, 'name' => \true, 'image_url' => \true, 'description' => \true);
         /**
@@ -4853,6 +5804,36 @@ namespace {
          * @var string
          */
         protected $namespace = \WC_Bookings_REST_API::V2_NAMESPACE;
+        /**
+         * Product IDs keyed by resource ID, loaded in one query for the collection response being built.
+         *
+         * @var array<int, array<int, int|string>>
+         */
+        private $collection_product_booking_ids = array();
+        /**
+         * Get a collection of team members.
+         *
+         * @since 3.14.0
+         *
+         * @param WP_REST_Request $request Request object.
+         *
+         * @return WP_REST_Response|WP_Error
+         */
+        public function get_items($request)
+        {
+        }
+        /**
+         * Get the queried team members and load their product relationships in a single query.
+         *
+         * @since 3.14.0
+         *
+         * @param array<string, mixed> $query_args Query arguments.
+         *
+         * @return array<string, mixed>
+         */
+        protected function get_objects($query_args)
+        {
+        }
         /**
          * Get object.
          *
@@ -4932,7 +5913,7 @@ namespace {
          *
          * @since 3.0.0
          *
-         * @param array $request The request data.
+         * @param WP_REST_Request $request The request.
          *
          * @return WP_Error|true Returns a WP_Error object if the request is invalid, otherwise returns true.
          */
@@ -4944,10 +5925,10 @@ namespace {
          *
          * @since 3.0.0
          *
-         * @param array $request Request object.
-         * @param bool  $creating If creating a new object.
+         * @param WP_REST_Request $request  Request object.
+         * @param bool            $creating If creating a new object.
          *
-         * @return WP_Error|true Returns a WP_Error object if the request is invalid, otherwise returns true.
+         * @return WP_Error|WC_Data
          */
         protected function prepare_object_for_database($request, $creating = \false)
         {
@@ -4957,7 +5938,7 @@ namespace {
          *
          * @since 3.0.0
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_item_schema()
         {
@@ -4967,7 +5948,7 @@ namespace {
          *
          * @since 3.2.0
          *
-         * @param array $availability Availability payload.
+         * @param mixed $availability Availability payload.
          * @return WP_Error|true
          */
         private function validate_availability_request($availability)
@@ -5000,7 +5981,7 @@ namespace {
          *
          * @since 3.2.0
          *
-         * @param string $date Date string.
+         * @param mixed $date Date string.
          * @return bool
          */
         private function is_valid_date($date)
@@ -5011,7 +5992,7 @@ namespace {
          *
          * @since 3.0.0
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_collection_params()
         {
@@ -5031,6 +6012,7 @@ namespace {
          *
          * @param int   $resource_id Resource ID.
          * @param int[] $new_product_booking_ids Product IDs to keep.
+         * @return true|WP_Error
          */
         private function sync_product_booking_ids($resource_id, $new_product_booking_ids)
         {
@@ -5251,7 +6233,7 @@ namespace {
     /**
      * Extends the store availability API with booking related data.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_Availability_Store_API extends \WC_REST_Controller
     {
@@ -5279,7 +6261,7 @@ namespace {
          * Get the availability for a product.
          *
          * @param WP_REST_Request $request The request object.
-         * @return WP_Error|array The availability data, or a WP_Error if the request is invalid.
+         * @return WP_Error|WP_REST_Response The availability response, or a WP_Error if the request is invalid.
          */
         public function get_availability($request)
         {
@@ -5320,7 +6302,7 @@ namespace {
         /**
          * Get the availability schema.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_collection_params()
         {
@@ -5338,7 +6320,7 @@ namespace {
     /**
      * Extends the store add-to-cart API with booking related data.
      *
-     * @version 3.0.0
+     * @version 3.20.0
      */
     class WC_Bookings_Cart_Store_API
     {
@@ -5390,6 +6372,8 @@ namespace {
     /**
      * This class is responsible for handling the cart item data display.
      * It replaces the default booking meta (Date/Time/Type) with a single combined format.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Blocks_Cart_Item_Data
     {
@@ -5402,6 +6386,8 @@ namespace {
         /**
          * Remove the default WC_Booking_Cart_Manager::get_item_data callback
          * and replace it with our customized version.
+         *
+         * @return void
          */
         public function replace_cart_item_data()
         {
@@ -5518,6 +6504,8 @@ namespace {
     }
     /**
      * This class is responsible for handling Gutenberg blocks.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Blocks_Controller
     {
@@ -5531,12 +6519,16 @@ namespace {
          * Adds the add to cart actions.
          *
          * Hint: This is to backfill the add to cart templates on the legacy frontend form.
+         *
+         * @return void
          */
         public function add_to_cart_actions()
         {
         }
         /**
          * Sets CSS color variables based on global styles.
+         *
+         * @return void
          */
         public function set_blocks_color_variables()
         {
@@ -5544,8 +6536,8 @@ namespace {
         /**
          * Adds the booking additional product types to the product types.
          *
-         * @param array $types The product types.
-         * @return array The product types.
+         * @param string[] $types The product types.
+         * @return string[] The product types.
          */
         public function add_internal_booking_product_types($types)
         {
@@ -5553,8 +6545,8 @@ namespace {
         /**
          * Adds the booking additional product types to the product types.
          *
-         * @param array $types The product types.
-         * @return array The product types.
+         * @param array<string, string> $types The product types.
+         * @return array<string, string> The product types.
          */
         public function add_woocommerce_additional_product_types($types)
         {
@@ -5563,6 +6555,7 @@ namespace {
          * Removes the booking product type from the Editor preview.
          *
          * @internal
+         * @return void
          */
         public function remove_booking_product_type_from_editor_preview()
         {
@@ -5571,6 +6564,7 @@ namespace {
          * Re-adds the booking product type after the Editor preview is hydrated.
          *
          * @internal
+         * @return void
          */
         public function re_add_booking_product_type_after_editor_hydration()
         {
@@ -5578,8 +6572,8 @@ namespace {
         /**
          * Removes the legacy booking product type.
          *
-         * @param array $types The product types.
-         * @return array The product types.
+         * @param array<string, string> $types The product types.
+         * @return array<string, string> The product types.
          */
         public function remove_legacy_booking_product_type($types)
         {
@@ -5587,8 +6581,8 @@ namespace {
         /**
          * Adds the booking product type to the product type selector.
          *
-         * @param array $types The product types.
-         * @return array The product types.
+         * @param array<string, string> $types The product types.
+         * @return array<string, string> The product types.
          */
         public function add_booking_product_type($types)
         {
@@ -5604,12 +6598,16 @@ namespace {
         }
         /**
          * Registers the blocks via metadata collection.
+         *
+         * @return void
          */
         public function register_blocks()
         {
         }
         /**
          * Enqueues block scripts.
+         *
+         * @return void
          */
         public function enqueue_block_scripts()
         {
@@ -5635,6 +6633,8 @@ namespace {
         }
         /**
          * Register product collection types.
+         *
+         * @return void
          */
         private function register_product_collection_types()
         {
@@ -5652,6 +6652,8 @@ namespace {
     }
     /**
      * This class is responsible for handling the order confirmation template.
+     *
+     * @version 3.12.1
      */
     class WC_Bookings_Blocks_Order_Confirmation
     {
@@ -5679,6 +6681,8 @@ namespace {
         /**
          * Remove the default WC_Booking_Order_Manager::booking_display callback
          * and replace it with our customized version.
+         *
+         * @return void
          */
         public function replace_booking_display()
         {
@@ -5690,6 +6694,7 @@ namespace {
          * @param int           $item_id The order item ID.
          * @param WC_Order_Item $item    The order item.
          * @param WC_Order      $order   The order.
+         * @return void
          */
         public function booking_summary_display($item_id, $item, $order)
         {
@@ -5697,6 +6702,8 @@ namespace {
     }
     /**
      * WC_Bookings_Blocks_Team_Member_Block_Bindings class.
+     *
+     * @version 3.18.0
      */
     class WC_Bookings_Blocks_Team_Member_Block_Bindings
     {
@@ -5708,6 +6715,8 @@ namespace {
         }
         /**
          * Register the block bindings source.
+         *
+         * @return void
          */
         public function register_block_bindings_sources()
         {
@@ -5729,6 +6738,8 @@ namespace {
 namespace WooCommerce\Bookings\Blocks {
     /**
      * This class is responsible for integrating a new payment method when using WooCommerce Blocks.
+     *
+     * @version 3.16.0
      */
     class WC_Bookings_Blocks_Integration
     {
@@ -5740,6 +6751,8 @@ namespace WooCommerce\Bookings\Blocks {
         }
         /**
          * Add payment method block support
+         *
+         * @return void
          */
         public function add_woocommerce_block_support()
         {
@@ -5772,12 +6785,15 @@ namespace WooCommerce\Bookings\Blocks {
          * Register payment method integration
          *
          * @param \Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry $payment_method_registry Payment method registry object.
+         * @return void
          */
         public function register_payment_method_integrations(\Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry $payment_method_registry)
         {
         }
         /**
          * Include needed files
+         *
+         * @return void
          */
         public function includes()
         {
@@ -5787,7 +6803,7 @@ namespace WooCommerce\Bookings\Blocks {
      * Bookings Gateway method integration
      *
      * @since 0.1
-     * @version 3.8.0
+     * @version 3.13.0
      */
     final class Bookings_Gateway extends \Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType
     {
@@ -5806,7 +6822,7 @@ namespace WooCommerce\Bookings\Blocks {
         /**
          * Is the payment method enabled
          *
-         * @var \Automattic\WooCommerce\Blocks\Assets\Api
+         * @var string
          */
         private $enabled;
         /**
@@ -5819,6 +6835,8 @@ namespace WooCommerce\Bookings\Blocks {
         }
         /**
          * Initializes the payment method type.
+         *
+         * @return void
          */
         public function initialize()
         {
@@ -5834,7 +6852,7 @@ namespace WooCommerce\Bookings\Blocks {
         /**
          * Returns an array of scripts/handles to be registered for this payment method.
          *
-         * @return array
+         * @return string[]
          */
         public function get_payment_method_script_handles()
         {
@@ -5842,7 +6860,7 @@ namespace WooCommerce\Bookings\Blocks {
         /**
          * Gets payment method supported features.
          *
-         * @return array
+         * @return string[]
          */
         public function get_supported_features()
         {
@@ -5850,7 +6868,7 @@ namespace WooCommerce\Bookings\Blocks {
         /**
          * Returns an array of key=>value pairs of data made available to the payment methods script.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         public function get_payment_method_data()
         {
@@ -5866,13 +6884,18 @@ namespace WooCommerce\Bookings\Blocks {
     }
 }
 namespace {
+    /**
+     * Compatibility base class for the booking product type.
+     *
+     * @version 3.19.0
+     */
     class WC_Product_Booking_Compatibility extends \WC_Product
     {
     }
     /**
      * Class for the booking product type.
      *
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Product_Booking extends \WC_Product_Booking_Compatibility
     {
@@ -5881,7 +6904,7 @@ namespace {
          *
          * @var array
          */
-        protected $defaults = array('apply_adjacent_buffer' => \false, 'availability' => array(), 'block_cost' => 0, 'buffer_period' => 0, 'calendar_display_mode' => 'always_visible', 'cancel_limit_unit' => 'month', 'cancel_limit' => 1, 'check_start_block_only' => \false, 'cost' => 0, 'default_date_availability' => '', 'display_cost' => '', 'duration_type' => 'fixed', 'duration_unit' => 'day', 'duration' => 1, 'enable_range_picker' => \false, 'first_block_time' => '', 'has_person_cost_multiplier' => \false, 'has_person_qty_multiplier' => \false, 'has_person_types' => \false, 'has_persons' => \false, 'has_resources' => \false, 'has_restricted_days' => \false, 'has_shared_resource_qty' => \false, 'max_date_unit' => 'month', 'max_date_value' => 12, 'max_duration' => 1, 'max_persons' => 1, 'min_date_unit' => 'day', 'min_date_value' => 0, 'min_duration' => 1, 'min_persons' => 1, 'person_types' => array(), 'pricing' => array(), 'qty' => 1, 'requires_confirmation' => \false, 'resource_label' => '', 'resource_base_costs' => array(), 'resource_block_costs' => array(), 'resource_ids' => array(), 'resources_assignment' => '', 'restricted_days' => '', 'user_can_cancel' => \false, 'booking_location' => '', 'booking_location_type' => '');
+        protected $defaults = array('apply_adjacent_buffer' => \false, 'availability' => array(), 'block_cost' => 0, 'buffer_period' => 0, 'calendar_display_mode' => 'always_visible', 'cancel_limit_unit' => 'month', 'cancel_limit' => 1, 'check_start_block_only' => \false, 'cost' => 0, 'default_date_availability' => '', 'display_cost' => '', 'duration_type' => 'fixed', 'duration_unit' => 'day', 'duration' => 1, 'enable_range_picker' => \false, 'first_block_time' => '', 'has_person_cost_multiplier' => \false, 'has_person_qty_multiplier' => \false, 'has_person_types' => \false, 'has_persons' => \false, 'has_resources' => \false, 'has_restricted_days' => \false, 'has_shared_resource_qty' => \false, 'max_date_unit' => 'month', 'max_date_value' => 12, 'max_duration' => 1, 'max_persons' => 1, 'min_date_unit' => 'day', 'min_date_value' => 0, 'min_duration' => 1, 'min_persons' => 1, 'person_types' => array(), 'pricing' => array(), 'qty' => 1, 'requires_confirmation' => \false, 'resource_label' => '', 'resource_base_costs' => array(), 'resource_block_costs' => array(), 'resource_ids' => array(), 'resources_assignment' => '', 'restricted_days' => '', 'show_daily_capacity' => \false, 'user_can_cancel' => \false, 'booking_location' => '', 'booking_location_type' => '');
         /**
          * Stores availability rules once loaded.
          *
@@ -5906,15 +6929,32 @@ namespace {
          *
          * @since   1.15.76
          *
-         * @var WC_Booking[].
+         * @var WC_Booking[]
          */
         public $confirmed_order_bookings = array();
+        /**
+         * Booking IDs excluded from an availability check.
+         *
+         * @since 3.11.0
+         *
+         * @var int[]
+         */
+        private $excluded_booking_ids = array();
         /**
          * Merges booking product data into the parent object.
          *
          * @param int|WC_Product|object $product Product to init.
          */
         public function __construct($product = 0)
+        {
+        }
+        /**
+         * Apply pending changes while exactly replacing Bookings-owned array values.
+         *
+         * @since 3.11.0
+         * @return void
+         */
+        public function apply_changes()
         {
         }
         /**
@@ -5928,8 +6968,7 @@ namespace {
         /**
          * Get product price.
          *
-         * @param string $context
-         * @param bool   $filters
+         * @param string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_price($context = 'view')
@@ -5938,7 +6977,7 @@ namespace {
         /**
          * Get price HTML
          *
-         * @param string $price
+         * @param string $price Unused price argument retained for compatibility.
          * @return string
          */
         public function get_price_html($price = '')
@@ -5984,7 +7023,7 @@ namespace {
         /**
          * Get the qty available to book per block.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_qty($context = 'view')
@@ -5993,7 +7032,8 @@ namespace {
         /**
          * Set qty.
          *
-         * @param integer $value
+         * @param integer $value Maximum bookings per block.
+         * @return void
          */
         public function set_qty($value)
         {
@@ -6001,7 +7041,7 @@ namespace {
         /**
          * Get has_persons.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_persons($context = 'view')
@@ -6010,7 +7050,8 @@ namespace {
         /**
          * Set has_persons.
          *
-         * @param boolean $value
+         * @param boolean $value Whether bookings include persons.
+         * @return void
          */
         public function set_has_persons($value)
         {
@@ -6018,7 +7059,7 @@ namespace {
         /**
          * Get has_person_types.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_person_types($context = 'view')
@@ -6027,7 +7068,8 @@ namespace {
         /**
          * Set has_person_types.
          *
-         * @param boolean $value
+         * @param boolean $value Whether separate person types are enabled.
+         * @return void
          */
         public function set_has_person_types($value)
         {
@@ -6035,7 +7077,7 @@ namespace {
         /**
          * Get has_person_qty_multiplier.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_person_qty_multiplier($context = 'view')
@@ -6044,7 +7086,8 @@ namespace {
         /**
          * Set has_person_qty_multiplier.
          *
-         * @param boolean $value
+         * @param boolean $value Whether each person counts toward booking capacity.
+         * @return void
          */
         public function set_has_person_qty_multiplier($value)
         {
@@ -6052,7 +7095,7 @@ namespace {
         /**
          * Get min_persons.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_min_persons($context = 'view')
@@ -6061,7 +7104,8 @@ namespace {
         /**
          * Set min_persons.
          *
-         * @param integer $value
+         * @param integer $value Minimum persons per booking.
+         * @return void
          */
         public function set_min_persons($value)
         {
@@ -6069,7 +7113,7 @@ namespace {
         /**
          * Get max_persons.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_max_persons($context = 'view')
@@ -6078,7 +7122,8 @@ namespace {
         /**
          * Set max_persons.
          *
-         * @param integer $value
+         * @param integer $value Maximum persons per booking.
+         * @return void
          */
         public function set_max_persons($value)
         {
@@ -6086,7 +7131,7 @@ namespace {
         /**
          * Get has_resources.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_resources($context = 'view')
@@ -6095,7 +7140,8 @@ namespace {
         /**
          * Set has_resources.
          *
-         * @param boolean $value
+         * @param boolean $value Whether bookings use resources.
+         * @return void
          */
         public function set_has_resources($value)
         {
@@ -6120,6 +7166,7 @@ namespace {
          * @since 3.10.0
          *
          * @param boolean $value Whether resources share the product's max bookings per block.
+         * @return void
          */
         public function set_has_shared_resource_qty($value)
         {
@@ -6137,6 +7184,7 @@ namespace {
          * Set booking_location.
          *
          * @param string $value The booking location.
+         * @return void
          */
         public function set_booking_location($value)
         {
@@ -6154,6 +7202,7 @@ namespace {
          * Set booking_location_type.
          *
          * @param string $value The booking location type.
+         * @return void
          */
         public function set_booking_location_type($value)
         {
@@ -6161,7 +7210,7 @@ namespace {
         /**
          * Get duration.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_duration($context = 'view')
@@ -6170,7 +7219,8 @@ namespace {
         /**
          * Set duration.
          *
-         * @param integer $value
+         * @param integer $value Length of each booking block in the duration unit.
+         * @return void
          */
         public function set_duration($value)
         {
@@ -6178,7 +7228,7 @@ namespace {
         /**
          * Get duration_unit.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_duration_unit($context = 'view')
@@ -6187,7 +7237,8 @@ namespace {
         /**
          * Set duration_unit.
          *
-         * @param string $value
+         * @param string $value Unit used for booking duration.
+         * @return void
          */
         public function set_duration_unit($value)
         {
@@ -6195,7 +7246,7 @@ namespace {
         /**
          * Get duration_type.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_duration_type($context = 'view')
@@ -6204,7 +7255,8 @@ namespace {
         /**
          * Set duration_type.
          *
-         * @param string $value
+         * @param string $value Whether duration is fixed or chosen by the customer.
+         * @return void
          */
         public function set_duration_type($value)
         {
@@ -6213,7 +7265,7 @@ namespace {
          * Get min_duration.
          * Returns 1 if duration is fixed on view context.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_min_duration($context = 'view')
@@ -6222,7 +7274,8 @@ namespace {
         /**
          * Set min_duration.
          *
-         * @param integer $value
+         * @param integer $value Minimum number of booking blocks.
+         * @return void
          */
         public function set_min_duration($value)
         {
@@ -6231,7 +7284,7 @@ namespace {
          * Get max_duration.
          * Returns 1 if duration is fixed on view context.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_max_duration($context = 'view')
@@ -6240,7 +7293,8 @@ namespace {
         /**
          * Set max_duration.
          *
-         * @param integer $value
+         * @param integer $value Maximum number of booking blocks.
+         * @return void
          */
         public function set_max_duration($value)
         {
@@ -6248,7 +7302,7 @@ namespace {
         /**
          * Get enable_range_picker.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_enable_range_picker($context = 'view')
@@ -6257,7 +7311,8 @@ namespace {
         /**
          * Set enable_range_picker.
          *
-         * @param boolean $value
+         * @param boolean $value Whether customers select a date range.
+         * @return void
          */
         public function set_enable_range_picker($value)
         {
@@ -6265,7 +7320,7 @@ namespace {
         /**
          * Get display_cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_display_cost($context = 'view')
@@ -6274,7 +7329,8 @@ namespace {
         /**
          * Set display_cost.
          *
-         * @param string $value
+         * @param string $value Price shown before a booking is selected.
+         * @return void
          */
         public function set_display_cost($value)
         {
@@ -6282,7 +7338,7 @@ namespace {
         /**
          * Get base_cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return float
          * @deprecated since 1.10.9
          */
@@ -6292,7 +7348,8 @@ namespace {
         /**
          * Set base_cost.
          *
-         * @param float $value
+         * @param float $value Cost per booking block, using the legacy setter.
+         * @return void
          * @deprecated since 1.10.9
          */
         public function set_base_cost($value)
@@ -6301,7 +7358,7 @@ namespace {
         /**
          * Get block_cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return float
          */
         public function get_block_cost($context = 'view')
@@ -6310,7 +7367,8 @@ namespace {
         /**
          * Set block_cost.
          *
-         * @param float $value
+         * @param float $value Cost per booking block.
+         * @return void
          */
         public function set_block_cost($value)
         {
@@ -6318,7 +7376,7 @@ namespace {
         /**
          * Get cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return float
          */
         public function get_cost($context = 'view')
@@ -6327,7 +7385,8 @@ namespace {
         /**
          * Set cost.
          *
-         * @param float $value
+         * @param float $value Base cost of the booking.
+         * @return void
          */
         public function set_cost($value)
         {
@@ -6335,7 +7394,7 @@ namespace {
         /**
          * Get has_person_cost_multiplier.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_person_cost_multiplier($context = 'view')
@@ -6344,7 +7403,8 @@ namespace {
         /**
          * Set has_person_cost_multiplier.
          *
-         * @param boolean $value
+         * @param boolean $value Whether person counts multiply booking costs.
+         * @return void
          */
         public function set_has_person_cost_multiplier($value)
         {
@@ -6352,7 +7412,7 @@ namespace {
         /**
          * Get has_additional_costs.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_has_additional_costs($context = 'view')
@@ -6361,7 +7421,8 @@ namespace {
         /**
          * Set has_additional_costs.
          *
-         * @param boolean $value
+         * @param boolean $value Whether booking choices can add costs.
+         * @return void
          */
         public function set_has_additional_costs($value)
         {
@@ -6369,7 +7430,7 @@ namespace {
         /**
          * Get min_date_value.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_min_date_value($context = 'view')
@@ -6378,7 +7439,8 @@ namespace {
         /**
          * Set min_date_value.
          *
-         * @param integer $value
+         * @param integer $value Minimum booking lead time in the minimum date unit.
+         * @return void
          */
         public function set_min_date_value($value)
         {
@@ -6386,7 +7448,7 @@ namespace {
         /**
          * Get min_date_unit.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_min_date_unit($context = 'view')
@@ -6395,7 +7457,8 @@ namespace {
         /**
          * Set min_date_unit.
          *
-         * @param string $value
+         * @param string $value Unit for the minimum booking lead time.
+         * @return void
          */
         public function set_min_date_unit($value)
         {
@@ -6403,7 +7466,7 @@ namespace {
         /**
          * Get max_date_value.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_max_date_value($context = 'view')
@@ -6412,7 +7475,8 @@ namespace {
         /**
          * Set max_date_value.
          *
-         * @param integer $value
+         * @param integer $value Maximum booking horizon in the maximum date unit.
+         * @return void
          */
         public function set_max_date_value($value)
         {
@@ -6420,7 +7484,7 @@ namespace {
         /**
          * Get max_date_unit.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_max_date_unit($context = 'view')
@@ -6429,7 +7493,8 @@ namespace {
         /**
          * Set max_date_unit.
          *
-         * @param string $value
+         * @param string $value Unit for the maximum booking horizon.
+         * @return void
          */
         public function set_max_date_unit($value)
         {
@@ -6437,7 +7502,7 @@ namespace {
         /**
          * Get resources_assignment.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_resources_assignment($context = 'view')
@@ -6446,7 +7511,8 @@ namespace {
         /**
          * Set resources_assignment.
          *
-         * @param string $value
+         * @param string $value Whether the customer or the system assigns a resource.
+         * @return void
          */
         public function set_resources_assignment($value)
         {
@@ -6454,7 +7520,7 @@ namespace {
         /**
          * Get default_date_availability.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_default_date_availability($context = 'view')
@@ -6463,7 +7529,8 @@ namespace {
         /**
          * Set default_date_availability.
          *
-         * @param string $value
+         * @param string $value Whether dates are 'available' or 'non-available' by default.
+         * @return void
          */
         public function set_default_date_availability($value)
         {
@@ -6471,7 +7538,7 @@ namespace {
         /**
          * Get requires_confirmation.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_requires_confirmation($context = 'view')
@@ -6480,15 +7547,36 @@ namespace {
         /**
          * Set requires_confirmation.
          *
-         * @param boolean $value
+         * @param boolean $value Whether bookings require confirmation.
+         * @return void
          */
         public function set_requires_confirmation($value)
         {
         }
         /**
+         * Whether to show remaining spots on the day picker.
+         *
+         * @since 3.19.0
+         * @param string $context View or edit context.
+         * @return bool
+         */
+        public function get_show_daily_capacity($context = 'view')
+        {
+        }
+        /**
+         * Set whether to show remaining spots on the day picker.
+         *
+         * @since 3.19.0
+         * @param mixed $value Whether to show remaining spots.
+         * @return void
+         */
+        public function set_show_daily_capacity($value)
+        {
+        }
+        /**
          * Get user_can_cancel.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_user_can_cancel($context = 'view')
@@ -6497,7 +7585,8 @@ namespace {
         /**
          * Set user_can_cancel.
          *
-         * @param boolean $value
+         * @param boolean $value Whether customers may cancel their bookings.
+         * @return void
          */
         public function set_user_can_cancel($value)
         {
@@ -6505,7 +7594,7 @@ namespace {
         /**
          * Get buffer_period.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_buffer_period($context = 'view')
@@ -6514,7 +7603,8 @@ namespace {
         /**
          * Set buffer_period.
          *
-         * @param integer $value
+         * @param integer $value Buffer length in the booking duration unit.
+         * @return void
          */
         public function set_buffer_period($value)
         {
@@ -6522,7 +7612,7 @@ namespace {
         /**
          * Get check_start_block_only.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return bool
          */
         public function get_check_start_block_only($context = 'view')
@@ -6531,7 +7621,8 @@ namespace {
         /**
          * Set check_start_block_only.
          *
-         * @param bool $value
+         * @param bool $value Whether availability rules apply only to the start block.
+         * @return void
          */
         public function set_check_start_block_only($value)
         {
@@ -6539,7 +7630,7 @@ namespace {
         /**
          * Get calendar_display_mode.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_calendar_display_mode($context = 'view')
@@ -6548,15 +7639,25 @@ namespace {
         /**
          * Set calendar_display_mode.
          *
-         * @param string $value
+         * @param string $value The calendar display mode.
+         * @return void
          */
         public function set_calendar_display_mode($value)
         {
         }
         /**
+         * Whether this product opts into the storefront start-date dropdown.
+         *
+         * @since 3.19.0
+         * @return bool
+         */
+        public function uses_start_date_dropdown()
+        {
+        }
+        /**
          * Get cancel_limit.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_cancel_limit($context = 'view')
@@ -6565,7 +7666,8 @@ namespace {
         /**
          * Set cancel_limit.
          *
-         * @param integer $value
+         * @param integer $value Minimum notice required for cancellation in the cancellation unit.
+         * @return void
          */
         public function set_cancel_limit($value)
         {
@@ -6573,7 +7675,7 @@ namespace {
         /**
          * Get cancel_limit_unit.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_cancel_limit_unit($context = 'view')
@@ -6582,7 +7684,8 @@ namespace {
         /**
          * Set cancel_limit_unit.
          *
-         * @param string $value
+         * @param string $value Unit for the cancellation notice period.
+         * @return void
          */
         public function set_cancel_limit_unit($value)
         {
@@ -6590,7 +7693,7 @@ namespace {
         /**
          * Get first_block_time.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_first_block_time($context = 'view')
@@ -6599,7 +7702,8 @@ namespace {
         /**
          * Set first_block_time.
          *
-         * @param string $value
+         * @param string $value Start time of the first daily booking block.
+         * @return void
          */
         public function set_first_block_time($value)
         {
@@ -6607,7 +7711,7 @@ namespace {
         /**
          * Get resource_label.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_resource_label($context = 'view')
@@ -6616,7 +7720,8 @@ namespace {
         /**
          * Set resource_label.
          *
-         * @param string $value
+         * @param string $value Label shown for the resource selector.
+         * @return void
          */
         public function set_resource_label($value)
         {
@@ -6624,7 +7729,7 @@ namespace {
         /**
          * Get apply_adjacent_buffer.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return bool
          */
         public function get_apply_adjacent_buffer($context = 'view')
@@ -6633,7 +7738,8 @@ namespace {
         /**
          * Set apply_adjacent_buffer.
          *
-         * @param bool $value
+         * @param bool $value Whether buffer time also applies before a booking.
+         * @return void
          */
         public function set_apply_adjacent_buffer($value)
         {
@@ -6641,7 +7747,7 @@ namespace {
         /**
          * Get availability.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_availability($context = 'view')
@@ -6650,7 +7756,8 @@ namespace {
         /**
          * Set availability.
          *
-         * @param array $value
+         * @param array $value Availability rules.
+         * @return void
          */
         public function set_availability($value)
         {
@@ -6658,7 +7765,7 @@ namespace {
         /**
          * Get pricing_rules.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_pricing($context = 'view')
@@ -6667,7 +7774,8 @@ namespace {
         /**
          * Set pricing_rules.
          *
-         * @param array $value
+         * @param array $value Booking pricing rules.
+         * @return void
          */
         public function set_pricing($value)
         {
@@ -6675,7 +7783,7 @@ namespace {
         /**
          * Get person_types.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_person_types($context = 'view')
@@ -6684,7 +7792,8 @@ namespace {
         /**
          * Set person_types.
          *
-         * @param array $value
+         * @param array $value Person types associated with the product.
+         * @return void
          */
         public function set_person_types($value)
         {
@@ -6692,7 +7801,8 @@ namespace {
         /**
          * Add a Person_Type ID to the existing list of ids.
          *
-         * @param WC_Product_Booking_Person_Type $person_type
+         * @param WC_Product_Booking_Person_Type $person_type Person type to add to the product.
+         * @return void
          */
         public function add_person_type($person_type)
         {
@@ -6700,7 +7810,7 @@ namespace {
         /**
          * Get resource_ids.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_resource_ids($context = 'view')
@@ -6709,7 +7819,8 @@ namespace {
         /**
          * Set resource_ids.
          *
-         * @param array $value
+         * @param array $value Resource IDs associated with the product.
+         * @return void
          */
         public function set_resource_ids($value)
         {
@@ -6717,7 +7828,8 @@ namespace {
         /**
          * Add resource ID to the existing list of ids.
          *
-         * @param int $id
+         * @param int $id Resource ID to add to the product.
+         * @return void
          */
         public function add_resource_id($id)
         {
@@ -6725,7 +7837,7 @@ namespace {
         /**
          * Get resource_base_costs.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_resource_base_costs($context = 'view')
@@ -6734,7 +7846,8 @@ namespace {
         /**
          * Set resource_base_costs.
          *
-         * @param array $value
+         * @param array $value Base costs keyed by resource ID.
+         * @return void
          */
         public function set_resource_base_costs($value)
         {
@@ -6742,7 +7855,7 @@ namespace {
         /**
          * Get resource_block_costs.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return array
          */
         public function get_resource_block_costs($context = 'view')
@@ -6751,7 +7864,8 @@ namespace {
         /**
          * Set resource_block_costs.
          *
-         * @param array $value
+         * @param array $value Block costs keyed by resource ID.
+         * @return void
          */
         public function set_resource_block_costs($value)
         {
@@ -6759,7 +7873,7 @@ namespace {
         /**
          * Get has_restricted_days.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_has_restricted_days($context = 'view')
@@ -6768,7 +7882,8 @@ namespace {
         /**
          * Set has_restricted_days.
          *
-         * @param string $value
+         * @param string $value Whether booking start days are restricted.
+         * @return void
          */
         public function set_has_restricted_days($value)
         {
@@ -6776,7 +7891,7 @@ namespace {
         /**
          * Get restricted_days.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_restricted_days($context = 'view')
@@ -6785,7 +7900,8 @@ namespace {
         /**
          * Set restricted_days.
          *
-         * @param string $value
+         * @param string $value Weekdays on which bookings may start.
+         * @return void
          */
         public function set_restricted_days($value)
         {
@@ -6889,7 +8005,7 @@ namespace {
         /**
          * Test duration type.
          *
-         * @param string $type
+         * @param string $type Duration type to compare with the product setting.
          * @return boolean
          */
         public function is_duration_type($type)
@@ -6924,7 +8040,7 @@ namespace {
         /**
          * How resources are assigned.
          *
-         * @param string $type
+         * @param string $type Resource assignment type, such as 'customer' or 'automatic'.
          * @return boolean customer or automatic
          */
         public function is_resource_assignment_type($type)
@@ -6957,7 +8073,7 @@ namespace {
         /**
          * See if this booking product has restricted days.
          *
-         * @return boolean
+         * @return bool|string
          */
         public function has_restricted_days()
         {
@@ -6992,6 +8108,18 @@ namespace {
         {
         }
         /**
+         * Normalize a filtered minute-based booking window.
+         *
+         * @since 3.18.0
+         *
+         * @param array{unit:mixed,value:mixed} $date Filtered booking window.
+         * @param int                           $fallback_value Stored booking window value.
+         * @return array{unit:mixed,value:mixed}
+         */
+        private function normalize_minute_date($date, $fallback_value)
+        {
+        }
+        /**
          * Get the Product buffer period setting.
          *
          * @since 1.9.13 introduced.
@@ -7004,7 +8132,7 @@ namespace {
          * Get available quantity.
          *
          * @since 1.9.13 introduced.
-         * @param $resource_id
+         * @param int|string $resource_id Resource ID, or an empty string for none.
          * @return bool|int
          */
         public function get_available_quantity($resource_id = '')
@@ -7013,8 +8141,8 @@ namespace {
         /**
          * Get person type by ID.
          *
-         * @param  int $id
-         * @return WP_POST object
+         * @param  int $id Person type ID.
+         * @return WC_Product_Booking_Person_Type|false
          */
         public function get_person($id)
         {
@@ -7023,7 +8151,7 @@ namespace {
          * Get resource by ID.
          *
          * @param mixed $id ID of the resource or WC_Product_Booking_Resource object.
-         * @return WC_Product_Booking_Resource object
+         * @return WC_Product_Booking_Resource|false
          */
         public function get_resource($id)
         {
@@ -7031,11 +8159,7 @@ namespace {
         /**
          * Get resources objects.
          *
-         * @param WC_Product
-         *
-         * @return array(
-         *   type WC_Product_Booking_Resource
-         * )
+         * @return array Array of WC_Product_Booking_Resource objects.
          */
         public function get_resources()
         {
@@ -7103,9 +8227,9 @@ namespace {
          * @param  array<int,int>                   $intervals        Optional. Array of [interval, base_interval]
          *                                                            in minutes. Defaults to product duration.
          *
-         * @return int|string|WP_Error
+         * @return int|false|WP_Error
          *     - int:    The minimum available quantity across checked blocks.
-         *     - string: `'false'` (no availability for given block).
+         *     - false:  No availability for given block.
          *     - WP_Error: Error object if the requested quantity exceeds availability,
          *                 with translated error messages such as:
          *                 - "There is a maximum of X place(s) remaining"
@@ -7125,13 +8249,13 @@ namespace {
          * Applies product settings such as slot size, intervals, and whether only the first block
          * of a booking should be checked. Optionally includes unavailable blocks for month units.
          *
-         * @param  int   $start_date     Range start timestamp.
-         * @param  int   $end_date       Range end timestamp.
-         * @param  array $intervals      Optional. Array of [interval, base_interval] in minutes.
-         *                               Defaults to [duration, duration] (or duration * 60 for hours).
-         * @param  int   $resource_id    Resource ID to check availability against. Default 0.
-         * @param  array $booked         Optional. Array of existing bookings (format depends on duration unit).
-         * @param  bool  $get_past_times Whether to include past times when generating blocks. Default false.
+         * @param  int        $start_date     Range start timestamp.
+         * @param  int        $end_date       Range end timestamp.
+         * @param  array|null $intervals      Optional. Array of [interval, base_interval] in minutes.
+         *                                    Defaults to [duration, duration] (or duration * 60 for hours).
+         * @param  int        $resource_id    Resource ID to check availability against. Default 0.
+         * @param  array      $booked         Optional. Array of existing bookings (format depends on duration unit).
+         * @param  bool       $get_past_times Whether to include past times when generating blocks. Default false.
          *
          * @return array<int,mixed> Associative array of blocks keyed by start timestamp.
          *     Returned structure depends on duration unit:
@@ -7205,14 +8329,14 @@ namespace {
          * Get blocks in range for hour or minute duration unit.
          * For minutes and hours find valid blocks within THIS DAY ($check_date)
          *
-         * @param $start_date
-         * @param $end_date
+         * @param int     $start_date     Start timestamp.
+         * @param int     $end_date       End timestamp.
          * @param $intervals
-         * @param integer        $resource_id
+         * @param integer $resource_id    Resource ID.
          * @param $booked
-         * @param $get_past_times
+         * @param bool    $get_past_times Whether to include past times.
          *
-         * @return array
+         * @return array<int, int>
          */
         public function get_blocks_in_range_for_hour_or_minutes($start_date, $end_date, $intervals, $resource_id, $booked, $get_past_times = \false)
         {
@@ -7222,10 +8346,10 @@ namespace {
          *
          * @since 1.10.0
          *
-         * @param array $bookable_minutes
-         * @param int   $first_block_minutes
+         * @param int[] $bookable_minutes Bookable minutes after midnight.
+         * @param int   $first_block_minutes Earliest start time in minutes after midnight.
          *
-         * @return array $minutes
+         * @return int[] $minutes
          */
         public function apply_first_block_time($bookable_minutes, $first_block_minutes)
         {
@@ -7255,7 +8379,7 @@ namespace {
          * @since 1.9.13 introduced.
          *
          * @param array $booked. Pairs of booked slot start and end times.
-         * @return array $booked_minutes
+         * @return array<int, int> $booked_minutes
          */
         public function get_unavailable_minutes($booked)
         {
@@ -7283,14 +8407,14 @@ namespace {
          *
          * @since 1.9.13
          *
-         * @param int   $check_date            Base date (timestamp at midnight).
-         * @param int   $start_date            Range start timestamp.
-         * @param int   $end_date              Range end timestamp.
-         * @param array $bookable_ranges       Array of [range_start_minutes, range_end_minutes].
-         * @param array $intervals             Array with [interval, base_interval] in minutes.
-         * @param int   $resource_id           Resource ID for availability check.
-         * @param array $minutes_not_available Map of timestamps => booked count for already blocked minutes.
-         * @param bool  $get_past_times        Whether to include past times. Default false.
+         * @param int                         $check_date            Base date (timestamp at midnight).
+         * @param int                         $start_date            Range start timestamp.
+         * @param int                         $end_date              Range end timestamp.
+         * @param array<int, array{int, int}> $bookable_ranges       Array of [range_start_minutes, range_end_minutes].
+         * @param array                       $intervals             Array with [interval, base_interval] in minutes.
+         * @param int                         $resource_id           Resource ID for availability check.
+         * @param array<int, int>             $minutes_not_available Map of timestamps => booked count for already blocked minutes.
+         * @param bool                        $get_past_times        Whether to include past times. Default false.
          *
          * @return array<int,int> Associative array keyed by slot start timestamp (Unix).
          *     Each value represents:
@@ -7352,9 +8476,9 @@ namespace {
         /**
          * Get the availability of all resources
          *
-         * @param string  $start_date
-         * @param string  $end_date
-         * @param integer $qty
+         * @param int     $start_date Start timestamp.
+         * @param int     $end_date   End timestamp.
+         * @param integer $qty Number of places requested.
          * @return array| WP_Error
          */
         public function get_all_resources_availability($start_date, $end_date, $qty)
@@ -7389,8 +8513,8 @@ namespace {
          * The minutes are returned in a range from the start incrementing minutes right up to the last available minute.
          *
          * @deprecated since 1.9.14
-         * @param array $rules
-         * @param int   $check_date
+         * @param array $rules Processed availability rules.
+         * @param int   $check_date Booking timestamp of the day to check.
          *
          * @return array $bookable_minutes
          */
@@ -7401,7 +8525,8 @@ namespace {
          * Find the minimum block's timestamp based on settings.
          *
          * @deprecated Replaced with wc_bookings_get_min_timestamp_for_day
-         * @return int
+         * @param int $start_date Timestamp of the date.
+         * @return int|false
          */
         public function get_min_timestamp_for_date($start_date)
         {
@@ -7410,6 +8535,7 @@ namespace {
          * Sort rules.
          *
          * @deprecated Replaced with WC_Product_Booking_Rule_Manager::sort_rules_callback
+         * @return int
          */
         public function rule_override_power_sort($rule1, $rule2)
         {
@@ -7418,11 +8544,11 @@ namespace {
          * Return an array of resources which can be booked for a defined start/end date
          *
          * @deprecated Replaced with wc_bookings_get_block_availability_for_range
-         * @param  string  $start_date
-         * @param  string  $end_date
-         * @param  string  $resource_id
+         * @param  int     $start_date Start timestamp.
+         * @param  int     $end_date   End timestamp.
+         * @param  string  $resource_id Resource ID, or empty to check the product resources.
          * @param  integer $qty being booked
-         * @return bool|WP_ERROR if no blocks available, or int count of bookings that can be made, or array of available resources
+         * @return array<int, int>|int|bool|WP_Error False if no blocks available, or int count of bookings that can be made, or array of available resources
          */
         public function get_available_bookings($start_date, $end_date, $resource_id = '', $qty = 1)
         {
@@ -7434,9 +8560,9 @@ namespace {
          *              Include checkout bookings in the query, if $confirmed_checkout_order_item set.
          *              This help to check if the booking is available for the same time slot.
          *
-         * @param integer $start_date
-         * @param integer $end_date
-         * @param int     $resource_id
+         * @param integer $start_date Start of the range as a booking timestamp.
+         * @param integer $end_date End of the range as a booking timestamp.
+         * @param int     $resource_id Resource ID, or null to check the product.
          *
          * @return array
          */
@@ -7444,10 +8570,22 @@ namespace {
         {
         }
         /**
+         * Remove caller-owned bookings from an availability result.
+         *
+         * @since 3.11.0
+         *
+         * @param WC_Booking[] $bookings Bookings found for the range.
+         * @return WC_Booking[]
+         */
+        private function exclude_bookings_from_availability($bookings)
+        {
+        }
+        /**
          * Check a time against the time specific availability rules
          *
-         * @param  string $block_start_time timestamp to check
-         * @param  string $block_end_time   timestamp to check
+         * @param int|string $block_start_time Timestamp to check.
+         * @param int|string $block_end_time   Timestamp to check.
+         * @param int        $resource_id      Resource ID.
          * @return bool available or not
          */
         public function check_availability_rules_against_time($block_start_time, $block_end_time, $resource_id)
@@ -7456,7 +8594,8 @@ namespace {
         /**
          * Check a date against the availability rules
          *
-         * @param  string $check_date date to check
+         * @param  int $check_date Timestamp to check.
+         * @param int $resource_id Resource ID.
          *
          * @return bool available or not
          */
@@ -7466,9 +8605,9 @@ namespace {
         /**
          * Find available blocks and return HTML for the user to choose a block. Used in class-wc-bookings-ajax.php
          *
-         * @param  array   $blocks
-         * @param  array   $intervals
-         * @param  integer $resource_id
+         * @param  array   $blocks Candidate block start timestamps.
+         * @param  array   $intervals Booking and base intervals in minutes.
+         * @param  integer $resource_id Resource ID, or zero for the product.
          * @param  string  $from The starting date for the set of blocks
          * @return string
          */
@@ -7482,7 +8621,7 @@ namespace {
          * describing the validation failure.
          *
          * @since   1.15.0
-         * @version 3.6.0
+         * @version 3.11.0
          *
          * @param  array $data {
          *     Normalized booking data (from wc_bookings_get_posted_data()).
@@ -7505,22 +8644,11 @@ namespace {
         public function is_bookable($data)
         {
         }
-        /**
-         * Compares the provided date with the booking max allowed date and returns
-         * the earliest.
-         *
-         * @since 1.15.6
-         * @param  date $end_date Date to compare.
-         * @return date
-         */
-        private function get_max_allowed_date_into_the_future($end_date)
-        {
-        }
     }
     /**
      * WC_Product_Bookable_Event class.
      * @since 3.0.0
-     * @version 3.0.0
+     * @version 3.11.0
      */
     class WC_Product_Bookable_Event extends \WC_Product_Booking
     {
@@ -7554,7 +8682,7 @@ namespace {
     /**
      * WC_Product_Bookable_Service class.
      * @since 3.0.0
-     * @version 3.1.0
+     * @version 3.11.0
      */
     class WC_Product_Bookable_Service extends \WC_Product_Booking
     {
@@ -7640,13 +8768,21 @@ namespace {
     }
     /**
      * Picker class
+     *
+     * @version 3.20.0
      */
     abstract class WC_Booking_Form_Picker
     {
         protected $booking_form;
+        /**
+         * Field arguments passed to the picker template.
+         *
+         * @var array<string, mixed>
+         */
         protected $args = array();
         /**
          * Get the label for the field based on booking durations and type
+         *
          * @param  string $text text to insert into label string
          * @return string
          */
@@ -7655,20 +8791,48 @@ namespace {
         }
         /**
          * Get the min date in date picker format
+         *
          * @return string
          */
         protected function get_min_date()
         {
         }
         /**
+         * Get a product's min date in date picker format.
+         *
+         * @since 3.13.0
+         *
+         * @param WC_Product_Booking $product Bookable product.
+         * @return string
+         */
+        public static function get_min_date_js($product)
+        {
+        }
+        /**
          * Get the max date in date picker format
+         *
          * @return string
          */
         protected function get_max_date()
         {
         }
         /**
+         * Convert a minute limit to a day offset in the store's timezone.
+         *
+         * Relative like the other units, so a cached page does not pin the picker to a past date.
+         *
+         * @since 3.18.0
+         *
+         * @param mixed  $value         Number of minutes into the future.
+         * @param string $duration_unit Product duration unit. Empty for maximum limits.
+         * @return string
+         */
+        private static function get_minute_date_picker_date($value, $duration_unit = '')
+        {
+        }
+        /**
          * Return args for the field
+         *
          * @return array
          */
         public function get_args()
@@ -7680,13 +8844,26 @@ namespace {
      */
     /**
      * Date Picker class
+     *
+     * @version 3.18.0
      */
     class WC_Booking_Form_Date_Picker extends \WC_Booking_Form_Picker
     {
+        /**
+         * Field type.
+         *
+         * @var string
+         */
         private $field_type = 'date-picker';
+        /**
+         * Field name.
+         *
+         * @var string
+         */
         private $field_name = 'start_date';
         /**
          * Constructor
+         *
          * @param WC_Booking_Form $booking_form The booking form which called this picker
          */
         public function __construct($booking_form)
@@ -7707,18 +8884,36 @@ namespace {
      */
     /**
      * Date and time Picker class
+     *
+     * @version 3.15.0
      */
     class WC_Booking_Form_Datetime_Picker extends \WC_Booking_Form_Date_Picker
     {
+        /**
+         * Field type.
+         *
+         * @var string
+         */
         private $field_type = 'datetime-picker';
+        /**
+         * Field name.
+         *
+         * @var string
+         */
         private $field_name = 'start_date';
         /**
          * Constructor
+         *
          * @param WC_Booking_Form $booking_form The booking form which called this picker
          */
         public function __construct($booking_form)
         {
         }
+        /**
+         * Get the day duration unit.
+         *
+         * @return string
+         */
         public static function set_duration_to_day()
         {
         }
@@ -7728,14 +8923,27 @@ namespace {
      */
     /**
      * Month Picker class
+     *
+     * @version 3.15.0
      */
     class WC_Booking_Form_Month_Picker extends \WC_Booking_Form_Picker
     {
+        /**
+         * Field type.
+         *
+         * @var string
+         */
         private $field_type = 'month-picker';
+        /**
+         * Field name.
+         *
+         * @var string
+         */
         private $field_name = 'start_date';
         /**
          * Constructor
-         * @param object $booking_form The booking form which called this picker
+         *
+         * @param WC_Booking_Form $booking_form The booking form which called this picker.
          */
         public function __construct($booking_form)
         {
@@ -7749,6 +8957,17 @@ namespace {
         {
         }
         /**
+         * Mark month starts whose booking span fails the date rules.
+         *
+         * @param WC_Product_Booking     $product     Bookable product.
+         * @param array<int, int|string> $blocks      Month starts and their availability.
+         * @param int                    $resource_id Chosen resource, or zero for automatic or no resources.
+         * @return array<int, int|string>
+         */
+        public static function filter_available_starts($product, $blocks, $resource_id)
+        {
+        }
+        /**
          * Finds months which are fully booked already so they can be blocked on the date picker
          */
         protected function find_fully_booked_blocks()
@@ -7759,12 +8978,12 @@ namespace {
      * A WC_Booking_Form class file.
      *
      * @package WooCommerce Bookings
-     * @version 3.7.0
+     * @version 3.20.0
      */
     /**
      * Booking form class
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Booking_Form
     {
@@ -7783,22 +9002,33 @@ namespace {
         /**
          * Constructor
          *
-         * @param WC_Product_Booking $product
+         * @param WC_Product_Booking $product Product being processed.
          */
         public function __construct($product)
         {
         }
         /**
          * Booking form scripts
+         *
+         * @return void
          */
         public function scripts()
+        {
+        }
+        /**
+         * Get this product's booking fields from an add-to-cart submission that did not succeed, so the form can restore them.
+         *
+         * @since 3.18.0
+         * @return array<string, string>
+         */
+        private function get_posted_selection()
         {
         }
         /**
          * Attempt to convert a date formatting string from PHP to Moment
          *
          * @deprecated 1.15.0
-         * @param string $format
+         * @param string $format PHP date format to convert to Moment.js tokens.
          * @return string
          */
         protected function convert_to_moment_format($format)
@@ -7806,36 +9036,48 @@ namespace {
         }
         /**
          * Prepare fields for the booking form
+         *
+         * @return void
          */
         public function prepare_fields()
         {
         }
         /**
          * Reset fields array
+         *
+         * @return void
          */
         public function reset_fields()
         {
         }
         /**
          * Add duration field to the form
+         *
+         * @return void
          */
         private function duration_field()
         {
         }
         /**
          * Add persons field
+         *
+         * @return void
          */
         private function persons_field()
         {
         }
         /**
          * Add resources field
+         *
+         * @return void
          */
         private function resources_field()
         {
         }
         /**
          * Add the date field to the booking form
+         *
+         * @return void
          */
         private function date_field()
         {
@@ -7843,7 +9085,7 @@ namespace {
         /**
          * Add Field
          *
-         * @param  array $field
+         * @param  array $field Booking form field definition.
          * @return void
          */
         public function add_field($field)
@@ -7851,6 +9093,8 @@ namespace {
         }
         /**
          * Output the form - called from the add to cart templates
+         *
+         * @return void
          */
         public function output()
         {
@@ -7858,7 +9102,7 @@ namespace {
         /**
          * Get posted form data into a neat array
          *
-         * @param  array $posted
+         * @param  array $posted Submitted booking form values.
          * @return array
          */
         public function get_posted_data($posted = array())
@@ -7868,7 +9112,7 @@ namespace {
          * Checks booking data is correctly set, and that the chosen blocks are indeed available.
          *
          * @deprecated 1.15.0
-         * @param  array $data
+         * @param  array $data Normalized booking data to validate.
          * @return bool|WP_Error on failure, true on success
          */
         public function is_bookable($data)
@@ -7878,7 +9122,7 @@ namespace {
          * Get an array of formatted time values.
          *
          * @deprecated  1.15.0
-         * @param  string $timestamp
+         * @param  int $timestamp Timestamp.
          * @return array
          */
         public function get_formatted_times($timestamp)
@@ -7888,8 +9132,8 @@ namespace {
          * Calculate costs from posted values.
          *
          * @deprecated 1.15.0
-         * @param  array $posted
-         * @return string cost
+         * @param  array $posted Submitted booking form values.
+         * @return string|float|int|WP_Error cost
          */
         public function calculate_booking_cost($posted)
         {
@@ -7898,11 +9142,11 @@ namespace {
          * Builds the HTML to display the start time for hours/minutes.
          *
          * @since 1.13.0
-         * @param  array   $blocks
-         * @param  array   $intervals
-         * @param  integer $resource_id
+         * @param  array   $blocks Candidate block start timestamps.
+         * @param  array   $intervals Booking and base intervals in minutes.
+         * @param  integer $resource_id Resource ID, or zero to use the product.
          * @param  integer $from The starting date for the set of blocks.
-         * @param  integer $to
+         * @param  integer $to End of the requested range as a booking timestamp.
          *
          * @return string
          */
@@ -7913,14 +9157,14 @@ namespace {
          * Builds the data to display the end time for hours/minutes.
          *
          * @since 1.13.0
-         * @param  array   $blocks
+         * @param  array   $blocks Candidate block start timestamps.
          * @param  string  $start_date_time Date of the start time.
-         * @param  array   $intervals
-         * @param  integer $resource_id
+         * @param  array   $intervals Booking and base intervals in minutes.
+         * @param  integer $resource_id Resource ID, or zero to use the product.
          * @param  integer $from The starting date for the set of blocks.
-         * @param  integer $to
+         * @param  integer $to End of the requested range as a booking timestamp.
          * @param  bool    $check Whether to just check if there's any data at all.
-         * @return array
+         * @return array|bool Array of end times, or a bool when $check is true.
          */
         public function get_end_times($blocks, $start_date_time = '', $intervals = array(), $resource_id = 0, $from = 0, $to = 0, $check = \false)
         {
@@ -7929,12 +9173,12 @@ namespace {
          * Renders the HTML to display the end time for hours/minutes.
          *
          * @since 1.13.0
-         * @param  array   $blocks
+         * @param  array   $blocks Candidate block start timestamps.
          * @param  string  $start_date_time Date of the start time.
-         * @param  array   $intervals
-         * @param  integer $resource_id
+         * @param  array   $intervals Booking and base intervals in minutes.
+         * @param  integer $resource_id Resource ID, or zero to use the product.
          * @param  integer $from The starting date for the set of blocks.
-         * @param  integer $to
+         * @param  integer $to End of the requested range as a booking timestamp.
          * @return string
          */
         public function get_end_time_html($blocks, $start_date_time = '', $intervals = array(), $resource_id = 0, $from = 0, $to = 0)
@@ -7943,11 +9187,11 @@ namespace {
         /**
          * Find available blocks and return HTML for the user to choose a block. Used in class-wc-bookings-ajax.php.
          *
-         * @param  array   $blocks
-         * @param  array   $intervals
-         * @param  integer $resource_id
+         * @param  array   $blocks Candidate block start timestamps.
+         * @param  array   $intervals Booking and base intervals in minutes.
+         * @param  integer $resource_id Resource ID, or zero to use the product.
          * @param  integer $from The starting date for the set of blocks.
-         * @param  integer $to
+         * @param  integer $to End of the requested range as a booking timestamp.
          * @return string
          *
          * @since  1.10.7
@@ -7979,19 +9223,31 @@ namespace {
      * WC_Booking_Cart_Manager class.
      *
      * Handles cart management for bookings.
+     *
+     * @version 3.20.0
      */
     class WC_Booking_Cart_Manager
     {
+        /** Seconds to wait for another reservation request to finish. */
+        private const RESERVATION_LOCK_TIMEOUT = 3;
+        /** Seconds before a lock left by an interrupted request can be reclaimed. */
+        private const RESERVATION_LOCK_TTL = 300;
+        /** Seconds to let a linked checkout draft finish before removing its booking. */
+        private const CHECKOUT_DRAFT_CLEANUP_DELAY = 300;
+        /** Order item meta set until its cart booking is linked successfully. */
+        private const BOOKING_LINK_ERROR_META = '_wc_bookings_cart_booking_link_error';
+        /** Order meta remembering bookings a checkout draft took from a failed order. */
+        private const FAILED_ORDER_BOOKING_META = '_wc_bookings_failed_order_booking';
         /**
          * The class id used for identification in logging.
          *
-         * @var $id
+         * @var string
          */
         public $id;
         /**
          * The logger instance.
          *
-         * @var $log
+         * @var WC_Logger|null
          */
         public $log;
         /**
@@ -8000,6 +9256,12 @@ namespace {
          * @var WC_Booking_Cart_Manager
          */
         private static $instance;
+        /**
+         * Order item IDs whose cart bookings have not been linked.
+         *
+         * @var bool[]
+         */
+        private $booking_link_errors = array();
         /**
          * Get the singleton instance.
          *
@@ -8016,6 +9278,8 @@ namespace {
         }
         /**
          * Add to cart for bookings
+         *
+         * @return void
          */
         public function add_to_cart()
         {
@@ -8026,7 +9290,7 @@ namespace {
          * @param mixed $passed Boolean passed carry value.
          * @param mixed $product_id Product ID.
          * @param mixed $qty Quantity.
-         * @return bool
+         * @return mixed The received validation result, or false when the booking is not valid.
          */
         public function validate_add_cart_item($passed, $product_id, $qty)
         {
@@ -8036,8 +9300,8 @@ namespace {
          *
          * @since 1.15.76
          *
-         * @param WP_Error $errors
-         * @param WC_Cart  $cart
+         * @param WP_Error $errors Checkout validation errors to append to.
+         * @param WC_Cart  $cart Cart being checked.
          *
          * @return void
          */
@@ -8049,8 +9313,8 @@ namespace {
          *
          * @since 1.15.76
          *
-         * @param WP_Error $errors
-         * @param WC_Cart  $cart
+         * @param array    $data Posted checkout data; retained for the action signature.
+         * @param WP_Error $errors Checkout validation errors to append to.
          *
          * @return void
          */
@@ -8060,8 +9324,8 @@ namespace {
         /**
          * Should validate booking order items.
          *
-         * Booking availability validates without in-cart bookings.
-         * This helps to reduce race condition: https://github.com/woocommerce/woocommerce-bookings/issues/3324
+         * Booking availability validates competing in-cart bookings while excluding the order's own holds.
+         * This helps to reduce race conditions: https://github.com/woocommerce/woocommerce-bookings/issues/3324
          *
          * @since 1.15.76
          *
@@ -8071,10 +9335,62 @@ namespace {
         {
         }
         /**
+         * Reject a classic checkout whose booking disappeared before order linking.
+         *
+         * @param WC_Order $order Created order.
+         * @return void
+         * @throws Exception When a booking order item could not be linked.
+         */
+        public function validate_created_booking_order($order)
+        {
+        }
+        /**
+         * Reject a Store API checkout whose booking disappeared before order linking.
+         *
+         * @param WC_Order $order  Checkout order.
+         * @param WP_Error $errors Checkout validation errors.
+         * @return void
+         */
+        public function validate_booking_order_before_payment($order, $errors)
+        {
+        }
+        /**
+         * Delete a classic checkout order whose cart booking could not be linked.
+         *
+         * The order is already persisted when checkout validation fails. Removing it
+         * prevents the customer from paying it later through the order-pay endpoint.
+         *
+         * @param WC_Order $order Failed checkout order.
+         * @return void
+         */
+        public function delete_failed_booking_order($order)
+        {
+        }
+        /**
+         * Check whether any persisted order item failed to link its cart booking.
+         *
+         * @param WC_Order $order Order to inspect.
+         * @return bool
+         */
+        private function order_has_booking_link_error($order)
+        {
+        }
+        /**
+         * A linked cart hold can expire before the new checkout reaches payment.
+         *
+         * @since 3.14.0
+         * @param mixed $order Checkout order to inspect.
+         * @param bool  $draft_only Limit the Store API check to new checkout drafts, excluding existing-order payments.
+         * @return bool
+         */
+        private function order_has_missing_checkout_booking($order, $draft_only = \false)
+        {
+        }
+        /**
          * Adjust the price of the booking product based on booking properties
          *
-         * @param mixed $cart_item
-         * @return array cart item
+         * @param mixed $cart_item Cart item data.
+         * @return mixed The received cart item, with the booking cost applied to booking items.
          *
          * @version  1.10.5
          */
@@ -8084,37 +9400,119 @@ namespace {
         /**
          * Get data from the session and add to the cart item's meta
          *
-         * @param mixed $cart_item
-         * @param mixed $values
-         * @return array cart item
+         * @param mixed $cart_item Cart item data.
+         * @param mixed $values Cart item values restored from the session.
+         * @param mixed $cart_item_key Cart item key.
+         * @return mixed The received cart item, with the session booking data restored for booking items.
          */
         public function get_cart_item_from_session($cart_item, $values, $cart_item_key)
+        {
+        }
+        /**
+         * Release booking holds when WooPayments discards its temporary price-request cart.
+         *
+         * @since 3.19.0
+         *
+         * @param bool $clear_persistent_cart Whether the persistent cart is cleared too.
+         * @return void
+         */
+        public function before_cart_emptied($clear_persistent_cart = \true)
         {
         }
         /**
          * Before delete
          *
          * @param string $cart_item_key identifying which item in cart.
+         * @return void
+         * @throws WC_Data_Exception When booking deletion fails outside lock contention.
          */
         public function cart_item_removed($cart_item_key)
+        {
+        }
+        /**
+         * Release the booking hold for a removed cart item.
+         *
+         * @since 3.19.0
+         * @param int         $booking_id    Booking ID.
+         * @param string|null $cart_item_key Undo entry for an item removed individually.
+         * @return void
+         * @throws WC_Data_Exception When booking deletion fails outside lock contention.
+         */
+        private function handle_removed_cart_booking($booking_id, $cart_item_key = \null)
+        {
+        }
+        /**
+         * Remove a temporary booking abandoned from a checkout draft.
+         *
+         * A short delay lets a checkout that linked the booking finish first. WooCommerce
+         * may retain the draft line after the last cart item is removed, so the unchanged
+         * booking association and current order line determine whether the hold is abandoned.
+         *
+         * @since 3.11.0
+         *
+         * @param mixed $booking_id    Booking ID.
+         * @param mixed $order_id      Checkout-draft order ID.
+         * @param mixed $order_item_id Linked order item ID.
+         * @return void
+         */
+        public function remove_inactive_checkout_draft_booking($booking_id, $order_id, $order_item_id)
+        {
+        }
+        /**
+         * Schedule a recheck of a cart hold that may have lost its order line.
+         *
+         * @internal
+         * @param int $booking_id    Booking ID.
+         * @param int $order_id      Linked order ID.
+         * @param int $order_item_id Linked order item ID.
+         * @return void
+         */
+        public function schedule_checkout_draft_cleanup($booking_id, $order_id, $order_item_id)
+        {
+        }
+        /**
+         * Remove the cart reference and scheduled cleanup for a handled booking.
+         *
+         * @param string|null $cart_item_key Removed cart item key.
+         * @param int         $booking_id    Booking ID.
+         * @return void
+         */
+        private function complete_cart_item_removal($cart_item_key, $booking_id)
         {
         }
         /**
          * Restore item
          *
          * @param string $cart_item_key identifying which item in cart.
+         * @return void
          */
         public function cart_item_restored($cart_item_key)
         {
         }
         /**
-         * Schedule booking to be deleted if inactive
+         * Ensure an inactive booking will be deleted when its cart hold expires.
+         *
+         * @param int $booking_id Booking ID.
+         * @return bool Whether expiry is disabled or cleanup is scheduled.
          */
         public function schedule_cart_removal($booking_id)
         {
         }
         /**
+         * Check both queues for an existing cart hold expiry.
+         *
+         * @since 3.20.0
+         * @param int $booking_id Booking ID.
+         * @return bool Whether a cleanup is already scheduled or running.
+         * @phpstan-impure Reads live scheduler state.
+         */
+        private function has_cart_removal($booking_id)
+        {
+        }
+        /**
          * Check for invalid bookings
+         *
+         * @return void
          */
         public function cart_loaded_from_session()
         {
@@ -8126,7 +9524,7 @@ namespace {
          *
          * @param mixed $cart_item_meta Cart item meta.
          * @param mixed $product_id Product ID.
-         * @return array $cart_item_meta
+         * @return mixed The received cart item data, with the booking data added for booking products.
          */
         public function add_cart_item_data($cart_item_meta, $product_id)
         {
@@ -8146,12 +9544,102 @@ namespace {
         {
         }
         /**
+         * Run a final availability operation while competing reservations are serialized.
+         *
+         * The lock deliberately omits timestamps: differently shaped ranges can overlap,
+         * so product/resource is the narrowest key that preserves capacity correctness.
+         *
+         * @internal
+         *
+         * @since 3.11.0
+         *
+         * @template T
+         *
+         * @param WC_Product_Booking $product  Booking product.
+         * @param array              $data     Booking data.
+         * @param callable(): T      $callback Operation executed while holding the lock.
+         * @return T
+         * @throws WC_Data_Exception When the reservation lock cannot be acquired.
+         */
+        public function with_reservation_lock($product, $data, $callback)
+        {
+        }
+        /**
+         * Run an operation while a booking cannot be deleted or linked elsewhere.
+         *
+         * @internal
+         *
+         * @template T
+         *
+         * @param int           $booking_id Booking ID.
+         * @param callable(): T $callback   Operation executed while holding the lock.
+         * @return T
+         * @throws WC_Data_Exception When the lock cannot be acquired.
+         */
+        public function with_booking_transition_lock($booking_id, $callback)
+        {
+        }
+        /**
+         * Run an operation while holding each named database lock.
+         *
+         * @template T
+         *
+         * @param string[]      $lock_names Database lock names.
+         * @param callable(): T $callback   Operation executed while holding the locks.
+         * @return T
+         * @throws WC_Data_Exception When a lock cannot be acquired.
+         */
+        private function with_lock_names($lock_names, $callback)
+        {
+        }
+        /**
+         * Claim a primary-routed options row for a reservation capacity pool.
+         *
+         * The unique option name makes the INSERT atomic. A conditional UPDATE takes
+         * over a row left behind by a request that ended before releasing its lock.
+         *
+         * @since 3.11.0
+         *
+         * @param string $lock_name Options-row lock name.
+         * @param float  $deadline  Latest time at which to acquire the lock.
+         * @return string|null Stored expiry token, or null when acquisition times out.
+         */
+        private function acquire_reservation_lock($lock_name, $deadline)
+        {
+        }
+        /**
+         * Release a reservation row only when it is still owned by this request.
+         *
+         * @since 3.11.0
+         *
+         * @param string $lock_name  Options-row lock name.
+         * @param string $lock_token Expiry token returned by acquire_reservation_lock().
+         * @return void
+         */
+        private function release_reservation_lock($lock_name, $lock_token)
+        {
+        }
+        /**
+         * Build the database lock names for every capacity pool used by a booking.
+         *
+         * @since 3.11.0
+         *
+         * @param WC_Product_Booking $product Booking product.
+         * @param array              $data    Booking data.
+         * @return string[]
+         */
+        private function get_reservation_lock_names($product, $data)
+        {
+        }
+        /**
          * Create booking from cart data
          *
-         * @param array  $data Booking Cart data.
+         * @param array  $data Booking Cart data. An optional '_person_type_costs' value is stored as the
+         *                     booking's person type costs, or none when it is not an array.
          * @param int    $product_id Product ID.
          * @param string $status Booking status.
-         * @return WC_Booking
+         * @return WC_Booking|false
+         * @throws WC_Data_Exception When a new hold cannot be scheduled to expire.
          */
         private function create_booking_from_cart_data($data, $product_id, $status = 'in-cart')
         {
@@ -8159,26 +9647,75 @@ namespace {
         /**
          * Put meta data into format which can be displayed
          *
-         * @param mixed $other_data
-         * @param mixed $cart_item
-         * @return array meta
+         * @param mixed $other_data Existing formatted cart-item data.
+         * @param mixed $cart_item Cart item data.
+         * @return mixed The received item data, with the booking rows added for booking items.
          */
         public function get_item_data($other_data, $cart_item)
         {
         }
         /**
+         * Store the displayed booking duration on a new order item.
+         *
+         * @since 3.11.0
+         *
+         * @param mixed $item          Order item.
+         * @param mixed $cart_item_key Cart item key.
+         * @param mixed $values        Cart item values.
+         * @return void
+         */
+        public function add_order_item_duration($item, $cart_item_key, $values)
+        {
+        }
+        /**
          * order_item_meta function
          *
-         * @param mixed $item_id
-         * @param mixed $values
+         * @param mixed $item_id  Order item ID.
+         * @param mixed $values   Order item data.
+         * @param mixed $order_id Order ID.
+         * @return void
+         * @throws WC_Data_Exception When booking linking fails outside lock contention.
          */
-        public function order_item_meta($item_id, $values)
+        public function order_item_meta($item_id, $values, $order_id = 0)
+        {
+        }
+        /**
+         * Reclaim a failed order's bookings before it is paid from My Account.
+         *
+         * @since 3.14.0
+         * @param mixed $order Order being paid.
+         * @return void
+         */
+        public function reclaim_bookings_before_order_pay($order)
+        {
+        }
+        /**
+         * Reclaim a failed order's bookings when it is paid without My Account, e.g. by a late webhook or an admin.
+         *
+         * @since 3.14.0
+         * @param mixed $order_id Order ID.
+         * @return void
+         */
+        public function reclaim_bookings_for_paid_order($order_id)
+        {
+        }
+        /**
+         * Move bookings a newer checkout draft took from a failed order back to that order.
+         *
+         * @since 3.14.0
+         * @param mixed $order Order about to be paid.
+         * @return void
+         * @throws Exception When a booking is gone, cancelled, or owned by another submitted order.
+         */
+        private function reclaim_failed_order_bookings($order)
         {
         }
         /**
          * Goes through all the bookings after the order is submitted via a checkout block to update their statuses.
          *
          * @param WC_Order $order The order represented.
+         * @return void
+         * @throws Exception When a failed order's booking cannot be reclaimed before payment.
          */
         public function review_items_on_block_checkout($order)
         {
@@ -8188,8 +9725,19 @@ namespace {
          * and also account for products that might have the new in-cart status.
          *
          * @param mixed $order_id The order represented.
+         * @return void
          */
         public function review_items_on_shortcode_checkout($order_id)
+        {
+        }
+        /**
+         * Whether the checkout order contains the booking's product line.
+         *
+         * @param WC_Booking              $booking Booking to check.
+         * @param WC_Abstract_Order|false $order   Current checkout order.
+         * @return bool
+         */
+        private function booking_matches_order_item($booking, $order)
         {
         }
         /**
@@ -8198,7 +9746,8 @@ namespace {
          * @since 1.0.0
          * @version 1.10.8
          *
-         * @param string $url URL.
+         * @param mixed $url URL.
+         * @return mixed
          */
         public function add_to_cart_redirect($url)
         {
@@ -8212,10 +9761,21 @@ namespace {
         {
         }
         /**
+         * Apply the confirmation cart rule after a classic booking add succeeds.
+         *
+         * @since 3.20.0
+         * @param string $cart_item_key Added cart item key.
+         * @param int    $product_id Added product ID.
+         * @return void
+         */
+        public function separate_bookings_after_cart_add($cart_item_key, $product_id)
+        {
+        }
+        /**
          * Removes all products when cart have a booking which requires confirmation
          *
-         * @param  bool $passed
-         * @param  int  $product_id
+         * @param  bool $passed Current add-to-cart validation result.
+         * @param  int  $product_id Product ID.
          *
          * @return bool
          */
@@ -8226,6 +9786,7 @@ namespace {
          * Check to see if we should remove all In Cart bookings.
          *
          * @param  array $tool  The system tool that is being run.
+         * @return void
          */
         public function maybe_remove_active_cart_sessions($tool)
         {
@@ -8246,7 +9807,7 @@ namespace {
      *
      * Handles checkout functionality for bookings.
      *
-     * @version 3.10.0
+     * @version 3.18.0
      */
     class WC_Booking_Checkout_Manager
     {
@@ -8259,7 +9820,7 @@ namespace {
         /**
          * Removes all payment methods when cart has a booking that requires confirmation.
          *
-         * @param  array $available_gateways
+         * @param  array $available_gateways Payment gateways currently available for checkout.
          * @return array
          */
         public function remove_payment_methods($available_gateways)
@@ -8268,8 +9829,8 @@ namespace {
         /**
          * Always require payment if the order have a booking that requires confirmation.
          *
-         * @param  bool $needs_payment
-         * @param  WC_Cart $cart
+         * @param  bool    $needs_payment Whether the cart currently requires payment.
+         * @param  WC_Cart $cart Cart being checked.
          *
          * @return bool
          */
@@ -8299,13 +9860,26 @@ namespace {
         private function order_has_pending_confirmation_booking($order)
         {
         }
+        /**
+         * Get the order ID of the pay page being viewed or submitted.
+         *
+         * Any request can set the `order-pay` query variable, but only a page request runs the
+         * main query with it: REST requests end before it, and checkout creates its own order.
+         *
+         * @since 3.18.0
+         *
+         * @return int Order ID, or 0 outside the pay page.
+         */
+        private function get_order_pay_id()
+        {
+        }
     }
     /**
      * WC_Booking_Coupon class.
      *
      * Handles coupon functionality for bookings.
      *
-     * @version 3.9.0
+     * @version 3.15.0
      */
     class WC_Booking_Coupon
     {
@@ -8313,7 +9887,7 @@ namespace {
          * Holds discount amounts for each applied coupon. Keys are coupon code,
          * values are total discount amounts.
          *
-         * @var array
+         * @var array<string, float>
          */
         private $amounts = array();
         /**
@@ -8348,11 +9922,35 @@ namespace {
         {
         }
         /**
+         * Limit per-person coupons to booking products with persons.
+         *
+         * @since 3.11.0
+         *
+         * @param array     $items  Items eligible for the coupon.
+         * @param WC_Coupon $coupon Coupon object.
+         * @return array
+         */
+        public function coupon_items_to_apply($items, $coupon)
+        {
+        }
+        /**
+         * Allow WooCommerce to validate product restrictions for person coupons.
+         *
+         * @since 3.12.0
+         *
+         * @param array $types Product coupon types.
+         * @return array
+         */
+        public function product_coupon_types($types)
+        {
+        }
+        /**
          * Looks through our cart to see if we actually have a booking product
          * before applying our coupon.
          *
-         * @param bool      $is_valid  Whether a given coupon is valid
-         * @param WC_Coupon $wc_coupon Coupon object
+         * @param bool         $is_valid  Whether a given coupon is valid.
+         * @param WC_Coupon    $wc_coupon Coupon object.
+         * @param WC_Discounts $discount  Discounts object holding the cart or order being validated.
          *
          * @return bool Returns true if coupon is valid
          */
@@ -8373,9 +9971,9 @@ namespace {
         /**
          * Get coupon discount amount.
          *
-         * @param  array $discounts
-         * @param  WC_Coupon $coupon
-         * @return float
+         * @param  array     $discounts Existing cart-item discounts.
+         * @param  WC_Coupon $coupon Coupon being applied.
+         * @return array
          */
         public function coupon_custom_discounts($discounts, $coupon)
         {
@@ -8383,11 +9981,11 @@ namespace {
         /**
          * Update coupon discount amount of an order item.
          *
-         * @param float     $discount
-         * @param float     $discounting_amount
+         * @param float     $discount Discount calculated by WooCommerce.
+         * @param float     $discounting_amount Amount being discounted; retained for the filter signature.
          * @param object    $cart_item WC_Order_Item_Product
-         * @param bool      $single
-         * @param WC_Coupon $coupon
+         * @param bool      $single Whether the discount is for a single item; retained for the filter signature.
+         * @param WC_Coupon $coupon Coupon being applied.
          *
          * @return float
          */
@@ -8414,7 +10012,7 @@ namespace {
      *
      * Handles cron jobs for bookings.
      *
-     * @version 3.5.0
+     * @version 3.20.0
      */
     class WC_Booking_Cron_Manager
     {
@@ -8425,35 +10023,126 @@ namespace {
         {
         }
         /**
+         * Schedule the hourly repair of booking cron events lost to concurrent cron writes.
+         *
+         * Runs in admin and cron requests only, where Action Scheduler is available and a check is cheap enough.
+         *
+         * @since 3.14.0
+         * @return void
+         */
+        public function maybe_schedule_missing_cron_events_repair()
+        {
+        }
+        /**
+         * Start a repair pass, unless the previous one is still working through its batches.
+         *
+         * @since 3.14.0
+         * @return void
+         */
+        public function repair_missing_cron_events()
+        {
+        }
+        /**
+         * Check for filters that may redirect cron events.
+         *
+         * @since 3.15.0
+         * @return bool
+         */
+        private static function has_cron_storage_filters()
+        {
+        }
+        /**
+         * Check for a per-booking action left by a newer release after rollback.
+         *
+         * @since 3.20.0
+         * @param string $hook       Booking event name.
+         * @param int    $booking_id Booking ID.
+         * @return int|bool Timestamp, true for a running action, or false if absent.
+         */
+        public static function next_booking_action($hook, $booking_id)
+        {
+        }
+        /**
+         * Keep a correct deadline in either queue. New and rescheduled events still use WP-Cron.
+         *
+         * @since 3.20.0
+         * @param string $hook       Booking event name.
+         * @param int    $booking_id Booking ID.
+         * @param int    $timestamp  UTC deadline.
+         * @return bool Whether the event is scheduled.
+         */
+        public static function schedule_booking_event($hook, $booking_id, $timestamp)
+        {
+        }
+        /**
+         * Cancel a booking's pending work in both queues.
+         *
+         * @since 3.20.0
+         * @param string $hook       Booking event name.
+         * @param int    $booking_id Booking ID.
+         * @return void
+         */
+        public static function clear_booking_event($hook, $booking_id)
+        {
+        }
+        /**
+         * Re-schedule reminder and complete events that are missing from the cron.
+         *
+         * WordPress rewrites the whole cron option without locking, so concurrent saves can drop a
+         * booking's events. Checks bookings that start soon or ended within the last week, in batches.
+         * Overdue reminders are never scheduled, but an overdue complete event runs on the next cron tick.
+         *
+         * @since 3.14.0
+         *
+         * @param int $after_id Only check bookings with an ID above this one; set when continuing a previous batch.
+         * @return void
+         */
+        public function repair_missing_cron_events_batch($after_id = 0)
+        {
+        }
+        /**
          * Send booking reminder email.
          *
          * @since 3.5.0 Added guard to skip reminders for bookings that have already started.
          *
          * @param int $booking_id Booking ID.
+         * @return void
          */
         public function send_booking_reminder($booking_id)
         {
         }
         /**
          * Change the booking status if it wasn't previously cancelled
+         *
+         * @param int $booking_id Booking ID.
+         * @return void
          */
         public function maybe_mark_booking_complete($booking_id)
         {
         }
         /**
          * Change the booking status to complete
+         *
+         * @param WC_Booking $booking Booking object.
+         * @return void
          */
         public function mark_booking_complete($booking)
         {
         }
         /**
          * Remove inactive booking
+         *
+         * @param int $booking_id Booking ID.
+         * @return void
+         * @throws WC_Data_Exception When the booking lock fails for a reason other than contention.
          */
         public function remove_inactive_booking_from_cart($booking_id)
         {
         }
         /**
          * Process a batch of bookings to add missing attendance_status meta.
+         *
+         * @return void
          */
         public function add_missing_attendance_status_batch()
         {
@@ -8463,6 +10152,8 @@ namespace {
      * WC_Booking_Email_Manager class.
      *
      * Handles email sending for bookings.
+     *
+     * @version 3.20.0
      */
     class WC_Booking_Email_Manager
     {
@@ -8481,8 +10172,8 @@ namespace {
         /**
          * Include our mail templates
          *
-         * @param  array $emails
-         * @return array
+         * @param  array<int|string, WC_Email> $emails Registered WooCommerce email classes.
+         * @return array<int|string, WC_Email>
          */
         public function init_emails($emails)
         {
@@ -8499,9 +10190,9 @@ namespace {
         /**
          * Attach the .ics files in the emails.
          *
-         * @param  array  $attachments
-         * @param  string $email_id
-         * @param  mixed  $booking
+         * @param  array  $attachments Existing email attachment paths.
+         * @param  string $email_id WooCommerce email identifier.
+         * @param  mixed  $booking Booking being processed.
          *
          * @return array
          */
@@ -8511,8 +10202,8 @@ namespace {
         /**
          * Custom template directory.
          *
-         * @param  string $directory
-         * @param  string $template
+         * @param  string $directory Current template directory.
+         * @param  string $template Requested template name.
          *
          * @return string
          */
@@ -8524,6 +10215,7 @@ namespace {
          *
          * @since   1.10.5
          * @version 1.10.5
+         * @return void
          */
         public function bookings_email_actions()
         {
@@ -8532,6 +10224,7 @@ namespace {
          * Load the bookings email preview class.
          *
          * @since 2.2.7
+         * @return void
          */
         public function load_bookings_email_preview()
         {
@@ -8540,6 +10233,7 @@ namespace {
          * Load block email editor support.
          *
          * @since 3.2.0
+         * @return void
          */
         public function load_block_email_editor_support()
         {
@@ -8549,8 +10243,8 @@ namespace {
          *
          * @since 3.2.0
          *
-         * @param array $emails Array of email IDs supported by block editor.
-         * @return array
+         * @param string[] $emails Array of email IDs supported by block editor.
+         * @return string[]
          */
         public function register_block_editor_emails($emails)
         {
@@ -8559,7 +10253,7 @@ namespace {
          * Get the list of booking email IDs.
          *
          * @since 3.2.0
-         * @return array
+         * @return string[]
          */
         private function get_booking_email_ids()
         {
@@ -8584,8 +10278,8 @@ namespace {
          *
          * @since 3.2.0
          *
-         * @param array $emails Array of email IDs that should not display order details.
-         * @return array
+         * @param string[] $emails Array of email IDs that should not display order details.
+         * @return string[]
          */
         public function exclude_booking_emails_from_order_details($emails)
         {
@@ -8601,6 +10295,7 @@ namespace {
          * @param bool     $sent_to_admin Whether the email is sent to admin.
          * @param bool     $plain_text    Whether the email is plain text.
          * @param WC_Email $email         The email object.
+         * @return void
          */
         public function render_booking_block_content($sent_to_admin, $plain_text, $email)
         {
@@ -8611,18 +10306,22 @@ namespace {
      *
      * Handles frontend booking forms.
      *
-     * @version 3.10.0
+     * @version 3.12.1
      */
     class WC_Booking_Form_Handler
     {
         /**
          * Hook in methods
+         *
+         * @return void
          */
         public static function init()
         {
         }
         /**
          * Cancel a booking.
+         *
+         * @return void
          */
         public static function cancel_booking()
         {
@@ -8630,11 +10329,13 @@ namespace {
     }
     /**
      * Compatibility class for WooCommerce Orders
+     *
+     * @version 3.13.0
      */
     class WC_Booking_Order_Compat
     {
         /**
-         * @var \Automattic\WooCommerce\Utilities\OrderUtil object.
+         * @var \Automattic\WooCommerce\Utilities\OrderUtil|false|null object, false when unavailable.
          */
         public static $order_util;
         /**
@@ -8666,7 +10367,7 @@ namespace {
          *
          * @param int $order_id Order ID.
          *
-         * @return bool Type of the order.
+         * @return bool Whether the order was restored.
          */
         public static function untrash_post($order_id)
         {
@@ -8677,16 +10378,22 @@ namespace {
      *
      * Handles order status transitions and keeps bookings in sync.
      *
-     * @version 3.9.0
+     * @version 3.20.0
      */
     class WC_Booking_Order_Manager
     {
         /**
          * ID being synced.
          *
-         * @var array
+         * @var int[]
          */
         private static $syncing_ids = array();
+        /**
+         * Existing order lines whose booking price is being edited.
+         *
+         * @var array<int, bool>
+         */
+        private $edited_price_items = array();
         /**
          * Instance.
          *
@@ -8709,26 +10416,68 @@ namespace {
         }
         /**
          * Show booking data if a line item is linked to a booking ID.
+         *
+         * @param int   $item_id Order item ID.
+         * @param mixed $item    Order item.
+         * @param mixed $order   Order.
+         * @return void
          */
         public function booking_display($item_id, $item, $order)
         {
         }
         /**
          * Is ID being synced?
+         *
+         * @param int $id Booking or order ID.
+         * @return bool
          */
         private static function is_syncing($id)
         {
         }
         /**
          * Store ID on sync.
+         *
+         * @param int $id Booking or order ID.
+         * @return void
          */
         private static function syncing_start($id)
         {
         }
         /**
          * Remove ID on sync completion.
+         *
+         * @param int $id Booking or order ID.
+         * @return void
          */
         private static function syncing_stop($id)
+        {
+        }
+        /**
+         * Check whether the current request may cascade a trash or delete to a linked record.
+         *
+         * Requests without a user (cron, CLI) keep cascading as before. A logged-in user needs
+         * the capability on the linked record itself, so editing bookings alone cannot remove
+         * orders and vice versa.
+         *
+         * @since 3.11.0
+         *
+         * @param string $capability Meta capability, e.g. delete_shop_order or delete_wc_booking.
+         * @param int    $id         ID of the linked order or booking.
+         * @return bool
+         */
+        private static function can_sync($capability, $id)
+        {
+        }
+        /**
+         * Check restore authority, allowing userless reconciliation only in cron or CLI.
+         *
+         * @since 3.11.0
+         *
+         * @param string $capability Native restore capability.
+         * @param int    $id         Order or booking ID.
+         * @return bool
+         */
+        private static function can_restore($capability, $id)
         {
         }
         /**
@@ -8757,6 +10506,7 @@ namespace {
          * filter can be used from a theme's functions.php.
          *
          * @since 3.6.0
+         * @return void
          */
         public function register_endpoint_hooks()
         {
@@ -8766,6 +10516,7 @@ namespace {
          *
          * @since 1.9.11
          * @see https://developer.wordpress.org/reference/functions/add_rewrite_endpoint/
+         * @return void
          */
         public function add_endpoint()
         {
@@ -8774,7 +10525,7 @@ namespace {
          * Add new query var.
          *
          * @since 1.9.11
-         * @param array $vars
+         * @param array $vars Registered WordPress query variable names.
          * @return string[]
          */
         public function add_query_vars($vars)
@@ -8806,7 +10557,7 @@ namespace {
          * Change endpoint title.
          *
          * @since 1.9.11
-         * @param string $title
+         * @param string $title Current My Account endpoint title.
          * @return string
          */
         public function endpoint_title($title)
@@ -8816,7 +10567,7 @@ namespace {
          * Insert the new endpoint into the My Account menu.
          *
          * @since 1.9.11
-         * @param array $items
+         * @param array $items Current My Account menu items.
          * @return array
          */
         public function my_account_menu_item($items)
@@ -8826,6 +10577,7 @@ namespace {
          * Enqueue scripts and variables for my account pages Bookings section.
          *
          * @since 1.15.18
+         * @return void
          */
         public function my_account_scripts()
         {
@@ -8833,7 +10585,8 @@ namespace {
         /**
          * Endpoint HTML content.
          *
-         * @param int $current_page
+         * @param int $current_page Current bookings page number.
+         * @return void
          *
          * @since    1.9.11
          * @version  1.10.8
@@ -8844,7 +10597,8 @@ namespace {
         /**
          * Show a users bookings in My Account > Bookings.
          *
-         * @param int $current_page
+         * @param int $current_page Current bookings page number; zero uses the first page.
+         * @return void
          *
          * @since 1.8.0
          * @since 1.13.0 Added Today's Bookings to My Account.
@@ -8855,7 +10609,9 @@ namespace {
         }
         /**
          * Called when an order is paid
-         * @param  int $order_id
+         *
+         * @param  int $order_id Order ID.
+         * @return void
          */
         public function publish_bookings($order_id)
         {
@@ -8886,8 +10642,21 @@ namespace {
         {
         }
         /**
+         * Treat virtual booking products like other virtual products that need no processing.
+         *
+         * @since 3.12.0
+         * @param bool       $needs_processing Whether the item needs processing.
+         * @param WC_Product $product          Product object.
+         * @return bool
+         */
+        public function booking_order_item_needs_processing($needs_processing, $product)
+        {
+        }
+        /**
          * Cancel bookings with order.
-         * @param  int $order_id
+         *
+         * @param  int $order_id Order ID.
+         * @return void
          */
         public function cancel_bookings($order_id)
         {
@@ -8902,6 +10671,7 @@ namespace {
          * @see https://github.com/woocommerce/woocommerce-bookings/issues/817
          *
          * @param int $order_id Order ID.
+         * @return void
          */
         public function cancel_bookings_for_partial_refunds($order_id)
         {
@@ -8910,6 +10680,7 @@ namespace {
          * Removes bookings related to the order being deleted.
          *
          * @param mixed $post_id ID of post being deleted
+         * @return void
          */
         public function delete_post($post_id)
         {
@@ -8917,7 +10688,8 @@ namespace {
         /**
          * Trash bookings with orders
          *
-         * @param mixed $post_id
+         * @param mixed $post_id Post ID.
+         * @return void
          */
         public function trash_post($post_id)
         {
@@ -8925,7 +10697,8 @@ namespace {
         /**
          * Untrash bookings with orders
          *
-         * @param mixed $post_id
+         * @param mixed $post_id Post ID.
+         * @return void
          */
         public function untrash_post($post_id)
         {
@@ -8945,7 +10718,8 @@ namespace {
         /**
          * Clear cron hooks for booking
          *
-         * @param mixed $post_id
+         * @param mixed $post_id Post ID.
+         * @return void
          */
         function clear_cron_hooks($post_id)
         {
@@ -8953,8 +10727,8 @@ namespace {
         /**
          * Stops WC cancelling unpaid bookings orders.
          *
-         * @param  bool $return
-         * @param  object $order
+         * @param  bool   $return Current result of the order cancellation check.
+         * @param  object $order Order being processed.
          * @return bool
          */
         public function prevent_cancel($return, $order)
@@ -8964,9 +10738,10 @@ namespace {
          * My Orders custom actions.
          *
          * Remove the pay button when the booking requires confirmation.
+         *
          * @hooked woocommerce_my_account_my_orders_actions
-         * @param  array $actions
-         * @param  WC_Order $order
+         * @param  array    $actions Available My Account order actions.
+         * @param  WC_Order $order Order being processed.
          * @return array
          */
         public function my_orders_actions($actions, $order)
@@ -8978,8 +10753,29 @@ namespace {
          *
          * @since 3.5.0
          * @param WC_Order $order Order object.
+         * @return void
          */
         public function sync_booking_customer_id($order)
+        {
+        }
+        /**
+         * Track actual line price edits, so unrelated order saves preserve the initial booking cost.
+         *
+         * @since 3.13.0
+         * @param WC_Order_Item $item Order item being saved.
+         * @return void
+         */
+        public function track_booking_cost_edit($item)
+        {
+        }
+        /**
+         * Sync a booking after its own order line's edited subtotal or tax is persisted.
+         *
+         * @since 3.13.0
+         * @param WC_Order_Item $item Saved order item.
+         * @return void
+         */
+        public function sync_booking_costs($item)
         {
         }
         /**
@@ -8990,6 +10786,7 @@ namespace {
          *
          * @since 3.5.0
          * @param WC_Booking $booking Booking object.
+         * @return void
          */
         public function sync_woo_customer_id_on_booking_save($booking)
         {
@@ -9010,6 +10807,9 @@ namespace {
          * Attaches a newly created user (during checkout) to a booking.
          *
          * @since 3.5.0
+         * @param int        $booking_id Booking ID.
+         * @param WC_Booking $booking    Booking object.
+         * @return void
          */
         public function attach_new_user($booking_id, $booking)
         {
@@ -9055,6 +10855,7 @@ namespace {
          *
          * @since 3.5.2
          * @param int $order_id Order ID.
+         * @return void
          */
         public function backfill_woo_customer_id_for_order($order_id)
         {
@@ -9062,9 +10863,21 @@ namespace {
         /**
          * Cancel order with bookings.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
+         * @return void
          */
         public function maybe_cancel_order($booking_id)
+        {
+        }
+        /**
+         * Run the normal cancellation hooks without syncing this change back to the order.
+         *
+         * @internal
+         * @since 3.20.0
+         * @param WC_Booking $booking Approved booking.
+         * @return void
+         */
+        public static function cancel_booking_only($booking)
         {
         }
         /**
@@ -9073,6 +10886,7 @@ namespace {
          * @since 3.0.0
          *
          * @param  int $booking_id Booking ID.
+         * @return void
          */
         public function track_cancel_timestamp($booking_id)
         {
@@ -9081,6 +10895,7 @@ namespace {
          * Mark the booking as unattended when it is cancelled.
          *
          * @param int $booking_id Booking ID.
+         * @return void
          */
         public function mark_as_unattended($booking_id)
         {
@@ -9088,7 +10903,8 @@ namespace {
         /**
          * Sync order with bookings (paid) only in case where the booking is the only item in the order.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
+         * @return void
          */
         public function maybe_process_order($booking_id)
         {
@@ -9096,7 +10912,8 @@ namespace {
         /**
          * Sync order with bookings (unpaid) only in case where the booking is the only item in the order.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
+         * @return void
          */
         public function maybe_pending_order($booking_id)
         {
@@ -9106,6 +10923,7 @@ namespace {
          *
          * @param int        $booking_id Booking ID.
          * @param WC_Booking $booking    Booking object.
+         * @return void
          */
         public function maybe_set_as_attended($booking_id, $booking)
         {
@@ -9114,8 +10932,9 @@ namespace {
          * Update booking's related order
          * This only applies if the order has only the booking as an item.
          *
-         * @param  int $booking_id
-         * @param  string $status
+         * @param  int    $booking_id Booking ID.
+         * @param  string $status Order status to set if all related bookings qualify.
+         * @return void
          */
         private function maybe_update_order($booking_id, $status)
         {
@@ -9126,6 +10945,7 @@ namespace {
          * @since 1.11.0
          *
          * @param integer $order_id The order that failed.
+         * @return void
          */
         public function schedule_failed_order_event($order_id)
         {
@@ -9136,9 +10956,33 @@ namespace {
          * @since 1.11.0
          *
          * @param integer $order_id The order that failed.
-         * @param array   $booking_ids Attached to failed order.
+         * @param int[]   $booking_ids Attached to failed order.
+         * @return void
          */
         public function handle_failed_order_scheduled_event($order_id = 0, $booking_ids = array())
+        {
+        }
+        /**
+         * Recheck an orphaned hold after checkout has had time to rebuild the order line.
+         *
+         * @param WC_Booking $booking  Booking with a missing order line.
+         * @param int        $order_id Order whose failure or expiry triggered the recheck.
+         * @return void
+         */
+        private function schedule_orphaned_hold_cleanup($booking, $order_id)
+        {
+        }
+        /**
+         * Mark In Cart bookings Unpaid when a failed order is kept awaiting payment.
+         *
+         * Failed-order expiry only handles Failed orders, so the bookings follow the order like any other unpaid booking.
+         *
+         * @since 3.18.0
+         *
+         * @param int $order_id Order ID.
+         * @return void
+         */
+        public function mark_failed_order_holds_unpaid($order_id)
         {
         }
         /**
@@ -9174,18 +11018,27 @@ namespace {
      * WC_Booking_Privacy class.
      *
      * Handles privacy functionality for bookings (GDPR compliance).
+     *
+     * @version 3.15.0
      */
     class WC_Booking_Privacy extends \WC_Abstract_Privacy
     {
         /**
-         * Constructor
+         * Whether the current query is an export page, rather than legacy erasure retrieval.
          *
+         * @var bool
+         */
+        private $exporting = \false;
+        /**
+         * Constructor
          */
         public function __construct()
         {
         }
         /**
          * Initial registration of privacy erasers and exporters.
+         *
+         * @return void
          */
         public function register_erasers_exporters()
         {
@@ -9193,17 +11046,16 @@ namespace {
         /**
          * Returns a list of Bookings for the user.
          *
-         * @param string  $email_address
-         * @param int     $page
+         * @param string $email_address Customer email address to match.
+         * @param int    $page Page of bookings to retrieve.
          *
-         * @return array WC_Booking
+         * @return WC_Booking[] WC_Booking
          */
         protected function get_bookings($email_address, $page)
         {
         }
         /**
          * Gets the message of the privacy to display.
-         *
          */
         public function get_privacy_message()
         {
@@ -9233,7 +11085,7 @@ namespace {
         /**
          * Handle eraser of data tied to Bookings
          *
-         * @param WC_Booking $booking
+         * @param WC_Booking $booking Booking being processed.
          * @return array
          */
         protected function maybe_handle_booking($booking)
@@ -9255,13 +11107,224 @@ namespace {
         }
     }
     /**
+     * Preview and approve attendance for an individual booking.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Booking_Attendance_Ability
+    {
+        /**
+         * Register a merchant action with an explicit approval step.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Serialize writes with booking transitions and reload the approved booking under the lock.
+         *
+         * @since 3.20.0
+         * @param array{booking_id: int, action?: string, approval?: string} $input Validated request.
+         * @return array<string, mixed>|WP_Error
+         */
+        public static function execute(array $input)
+        {
+        }
+        /**
+         * Preview when approval is null. Otherwise verify the actor, booking snapshot and expiry.
+         *
+         * @since 3.20.0
+         * @param int         $id       Booking ID.
+         * @param string|null $approval Approval for the unattended to attended transition.
+         * @return array<string, mixed>|WP_Error
+         */
+        private static function attendance($id, $approval = \null)
+        {
+        }
+    }
+    /**
+     * Preview and approve cancellation of one reservation.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Booking_Cancellation_Ability
+    {
+        /**
+         * Register the merchant ability.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Re-read the reservation under the same lock as checkout transitions.
+         *
+         * @since 3.20.0
+         * @param array{booking_id:int,notify:bool,action?:string,approval?:string,acknowledge_payment?:bool} $input Validated request.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function execute(array $input)
+        {
+        }
+        /**
+         * Bind the signed approval to the booking, order state, notification and customer policy.
+         *
+         * @since 3.20.0
+         * @param int         $id           Booking ID.
+         * @param bool        $notify       Request a customer cancellation notice.
+         * @param string|null $approval     Signed preview, null when previewing.
+         * @param bool        $acknowledged Merchant understands the order remains payable.
+         * @return array<string,mixed>|WP_Error
+         */
+        private static function cancel($id, $notify, $approval = \null, $acknowledged = \false)
+        {
+        }
+    }
+    /**
+     * Register operator-facing booking diagnostics.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Booking_Health_Abilities
+    {
+        /**
+         * Register read-only booking abilities.
+         *
+         * @since 3.19.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * List overlapping bookings in ID order, restricting each page to editable records.
+         *
+         * @since 3.20.0
+         * @param array{from: string, to: string, product_id?: int, resource_id?: int, after?: int, limit?: int} $input Validated ability input.
+         * @return array<string, mixed>|WP_Error
+         */
+        public static function shift(array $input)
+        {
+        }
+        /**
+         * Return booking status and only the links this operator can open.
+         *
+         * @since 3.19.0
+         * @param array{booking_id: int} $input Validated ability input.
+         * @return array{booking_id: int, status: string, starts_at: string, ends_at: string, order: array{id: int, url: string}|null, resource: array{id: int, url: string}|null}|WP_Error
+         */
+        public static function summary(array $input)
+        {
+        }
+    }
+    /**
+     * Checks a booking or a bounded page of bookings for operational problems.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Booking_Health
+    {
+        /**
+         * Run the audit. Date ranges use booking creation dates in the store timezone.
+         *
+         * @param array<string, mixed> $scope Booking ID or range and optional pagination.
+         * @return array{scanned: int, next_after: int, findings: list<array{code: string, booking_id: int, resource_id: int, next_action: string}>}|WP_Error
+         */
+        public static function audit(array $scope)
+        {
+        }
+        /**
+         * Return an error if the scan cannot read its records.
+         *
+         * @return WP_Error
+         */
+        private static function read_error()
+        {
+        }
+        /**
+         * Inspect stored fields using WooCommerce's order store on both HPOS and CPT.
+         *
+         * @param WC_Booking $booking Booking to inspect.
+         * @return array<string, string> Finding codes and next actions.
+         */
+        private static function check(\WC_Booking $booking)
+        {
+        }
+        /**
+         * Prefer the scheduled expiry over a calculated expiry if checkout extended a hold.
+         *
+         * @param int $id       Booking ID.
+         * @param int $order_id Linked order ID.
+         * @param int $item_id  Linked order item ID.
+         * @return bool
+         */
+        private static function has_expired($id, $order_id, $item_id)
+        {
+        }
+        /**
+         * Look for a recorded outbound failure or a retry scheduled by an older version.
+         *
+         * @param int $id Booking ID.
+         * @return bool
+         */
+        private static function has_calendar_sync_failure($id)
+        {
+        }
+    }
+    /**
+     * Move an existing reservation while keeping the party, duration and resource.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Booking_Reschedule_Ability
+    {
+        /**
+         * Register the merchant ability.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Reload under the booking transition lock before applying.
+         *
+         * @since 3.20.0
+         * @param array{booking_id:int,start:string,notify:bool,action?:string,approval?:string,acknowledge_payment?:bool} $input Validated request.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function execute(array $input)
+        {
+        }
+        /**
+         * Preserve the stored duration, party and resource. Accept only an unambiguous store time.
+         *
+         * @since 3.20.0
+         * @param array{booking_id:int,start:string,notify:bool,acknowledge_payment?:bool} $input    Requested reservation.
+         * @param string|null                                                              $approval Signed preview, null when previewing.
+         * @return array<string,mixed>|WP_Error
+         */
+        private static function move($input, $approval = \null)
+        {
+        }
+    }
+    /**
      * Helper cache class.
      *
      * @since 1.15.0
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Bookings_Cache
     {
+        /**
+         * Slot-cache entry limit for one product and key prefix.
+         */
+        const MAX_BOOKING_SLOTS_TRANSIENT_KEYS = 256;
         /**
          * Constructor.
          *
@@ -9271,10 +11334,48 @@ namespace {
         {
         }
         /**
+         * Number of active scopes that must read booking data from storage.
+         *
+         * @var int
+         */
+        private static $cache_read_bypass_depth = 0;
+        /**
+         * Booking left out of availability lookups for the rest of the request.
+         *
+         * @var int
+         */
+        private static $excluded_booking_id = 0;
+        /**
+         * Leave a booking out of availability lookups, so it does not block its own reschedule.
+         *
+         * The cache is bypassed meanwhile, so the result never reaches other requests.
+         *
+         * @internal
+         * @since 3.15.0
+         *
+         * @param int $booking_id Booking to exclude, or 0 to stop excluding.
+         * @return void
+         */
+        public static function exclude_booking($booking_id)
+        {
+        }
+        /**
+         * Booking currently left out of availability lookups.
+         *
+         * @internal
+         * @since 3.15.0
+         *
+         * @return int Booking ID, or 0 when none is excluded.
+         */
+        public static function get_excluded_booking_id()
+        {
+        }
+        /**
          * Determines if debug mode is enabled. Used to
          * get around stale cache when testing.
          *
          * @since 1.15.0
+         * @version 3.12.0
          * @return bool
          */
         public static function is_debug_mode()
@@ -9288,6 +11389,25 @@ namespace {
          * @return mixed $data
          */
         public static function get($name = '')
+        {
+        }
+        /**
+         * Run an operation without reading request-local booking cache entries.
+         *
+         * Reservation locks serialize storage writes, but a request may have primed an
+         * availability transient before acquiring its lock. Scoped bypassing ensures
+         * the final check observes reservations created by the preceding lock holder.
+         *
+         * @internal
+         *
+         * @since 3.11.0
+         *
+         * @template T
+         *
+         * @param callable(): T $callback Operation that must read current booking data.
+         * @return T
+         */
+        public static function without_cache_reads($callback)
         {
         }
         /**
@@ -9313,6 +11433,48 @@ namespace {
         {
         }
         /**
+         * Register a slot-cache transient so it can be flushed for its products.
+         *
+         * Once a product and key prefix reaches the limit, registration replaces its oldest entry.
+         * Existing oversized registries therefore stop growing without being drained in one request.
+         *
+         * @since 3.11.0
+         *
+         * @param int|int[] $bookable_product_ids Product ID or IDs the transient belongs to.
+         * @param string    $transient_name       Transient name.
+         * @return void
+         */
+        public static function register_booking_slots_transient($bookable_product_ids, $transient_name)
+        {
+        }
+        /**
+         * Get the slot-cache version of a product.
+         *
+         * @internal
+         *
+         * `book_ts_` / `book_st_` names include it, so refreshing it on a flush makes the product's cached
+         * slots unreachable even when concurrent requests dropped them from the shared registry.
+         *
+         * @since 3.13.0
+         *
+         * @param int $bookable_product_id Product ID, or zero for the global invalidation version.
+         * @return string
+         */
+        public static function get_booking_slots_version($bookable_product_id)
+        {
+        }
+        /**
+         * Resolve the registry budget a slot-cache transient name belongs to.
+         *
+         * @since 3.11.0
+         *
+         * @param string $transient_name Transient name.
+         * @return string
+         */
+        private static function get_booking_slots_transient_prefix($transient_name)
+        {
+        }
+        /**
          * Clears the cache transient from db.
          *
          * @since 1.15.0
@@ -9324,7 +11486,7 @@ namespace {
         /**
          * Clears the transients when booking is edited.
          *
-         * @param int $post_id
+         * @param int $post_id ID of the saved post.
          * @return int $post_id
          */
         public static function clear_cache_on_save_post($post_id)
@@ -9332,24 +11494,32 @@ namespace {
         }
         /**
          * Delete Booking Related Transients
+         *
+         * @return void
          */
         public static function delete_booking_transients()
         {
         }
         /**
          * Delete Booking Date Range Related Transients
+         *
+         * @return void
          */
         public static function delete_booking_dr_transients()
         {
         }
         /**
          * Delete Booking Product Resources Related Transients
+         *
+         * @return void
          */
         public static function delete_booking_ress_transients()
         {
         }
         /**
          * Delete Booking Product Resource Related Transients
+         *
+         * @return void
          */
         public static function delete_booking_res_transients()
         {
@@ -9366,7 +11536,7 @@ namespace {
         /**
          * Clear booking list of resources transient.
          *
-         * @param  int|null $bookable_product_id
+         * @param  int|null $bookable_product_id Product ID used to identify the cached resource list.
          * @return void
          * @since  1.15.17
          */
@@ -9377,12 +11547,26 @@ namespace {
          * Clear booking slots transient.
          * If there are resources find connected products and clear their transients.
          *
-         * @param  WC_Booking $booking
+         * @param  WC_Booking $booking Booking whose product and resource caches are cleared.
+         * @return void
          * @since  1.15.18
          *
-         * @throws Exception When a reource not found.
+         * @throws Exception When a resource not found.
          */
         public static function flush_all_booking_connected_transients($booking)
+        {
+        }
+        /**
+         * Clear booking slots transients connected to a product.
+         *
+         * Flushes the product's own slot transients plus those of any product
+         * sharing one of its resources.
+         *
+         * @since 3.12.0
+         * @param int $bookable_product_id Bookable product ID.
+         * @return void
+         */
+        public static function flush_product_connected_transients($bookable_product_id)
         {
         }
         /**
@@ -9391,8 +11575,9 @@ namespace {
          * In contexts where we have a product id, it will only delete the specific ones.
          * However, not all contexts will have a product id, e.g. Global Availability.
          *
-         * @param  int|null $bookable_product_id
+         * @param  int|null $bookable_product_id Product ID whose slot caches are cleared, or null for all products.
          * @since  1.13.12
+         * @return void
          */
         public static function delete_booking_slots_transient($bookable_product_id = \null)
         {
@@ -9406,10 +11591,41 @@ namespace {
     /**
      * WC_Bookings_Controller class.
      *
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Bookings_Controller
     {
+        /**
+         * Find up to 21 distinct starts, advancing the cursor if the request reaches its search budget.
+         *
+         * @since 3.19.0
+         *
+         * @param WC_Product_Booking $product     Bookable product.
+         * @param int                $resource_id Selected resource, or zero for automatic assignment.
+         * @param int                $quantity    Places required by this booking.
+         * @param int                $cursor      Store-local timestamp at which to resume.
+         * @param mixed              $timezone    Shopper's timezone, which the text sanitizer can filter.
+         * @return array{dates: list<array{value: string, label: string}>, next: int}
+         */
+        public static function get_available_start_dates($product, $resource_id, $quantity, $cursor, $timezone)
+        {
+        }
+        /**
+         * Get timed starts in a search window using the existing slot calculation.
+         *
+         * @since 3.19.0
+         *
+         * @param WC_Product_Booking $product     Bookable product.
+         * @param int                $resource_id Selected resource, or zero for automatic assignment.
+         * @param int|float          $interval    Booking duration in minutes.
+         * @param int                $from        Beginning of the window.
+         * @param int                $to          Last eligible start in the window.
+         * @param bool               $rolling_end Whether the cutoff can move within this day.
+         * @return array<array-key, mixed>
+         */
+        private static function get_timed_start_slots($product, $resource_id, $interval, $from, $to, $rolling_end)
+        {
+        }
         /**
          * Return all bookings for a product in a given range
          *
@@ -9456,7 +11672,7 @@ namespace {
          *
          * @param WC_Product_Booking|int $bookable_product Product or product ID.
          *
-         * @return array Days that are buffer days and therefor should be un-bookable
+         * @return array<string, int[]> Days that are buffer days and therefor should be un-bookable
          * @throws Exception When product is not a bookable product.
          */
         public static function find_buffer_day_blocks($bookable_product)
@@ -9470,7 +11686,7 @@ namespace {
          * @param WC_Product_Booking|int $bookable_product  Product or product ID.
          * @param array                  $fully_booked_days Array of fully booked days.
          *
-         * @return array Days that are buffer days and therefor should be un-bookable
+         * @return array<string, int[]> Days that are buffer days and therefor should be un-bookable
          */
         public static function get_buffer_day_blocks_for_booked_days($bookable_product, $fully_booked_days)
         {
@@ -9493,9 +11709,9 @@ namespace {
          *
          * @since 1.10.7
          *
-         * @param WC_Booking         $booking    Booking object.
+         * @param array              $booking    Booking data with 'start' and 'end' timestamps.
          * @param WC_Product_Booking $product    Bookable product object.
-         * @param string             $check_date Date to check.
+         * @param int                $check_date Timestamp of the day to check.
          *
          * @return boolean True if booking is past midnight and before start time.
          */
@@ -9507,7 +11723,7 @@ namespace {
          *
          * @param WC_Product_Booking|int $bookable_product Bookable product.
          *
-         * @return array( 'fully_booked_months' ) Array of months which are fully booked.
+         * @return array Array of months which are fully booked, keyed by 'fully_booked_months'.
          * @throws Exception When the product is not a bookable product.
          */
         public static function find_booked_month_blocks($bookable_product)
@@ -9524,6 +11740,8 @@ namespace {
          * Fully booked days     - for those dates that there are no more slot available
          * Partially booked days - for those dates that there are some slots available
          *
+         * Optional arguments 7 (source) and 8 (visitor IANA timezone) are read via func_get_args().
+         *
          * @since   1.8.0
          * @version 3.8.0
          *
@@ -9534,20 +11752,35 @@ namespace {
          * @param int                    $timezone_offset     Timezone offset in hours.
          * @param array                  $resource_ids        Array of resource ids.
          *
-         * @return void|array( 'partially_booked_days', 'fully_booked_days' ) Array of booked days.
+         * @return void|array Array of booked days, keyed by 'partially_booked_days' and 'fully_booked_days'.
          * @throws Exception When the product is not a bookable product.
          */
         public static function find_booked_day_blocks($bookable_product, $min_date = 0, $max_date = 0, $default_date_format = 'Y-n-j', $timezone_offset = 0, $resource_ids = array())
         {
         }
         /**
+         * Disable rule-only calendar dates that have minutes but no complete time-picker slot.
+         *
+         * @since 3.14.0
+         *
+         * @param array<string,mixed> $days         Existing calendar classification.
+         * @param WC_Product_Booking  $product      Bookable product.
+         * @param int                 $from         Requested first timestamp.
+         * @param int                 $to           Requested last timestamp.
+         * @param string              $date_format  Calendar date format.
+         * @param int[]               $resource_ids Selected resource IDs.
+         * @return array<string,mixed>
+         */
+        private static function add_unavailable_time_slot_days($days, $product, $from, $to, $date_format, $resource_ids)
+        {
+        }
+        /**
          * Updates existing available blocks according to the customer's local timezone.
          *
-         * @param array  $available_blocks Existing available block.
-         * @param string $timezone         Local timezone.
+         * @param array $available_blocks Existing available block.
+         * @param int   $timezone_offset  Difference between customer and store timezones, in seconds.
          *
          * @return array Updated available blocks.
-         * @throws Exception When timezone is not set.
          */
         public static function update_booking_availability_for_customers_timezone($available_blocks, $timezone_offset = 0)
         {
@@ -9555,10 +11788,10 @@ namespace {
         /**
          * Gets bookings for product ids and resource ids
          *
-         * @param array   $ids       Array of booking IDs.
-         * @param array   $status    Array of booking statuses.
-         * @param integer $date_from Timestamp.
-         * @param integer $date_to   Timestamp.
+         * @param int[]    $ids       Product or resource IDs.
+         * @param string[] $status    Array of booking statuses.
+         * @param integer  $date_from Timestamp.
+         * @param integer  $date_to   Timestamp.
          *
          * @return array of WC_Booking objects.
          */
@@ -9568,10 +11801,10 @@ namespace {
         /**
          * Gets bookings for product ids and resource ids
          *
-         * @param array   $ids       Array of booking IDs.
-         * @param array   $status    Array of booking statuses.
-         * @param integer $date_from Timestamp.
-         * @param integer $date_to   Timestamp.
+         * @param int[]    $ids       Product or resource IDs.
+         * @param string[] $status    Array of booking statuses.
+         * @param integer  $date_from Timestamp.
+         * @param integer  $date_to   Timestamp.
          *
          * @return array of WC_Booking objects.
          */
@@ -9581,8 +11814,8 @@ namespace {
         /**
          * Gets bookings for a product by ID
          *
-         * @param int   $product_id The id of the product that we want bookings for.
-         * @param array $status The status of the bookings we want to get.
+         * @param int      $product_id The id of the product that we want bookings for.
+         * @param string[] $status     The status of the bookings we want to get.
          *
          * @return array of WC_Booking objects.
          */
@@ -9595,7 +11828,7 @@ namespace {
          * @param int $number_of_items Number of objects returned (default to unlimited).
          * @param int $offset          The number of objects to skip (as a query offset).
          *
-         * @return array of WC_Booking objects.
+         * @return array<WC_Booking|false> Bookings, or false for IDs that no longer load.
          */
         public static function get_latest_bookings($number_of_items = 10, $offset = 0)
         {
@@ -9626,7 +11859,7 @@ namespace {
          * @param WC_Booking[] $bookings_objects Array of bookings objects.
          * @param int          $resource_id      Whether to filter on a specific resource.
          *
-         * @return array Array of start and end times
+         * @return int[][] Array of start and end times
          */
         public static function get_bookings_star_and_end_times($bookings_objects, $resource_id = 0)
         {
@@ -9634,10 +11867,10 @@ namespace {
         /**
          * Gets bookings for a resource.
          *
-         * @param int   $resource_id Resource ID.
-         * @param array $status      Status.
+         * @param int      $resource_id Resource ID.
+         * @param string[] $status      Status.
          *
-         * @return array array of WC_Booking objects.
+         * @return array<WC_Booking|false> Bookings, or false for IDs that no longer load.
          */
         public static function get_bookings_for_resource($resource_id, $status = array('confirmed', 'paid'))
         {
@@ -9647,10 +11880,10 @@ namespace {
          *
          * @since 1.9.14
          *
-         * @param array  $bookings array of WC_Booking objects.
-         * @param string $date     Date in string format.
+         * @param WC_Booking[] $bookings array of WC_Booking objects.
+         * @param string       $date     Date in string format.
          *
-         * @return array of booking ids
+         * @return WC_Booking[] Bookings that are on or overlap the date.
          */
         public static function filter_bookings_on_date($bookings, $date)
         {
@@ -9660,11 +11893,16 @@ namespace {
      * Class that handles all cost calculations.
      *
      * @since 1.15.0
-     * @version 3.9.0
+     * @version 3.15.0
      */
     class WC_Bookings_Cost_Calculation
     {
-        public static $applied_cost_rules;
+        /**
+         * Keys of the base cost rules already applied in the current calculation.
+         *
+         * @var array<int|string>
+         */
+        public static $applied_cost_rules = array();
         /**
          * Normalize a stored value into a float that is safe to calculate with.
          *
@@ -9719,22 +11957,40 @@ namespace {
          * Apply a cost.
          *
          * @since 1.15.0
-         * @param  float $base
-         * @param  string $multiplier
-         * @param  float $cost
+         * @param  float  $base Cost before applying this rule.
+         * @param  string $multiplier Cost operator, such as plus, minus, times, divide or equals.
+         * @param  float  $cost Amount used by the cost operator.
          * @return float
          */
         public static function apply_cost($base, $multiplier, $cost)
         {
         }
         /**
+         * Apply a cost rule and scale the resource cost by multiply and divide rules.
+         *
+         * Resource costs are added after all rules, so other operations keep ignoring them.
+         * A multiply rule saved with a blank amount leaves the resource cost alone.
+         *
+         * @since 3.13.0
+         *
+         * @param  float           $base          Cost before the rule.
+         * @param  float           $resource_cost Resource cost, updated by reference.
+         * @param  string          $multiplier    Rule operation.
+         * @param  float|string    $cost          Rule amount, as saved on the rule.
+         * @param  int|string|null $rule_key      Base cost rule key, applied once per booking. Null for block costs.
+         * @return float
+         */
+        private static function apply_cost_with_resource($base, &$resource_cost, $multiplier, $cost, $rule_key = \null)
+        {
+        }
+        /**
          * Apply base cost.
          *
          * @since 1.15.0
-         * @param  float $base
-         * @param  string $multiplier
-         * @param  float $cost
-         * @param  string $rule_key Cost to apply the rule to - used for * and /
+         * @param  float      $base Cost before applying this rule.
+         * @param  string     $multiplier Cost operator, such as plus, minus, times, divide or equals.
+         * @param  float      $cost Amount used by the cost operator.
+         * @param  int|string $rule_key Cost to apply the rule to - used for * and /.
          * @return float
          */
         public static function apply_base_cost($base, $multiplier, $cost, $rule_key = '')
@@ -9743,10 +11999,97 @@ namespace {
         /**
          * Gets a cost based on the base cost and default resource.
          *
-         * @param  WC_Product_Booking $product
-         * @return string
+         * @param  WC_Product_Booking $product Product being processed.
+         * @return string|float
          */
         public static function calculated_base_cost($product)
+        {
+        }
+    }
+    /**
+     * Settings for what the booking form and booking summaries show, on the Display tab of
+     * Bookings > Settings.
+     *
+     * @since 3.20.0
+     * @version 3.20.0
+     */
+    class WC_Bookings_Display_Settings extends \WC_Settings_API
+    {
+        /**
+         * Name of the nonce field.
+         *
+         * @since 3.20.0
+         * @var string
+         */
+        const NONCE_NAME = 'bookings_display_settings_nonce';
+        /**
+         * Nonce action.
+         *
+         * @since 3.20.0
+         * @var string
+         */
+        const NONCE_ACTION = 'submit_bookings_display_settings';
+        /**
+         * The single instance of the class.
+         *
+         * @var WC_Bookings_Display_Settings|null
+         */
+        protected static $instance = \null;
+        /**
+         * Constructor. Settings are stored in the `wc_bookings_display_settings` option.
+         *
+         * @since 3.20.0
+         */
+        private function __construct()
+        {
+        }
+        /**
+         * Get the single instance of the class.
+         *
+         * @since 3.20.0
+         * @return WC_Bookings_Display_Settings
+         */
+        public static function instance()
+        {
+        }
+        /**
+         * Get a setting's value.
+         *
+         * @since 3.20.0
+         * @param  string $key Setting key.
+         * @return string
+         */
+        public static function get($key)
+        {
+        }
+        /**
+         * Define the settings fields.
+         *
+         * The person type costs default is 'no' so stores updating from an earlier version keep
+         * their booking form as it was. WC_Bookings_Install turns it on for new installations.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public function init_form_fields()
+        {
+        }
+        /**
+         * Save the settings when the Display tab form is submitted.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public function maybe_save_settings()
+        {
+        }
+        /**
+         * Output the Display tab form.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function generate_form_html()
         {
         }
     }
@@ -9754,6 +12097,7 @@ namespace {
      * Class WC_Bookings_Encryption.
      *
      * @since 1.15.79
+     * @version 3.12.1
      */
     class WC_Bookings_Encryption
     {
@@ -9841,6 +12185,15 @@ namespace {
         {
         }
         /**
+         * Detect changed custom keys without keeping database copies of the keys.
+         *
+         * @since 3.11.0
+         * @return void
+         */
+        private function maybe_invalidate_changed_auth_keys()
+        {
+        }
+        /**
          * The encryption method.
          *
          * @param string $value Value to encryption.
@@ -9871,17 +12224,23 @@ namespace {
     /**
      * Google Calendar Connection.
      *
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Bookings_Google_Calendar_Connection extends \WC_Settings_API
     {
         const CONNECT_WOOCOMMERCE_URL = \WC_BOOKINGS_CONNECT_WOOCOMMERCE_URL;
         const TOKEN_TRANSIENT_TIME = 3500;
+        /**
+         * Prefix identifying encrypted custom OAuth client secrets.
+         *
+         * @since 3.11.0
+         */
+        const CLIENT_SECRET_ENCRYPTED_PREFIX = 'wc-bookings-encrypted-v1:';
         const DAYS_OF_WEEK = array(1 => 'monday', 2 => 'tuesday', 3 => 'wednesday', 4 => 'thursday', 5 => 'friday', 6 => 'saturday', 7 => 'sunday');
         /**
          * The single instance of the class.
          *
-         * @var $_instance
+         * @var WC_Bookings_Google_Calendar_Connection|null
          * @since 1.13.0
          */
         protected static $_instance = \null;
@@ -9907,6 +12266,27 @@ namespace {
          */
         protected $polling = \false;
         /**
+         * Whether the last event lookup failed without Google reporting the event as missing.
+         *
+         * @since 3.12.0
+         * @var bool
+         */
+        private $event_lookup_failed = \false;
+        /**
+         * Number of the scheduled sync retry that is running, 0 outside of a retry.
+         *
+         * @since 3.12.0
+         * @var int
+         */
+        private $event_sync_retry = 0;
+        /**
+         * Whether the running sync may only update an existing event, never create one.
+         *
+         * @since 3.12.0
+         * @var bool
+         */
+        private $event_sync_update_only = \false;
+        /**
          * WooCommerce Logger instance.
          *
          * @var WC_Logger_Interface
@@ -9915,7 +12295,7 @@ namespace {
         /**
          * Google Service from SDK.
          *
-         * @var \Automattic\WooCommerce\Bookings\Vendor\Google\Service\Calendar
+         * @var \Automattic\WooCommerce\Bookings\Vendor\Google\Service\Calendar|null
          */
         protected $service;
         /**
@@ -9943,12 +12323,36 @@ namespace {
          */
         private $page_token;
         /**
+         * Listing checkpoint, saved only after the poll applies the returned events.
+         *
+         * @var array<string, mixed>|null
+         */
+        private $pending_sync_params;
+        /**
+         * Sync token returned on the last page of a listing.
+         *
+         * @var string|null
+         */
+        private $next_sync_token;
+        /**
+         * Last imported rule checked during recovery. -1 waits for the full listing; null means no recovery.
+         *
+         * @var int|null
+         */
+        private $recovery_after_id;
+        /**
          * Name for the option holds information about how many failures in a row we had.
          * If the options is not defined then we assume it is 0.
          *
          * @since 1.15.15
          */
         const POLLER_BACKOFF_FAILURE_STATE = 'wc_bookings_gcalendar_poller_failure_state';
+        /**
+         * Name of the option holding the Unix time of the last successful events poll.
+         *
+         * @since 3.19.0
+         */
+        const LAST_SUCCESSFUL_SYNC_OPTION = 'wc_bookings_gcalendar_last_successful_sync';
         /**
          * Name of the admin notice raised when the calendar list cannot be fetched.
          *
@@ -9961,6 +12365,46 @@ namespace {
          * @since 1.15.15
          */
         const CALENDAR_DEFAULT_POLLER_RATE = 5;
+        /**
+         * Number of events requested from Google in one API call.
+         *
+         * @since 3.11.0
+         */
+        const CALENDAR_EVENTS_PAGE_SIZE = 250;
+        /**
+         * Number of API pages processed by one scheduled poll.
+         *
+         * @since 3.11.0
+         */
+        const CALENDAR_SYNC_MAX_PAGES = 4;
+        /**
+         * Maximum number of previously imported rules verified in one recovery poll.
+         */
+        private const RECOVERY_LOOKUP_LIMIT = 25;
+        /**
+         * Source for an imported rule, learned when its event is observed in a calendar.
+         */
+        private const EVENT_SOURCE_META = '_wc_bookings_gcal_source';
+        /**
+         * Option holding the page a poll stopped at, so the next one resumes there.
+         *
+         * @since 3.11.0
+         */
+        const CALENDAR_PAGE_TOKEN_OPTION = 'wc_bookings_gcalendar_sync_page_token';
+        /**
+         * Action that syncs a booking again after a Google lookup or write failed.
+         *
+         * @since 3.12.0
+         */
+        const EVENT_SYNC_RETRY_HOOK = 'woocommerce_bookings_retry_google_calendar_sync';
+        /** Stored until the booking is synced or its event is removed. */
+        const EVENT_SYNC_FAILURE_META = '_wc_bookings_gcalendar_sync_failed';
+        /**
+         * How many times a booking sync is retried after a failed Google request.
+         *
+         * @since 3.12.0
+         */
+        const EVENT_SYNC_MAX_RETRIES = 3;
         /**
          * Poller retry delay progress when we experience fetch error.
          *
@@ -9993,6 +12437,7 @@ namespace {
          * are newly added.
          *
          * @since 2.0.5
+         * @return void
          */
         public function show_auth_keys_changed_notice()
         {
@@ -10001,6 +12446,7 @@ namespace {
          * Hide calendar fetch error notice if not on the bookings settings page.
          *
          * @since 3.0.0
+         * @return void
          */
         public function handle_calendar_fetch_error_notice()
         {
@@ -10009,6 +12455,7 @@ namespace {
          * Process Calendar redirect
          *
          * @since 1.11
+         * @return void
          */
         public function process_calendar_redirect()
         {
@@ -10017,6 +12464,7 @@ namespace {
          * Enqueues admin js scripts.
          *
          * @since 1.3.12
+         * @return void
          */
         public function enqueue_scripts()
         {
@@ -10060,7 +12508,7 @@ namespace {
         /**
          * Get WC_Logger if enabled.
          *
-         * @return WC_Logger|null
+         * @return WC_Logger_Interface|null
          */
         protected function get_logger()
         {
@@ -10076,14 +12524,51 @@ namespace {
          *                        'info' and 'debug'.
          *                        Defaults to 'info'.
          * @param bool   $show_notice Whether to show a notice to the user.
+         * @return void
          */
         private function log($message, $context = array(), $level = \WC_Log_Levels::NOTICE, $show_notice = \false)
         {
         }
         /**
          * $this->id changed so we need to migrate any old settings that may exist.
+         *
+         * @return void
          */
         private function maybe_migrate_old_settings()
+        {
+        }
+        /**
+         * Replace a plaintext client secret in a settings option with ciphertext.
+         *
+         * @since 3.11.0
+         *
+         * @param string $option_name   Settings option name.
+         * @param mixed  $client_secret Stored client secret.
+         * @return string Encrypted secret, or an empty string when it cannot be protected.
+         */
+        private function migrate_client_secret_option($option_name, $client_secret)
+        {
+        }
+        /**
+         * Encrypt a custom OAuth client secret for storage.
+         *
+         * @since 3.11.0
+         *
+         * @param string $client_secret Plaintext secret.
+         * @return string
+         */
+        private function encrypt_client_secret($client_secret)
+        {
+        }
+        /**
+         * Decrypt a custom OAuth client secret immediately before use.
+         *
+         * @since 3.11.0
+         *
+         * @param mixed $client_secret Stored secret.
+         * @return string
+         */
+        private function decrypt_client_secret($client_secret)
         {
         }
         /**
@@ -10101,6 +12586,7 @@ namespace {
          * Update settings values from form.
          *
          * @since 1.13.0
+         * @return void
          */
         public function maybe_save_settings()
         {
@@ -10109,6 +12595,7 @@ namespace {
          * Generates full HTML form for the instance settings.
          *
          * @since 1.13.0
+         * @return void
          */
         public static function generate_form_html()
         {
@@ -10122,6 +12609,8 @@ namespace {
          * out of sync requests between sites. The sites poller is already out of sync by default.
          *
          * @since 1.15.15
+         * @param string $request_status Either 'success' or 'failure'.
+         * @return void
          */
         protected function poller_error_backoff_engine($request_status)
         {
@@ -10138,6 +12627,8 @@ namespace {
         }
         /**
          * Attempt to schedule/unschedule poller once AS is ready.
+         *
+         * @return void
          */
         public function maybe_schedule_poller()
         {
@@ -10146,6 +12637,8 @@ namespace {
          * Schedule a recurring Action Scheduler every 6 months to cleanup
          * the option `woocommerce_bookings_cleanup_deleted_events` which
          * stores an array of deleted options.
+         *
+         * @return void
          */
         public function maybe_schedule_deleted_events_cleanup()
         {
@@ -10153,6 +12646,8 @@ namespace {
         /**
          * Deletes deleted events before 'today' from option `woocommerce_bookings_deleted_global_availability`.
          * 'today' is the day when this method is scheduled to run.
+         *
+         * @return void
          */
         public function cleanup_deleted_events()
         {
@@ -10160,6 +12655,8 @@ namespace {
         /**
          * Registers booking object lifecycle events.
          * Needs to happen after init because of the dynamic hook names.
+         *
+         * @return void
          */
         public function register_booking_update_hooks()
         {
@@ -10170,6 +12667,7 @@ namespace {
          *
          * @param int        $booking_id Booking id.
          * @param WC_Booking $booking    Booking object.
+         * @return void
          * @see https://github.com/woocommerce/woocommerce-bookings/issues/2755#issuecomment-829304974
          */
         public function sync_cod_booking($booking_id, $booking)
@@ -10188,13 +12686,24 @@ namespace {
          * Activates Google Integration without api.woocommerce.com/integrations if site was previously setup with it's own app.
          *
          * @param \Automattic\WooCommerce\Bookings\Vendor\Google\Client $client Google Client App.
+         * @return void
          */
         public function maybe_enable_legacy_integration(\Automattic\WooCommerce\Bookings\Vendor\Google\Client $client)
         {
         }
+        /**
+         * Whether Google Calendar is connected through WooCommerce.com rather than a custom Google app.
+         *
+         * @return bool
+         */
         public function is_using_wooconnect_method()
         {
         }
+        /**
+         * Whether Google Calendar is connected through a custom Google app.
+         *
+         * @return bool
+         */
         public function is_using_custom_connection()
         {
         }
@@ -10202,6 +12711,7 @@ namespace {
          * Set a new sync token (used when Google returns one)
          *
          * @param string $sync_token Google sync token.
+         * @return void
          */
         protected function set_sync_token($sync_token)
         {
@@ -10209,7 +12719,7 @@ namespace {
         /**
          * Get sync token.
          *
-         * @return string
+         * @return string|false
          */
         protected function get_sync_token()
         {
@@ -10217,6 +12727,10 @@ namespace {
         /**
          * This is called by API requesters. We are not doing it on the constructor
          * as it takes some time to init the service, so only init when necessary.
+         *
+         * @return void
+         *
+         * @phpstan-assert \Automattic\WooCommerce\Bookings\Vendor\Google\Service\Calendar $this->service
          */
         protected function maybe_init_service()
         {
@@ -10239,12 +12753,75 @@ namespace {
         {
         }
         /**
+         * Remember the page the next poll should resume from.
+         *
+         * @since 3.11.0
+         *
+         * @param string|null $page_token Next page token, or null or an empty string once the listing is complete.
+         * @param array       $params     Request parameters the token belongs to.
+         * @return void
+         */
+        private function set_page_token($page_token, $params)
+        {
+        }
+        /**
+         * Get the page a previous poll stopped at, for the calendar it was listing.
+         *
+         * @since 3.11.0
+         *
+         * @return array|false
+         */
+        private function get_page_cursor()
+        {
+        }
+        /**
          * Method for polling data from Google API.
          *
          * Sync path: Google API -> Bookings
          * The sync path Bookings -> Google API will be handled by `action` and `filter` events.
+         *
+         * @return void
          */
         public function poll_google_calendar_events()
+        {
+        }
+        /**
+         * Resume the listing from a page only after its events have been applied.
+         *
+         * @param WC_Global_Availability_Data_Store $data_store Store availability data store.
+         * @param \Automattic\WooCommerce\Bookings\Vendor\Google\Service\Calendar\Event[]      $events     Events applied during this poll.
+         * @return void
+         */
+        private function commit_listing_checkpoint($data_store, $events)
+        {
+        }
+        /**
+         * Check imported rules by ID. A time-limited listing can omit events that still exist.
+         *
+         * @param WC_Global_Availability_Data_Store $data_store Store availability data store.
+         * @param int                               $after_id   Last rule verified during recovery.
+         * @param array<int|string, bool>           $seen       Active event IDs received in this poll.
+         * @return void
+         */
+        private function reconcile_expired_sync($data_store, $after_id, $seen)
+        {
+        }
+        /**
+         * Return a stable source key for a concrete calendar ID. The primary alias can change accounts.
+         *
+         * @return string
+         */
+        private function get_calendar_source()
+        {
+        }
+        /**
+         * Attribute an import only after observing it in the selected calendar.
+         *
+         * @param WC_Global_Availability $availability Imported rule.
+         * @param string                 $source       Calendar source key.
+         * @return void
+         */
+        private function remember_event_source($availability, $source)
         {
         }
         /**
@@ -10267,6 +12844,7 @@ namespace {
          * subsequent loads.
          *
          * @since 3.9.0
+         * @return void
          */
         protected function maybe_output_late_calendar_fetch_notice()
         {
@@ -10282,6 +12860,7 @@ namespace {
          * settings tab pays for them.
          *
          * @since 3.9.0
+         * @return void
          */
         protected function resolve_remote_form_field_values()
         {
@@ -10350,6 +12929,15 @@ namespace {
         {
         }
         /**
+         * Distinguish an empty list of writable calendars from a provider failure.
+         *
+         * @since 3.20.0
+         * @return array<int, array{id: string, name: string, primary: bool}>|WP_Error
+         */
+        public function get_calendars_result()
+        {
+        }
+        /**
          * Get the currently selected calendar ID.
          *
          * @since 3.2.0
@@ -10369,12 +12957,21 @@ namespace {
         {
         }
         /**
+         * The selected calendar owns its listing tokens.
+         *
+         * @param string $previous_calendar_id Calendar ID before the settings change.
+         * @return void
+         */
+        private function reset_listing_on_calendar_change($previous_calendar_id)
+        {
+        }
+        /**
          * Generate the Google Calendar Authorization field for self-owned Google Calendar apps.
          *
-         * @param  mixed $key
-         * @param  array $data
+         * @param  mixed $key Settings field key.
+         * @param  array $data Settings field definition.
          *
-         * @return string
+         * @return string|false
          */
         public function generate_custom_google_calendar_authorization_html($key, $data)
         {
@@ -10412,18 +13009,44 @@ namespace {
         {
         }
         /**
+         * Encrypt a submitted client secret and preserve it when the masked field is blank.
+         *
+         * @since 3.11.0
+         *
+         * @param string $key   Field key.
+         * @param mixed  $value Submitted value.
+         * @return string
+         */
+        public function validate_client_secret_field($key, $value)
+        {
+        }
+        /**
+         * Generate an empty password field without exposing the stored value.
+         *
+         * @since 3.11.0
+         *
+         * @param string $key  Field key.
+         * @param array  $data Field data.
+         * @return string
+         */
+        public function generate_client_secret_html($key, $data)
+        {
+        }
+        /**
          * Generate the Google Calendar Authorization field.
          *
-         * @param  mixed $key
-         * @param  array $data
+         * @param  mixed $key Settings field key.
+         * @param  array $data Settings field definition.
          *
-         * @return string
+         * @return string|false
          */
         public function generate_google_calendar_authorization_html($key, $data)
         {
         }
         /**
          * Admin Options.
+         *
+         * @return void
          */
         public function admin_options()
         {
@@ -10448,6 +13071,7 @@ namespace {
          * Update option keys on auth redirect.
          *
          * @since 2.0.5
+         * @return void
          */
         private function maybe_update_keys_on_auth_redirect()
         {
@@ -10491,7 +13115,7 @@ namespace {
          * https://developers.google.com/google-apps/calendar/v3/reference/events
          *
          * @param   int $booking_id Booking ID.
-         * @return  object|boolean Parsed JSON data from the http request or false if error
+         * @return  \Automattic\WooCommerce\Bookings\Vendor\Google\Service\Calendar\Event|false The event or false if error
          */
         public function get_event_resource($booking_id)
         {
@@ -10500,8 +13124,46 @@ namespace {
          * Sync Booking with Google Calendar.
          *
          * @param  int $booking_id Booking ID.
+         * @return void
          */
         public function sync_booking($booking_id)
+        {
+        }
+        /**
+         * Schedule another sync after a Google lookup or write failed.
+         *
+         * @since 3.12.0
+         *
+         * @param int  $booking_id   Booking ID.
+         * @param bool $allow_insert Whether a failed insert may create the event on retry.
+         * @return void
+         */
+        private function schedule_booking_sync_retry($booking_id, $allow_insert = \false)
+        {
+        }
+        /**
+         * Drop the retries still waiting for a booking that has been synced in the meantime.
+         *
+         * @since 3.12.0
+         *
+         * @param int $booking_id Booking ID.
+         * @return void
+         */
+        private function unschedule_booking_sync_retries($booking_id)
+        {
+        }
+        /**
+         * Sync a booking again after a Google lookup or write failed.
+         *
+         * @since 3.12.0
+         *
+         * @since 3.15.0 Reads an optional third action argument allowing a failed insert to be retried.
+         *
+         * @param int $booking_id Booking ID.
+         * @param int $attempt    Number of this retry.
+         * @return void
+         */
+        public function retry_booking_sync($booking_id, $attempt = 1)
         {
         }
         /**
@@ -10575,6 +13237,7 @@ namespace {
          * Maybe delete Global Availability from Google.
          *
          * @param WC_Global_Availability $availability Availability to delete.
+         * @return void
          */
         public function delete_global_availability(\WC_Global_Availability $availability)
         {
@@ -10583,8 +13246,18 @@ namespace {
          * Sync Global Availability to Google.
          *
          * @param WC_Global_Availability $availability Global Availability object.
+         * @return void
          */
         public function sync_global_availability(\WC_Global_Availability $availability)
+        {
+        }
+        /**
+         * Check whether a rule was imported from a different calendar.
+         *
+         * @param WC_Global_Availability $availability Imported rule.
+         * @return bool
+         */
+        private function has_other_event_source($availability)
         {
         }
         /**
@@ -10642,9 +13315,15 @@ namespace {
     }
     /**
      * .ics Exporter
+     *
+     * @version 3.16.0
      */
     class WC_Bookings_ICS_Exporter
     {
+        /**
+         * Prefix identifying the private attachment paths created by this class.
+         */
+        const TEMPORARY_PREFIX = 'woocommerce-bookings-';
         /**
          * Bookings list to export
          *
@@ -10657,6 +13336,12 @@ namespace {
          * @var string
          */
         protected $file_path = '';
+        /**
+         * Temporary email attachment paths.
+         *
+         * @var string[]
+         */
+        protected static $temporary_files = array();
         /**
          * UID prefix.
          *
@@ -10680,6 +13365,17 @@ namespace {
         {
         }
         /**
+         * Get a private temporary booking .ics email attachment.
+         *
+         * @since 3.11.0
+         *
+         * @param WC_Booking $booking Booking data.
+         * @return string .ics path.
+         */
+        public function get_booking_ics_for_email($booking)
+        {
+        }
+        /**
          * Get .ics for bookings.
          *
          * @param  array  $bookings Array with WC_Booking objects
@@ -10698,6 +13394,29 @@ namespace {
          * @return string
          */
         protected function get_file_path($filename)
+        {
+        }
+        /**
+         * Build an unguessable path prefix for an email attachment.
+         *
+         * Attachments live outside the request that created them for as long as mail callbacks run,
+         * so the path carries a random component instead of the booking ID and product title.
+         *
+         * @since 3.11.0
+         *
+         * @return string Trailing-slashed private directory, or a temporary path prefix when it cannot be created.
+         */
+        protected function get_attachment_path_prefix()
+        {
+        }
+        /**
+         * Delete temporary email attachments at request shutdown.
+         *
+         * @since 3.11.0
+         *
+         * @return void
+         */
+        public static function cleanup_temporary_files()
         {
         }
         /**
@@ -10724,11 +13443,45 @@ namespace {
         /**
          * Sanitize strings for .ics
          *
-         * @param  string $string
+         * @param  string $string Text to escape for an iCalendar value.
          *
          * @return string
          */
         protected function sanitize_string($string)
+        {
+        }
+        /**
+         * Build the ORGANIZER property for a booking.
+         *
+         * The store is the organizer, taken from the WooCommerce email sender settings.
+         *
+         * @since 3.16.0
+         *
+         * @param WC_Booking $booking Booking being exported.
+         *
+         * @return string ORGANIZER line without the line ending, or an empty string to omit it.
+         */
+        protected function get_organizer_property($booking)
+        {
+        }
+        /**
+         * Define the timezone used by the exported timed events.
+         *
+         * @param string $timezone_string Exported timezone identifier.
+         * @param string $first_date      Earliest exported local date and time.
+         * @param string $last_date       Latest exported local date and time.
+         * @return string
+         */
+        private function get_timezone_component($timezone_string, $first_date, $last_date)
+        {
+        }
+        /**
+         * Format a timezone offset in seconds for an iCalendar observance.
+         *
+         * @param int $offset UTC offset in seconds.
+         * @return string
+         */
+        private function format_timezone_offset($offset)
         {
         }
         /**
@@ -10744,6 +13497,8 @@ namespace {
      * WC_Bookings_Init class.
      *
      * Initializes bookings functionality.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Init
     {
@@ -10770,19 +13525,35 @@ namespace {
         }
         /**
          * Init post types
+         *
+         * @return void
          */
         public function init_post_types()
         {
         }
         /**
-         * Filter whether to display express pay buttons on product pages.
+         * Filter whether to display Payment Request buttons on product pages.
          *
-         * Runs on the `wcpay_payment_request_is_product_supported` and
-         * `wcpay_woopay_button_is_product_supported` filters.
+         * Runs on the `wcpay_payment_request_is_product_supported` filter.
+         *
+         * @since 3.19.0
+         *
+         * @param bool             $is_supported Whether Payment Request buttons are supported on product pages.
+         * @param \WC_Product|null $product The product object, or null.
+         *
+         * @return bool Modified support status.
+         */
+        public function wcpay_payment_request_is_product_supported($is_supported, $product)
+        {
+        }
+        /**
+         * Filter whether to display WooPay buttons on product pages.
+         *
+         * Runs on the `wcpay_woopay_button_is_product_supported` filter.
          *
          * @since 2.0.8
          *
-         * @param bool        $is_supported Whether express pay buttons are supported on product pages.
+         * @param bool        $is_supported Whether WooPay buttons are supported on product pages.
          * @param \WC_Product $product      The product object.
          *
          * @return bool Modified support status.
@@ -10828,7 +13599,7 @@ namespace {
         /**
          * Register data stores for bookings.
          *
-         * @param array $data_stores
+         * @param array $data_stores Registered WooCommerce data stores.
          *
          * @return array
          */
@@ -10853,14 +13624,36 @@ namespace {
          *   registration and break those popups. Use our own handle there instead.
          *
          * @param string $context Calling surface: 'frontend' (default) or 'admin'.
+         * @return void
          */
         public static function booking_form_styles($context = 'frontend')
+        {
+        }
+        /**
+         * Keep the original position and attributes of stylesheet links activated by the form script.
+         *
+         * @since 3.19.0
+         * @param string $tag    Stylesheet link markup.
+         * @param string $handle Stylesheet handle.
+         * @return string
+         */
+        public static function defer_booking_style_tag($tag, $handle)
+        {
+        }
+        /**
+         * Load the styles for booking output rendered after the page head.
+         *
+         * @since 3.19.0
+         * @return void
+         */
+        public static function activate_deferred_booking_styles()
         {
         }
         /**
          * Register shared dependencies.
          *
          * @since 1.15.42
+         * @return void
          */
         public function booking_shared_dependencies()
         {
@@ -10869,6 +13662,7 @@ namespace {
          * Register/enqueue admin dependencies.
          *
          * @since 1.15.80
+         * @return void
          */
         public function booking_admin_dependencies()
         {
@@ -10881,6 +13675,9 @@ namespace {
          * on the Payments settings screen. It has no enable/disable option of its own
          * and is always enabled, since it only backs the per-product "Requires
          * confirmation" flow.
+         *
+         * @param mixed $gateways Payment gateways.
+         * @return mixed
          */
         public function include_gateway($gateways)
         {
@@ -10903,9 +13700,8 @@ namespace {
          *
          * @since 2.0.0
          *
-         * return false or void.
-         *
-         * @param WP_Admin_Bar $wp_admin_bar
+         * @param WP_Admin_Bar $wp_admin_bar Admin bar whose New menu is updated.
+         * @return void
          */
         public function wp_admin_bar_new_content_menu(\WP_Admin_Bar $wp_admin_bar)
         {
@@ -10944,6 +13740,8 @@ namespace {
         }
         /**
          * Handle all action schedules and custom migrations for the plugin.
+         *
+         * @return void
          */
         public function booking_migrations()
         {
@@ -10951,6 +13749,8 @@ namespace {
         /**
          * Update all booking products.
          * For https://github.com/woocommerce/woocommerce-bookings/issues/2966
+         *
+         * @return void
          */
         public function booking_migration_2966()
         {
@@ -10961,14 +13761,14 @@ namespace {
      *
      * Handles the activation/installation of the plugin.
      *
-     * @version  3.5.3
+     * @version 3.20.0
      */
     class WC_Bookings_Install
     {
         /**
          * Current plugin version.
          *
-         * @var string
+         * @var string|false|null
          */
         private static $current_version;
         /**
@@ -10980,7 +13780,7 @@ namespace {
         /**
          * Get capabilities for WooCommerce Bookings - these are assigned to admin/shop manager during installation or reset.
          *
-         * @return array
+         * @return array<string, string[]>
          */
         public static function get_core_capabilities()
         {
@@ -10989,14 +13789,29 @@ namespace {
          * Initialize.
          *
          * @since 1.13.0
+         * @return void
          */
         public static function init()
+        {
+        }
+        /**
+         * Run the installer on admin requests from users allowed to manage WooCommerce.
+         *
+         * Any logged-in user can reach admin_init. Letting such a request install would advance
+         * the plugin version marker before an authorized user runs the updater, so version-based
+         * migrations would be skipped.
+         *
+         * @since 3.11.0
+         * @return void
+         */
+        public static function maybe_install_on_admin_init()
         {
         }
         /**
          * Check version and run the installer if necessary.
          *
          * @since 3.2.0
+         * @return void
          */
         public static function maybe_install()
         {
@@ -11005,6 +13820,7 @@ namespace {
          * Run the updater if triggered.
          *
          * @since 3.2.0
+         * @return void
          */
         public static function maybe_update()
         {
@@ -11066,6 +13882,7 @@ namespace {
          * product type registration, and capability assignment.
          *
          * @since 3.2.0
+         * @return void
          */
         private static function install()
         {
@@ -11077,6 +13894,7 @@ namespace {
          * database updates, and cache clearing.
          *
          * @since 3.2.0
+         * @return void
          */
         private static function update()
         {
@@ -11087,6 +13905,7 @@ namespace {
          * Uses dbDelta to create tables on install or update them if schema changes.
          *
          * @since 3.2.0
+         * @return void
          */
         private static function create_tables()
         {
@@ -11097,6 +13916,7 @@ namespace {
          * Ensures the 'booking' product type term exists in the product_type taxonomy.
          *
          * @since 3.2.0
+         * @return void
          */
         private static function register_product_type()
         {
@@ -11108,6 +13928,7 @@ namespace {
          * and removes deprecated capabilities.
          *
          * @since 3.2.0
+         * @return void
          */
         public static function setup_capabilities()
         {
@@ -11118,6 +13939,7 @@ namespace {
          * Executes data migrations based on the previously installed version.
          *
          * @since 3.2.0
+         * @return void
          */
         private static function run_version_migrations()
         {
@@ -11126,6 +13948,7 @@ namespace {
          * Updates the plugin version in db.
          *
          * @since 1.13.0
+         * @return void
          */
         private static function update_plugin_version()
         {
@@ -11134,6 +13957,7 @@ namespace {
          * Updates the plugin db version in db.
          *
          * @since 1.13.0
+         * @return void
          */
         private static function update_db_version()
         {
@@ -11143,6 +13967,7 @@ namespace {
          * to custom availability table.
          *
          * @since 1.13.0
+         * @return void
          */
         private static function migration_1_13_0()
         {
@@ -11159,7 +13984,36 @@ namespace {
         }
     }
     /**
+     * Finds available slots for one booking product.
+     *
+     * @version 3.19.0
+     */
+    class WC_Bookings_Open_Slots_Ability
+    {
+        /**
+         * Register the read-only ability.
+         *
+         * @since 3.19.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Return open slots together with their available resources.
+         *
+         * @since 3.19.0
+         * @param array{product_id: int, start_date: string, end_date: string, limit?: int} $input Validated ability input.
+         * @return array{timezone: string, slots: list<array{start_time: string, resource_ids: list<int>}>, has_more: bool}|WP_Error
+         */
+        public static function execute(array $input)
+        {
+        }
+    }
+    /**
      * API class which registers all the routes.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_REST_API
     {
@@ -11172,15 +14026,210 @@ namespace {
         {
         }
         /**
+         * Limit the core post routes for bookings and resources to users who can edit them.
+         *
+         * @since 3.18.0
+         *
+         * @param mixed                $response Result to send to the client, or an error.
+         * @param array<string, mixed> $handler  Route handler used for the request.
+         * @param WP_REST_Request      $request  Request used to generate the response.
+         * @return mixed
+         */
+        public function restrict_core_post_routes($response, $handler, $request)
+        {
+        }
+        /**
          * Initialize the REST API.
+         *
+         * @return void
          */
         public function rest_api_init()
         {
         }
         /**
          * Initialize the REST API v2.
+         *
+         * @return void
          */
         public function rest_api_v2_init()
+        {
+        }
+    }
+    /**
+     * Preview and apply dated availability rules.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_Schedule_Ability
+    {
+        /**
+         * Register the merchant ability.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Validate local dates and hold the same reservation lock as checkout during apply.
+         *
+         * @since 3.20.0
+         * @param array{product_id:int|string,resource_id?:int|string,weekday?:int|string,from_date:string,to_date:string,from:string,to:string,timezone:string,bookable:bool|string|int,action?:string,approval?:string} $input Validated request.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function execute($input)
+        {
+        }
+        /**
+         * Sign the source rules, affected bookings and proposed calendar. Read back the saved result.
+         *
+         * @since 3.20.0
+         * @param array<string,mixed>            $input    Validated request.
+         * @param array<int,array<string,mixed>> $rules    Dated exceptions.
+         * @param int                            $start    Local midnight.
+         * @param int                            $end      End of the final day.
+         * @param int                            $resource_id Resource ID, or zero for product.
+         * @return array<string,mixed>|WP_Error
+         */
+        private static function review($input, $rules, $start, $end, $resource_id)
+        {
+        }
+        /**
+         * Return calendar starts with their store offsets.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking $product  Selected product.
+         * @param int                $resource_id Resource ID.
+         * @param int                $start    Local midnight.
+         * @param int                $end      End of the final day.
+         * @return string[]
+         */
+        private static function slots($product, $resource_id, $start, $end)
+        {
+        }
+    }
+    /**
+     * Explain blocked slots using the booking availability calculation.
+     *
+     * @since 3.20.0
+     * @version 3.20.0
+     */
+    class WC_Bookings_Slot_Explanation_Ability
+    {
+        /**
+         * Register the read-only ability.
+         *
+         * @since 3.20.0
+         * @return void
+         */
+        public static function register()
+        {
+        }
+        /**
+         * Validate the input and explain the interval for the selected product.
+         *
+         * @since 3.20.0
+         * @param array{product_id:int, resource_id?:int, start_time:string, end_time:string, quantity?:int} $input Validated ability input.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function execute(array $input)
+        {
+        }
+        /**
+         * Describe the selected interval and suggest a bookable alternative.
+         *
+         * @internal Callers authorize access to the product before invoking this method.
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Product being checked.
+         * @param int                $start Start as a store-local booking timestamp.
+         * @param int                $end End as a store-local booking timestamp.
+         * @param int                $resource_id Selected resource, or zero for a resource-free or auto-assigned product.
+         * @param int                $quantity Places requested.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function explain($product, $start, $end, $resource_id = 0, $quantity = 1)
+        {
+        }
+        /**
+         * Find a common rule when every resource that could be assigned is blocked.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Bookable product.
+         * @param int                $start   Booking start.
+         * @param int                $end     Booking end.
+         * @return array<string,mixed>|null A common rule, an empty array for different rules, or null when capacity could matter.
+         */
+        private static function get_automatic_resource_rule($product, $start, $end)
+        {
+        }
+        /**
+         * Parse the local wall clock in the timestamp format Bookings uses internally.
+         *
+         * @since 3.20.0
+         * @param string $value Store-local date and time.
+         * @return int
+         */
+        private static function parse_wall_time($value)
+        {
+        }
+        /**
+         * Measure an interval in the product's duration units.
+         *
+         * @since 3.20.0
+         * @param int    $start Booking start.
+         * @param int    $end Booking end.
+         * @param string $unit Product duration unit.
+         * @return int Zero if the interval is not aligned with the unit.
+         */
+        private static function get_duration_in_units($start, $end, $unit)
+        {
+        }
+        /**
+         * Check a restricted start day and the purchase-time range calculation.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Product being checked.
+         * @param int                $start Booking start.
+         * @param int                $end Booking end.
+         * @param int                $resource_id Selected resource.
+         * @param int                $quantity Places requested.
+         * @param array{int,int}     $intervals Booking and base intervals.
+         * @param string|null        $failure Diagnostic reason.
+         * @return int|false|WP_Error
+         */
+        private static function check($product, $start, $end, $resource_id, $quantity, $intervals, &$failure = \null)
+        {
+        }
+        /**
+         * Test whether removing a cart hold or the buffer makes the interval available.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Product being checked.
+         * @param int                $start Booking start.
+         * @param int                $end Booking end.
+         * @param int                $resource_id Selected resource.
+         * @param int                $quantity Places requested.
+         * @param array{int,int}     $intervals Booking and base intervals.
+         * @param string             $failure Original reason.
+         * @return string
+         */
+        private static function explain_occupancy($product, $start, $end, $resource_id, $quantity, $intervals, $failure)
+        {
+        }
+        /**
+         * Find the first later offered start that passes the purchase-time check.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Product being checked.
+         * @param int                $start Original booking start.
+         * @param int                $end Original booking end.
+         * @param int                $resource_id Selected resource.
+         * @param int                $quantity Places requested.
+         * @param array{int,int}     $intervals Booking and base intervals.
+         * @return array{int,int}|null Start and end timestamps, or null.
+         */
+        private static function find_alternative($product, $start, $end, $resource_id, $quantity, $intervals)
         {
         }
     }
@@ -11189,6 +14238,7 @@ namespace {
      *
      * Singleton class for Bookings timezone settings.
      *
+     * @version 3.12.1
      * @package Woocommerce/Bookings
      */
     class WC_Bookings_Timezone_Settings extends \WC_Settings_API
@@ -11196,7 +14246,7 @@ namespace {
         /**
          * The single instance of the class.
          *
-         * @var $_instance
+         * @var WC_Bookings_Timezone_Settings|null
          * @since 1.13.0
          */
         protected static $_instance = \null;
@@ -11258,7 +14308,7 @@ namespace {
          * @since 1.13.0
          * @param string $key Setting key name.
          * @param array  $field Attributes for setting field.
-         * @return string Input HTML string.
+         * @return string|false Input HTML string.
          */
         protected function generate_radio_custom_label_html($key, $field)
         {
@@ -11304,9 +14354,641 @@ namespace {
         }
     }
     /**
+     * Contributes aggregated Bookings data to the WooCommerce Tracker snapshot.
+     *
+     * Aggregates are precomputed in a background cron task and cached in an option.
+     * Calendar settings and sync health are refreshed when the data is added under
+     * `extensions.wc_bookings` via the `woocommerce_tracker_data` filter.
+     *
+     * All-time metrics only touch the posts table (indexed); anything joining
+     * postmeta is windowed to the previous calendar month so large stores
+     * (100k+ historical bookings) are never asked to scan their full history.
+     *
+     * @since   3.15.0
+     * @version 3.19.0
+     */
+    class WC_Bookings_Tracker
+    {
+        /**
+         * Cron hook used to precompute tracking data.
+         */
+        const CRON_HOOK = 'wc_bookings_tracker_calculate';
+        /**
+         * Option holding the precomputed tracking data.
+         */
+        const DATA_OPTION = 'wc_bookings_tracking_data';
+        /**
+         * Option holding compute-once historical facts.
+         */
+        const EVENTS_OPTION = 'wc_bookings_tracking_events';
+        /**
+         * Option holding the last complete tracking data, reported while a recalculation is pending.
+         */
+        const SNAPSHOT_OPTION = 'wc_bookings_tracking_snapshot';
+        /**
+         * Sample size cap for metrics that unserialize meta in PHP.
+         */
+        const SAMPLE_LIMIT = 10000;
+        /**
+         * Precomputed tracking data for the current run.
+         *
+         * @var array<string, mixed>
+         */
+        private static $data = array();
+        /**
+         * Previously calculated data, used to retain monthly aggregates.
+         *
+         * @var array<string, mixed>
+         */
+        private static $calculated_data = array();
+        /**
+         * Whether previously calculated monthly aggregates should be retained.
+         *
+         * @var bool
+         */
+        private static $should_retain_calculated_data = \false;
+        /**
+         * Compute-once historical facts.
+         *
+         * @var array<string, mixed>
+         */
+        private static $tracking_events = array();
+        /**
+         * Start time of the current calculation pass.
+         *
+         * @var int
+         */
+        private static $start_time = 0;
+        /**
+         * Booking statuses reported individually in the snapshot.
+         *
+         * @var string[]
+         */
+        private static $reported_statuses = array('complete', 'paid', 'confirmed', 'unpaid', 'pending-confirmation', 'cancelled', 'in-cart', 'was-in-cart');
+        /**
+         * Initialize the tracker.
+         *
+         * @return void
+         */
+        public static function init()
+        {
+        }
+        /**
+         * Schedule or clear the calculation cron in response to the tracking
+         * opt-in changing. Both `add_option_*` and `update_option_*` pass the new
+         * value as the second argument.
+         *
+         * @param mixed $unused Option name (add_option) or previous value (update_option).
+         * @param mixed $value  New `woocommerce_allow_tracking` value.
+         *
+         * @return void
+         */
+        public static function toggle_scheduled_calculation($unused, $value)
+        {
+        }
+        /**
+         * Whether a `woocommerce_allow_tracking` value opts in, read as core reads it.
+         *
+         * @param mixed $value Option value.
+         * @return bool
+         */
+        private static function is_tracking_allowed($value)
+        {
+        }
+        /**
+         * Schedule the recurring calculation task.
+         *
+         * @return void
+         */
+        public static function schedule_calculation()
+        {
+        }
+        /**
+         * Add Bookings data to the tracker payload.
+         *
+         * @param  mixed $data Tracker data.
+         * @return mixed
+         */
+        public static function add_tracking_data($data)
+        {
+        }
+        /**
+         * Get the last complete report, or an empty array before the first one finishes.
+         *
+         * @return array<string, mixed>
+         */
+        protected static function get_tracking_data()
+        {
+        }
+        /**
+         * Cron callback for the recurring calculation.
+         *
+         * @return void
+         */
+        public static function run_scheduled_calculation()
+        {
+        }
+        /**
+         * Calculate tracking data if the cache is stale or incomplete.
+         *
+         * @return bool True when data was (re)calculated.
+         */
+        public static function maybe_calculate_tracking_data()
+        {
+        }
+        /**
+         * Calculate store-level settings and integrations data.
+         *
+         * @return void
+         */
+        private static function calculate_settings_data()
+        {
+        }
+        /**
+         * Add current Calendar settings and include sync health only while connected.
+         *
+         * @since 3.19.0
+         * @param array<string, mixed> $data Cached or newly calculated settings.
+         * @return array<string, mixed>
+         */
+        private static function add_google_calendar_tracking_data($data)
+        {
+        }
+        /**
+         * Calculate bookable product counts.
+         *
+         * @return void
+         */
+        private static function calculate_products_data()
+        {
+        }
+        /**
+         * Calculate resources and person types data.
+         *
+         * @return void
+         */
+        private static function calculate_resources_data()
+        {
+        }
+        /**
+         * Calculate bookings volume and lifecycle data.
+         *
+         * All-time metrics only touch the posts table. Metrics joining postmeta
+         * are windowed to the previous calendar month, with the window applied on
+         * the indexed `post_date` column. Metrics that unserialize meta in PHP are
+         * additionally capped to a sample of SAMPLE_LIMIT recent bookings.
+         *
+         * @return void
+         */
+        private static function calculate_bookings_data()
+        {
+        }
+        /**
+         * Count bookings created within a post_date window, optionally by status.
+         * Cart and trashed bookings are not counted unless requested by status.
+         *
+         * @param  string $start  Window start (site-local, Y-m-d H:i:s).
+         * @param  string $end    Window end (site-local, Y-m-d H:i:s).
+         * @param  string $status Optional post status.
+         * @return int
+         */
+        private static function count_bookings_between($start, $end, $status = '')
+        {
+        }
+        /**
+         * Get the statuses counted by windowed metrics: every status this snapshot
+         * found, including unregistered ones, other than cart and trashed bookings.
+         * Listing them lets the post_date filter use the status index.
+         *
+         * @param  array<int, string> $excluded Further statuses to leave out.
+         * @return array<int, string>
+         */
+        private static function get_counted_statuses($excluded = array())
+        {
+        }
+        /**
+         * Get a `%s` placeholder list for use inside `IN ()`.
+         *
+         * @param  array<int, string> $values Values to prepare.
+         * @return string
+         */
+        private static function get_placeholders($values)
+        {
+        }
+        /**
+         * Get the previous calendar month window in site-local time.
+         *
+         * @return array{start: string, end: string} Y-m-d H:i:s boundaries.
+         */
+        private static function get_previous_month_dates()
+        {
+        }
+        /**
+         * Get the previous calendar year window in site-local time.
+         *
+         * @return array{start: string, end: string} Y-m-d H:i:s boundaries.
+         */
+        private static function get_previous_year_dates()
+        {
+        }
+        /**
+         * Bucket a small count into a coarse distribution key.
+         *
+         * @param  int $count Count.
+         * @return string
+         */
+        private static function bucket_count($count)
+        {
+        }
+        /**
+         * A distribution with every non-zero `bucket_count()` key, so the shape is
+         * the same on every store and encodes as an object even with no data.
+         *
+         * @return array<string, int>
+         */
+        private static function empty_count_distribution()
+        {
+        }
+        /**
+         * Bucket the total booking count into a store-size label.
+         *
+         * @param  int $total Total bookings.
+         * @return string
+         */
+        private static function bucket_store_size($total)
+        {
+        }
+        /**
+         * Bucket how long ago a Unix timestamp was into a coarse recency label.
+         *
+         * @since 3.19.0
+         *
+         * @param  int $timestamp Unix timestamp, or 0 when it never happened.
+         * @return string
+         */
+        private static function bucket_since($timestamp)
+        {
+        }
+        /**
+         * Increment a distribution key.
+         *
+         * @param array<int|string, int> $distribution Distribution array (by reference).
+         * @param string                 $key          Key to increment.
+         *
+         * @return void
+         */
+        private static function increment(&$distribution, $key)
+        {
+        }
+        /**
+         * Whether any section still has pending calculations.
+         *
+         * @param array<string, mixed> $data Tracker data.
+         * @return bool
+         */
+        private static function has_pending_calculations($data)
+        {
+        }
+        /**
+         * Get the reporting month if the last pass used fixed reporting windows.
+         *
+         * @since 3.19.0
+         * @param array<string, mixed> $data Tracker data.
+         * @return string|null Site-local month (Y-m) or null for unverified data.
+         */
+        private static function get_calculated_month($data)
+        {
+        }
+        /**
+         * Load cached data from the option.
+         *
+         * @return void
+         */
+        private static function read_data()
+        {
+        }
+        /**
+         * Initialize (or invalidate) the data structure and load compute-once events.
+         *
+         * @return void
+         */
+        private static function maybe_initialize_data()
+        {
+        }
+        /**
+         * Current Unix timestamp, filterable so cache invalidation and the
+         * monthly-retention window can be pinned deterministically in tests.
+         *
+         * @return int
+         */
+        private static function now()
+        {
+        }
+        /**
+         * Whether the current pass is about to exhaust time or memory.
+         *
+         * @return bool
+         */
+        private static function time_or_memory_exceeded()
+        {
+        }
+        /**
+         * Whether the 20-second batch budget is spent.
+         *
+         * @return bool
+         */
+        private static function time_exceeded()
+        {
+        }
+        /**
+         * Whether memory usage is above 80% of the limit.
+         *
+         * @return bool
+         */
+        private static function memory_exceeded()
+        {
+        }
+        /**
+         * Get the PHP memory limit in bytes.
+         *
+         * @return int
+         */
+        private static function get_memory_limit()
+        {
+        }
+    }
+    /**
+     * Removes the data Bookings stores when the plugin is deleted.
+     *
+     * Called from uninstall.php, which usually runs after the plugin is deactivated, so nothing here may
+     * depend on other Bookings code being loaded. Bookable products, their meta and the `booking` product
+     * type term are left alone: they are WooCommerce products, and WooCommerce removes them when it is
+     * uninstalled with WC_REMOVE_ALL_DATA. If Bookings is installed again, products that used resources or
+     * person types need them set up again.
+     *
+     * @internal
+     * @since 3.20.0
+     * @version 3.20.0
+     */
+    class WC_Bookings_Uninstall
+    {
+        /**
+         * Main plugin file, and its misspelled name before 1.9.11.
+         */
+        private const MAIN_FILES = array('woocommerce-bookings.php', 'woocommmerce-bookings.php');
+        /**
+         * Post types registered by Bookings. Team members only exist behind the experimental flag.
+         */
+        private const POST_TYPES = array('wc_booking', 'bookable_resource', 'bookable_person', 'bookable_team_member');
+        /**
+         * Custom tables created by WC_Bookings_Install::create_tables(), without the table prefix.
+         */
+        private const TABLES = array('wc_booking_relationships', 'wc_bookings_availability', 'wc_bookings_availabilitymeta');
+        /**
+         * Option name prefixes owned by Bookings: settings and state, cart locks, and WooCommerce admin notices.
+         */
+        private const OPTION_PREFIXES = array('wc_bookings_', 'woocommerce_bookings_', 'wc_booking_res_lock_', 'woocommerce_admin_notice_bookings_', 'woocommerce_admin_notice_woocommerce_bookings_');
+        /**
+         * Bookings options that do not use one of the prefixes above.
+         *
+         * The My Account slug (`woocommerce_myaccount_bookings_endpoint`) is left out: other booking plugins use
+         * the same option, and WooCommerce removes it when it is uninstalled.
+         */
+        private const OPTIONS = array('migration_2966_done', 'BOOKINGS_ENCRYPTION_KEY', 'BOOKINGS_ENCRYPTION_SALT', 'woocommerce_wc-bookings-gateway_settings');
+        /**
+         * IDs of the Bookings emails.
+         */
+        private const EMAILS = array('new_booking', 'booking_reminder', 'admin_booking_cancelled', 'booking_confirmed', 'booking_cancelled', 'booking_notification', 'booking_pending_confirmation');
+        /**
+         * Transient name prefixes owned by Bookings. `book_res_` also covers `book_res_ids_`.
+         *
+         * The receipt of an applied schedule change (`wc_schedule_`) is left out: the prefix is too generic
+         * to match safely, and the transient expires within a day.
+         */
+        private const TRANSIENT_PREFIXES = array('wc_bookings_', 'wc_booking_', 'wc-booking-', 'book_fo_', 'book_dr_', 'book_res_', 'book_ress_', 'book_ts_', 'book_st_', 'book_slots_version_', 'booking_slots_', 'prev-availability-book_ts_', 'bookings-transient-version');
+        /**
+         * Per-site user options (stored with the site's table prefix) written by the importers.
+         */
+        private const USER_OPTIONS = array('bookings_import_error_log', 'bookings_import_warning_log', 'woocommerce_bookings_import_mapping');
+        /**
+         * WP-Cron and Action Scheduler hooks Bookings schedules. Some run on either, so both are cleared.
+         */
+        private const SCHEDULED_HOOKS = array('wc-booking-reminder', 'wc-booking-complete', 'wc-booking-remove-inactive-cart', 'wc-booking-remove-inactive-checkout-draft', 'wc-booking-poll-google-cal', 'wc-booking-scheduled-update-availability', 'wc_bookings_tracker_calculate', 'woocommerce_admin_new_booking', 'woocommerce_bookings_failed_order_expired', 'woocommerce_bookings_cleanup_deleted_events', 'woocommerce_bookings_repair_missing_cron_events', 'woocommerce_bookings_repair_missing_cron_events_continue', 'woocommerce_bookings_add_missing_attendance_status', 'woocommerce_bookings_retry_google_calendar_sync', 'delete_booking_transients', 'delete_booking_dr_transients', 'delete_booking_ress_transients', 'delete_booking_res_transients', 'delete_booking_res_ids_transients');
+        /**
+         * Posts deleted per batch, so that no single query runs long enough to be stopped on a large store.
+         */
+        private const BATCH_SIZE = 1000;
+        /**
+         * Remove Bookings data.
+         *
+         * Cached tracker data is always removed. Everything else is removed only when the site owner opts in
+         * with WC_REMOVE_ALL_DATA, as WooCommerce does.
+         *
+         * @since 3.20.0
+         *
+         * @param bool   $remove_all_data Whether to remove all Bookings data.
+         * @param string $folder          Folder of the copy of Bookings being deleted.
+         * @return void
+         */
+        public static function uninstall(bool $remove_all_data, string $folder)
+        {
+        }
+        /**
+         * Check whether Bookings is active from another folder, which uses the same data.
+         *
+         * The copy being deleted can still be active, because WP-CLI does not deactivate network-active plugins first.
+         * The options are read directly because wp_get_active_and_valid_plugins() leaves out plugins paused in
+         * recovery mode.
+         *
+         * @since 3.20.0
+         *
+         * @param string $folder Folder of the copy being deleted.
+         * @return bool
+         */
+        private static function is_another_copy_active(string $folder)
+        {
+        }
+        /**
+         * Run a write query, and stop uninstalling if it fails.
+         *
+         * @since 3.20.0
+         *
+         * @param string     $query   Query with placeholders for wpdb::prepare().
+         * @param string|int ...$args Values for the placeholders.
+         * @return void
+         */
+        private static function query(string $query, ...$args)
+        {
+        }
+        /**
+         * Delete an option, and stop uninstalling if it fails.
+         *
+         * @since 3.20.0
+         *
+         * @param string $option Option name.
+         * @return void
+         */
+        private static function delete_option(string $option)
+        {
+        }
+        /**
+         * Stop uninstalling if the last query failed, since a failed read looks like there is nothing to remove.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function stop_on_error()
+        {
+        }
+        /**
+         * Stop uninstalling after a database error.
+         *
+         * WordPress deletes the plugin files once uninstall.php returns, even if it failed. Stopping the request
+         * keeps them, so that the plugin can be deleted again to remove the rest of the data.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function stop()
+        {
+        }
+        /**
+         * Clear scheduled WP-Cron events and cancel pending Action Scheduler actions.
+         *
+         * Actions are canceled in the database because the library is not loaded while WooCommerce is inactive,
+         * and its files may be gone if WooCommerce was deleted earlier in the same request.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function unschedule_events()
+        {
+        }
+        /**
+         * Remove the capabilities added by WC_Bookings_Install::setup_capabilities() from every role.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function remove_capabilities()
+        {
+        }
+        /**
+         * Delete Bookings posts with their meta and notes, and the booking IDs saved on order items.
+         *
+         * Each batch deletes the posts last, since the other rows can only be found through them. `_booking_id` is
+         * a generic key, so it is only deleted from the order items a booking points to.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_posts()
+        {
+        }
+        /**
+         * Delete the hidden meta Bookings adds to orders, their items and their notes.
+         *
+         * The orders, items and notes themselves stay, since they are the order history. `_booking_id` is only
+         * deleted here where it holds the empty list Bookings saves on items without bookings.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_order_links()
+        {
+        }
+        /**
+         * Delete every row of a meta table that has the given key.
+         *
+         * @since 3.20.0
+         *
+         * @param string $table    Meta table name.
+         * @param string $meta_key Meta key.
+         * @return void
+         */
+        private static function delete_meta(string $table, string $meta_key)
+        {
+        }
+        /**
+         * Check whether a table exists.
+         *
+         * @since 3.20.0
+         *
+         * @param string $table Table name.
+         * @return bool
+         */
+        private static function table_exists(string $table)
+        {
+        }
+        /**
+         * Delete the settings of the Bookings emails and the templates customized in the block email editor.
+         *
+         * WooCommerce stores a template as a `woo_email` post. An option maps the email to its published template,
+         * and drafts only have the email ID in their meta.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_emails()
+        {
+        }
+        /**
+         * Delete Bookings options and transients, including the gateway settings.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_options()
+        {
+        }
+        /**
+         * Delete the importers' user options for this site.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_user_options()
+        {
+        }
+        /**
+         * Delete booking exports that were never downloaded, since they hold customer data.
+         *
+         * The exporter saves them in `woocommerce_uploads`, or in the uploads folder if that one is not writable.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function delete_export_files()
+        {
+        }
+        /**
+         * Empty and drop the Bookings tables.
+         *
+         * They are emptied first because the database user may not be allowed to drop tables. A failed drop is
+         * ignored, or the plugin could never be deleted on such a site.
+         *
+         * @since 3.20.0
+         *
+         * @return void
+         */
+        private static function drop_tables()
+        {
+        }
+    }
+    /**
      * Bookings WC ajax callbacks.
      *
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Bookings_WC_Ajax
     {
@@ -11318,11 +15000,22 @@ namespace {
         {
         }
         /**
+         * Return the next batch of bookable starts for the storefront dropdown.
+         *
+         * @since 3.19.0
+         * @return void
+         */
+        public function get_available_start_dates()
+        {
+        }
+        /**
          * Find booking slots for:
          * - A list of products
          * - For a specific date range
          * - Filtered by categories
          * - Filtered by resources
+         *
+         * @return void
          */
         public function find_booking_slots()
         {
@@ -11332,8 +15025,21 @@ namespace {
          *
          * @since   1.15.70 When there is no resource ID, supplies `WC_Bookings_Controller::find_booked_day_blocks()` with an empty array.
          * @version 3.6.0
+         * @return void
          */
         public function find_booked_day_blocks()
+        {
+        }
+        /**
+         * Get the remaining capacity labels for the dates in one calendar request.
+         *
+         * @param WC_Product_Booking $product     Bookable product.
+         * @param int|false          $min_date    First requested booking timestamp.
+         * @param int|false          $max_date    Last requested booking timestamp.
+         * @param int                $resource_id Requested resource, or zero for automatic assignment.
+         * @return array<string, string>
+         */
+        private function get_remaining_day_labels($product, $min_date, $max_date, $resource_id)
         {
         }
         /**
@@ -11342,6 +15048,7 @@ namespace {
          * This function should return all the bookable products.
          *
          * @since 1.13.0
+         * @return void
          */
         public function get_all_bookable_products()
         {
@@ -11352,6 +15059,7 @@ namespace {
          * This function should return all categories that contain bookable products.
          *
          * @since 1.13.0
+         * @return void
          */
         public function get_all_categories_with_bookable_products()
         {
@@ -11362,6 +15070,7 @@ namespace {
          * This function should return product resources.
          *
          * @since 1.13.0
+         * @return void
          */
         public function get_all_resources()
         {
@@ -11370,8 +15079,103 @@ namespace {
          * Adds the booking to the cart using WC().
          *
          * @since 1.13.13
+         * @return void
          */
         public function add_booking_to_cart()
+        {
+        }
+        /**
+         * Log an unexpected AJAX endpoint failure for troubleshooting.
+         *
+         * @since 3.11.0
+         *
+         * @param string    $endpoint  Fully qualified endpoint method name, as produced by __METHOD__.
+         * @param Exception $exception Exception raised by the endpoint.
+         * @return void
+         */
+        private function log_exception($endpoint, $exception)
+        {
+        }
+    }
+    /**
+     * Collects WXR references until all destination IDs are known.
+     *
+     * @version 3.18.0
+     */
+    class WC_Bookings_WXR_Importer
+    {
+        /**
+         * Source post IDs mapped to destination post IDs.
+         *
+         * @var array<int, int>
+         */
+        private $post_ids = array();
+        /**
+         * Incoming references keyed by destination booking ID and property.
+         *
+         * @var array<int, array<string, int>>
+         */
+        private $references = array();
+        /**
+         * Register the native import hooks, including for command-line imports.
+         *
+         * @since 3.18.0
+         */
+        public function __construct()
+        {
+        }
+        /**
+         * Discard state from a previous import in the same request.
+         *
+         * @since 3.18.0
+         *
+         * @return void
+         */
+        public function reset()
+        {
+        }
+        /**
+         * Parse an ID without coercing malformed filtered values into post IDs.
+         *
+         * @since 3.18.0
+         *
+         * @param mixed $value Incoming ID.
+         * @return int|false
+         */
+        private function parse_id($value)
+        {
+        }
+        /**
+         * Read stored reference rows without metadata display filters.
+         *
+         * @since 3.18.0
+         * @param int $post_id Booking ID.
+         * @return array<string, mixed>
+         */
+        private function get_stored_meta($post_id)
+        {
+        }
+        /**
+         * Collect product and resource references without replacing stored references.
+         *
+         * @since 3.18.0
+         *
+         * @param mixed $meta Incoming post metadata.
+         * @param mixed $post_id Destination post ID.
+         * @param mixed $post Source post data.
+         * @return mixed
+         */
+        public function collect_references($meta, $post_id, $post)
+        {
+        }
+        /**
+         * Remap only incoming references after every post has been processed.
+         *
+         * @since 3.18.0
+         *
+         * @return void
+         */
+        public function remap_references()
         {
         }
     }
@@ -11379,6 +15183,8 @@ namespace {
      * WC_Product_Booking_Manager class.
      *
      * Handles product booking transitions and lifecycle management.
+     *
+     * @version 3.12.1
      */
     class WC_Product_Booking_Manager
     {
@@ -11395,6 +15201,7 @@ namespace {
          * @since 1.10.9
          *
          * @param int $post_id  Post ID.
+         * @return void
          */
         public static function pre_trash_delete_handler($post_id)
         {
@@ -11402,16 +15209,24 @@ namespace {
     }
     /**
      * Class that parses and returns rules for bookable products.
+     *
+     * @version 3.20.0
      */
     class WC_Product_Booking_Rule_Manager
     {
         /**
+         * Occurrences one availability check may expand for a recurrence rule before the rule is treated as unavailable.
+         *
+         * @since 3.11.0
+         */
+        const RRULE_MAX_OCCURRENCES = 5000;
+        /**
          * Get a range and put value inside each day
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
-         * @return array
+         * @param  string $from First date in the range.
+         * @param  string $to Last date in the range.
+         * @param  mixed  $value Rule value assigned to this range.
+         * @return array|void
          */
         private static function get_custom_range($from, $to, $value)
         {
@@ -11424,10 +15239,10 @@ namespace {
          *
          * @since 1.13.0
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
-         * @return array
+         * @param  string $from_day   Range start date.
+         * @param  string $to_day     Range end date.
+         * @param  mixed  $time_range Time range value.
+         * @return array|void
          */
         private static function get_custom_datetime_range($from_day, $to_day, $time_range)
         {
@@ -11435,9 +15250,9 @@ namespace {
         /**
          * Get a range and put value inside each day
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
+         * @param  string $from First month number in the range.
+         * @param  string $to Last month number in the range.
+         * @param  mixed  $value Rule value assigned to this range.
          * @return array
          */
         private static function get_months_range($from, $to, $value)
@@ -11446,9 +15261,9 @@ namespace {
         /**
          * Get a range and put value inside each day
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
+         * @param  string $from First week number in the range.
+         * @param  string $to Last week number in the range.
+         * @param  mixed  $value Rule value assigned to this range.
          * @return array
          */
         private static function get_weeks_range($from, $to, $value)
@@ -11457,9 +15272,9 @@ namespace {
         /**
          * Get a range and put value inside each day
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
+         * @param  string $from First weekday number in the range.
+         * @param  string $to Last weekday number in the range.
+         * @param  mixed  $value Rule value assigned to this range.
          * @return array
          */
         private static function get_days_range($from, $to, $value)
@@ -11468,10 +15283,11 @@ namespace {
         /**
          * Get a range and put value inside each day
          *
-         * @param  string $from
-         * @param  string $to
-         * @param  mixed  $value
-         * @return array
+         * @param string $from  Start of the range.
+         * @param string $to    End of the range.
+         * @param mixed  $value Value of the rule.
+         * @param int    $day   Day of the week, for single-day time rules.
+         * @return array{from: string, to: string, rule: mixed, day: int}
          */
         private static function get_time_range($from, $to, $value, $day = 0)
         {
@@ -11481,12 +15297,12 @@ namespace {
          *
          * Generates availability data where time range is repeated for each day in range.
          *
-         * @param  string $from_date
-         * @param  string $to_date
-         * @param  string $from_time
-         * @param  string $to_time
-         * @param  mixed  $value
-         * @return array
+         * @param  string $from_date First date in the range.
+         * @param  string $to_date Last date in the range.
+         * @param  string $from_time Start time of the range.
+         * @param  string $to_time End time of the range.
+         * @param  mixed  $value Rule value assigned to this range.
+         * @return array|null Null when the date range is empty or inverted.
          */
         private static function get_time_range_for_custom_date($from_date, $to_date, $from_time, $to_time, $value)
         {
@@ -11499,12 +15315,12 @@ namespace {
          *
          * @since 1.13.0
          *
-         * @param  string $from_date
-         * @param  string $to_date
-         * @param  string $from_time
-         * @param  string $to_time
-         * @param  mixed  $value
-         * @return array
+         * @param  string $from_date First date in the range.
+         * @param  string $to_date Last date in the range.
+         * @param  string $from_time Start time of the range.
+         * @param  string $to_time End time of the range.
+         * @param  mixed  $value Rule value assigned to this range.
+         * @return array|null Null when the date range is empty or inverted.
          */
         private static function get_time_range_for_custom_datetime($from_date, $to_date, $from_time, $to_time, $value)
         {
@@ -11512,10 +15328,10 @@ namespace {
         /**
          * Get duration range
          *
-         * @param  [type] $from
-         * @param  [type] $to
-         * @param  [type] $value
-         * @return [type]
+         * @param  mixed $from Range start.
+         * @param  mixed $to Range end.
+         * @param  mixed $value Rule value.
+         * @return array{from: mixed, to: mixed, rule: mixed}
          */
         private static function get_duration_range($from, $to, $value)
         {
@@ -11523,10 +15339,10 @@ namespace {
         /**
          * Get Persons range
          *
-         * @param  [type] $from
-         * @param  [type] $to
-         * @param  [type] $value
-         * @return [type]
+         * @param  mixed $from Range start.
+         * @param  mixed $to Range end.
+         * @param  mixed $value Rule value.
+         * @return array{from: mixed, to: mixed, rule: mixed}
          */
         private static function get_persons_range($from, $to, $value)
         {
@@ -11534,14 +15350,23 @@ namespace {
         /**
          * Get blocks range
          *
-         * @param  [type] $from
-         * @param  [type] $to
-         * @param  [type] $value
-         * @return [type]
+         * @param  mixed $from Range start.
+         * @param  mixed $to Range end.
+         * @param  mixed $value Rule value.
+         * @return array{from: mixed, to: mixed, rule: mixed}
          */
         private static function get_blocks_range($from, $to, $value)
         {
         }
+        /**
+         * Get rrule range
+         *
+         * @param  mixed $from Range start.
+         * @param  mixed $to Range end.
+         * @param  mixed $rrule Recurrence rule.
+         * @param  bool  $value Whether the range is bookable.
+         * @return array{from: mixed, to: mixed, rule: bool, rrule: mixed}
+         */
         private static function get_rrule_range($from, $to, $rrule, $value)
         {
         }
@@ -11579,8 +15404,9 @@ namespace {
          * Process and return formatted availability rules
          *
          * @version 1.10.7
-         * @param   array  $rules Rules to process.
-         * @param   string $level Resource, Product or Globally.
+         * @param array  $rules     Rules to process.
+         * @param string $level     Resource, Product or Globally.
+         * @param bool   $hide_past Whether to skip date rules that ended before yesterday.
          * @return  array
          */
         public static function process_availability_rules($rules, $level, $hide_past = \true)
@@ -11595,12 +15421,13 @@ namespace {
          * will override prior rule minutes in the order given.
          *
          * @since 1.9.14 moved from WC_Product_Booking.
+         * @since 3.13.0 Accepts an optional fourth argument: the selected resource ID, without changing override signatures.
          *
-         * @param array $rules
-         * @param int $check_date
-         * @param array $bookable_minutes
+         * @param array $rules Processed availability rules.
+         * @param int   $check_date Booking timestamp of the day to check.
+         * @param int[] $bookable_minutes Bookable minutes to start from.
          *
-         * @return array $bookable_minutes
+         * @return int[] $bookable_minutes
          */
         public static function get_minutes_from_rules($rules, $check_date, $bookable_minutes = array())
         {
@@ -11611,8 +15438,8 @@ namespace {
          *
          * @since 1.10.10
          *
-         * @param array $rule
-         * @param int   $check_date
+         * @param array $rule Processed availability rule.
+         * @param int   $check_date Booking timestamp of the day to check.
          *
          * @return array $minute_range
          */
@@ -11623,10 +15450,10 @@ namespace {
          * Calculate minutes range.
          *
          * @since 1.13.0
-         * @param $from
-         * @param $to
+         * @param string $from Start time.
+         * @param string $to End time.
          *
-         * @return array
+         * @return int[]
          */
         protected static function calculate_minute_range($from, $to)
         {
@@ -11636,7 +15463,7 @@ namespace {
          *
          * @since 1.9.14
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
          * @return array
          */
@@ -11648,7 +15475,7 @@ namespace {
          *
          * @since 1.13.0
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
          * @return array
          */
@@ -11660,9 +15487,9 @@ namespace {
          *
          * @since 1.9.14
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
-         * @return array
+         * @return array{is_bookable: mixed, minutes: int[]}
          */
         public static function get_rule_minutes_for_days($rule, $check_date)
         {
@@ -11672,9 +15499,9 @@ namespace {
          *
          * @since 1.9.14
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
-         * @return array
+         * @return array{is_bookable: mixed, minutes: int[]}
          */
         public static function get_rule_minutes_for_weeks($rule, $check_date)
         {
@@ -11684,9 +15511,9 @@ namespace {
          *
          * @since 1.9.14
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
-         * @return array
+         * @return array{is_bookable: mixed, minutes: int[]}
          */
         public static function get_rule_minutes_for_months($rule, $check_date)
         {
@@ -11696,9 +15523,9 @@ namespace {
          *
          * @since 1.9.14
          * @param $rule
-         * @param integer $check_date
+         * @param integer $check_date Booking timestamp of the day to check.
          *
-         * @return array
+         * @return array{is_bookable: mixed, minutes: int[]}
          */
         public static function get_rule_minutes_for_custom($rule, $check_date)
         {
@@ -11715,8 +15542,8 @@ namespace {
          * Priority : within a level
          * Order    : Within a priority The lower the order index higher the override power.
          *
-         * @param array $rule1
-         * @param array $rule2
+         * @param array $rule1 First rule to compare.
+         * @param array $rule2 Second rule to compare.
          *
          * @return integer
          */
@@ -11726,7 +15553,7 @@ namespace {
         /**
          * Filter out all but time rules.
          *
-         * @param  array $rule
+         * @param  array $rule Processed availability rule.
          * @return boolean
          */
         private static function filter_time_rules($rule)
@@ -11735,8 +15562,8 @@ namespace {
         /**
          * Check a bookable product's availability rules against a time range and return if bookable or not.
          *
-         * @param  WC_Product_Booking $bookable_product
-         * @param  int                $resource_id
+         * @param  WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+         * @param  int                $resource_id Resource ID, or zero to use the product.
          * @param  int                $start timestamp
          * @param  int                $end timestamp
          * @return boolean
@@ -11747,15 +15574,30 @@ namespace {
         /**
          * Check a time against the time specific availability rules
          *
-         * @param integer                                                     $slot_start_time
-         * @param integer                                                     $slot_end_time
-         * @param integer                                                     $resource_id
-         * @param WC_Product_Booking                                          $bookable_product
-         * @param bool|null If not null, it will default to the boolean value. If null, it will use product default availability.
+         * @param int|string         $slot_start_time Slot start timestamp or date string.
+         * @param int|string         $slot_end_time   Slot end timestamp or date string.
+         * @param integer            $resource_id Resource ID, or zero to use the product.
+         * @param WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+         * @param bool|null          $bookable If not null, it will default to the boolean value. If null, it will use product default availability.
          *
          * @return bool available or not
          */
         public static function check_availability_rules_against_time($slot_start_time, $slot_end_time, $resource_id, $bookable_product, $bookable = \null)
+        {
+        }
+        /**
+         * Evaluate time rules and optionally capture the deciding rule.
+         *
+         * @since 3.20.0
+         * @param int|string               $slot_start_time Requested start.
+         * @param int|string               $slot_end_time Requested end.
+         * @param int                      $resource_id Resource being checked.
+         * @param WC_Product_Booking       $bookable_product Product being checked.
+         * @param bool|null                $bookable Starting availability, or null to use the product default.
+         * @param array<string,mixed>|null $matched_rule Deciding rule.
+         * @return bool
+         */
+        private static function evaluate_time_rules($slot_start_time, $slot_end_time, $resource_id, $bookable_product, $bookable, &$matched_rule = \null)
         {
         }
         /**
@@ -11769,8 +15611,8 @@ namespace {
          *                  priority rules, otherwise higher order/priority rules will not
          *                  override lower ones and the function exit with the wrong value.
          *
-         * @param  WC_Product_Booking $bookable_product
-         * @param  int                $resource_id
+         * @param  WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+         * @param  int                $resource_id Resource ID, or zero to use the product.
          * @param  int                $check_date timestamp
          * @return bool available or not
          */
@@ -11778,10 +15620,37 @@ namespace {
         {
         }
         /**
+         * Evaluate date rules and optionally capture the deciding rule.
+         *
+         * @since 3.20.0
+         * @param WC_Product_Booking       $bookable_product Product being checked.
+         * @param int                      $resource_id Resource being checked.
+         * @param int                      $check_date Date being checked.
+         * @param array<string,mixed>|null $matched_rule Deciding rule.
+         * @return mixed Filtered availability.
+         */
+        private static function evaluate_date_rules($bookable_product, $resource_id, $check_date, &$matched_rule = \null)
+        {
+        }
+        /**
+         * Return the deciding rule when the requested interval is blocked by availability rules.
+         *
+         * @internal
+         * @since 3.20.0
+         * @param WC_Product_Booking $product Product being checked.
+         * @param int                $resource_id Resource being checked.
+         * @param int                $start Booking start.
+         * @param int                $end Booking end.
+         * @return array<string,mixed>|null Raw rule for internal use, or null when no rule explains the result.
+         */
+        public static function get_blocking_rule_for_range($product, $resource_id, $start, $end)
+        {
+        }
+        /**
          * Does the time stamp fall within the scope of the rule?
          *
          * @param $rule
-         * @param $timestamp
+         * @param int $timestamp Timestamp to check.
          * @return bool
          */
         public static function does_rule_apply($rule, $timestamp)
@@ -11792,9 +15661,9 @@ namespace {
          *
          * @since 1.10.0
          *
-         * @param integer $timestamp
-         * @param array   $rule
-         * @param boolean $default
+         * @param integer $timestamp Booking timestamp to check against the rule.
+         * @param array   $rule Processed availability rule.
+         * @param boolean $default Availability to use when the rule does not apply.
          * @return boolean
          */
         public static function check_timestamp_against_rule($timestamp, $rule, $default)
@@ -11823,6 +15692,47 @@ namespace {
         private static function rrule_has_occurrences_between_slots($range, $slot_start_time, $slot_end_time)
         {
         }
+        /**
+         * Lists the occurrences of a recurrence rule between two instants, within a fixed work budget.
+         *
+         * Iteration starts one period before $begin instead of at the event start (see shift_rrule_start()),
+         * so a rule that has repeated for a decade costs the same as a new one, and the parsed set is reused
+         * for later windows in the request. A rule that cannot be parsed, uses EXRULE, or expands more than
+         * RRULE_MAX_OCCURRENCES occurrences before $end is logged once and returns null: callers must then
+         * treat the checked time as unavailable, never as bookable.
+         *
+         * @since 3.11.0
+         *
+         * @param string          $rrule   Recurrence string (RRULE/RDATE/EXDATE lines) as stored by the Google Calendar sync.
+         * @param DateTime|string $dtstart Event start; a 'Y-m-d' string for all-day events.
+         * @param mixed           $begin   Earliest occurrence to return (inclusive): timestamp, date string or DateTime.
+         * @param mixed           $end     Latest occurrence to return (inclusive); null for no end.
+         * @param int|null        $limit   Maximum number of occurrences to return.
+         * @return DateTime[]|null Occurrences, or null when the rule cannot be evaluated.
+         *
+         * phpcs:ignore Squiz.Commenting.FunctionCommentThrowTag.Missing -- Every throw below is caught in this method.
+         */
+        public static function get_rrule_occurrences($rrule, $dtstart, $begin, $end = \null, $limit = \null)
+        {
+        }
+        /**
+         * Moves a recurrence start forward by whole periods so iteration begins just before $window_start.
+         *
+         * Occurrences before the window are never needed, and skipping whole INTERVAL periods preserves every
+         * BYxxx part the rule derives from its start (weekday, day of month, time of day). Rules with COUNT or
+         * BYSETPOS depend on the original start and are left alone, as are month and year shifts that would
+         * not land on the same day of the month (day 29-31, 29 February).
+         *
+         * @since 3.11.0
+         *
+         * @param array           $rule         Parsed RRULE parts.
+         * @param DateTime|string $dtstart      Original start; a 'Y-m-d' string for all-day events.
+         * @param DateTime        $window_start Start of the window being evaluated.
+         * @return DateTime|string|false Shifted start of the same type as $dtstart, or $dtstart itself.
+         */
+        private static function shift_rrule_start(array $rule, $dtstart, \DateTime $window_start)
+        {
+        }
     }
     /**
      * Dummy class for our 'addon' classes to load from.
@@ -11843,6 +15753,275 @@ namespace {
         }
     }
     /**
+     * Search and explain booking slots.
+     *
+     * @since 3.20.0
+     * @version 3.20.0
+     */
+    class WC_Bookings_CLI_Availability
+    {
+        /**
+         * Find available starts and return them as JSON.
+         *
+         * ## OPTIONS
+         *
+         * <product-id>
+         * : Bookable product ID.
+         *
+         * --from=<date>
+         * : First date to search (YYYY-MM-DD, store timezone).
+         *
+         * --to=<date>
+         * : Exclusive end date (YYYY-MM-DD), at most 31 days after --from.
+         *
+         * [--resource-id=<id>]
+         * : Required for a product that uses resources.
+         *
+         * [--persons=<count>]
+         * : Total people requested for a product that supports persons.
+         *
+         * [--limit=<count>]
+         * : Maximum slots to return. Default 20, maximum 100.
+         *
+         * ## EXAMPLES
+         *
+         *     wp wc booking slots 123 --user=admin --from=2026-04-01 --to=2026-04-08
+         *
+         * @since 3.20.0
+         * @param list<string>         $args Product ID.
+         * @param array<string,string> $assoc_args Named arguments.
+         * @return void
+         */
+        public static function search($args, $assoc_args)
+        {
+        }
+        /**
+         * Explain whether a booking interval is available and return JSON.
+         *
+         * ## OPTIONS
+         *
+         * <product-id>
+         * : Bookable product ID.
+         *
+         * --start=<datetime>
+         * : Start as YYYY-MM-DDTHH:MM in the store timezone.
+         *
+         * --end=<datetime>
+         * : End as YYYY-MM-DDTHH:MM in the store timezone.
+         *
+         * [--resource-id=<id>]
+         * : Required only when the shopper selects a resource.
+         *
+         * [--persons=<count>]
+         * : Total people requested for a product that supports persons.
+         *
+         * ## EXAMPLES
+         *
+         *     wp wc booking explain-slot 123 --user=admin --start=2026-04-01T10:00 --end=2026-04-01T11:00
+         *
+         * @since 3.20.0
+         * @param list<string>         $args Product ID.
+         * @param array<string,string> $assoc_args Named arguments.
+         * @return void
+         */
+        public static function explain($args, $assoc_args)
+        {
+        }
+        /**
+         * Validate common arguments and resolve the capacity requested.
+         *
+         * @since 3.20.0
+         * @param list<string>         $args Product ID.
+         * @param array<string,string> $assoc_args Named arguments.
+         * @param bool                 $for_search Whether to restrict the scope to a searchable product and one resource.
+         * @return array{WC_Product_Booking,int,int}|WP_Error Product, resource ID, and places requested, or an error.
+         */
+        private static function get_scope($args, $assoc_args, $for_search)
+        {
+        }
+        /**
+         * Parse a date in the same store-local format as the slots API.
+         *
+         * @since 3.20.0
+         * @param string $value Date string.
+         * @return DateTimeImmutable|false
+         */
+        private static function parse_date($value)
+        {
+        }
+        /**
+         * Print a machine-readable result.
+         *
+         * @since 3.20.0
+         * @param array<string,mixed> $result Command result.
+         * @return void
+         */
+        private static function print_json($result)
+        {
+        }
+    }
+    /**
+     * Expose reviewed booking actions to scripts.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_CLI_Change
+    {
+        /**
+         * Preview a booking change, or apply the merchant's reviewed action.
+         *
+         * Use --user with a booking operator. The command prints JSON and exits
+         * with 0 on success or 1 on error. Retry the same approval after an
+         * interrupted response. Attendance retries check the current status.
+         *
+         * ## OPTIONS
+         *
+         * --booking-id=<id>
+         * : One booking.
+         *
+         * --action=<action>
+         * : reschedule, cancel or mark_attended.
+         *
+         * [--start=<datetime>]
+         * : Required for reschedule. Use the store's local time and offset.
+         *
+         * [--notify]
+         * : Request a customer notice for a move or cancellation.
+         *
+         * [--acknowledge-payment]
+         * : Acknowledge a price difference for a move or a payable order for a cancellation.
+         *
+         * [--apply=<approval>]
+         * : Approval from a matching preview. Omit for a dry run.
+         *
+         * ## EXAMPLES
+         *
+         *     wp wc booking change --user=manager --booking-id=123 --action=mark_attended
+         *
+         * @since 3.20.0
+         * @param string[]            $args       Positional arguments.
+         * @param array<string,mixed> $assoc_args Named arguments.
+         * @return void
+         */
+        public static function run($args, $assoc_args)
+        {
+        }
+        /**
+         * Delegate access, validation, locking and execution to the same ability as REST.
+         *
+         * @since 3.20.0
+         * @param array<string,mixed> $args Named arguments.
+         * @return array<string,mixed>|WP_Error
+         */
+        public static function change($args)
+        {
+        }
+    }
+    /**
+     * Diagnose booking health from WP-CLI.
+     *
+     * @version 3.19.0
+     */
+    class WC_Bookings_CLI_Doctor
+    {
+        /**
+         * Report problems with one booking or a bounded page of bookings.
+         *
+         * Use --user with a booking operator. The JSON report exits with 0 for no
+         * findings, 2 when it has findings, or 1 if the command fails.
+         * Calendar findings use pending retries and failures recorded since this
+         * version. A recorded failure remains until successful sync or event removal,
+         * including when the calendar has since disconnected.
+         *
+         * ## OPTIONS
+         *
+         * [--booking-id=<id>]
+         * : Check one booking.
+         *
+         * [--from=<date>]
+         * : Include bookings created on or after this date (YYYY-MM-DD, store timezone).
+         *
+         * [--to=<date>]
+         * : Exclude bookings created on or after this date (YYYY-MM-DD, store timezone).
+         *
+         * [--limit=<count>]
+         * : Check up to this many bookings per page. Default 50, maximum 100.
+         *
+         * [--after=<id>]
+         * : Continue a range from the previous report's next_after ID.
+         *
+         * ## EXAMPLES
+         *
+         *     wp wc booking doctor --user=admin --booking-id=123
+         *     wp wc booking doctor --user=admin --from=2026-03-01 --to=2026-03-08 --limit=20
+         *
+         * @param list<string>         $args       Positional arguments.
+         * @param array<string, mixed> $assoc_args Named arguments.
+         * @return void
+         */
+        public static function run($args, $assoc_args)
+        {
+        }
+    }
+    /**
+     * Export a product's reservations with the admin CSV formatter.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_CLI_Export extends \WC_Bookings_CSV_Exporter
+    {
+        /**
+         * Use an integer cursor size even if the WooCommerce batch filter returns a string.
+         *
+         * @since 3.20.0
+         * @return int
+         */
+        public function get_limit()
+        {
+        }
+        /**
+         * Export bookings overlapping an inclusive range of store dates.
+         *
+         * ## OPTIONS
+         *
+         * --product-id=<id>
+         * : One bookable product.
+         *
+         * --from=<date>
+         * : First date (YYYY-MM-DD).
+         *
+         * --to=<date>
+         * : Last date (YYYY-MM-DD).
+         *
+         * --file=<path>
+         * : New local CSV file in a private directory.
+         *
+         * [--include-customers]
+         * : Include customer details. Requires permission to list users.
+         *
+         * [--resume]
+         * : Continue a partial export with the same options and user.
+         *
+         * @since 3.20.0
+         * @param string[]                  $args       Positional arguments.
+         * @param array<string,string|bool> $assoc_args Named arguments.
+         * @return void
+         */
+        public static function run($args, $assoc_args)
+        {
+        }
+        /**
+         * Write one validated, resumable CSV without changing bookings.
+         *
+         * @since 3.20.0
+         * @param array<string,string|bool> $args Named arguments.
+         * @return array{exported:int,skipped:int}|WP_Error
+         */
+        public function write_csv($args)
+        {
+        }
+    }
+    /**
      * CLI command handler for WooCommerce Bookings.
      *
      * Executes CLI commands by dispatching internal REST API requests.
@@ -11851,6 +16030,7 @@ namespace {
      * (by Daniel Bachhuber, released under the MIT license https://opensource.org/licenses/MIT).
      *
      * @since 3.8.0
+     * @version 3.20.0
      *
      * @package WooCommerce\Bookings
      */
@@ -11869,12 +16049,6 @@ namespace {
          */
         private $route;
         /**
-         * Main resource ID.
-         *
-         * @var string|null
-         */
-        private $resource_identifier;
-        /**
          * Schema for command.
          *
          * @var array
@@ -11883,7 +16057,7 @@ namespace {
         /**
          * List of supported IDs and their description (name => desc).
          *
-         * @var array
+         * @var array<string, string>
          */
         private $supported_ids = array();
         /**
@@ -11899,7 +16073,8 @@ namespace {
         /**
          * Passes supported ID arguments that we should look for in addition to id.
          *
-         * @param array $supported_ids List of supported IDs.
+         * @param array<string, string> $supported_ids List of supported IDs.
+         * @return void
          */
         public function set_supported_ids($supported_ids = array())
         {
@@ -11907,7 +16082,7 @@ namespace {
         /**
          * Returns supported ID arguments.
          *
-         * @return array
+         * @return array<string, string>
          */
         public function get_supported_ids()
         {
@@ -11917,8 +16092,9 @@ namespace {
          *
          * @subcommand create
          *
-         * @param array $args       WP-CLI positional arguments.
-         * @param array $assoc_args WP-CLI associative arguments.
+         * @param string[]             $args       WP-CLI positional arguments.
+         * @param array<string, mixed> $assoc_args WP-CLI associative arguments.
+         * @return void
          */
         public function create_item($args, $assoc_args)
         {
@@ -11928,8 +16104,9 @@ namespace {
          *
          * @subcommand delete
          *
-         * @param array $args       WP-CLI positional arguments.
-         * @param array $assoc_args WP-CLI associative arguments.
+         * @param string[]             $args       WP-CLI positional arguments.
+         * @param array<string, mixed> $assoc_args WP-CLI associative arguments.
+         * @return void
          */
         public function delete_item($args, $assoc_args)
         {
@@ -11939,8 +16116,9 @@ namespace {
          *
          * @subcommand get
          *
-         * @param array $args       WP-CLI positional arguments.
-         * @param array $assoc_args WP-CLI associative arguments.
+         * @param string[]             $args       WP-CLI positional arguments.
+         * @param array<string, mixed> $assoc_args WP-CLI associative arguments.
+         * @return void
          */
         public function get_item($args, $assoc_args)
         {
@@ -11950,8 +16128,9 @@ namespace {
          *
          * @subcommand list
          *
-         * @param array $args       WP-CLI positional arguments.
-         * @param array $assoc_args WP-CLI associative arguments.
+         * @param string[]             $args       WP-CLI positional arguments.
+         * @param array<string, mixed> $assoc_args WP-CLI associative arguments.
+         * @return void
          */
         public function list_items($args, $assoc_args)
         {
@@ -11961,8 +16140,9 @@ namespace {
          *
          * @subcommand update
          *
-         * @param array $args       WP-CLI positional arguments.
-         * @param array $assoc_args WP-CLI associative arguments.
+         * @param string[]             $args       WP-CLI positional arguments.
+         * @param array<string, mixed> $assoc_args WP-CLI associative arguments.
+         * @return void
          */
         public function update_item($args, $assoc_args)
         {
@@ -11970,9 +16150,9 @@ namespace {
         /**
          * Do a REST Request.
          *
-         * @param string $method     Request method. Examples: 'POST', 'PUT', 'DELETE' or 'GET'.
-         * @param string $route      Resource route.
-         * @param array  $assoc_args Associative arguments passed to the originating WP-CLI command.
+         * @param string               $method     Request method. Examples: 'POST', 'PUT', 'DELETE' or 'GET'.
+         * @param string               $route      Resource route.
+         * @param array<string, mixed> $assoc_args Associative arguments passed to the originating WP-CLI command.
          *
          * @return array
          */
@@ -11992,7 +16172,7 @@ namespace {
          * Get a list of fields present in a given context.
          *
          * @param string $context Scope under which the request is made. Determines fields present in response.
-         * @return array
+         * @return string[]
          */
         private function get_context_fields($context)
         {
@@ -12000,7 +16180,7 @@ namespace {
         /**
          * Get the route for this resource with IDs filled in.
          *
-         * @param array $args Positional arguments passed to the originating WP-CLI command.
+         * @param string[] $args Positional arguments passed to the originating WP-CLI command.
          * @return string
          */
         private function get_filled_route($args = array())
@@ -12009,8 +16189,8 @@ namespace {
         /**
          * Reduce an item to specific fields.
          *
-         * @param array $item   Item to reduce.
-         * @param array $fields Fields to keep.
+         * @param array        $item   Item to reduce.
+         * @param array|string $fields Fields to keep, as an array or a comma-separated list.
          * @return array
          */
         private static function limit_item_to_fields($item, $fields)
@@ -12019,8 +16199,8 @@ namespace {
         /**
          * Decode JSON values in arguments.
          *
-         * @param array $arr Array that will be scanned for JSON encoded values.
-         * @return array
+         * @param array<string, mixed> $arr Array that will be scanned for JSON encoded values.
+         * @return array<string, mixed>
          */
         protected function decode_json($arr)
         {
@@ -12038,13 +16218,14 @@ namespace {
      * @since 3.8.0
      *
      * @package WooCommerce\Bookings
+     * @version 3.12.1
      */
     class WC_Bookings_CLI_Runner
     {
         /**
          * Schema titles of the endpoints to expose as CLI commands.
          *
-         * @var array
+         * @var string[]
          */
         private static $enabled_endpoints = array('wc_booking');
         /**
@@ -12056,11 +16237,13 @@ namespace {
         /**
          * Map schema titles to friendlier CLI command names.
          *
-         * @var array
+         * @var array<string, string>
          */
         private static $title_map = array('wc_booking' => 'booking');
         /**
          * Registers all Bookings REST endpoints as CLI commands once WP has loaded.
+         *
+         * @return void
          */
         public static function after_wp_load()
         {
@@ -12073,8 +16256,67 @@ namespace {
          * @param string                       $route        Path to route endpoint.
          * @param array                        $route_data   Command data.
          * @param array                        $command_args WP-CLI command arguments.
+         * @return void
          */
         private static function register_route_commands($rest_command, $route, $route_data, $command_args = array())
+        {
+        }
+    }
+    /**
+     * Preview and apply dated booking rules from scripts.
+     *
+     * @version 3.20.0
+     */
+    class WC_Bookings_CLI_Schedule
+    {
+        /**
+         * Review booking hours, or apply an approved preview.
+         *
+         * Use --user with an account that can edit the schedule. The command
+         * prints JSON and exits with 0 on success or 1 on error.
+         *
+         * ## OPTIONS
+         *
+         * --product-id=<id>
+         * : Bookable product.
+         *
+         * [--resource-id=<id>]
+         * : Change this linked resource's hours instead of the product's.
+         *
+         * --timezone=<timezone>
+         * : Must match the store's WordPress timezone, such as America/New_York or -05:00.
+         *
+         * --from-date=<date>
+         * : First date, YYYY-MM-DD.
+         *
+         * --to-date=<date>
+         * : Last date, YYYY-MM-DD. Maximum range of 31 days.
+         *
+         * --from=<time>
+         * : Local start, HH:MM.
+         *
+         * --to=<time>
+         * : Local end, HH:MM. Use 24:00 for midnight.
+         *
+         * [--weekday=<number>]
+         * : Repeat only on this weekday, Monday (1) through Sunday (7).
+         *
+         * --bookable=<yes|no>
+         * : Open or close these hours.
+         *
+         * [--apply=<approval>]
+         * : Approval from the matching preview. Omit for a dry run.
+         *
+         * ## EXAMPLES
+         *
+         *     wp wc booking schedule --user=manager --product-id=123 --timezone=-05:00 --from-date=2030-03-03 --to-date=2030-03-03 --from=10:00 --to=11:00 --bookable=no
+         *
+         * @since 3.20.0
+         * @param string[]            $args       Positional arguments.
+         * @param array<string,mixed> $assoc_args Named options.
+         * @return void
+         */
+        public static function run($args, $assoc_args)
         {
         }
     }
@@ -12119,7 +16361,7 @@ namespace {
      * Functions related to WC core backwards compatibility.
      *
      * @class    WC_Bookings_Core_Compatibility
-     * @version  3.0.0
+     * @version 3.13.0
      */
     class WC_Bookings_Core_Compatibility
     {
@@ -12131,25 +16373,25 @@ namespace {
         /**
          * Cache 'gte' comparison results.
          *
-         * @var array
+         * @var array<string, bool>
          */
         private static $is_wc_version_gte = array();
         /**
          * Cache 'gt' comparison results.
          *
-         * @var array
+         * @var array<string, bool>
          */
         private static $is_wc_version_gt = array();
         /**
          * Cache 'gt' comparison results for WP version.
          *
-         * @var    array
+         * @var    array<string, bool>
          */
         private static $is_wp_version_gt = array();
         /**
          * Cache 'gte' comparison results for WP version.
          *
-         * @var    array
+         * @var    array<string, bool>
          */
         private static $is_wp_version_gte = array();
         /**
@@ -12161,6 +16403,8 @@ namespace {
         private static $requests = array();
         /**
          * Constructor.
+         *
+         * @return void
          */
         public static function init()
         {
@@ -12208,7 +16452,7 @@ namespace {
         /**
          * Helper method to get the version of the currently installed WooCommerce.
          *
-         * @return string
+         * @return string|null Null when WooCommerce has not defined its version.
          */
         public static function get_wc_version()
         {
@@ -12232,7 +16476,7 @@ namespace {
         {
         }
         /**
-         * Returns true if the installed version of WooCommerce is greater than or equal to $version.
+         * Returns true if the installed version of WordPress is greater than $version.
          *
          * @param  string $version Version.
          * @return boolean
@@ -12241,7 +16485,7 @@ namespace {
         {
         }
         /**
-         * Returns true if the installed version of WooCommerce is greater than or equal to $version.
+         * Returns true if the installed version of WordPress is greater than or equal to $version.
          *
          * @param  string $version Version.
          * @return boolean
@@ -12306,9 +16550,20 @@ namespace {
     }
     /**
      * Main model class for all bookings.
+     *
+     * @version 3.20.0
+     *
+     * @property-read int $customer_id Legacy property, read through get_customer_id().
      */
     class WC_Booking extends \WC_Bookings_Data
     {
+        /**
+         * Meta key of the person type costs stored when the booking is created.
+         *
+         * @since 3.20.0
+         * @var string
+         */
+        const PERSON_TYPE_COSTS_META_KEY = '_booking_person_type_costs';
         /**
          * Data array, with defaults.
          *
@@ -12319,6 +16574,7 @@ namespace {
          * Stores meta in cache for future reads.
          *
          * A group must be set to to enable caching.
+         *
          * @var string
          */
         protected $cache_group = 'booking';
@@ -12341,20 +16597,20 @@ namespace {
          *
          * @version 1.10.0
          *
-         * @var bool|array False if it's not transitioned. Otherwise an array containing
+         * @var false|array{from: string, to: string} False if it's not transitioned. Otherwise an array containing
          *                 transitioned status 'from' and 'to'.
          */
         protected $status_transitioned = \false;
         /**
          * Cached start time.
          *
-         * @var int
+         * @var int|null
          */
         protected $start_cached = \null;
         /**
          * Cached end time.
          *
-         * @var int
+         * @var int|null
          */
         protected $end_cached = \null;
         /**
@@ -12366,7 +16622,7 @@ namespace {
          *
          * @since  1.15.13
          *
-         * @return integer Booking start timestamp.
+         * @return integer|null Booking start timestamp, or null until it is cached.
          */
         public function get_start_cached()
         {
@@ -12380,7 +16636,7 @@ namespace {
          *
          * @since  1.15.13
          *
-         * @return integer Booking end timestamp.
+         * @return integer|null Booking end timestamp, or null until it is cached.
          */
         public function get_end_cached()
         {
@@ -12390,7 +16646,7 @@ namespace {
          * or supplied with an array to construct a new booking.
          *
          * @version  1.10.7
-         * @param    int|array|obj $booking
+         * @param    int|array|object $booking Existing booking ID or object, or data for a new booking.
          * @throws Exception If booking is not found.
          */
         public function __construct($booking = 0)
@@ -12399,7 +16655,7 @@ namespace {
         /**
          * Save data to the database.
          *
-         * @param bool $status_transition
+         * @param bool $status_transition Whether to run pending booking status transitions.
          * @return int booking ID
          */
         public function save($status_transition = \true)
@@ -12407,6 +16663,8 @@ namespace {
         }
         /**
          * Handle the status transition.
+         *
+         * @return void
          */
         protected function status_transition()
         {
@@ -12415,6 +16673,7 @@ namespace {
          * Mark the confirmed bookings' order as complete if the total is zero.
          *
          * @since 1.15.59
+         * @return void
          */
         public function mark_confirmed_order_complete_when_total_zero()
         {
@@ -12427,6 +16686,7 @@ namespace {
          * @since 1.10.0
          *
          * @version 1.10.0
+         * @return void
          */
         public function skip_status_transition_events()
         {
@@ -12438,6 +16698,7 @@ namespace {
          *
          * @param string $from Status from.
          * @param string $to   Status to.
+         * @return void
          */
         protected function status_transitioned_handler($from, $to)
         {
@@ -12450,7 +16711,7 @@ namespace {
         /**
          * Get all_day.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return boolean
          */
         public function get_all_day($context = 'view')
@@ -12459,7 +16720,8 @@ namespace {
         /**
          * Set all_day.
          *
-         * @param boolean $value
+         * @param boolean $value Whether the booking covers whole days.
+         * @return void
          */
         public function set_all_day($value)
         {
@@ -12467,7 +16729,7 @@ namespace {
         /**
          * Get cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return float
          */
         public function get_cost($context = 'view')
@@ -12476,7 +16738,8 @@ namespace {
         /**
          * Set cost.
          *
-         * @param float $value
+         * @param float $value Total booking cost.
+         * @return void
          */
         public function set_cost($value)
         {
@@ -12484,7 +16747,7 @@ namespace {
         /**
          * Get customer_id.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_customer_id($context = 'view')
@@ -12493,7 +16756,8 @@ namespace {
         /**
          * Set customer_id.
          *
-         * @param integer $value
+         * @param integer $value Customer user ID.
+         * @return void
          */
         public function set_customer_id($value)
         {
@@ -12513,6 +16777,7 @@ namespace {
          *
          * @since 3.5.0
          * @param integer $value WooCommerce Analytics customer ID.
+         * @return void
          */
         public function set_woo_customer_id($value)
         {
@@ -12520,7 +16785,7 @@ namespace {
         /**
          * Get date_created.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_date_created($context = 'view')
@@ -12529,7 +16794,8 @@ namespace {
         /**
          * Set date_created.
          *
-         * @param string $timestamp Timestamp
+         * @param int|string $timestamp Timestamp or date string.
+         * @return void
          * @throws WC_Data_Exception
          */
         public function set_date_created($timestamp)
@@ -12538,7 +16804,7 @@ namespace {
         /**
          * Get date_modified.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_date_modified($context = 'view')
@@ -12547,7 +16813,8 @@ namespace {
         /**
          * Set date_modified.
          *
-         * @param string $timestamp
+         * @param string $timestamp Booking calendar timestamp or a date string parsed by strtotime().
+         * @return void
          * @throws WC_Data_Exception
          */
         public function set_date_modified($timestamp)
@@ -12556,8 +16823,8 @@ namespace {
         /**
          * Get end_time.
          *
-         * @param  string $context
-         * @param  bool   $local
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
+         * @param  bool   $local Whether to convert to the booking's saved local timezone.
          * @return int
          */
         public function get_end($context = 'view', $local = \false)
@@ -12566,7 +16833,8 @@ namespace {
         /**
          * Set end_time.
          *
-         * @param string $timestamp
+         * @param int|string $timestamp Timestamp or date string.
+         * @return void
          * @throws WC_Data_Exception
          */
         public function set_end($timestamp)
@@ -12575,7 +16843,7 @@ namespace {
         /**
          * Get google_calendar_event_id.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_google_calendar_event_id($context = 'view')
@@ -12584,7 +16852,8 @@ namespace {
         /**
          * Set google_calendar_event_id
          *
-         * @param string $value
+         * @param string $value ID of the linked Google Calendar event.
+         * @return void
          */
         public function set_google_calendar_event_id($value)
         {
@@ -12592,7 +16861,7 @@ namespace {
         /**
          * Get order ID.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_order_id($context = 'view')
@@ -12601,7 +16870,8 @@ namespace {
         /**
          * Set order_id
          *
-         * @param  int $value
+         * @param  int $value Linked order ID.
+         * @return void
          */
         public function set_order_id($value)
         {
@@ -12609,7 +16879,7 @@ namespace {
         /**
          * Get order_item_id.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_order_item_id($context = 'view')
@@ -12618,15 +16888,28 @@ namespace {
         /**
          * Set order_item_id.
          *
-         * @param integer $value
+         * @param integer $value Linked order item ID.
+         * @return void
          */
         public function set_order_item_id($value)
         {
         }
         /**
+         * Whether the booking references an order item that no longer exists.
+         *
+         * Order-only links are supported for manually associated and imported bookings.
+         *
+         * @internal
+         * @since 3.18.0
+         * @return bool
+         */
+        public function has_missing_order_item()
+        {
+        }
+        /**
          * Get parent ID.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_parent_id($context = 'view')
@@ -12635,7 +16918,8 @@ namespace {
         /**
          * Set parent ID.
          *
-         * @param  int $value
+         * @param  int $value Parent booking ID.
+         * @return void
          */
         public function set_parent_id($value)
         {
@@ -12643,8 +16927,8 @@ namespace {
         /**
          * Get person_counts.
          *
-         * @param  string $context
-         * @return integer
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
+         * @return array
          */
         public function get_person_counts($context = 'view')
         {
@@ -12652,7 +16936,8 @@ namespace {
         /**
          * Set person_counts.
          *
-         * @param integer $value
+         * @param array $value Person counts keyed by person type ID.
+         * @return void
          */
         public function set_person_counts($value)
         {
@@ -12660,7 +16945,7 @@ namespace {
         /**
          * Get product_id.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_product_id($context = 'view')
@@ -12669,7 +16954,8 @@ namespace {
         /**
          * Set product_id.
          *
-         * @param integer $value
+         * @param integer $value Booked product ID.
+         * @return void
          */
         public function set_product_id($value)
         {
@@ -12677,7 +16963,7 @@ namespace {
         /**
          * Get resource_id.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return integer
          */
         public function get_resource_id($context = 'view')
@@ -12686,7 +16972,8 @@ namespace {
         /**
          * Set resource_id.
          *
-         * @param integer $value
+         * @param integer $value Booked resource ID.
+         * @return void
          */
         public function set_resource_id($value)
         {
@@ -12694,8 +16981,8 @@ namespace {
         /**
          * Get start_time.
          *
-         * @param  string $context
-         * @param  bool   $local
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
+         * @param  bool   $local Whether to convert to the booking's saved local timezone.
          * @return int
          */
         public function get_start($context = 'view', $local = \false)
@@ -12704,7 +16991,8 @@ namespace {
         /**
          * Set start_time.
          *
-         * @param string $timestamp
+         * @param int|string $timestamp Timestamp or date string.
+         * @return void
          * @throws WC_Data_Exception
          */
         public function set_start($timestamp)
@@ -12713,7 +17001,7 @@ namespace {
         /**
          * Return the status without wc- internal prefix.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_status($context = 'view')
@@ -12723,7 +17011,7 @@ namespace {
          * Set status.
          *
          * @param string $new_status Status to change the order to. No internal wc- prefix is required.
-         * @return array details of change
+         * @return array{from: string, to: string} details of change
          */
         public function set_status($new_status)
         {
@@ -12731,7 +17019,7 @@ namespace {
         /**
          * Get local_timezone.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_local_timezone($context = 'view')
@@ -12740,7 +17028,8 @@ namespace {
         /**
          * Set local_timezone.
          *
-         * @param string $timestamp
+         * @param string $timezone Local timezone.
+         * @return void
          * @throws WC_Data_Exception
          */
         public function set_local_timezone($timezone)
@@ -12763,6 +17052,7 @@ namespace {
          * @since 3.0.0
          *
          * @param string|int $timestamp Timestamp in date format or Unix timestamp.
+         * @return void
          */
         public function set_date_cancelled($timestamp)
         {
@@ -12784,6 +17074,7 @@ namespace {
          * @since 3.0.0
          *
          * @param string $note Note to set.
+         * @return void
          */
         public function set_note($note)
         {
@@ -12805,18 +17096,20 @@ namespace {
          * @since 3.1.0
          *
          * @param string $attendance_status Attendance status to set.
+         * @return void
          */
         public function set_attendance_status($attendance_status)
         {
         }
         /*
         |--------------------------------------------------------------------------
-        | Conditonals
+        | Conditionals
         |--------------------------------------------------------------------------
         */
         /**
          * Checks the booking status against a passed in status.
          *
+         * @param string|string[] $status Status or statuses to check.
          * @return bool
          */
         public function has_status($status)
@@ -12833,6 +17126,8 @@ namespace {
         /**
          * See if this booking is within a block.
          *
+         * @param int $block_start Block start timestamp.
+         * @param int $block_end Block end timestamp.
          * @return boolean
          */
         public function is_within_block($block_start, $block_end)
@@ -12852,6 +17147,8 @@ namespace {
         /**
          * See if this booking is booked on a date.
          *
+         * @param int $block_start Block start timestamp.
+         * @param int $block_end Block end timestamp.
          * @return boolean
          */
         public function is_booked_on_day($block_start, $block_end)
@@ -12867,6 +17164,7 @@ namespace {
         }
         /**
          * Returns if persons are enabled/needed for the booking product
+         *
          * @return boolean
          */
         public function has_persons()
@@ -12874,6 +17172,7 @@ namespace {
         }
         /**
          * Returns if resources are enabled/needed for the booking product
+         *
          * @return boolean
          */
         public function has_resources()
@@ -12887,7 +17186,10 @@ namespace {
         /**
          * Returns booking start date.
          *
-         * @return string Date formatted via date_i18n
+         * @param string|null $date_format Date format, or null for the store's booking date format.
+         * @param string|null $time_format Time format, or null for the store's booking time format.
+         * @param bool        $local       Whether to use the booking's local time.
+         * @return string|false Date formatted via date_i18n, or false without a start date.
          */
         public function get_start_date($date_format = \null, $time_format = \null, $local = \false)
         {
@@ -12895,7 +17197,10 @@ namespace {
         /**
          * Returns booking end date.
          *
-         * @return string Date formatted via date_i18n
+         * @param string|null $date_format Date format, or null for the store's booking date format.
+         * @param string|null $time_format Time format, or null for the store's booking time format.
+         * @param bool        $local       Whether to use the booking's local time.
+         * @return string|false Date formatted via date_i18n, or false without an end date.
          */
         public function get_end_date($date_format = \null, $time_format = \null, $local = \false)
         {
@@ -12903,7 +17208,7 @@ namespace {
         /**
          * Return the amount of persons for this booking.
          *
-         * @return int
+         * @return array
          */
         public function get_persons()
         {
@@ -12919,15 +17224,24 @@ namespace {
         /**
          * Returns the object of the order corresponding to this booking.
          *
-         * @return WC_Product|Boolean
+         * @return WC_Product_Booking|false False when there is no product or it does not load.
          */
         public function get_product()
         {
         }
         /**
+         * Get the product whose settings determine this booking's resource usage.
+         *
+         * @since 3.14.0
+         * @return WC_Product_Booking|false
+         */
+        public function get_product_for_availability()
+        {
+        }
+        /**
          * Returns the object of the order corresponding to this booking.
          *
-         * @return WC_Order|Boolean
+         * @return WC_Order|false False when there is no order, or the order ID points at a refund.
          */
         public function get_order()
         {
@@ -12937,7 +17251,7 @@ namespace {
          *
          * @version 3.6.0
          *
-         * @return object containing customer information
+         * @return object{name: string, email: string, user_id: int} containing customer information
          */
         public function get_customer()
         {
@@ -12957,7 +17271,7 @@ namespace {
         /**
          * Get the resource/type for this booking if applicable.
          *
-         * @return bool|object WP_Post
+         * @return WC_Product_Booking_Resource|false
          */
         public function get_resource()
         {
@@ -12974,7 +17288,7 @@ namespace {
         /**
          * Schedule event for this booking.
          *
-         * @param string $type
+         * @param string $type Event type: 'reminder' or 'complete'.
          * @return bool Whether schedule was done or not.
          */
         public function maybe_schedule_event($type)
@@ -12982,14 +17296,59 @@ namespace {
         }
         /**
          * Schedule events for this booking.
+         *
+         * @return void
          */
         public function schedule_events()
         {
         }
         /**
+         * Schedule only the events that are missing from the cron or due at the wrong time.
+         *
+         * Never schedule a reminder whose time has passed: a reminder that already ran
+         * is also absent from the cron.
+         * Callers skip sites whose cron storage is filtered, see WC_Booking_Cron_Manager::repair_missing_cron_events_batch().
+         *
+         * @since 3.14.0
+         * @return void
+         */
+        public function schedule_missing_events()
+        {
+        }
+        /**
+         * Whether the linked order, if any, allows a reminder to be scheduled.
+         *
+         * @since 3.14.0
+         *
+         * @return bool
+         */
+        private function should_schedule_reminder()
+        {
+        }
+        /**
+         * Unix timestamp at which this booking's reminder is due.
+         *
+         * @since 3.14.0
+         *
+         * @return int
+         */
+        private function get_reminder_timestamp()
+        {
+        }
+        /**
+         * Unix timestamp at which this booking is due to be marked complete.
+         *
+         * @since 3.14.0
+         *
+         * @return int
+         */
+        private function get_complete_timestamp()
+        {
+        }
+        /**
          * Returns the cancel URL for a booking
          *
-         * @param string $redirect
+         * @param string $redirect URL to redirect to after cancellation.
          * @return string
          */
         public function get_cancel_url($redirect = '')
@@ -13001,9 +17360,10 @@ namespace {
         |--------------------------------------------------------------------------
         */
         /**
-         * Actualy create for the new booking belonging to an order.
+         * Actually create for the new booking belonging to an order.
          *
-         * @param string Status for new order
+         * @param string $status Status for new order.
+         * @return void
          */
         public function create($status = 'unpaid')
         {
@@ -13021,7 +17381,7 @@ namespace {
          * Will query for the post belonging to this booking and store it
          *
          * @return boolean
-         * @param int $booking_id
+         * @param int $booking_id Booking ID to load.
          */
         public function populate_data($booking_id)
         {
@@ -13029,7 +17389,7 @@ namespace {
         /**
          * Set the new status for this booking.
          *
-         * @param string $status
+         * @param string $status New booking status.
          * @return bool
          */
         public function update_status($status)
@@ -13038,7 +17398,7 @@ namespace {
         /**
          * Magic __isset method for backwards compatibility.
          *
-         * @param string $key
+         * @param string $key Legacy property name.
          * @return bool
          */
         public function __isset($key)
@@ -13047,7 +17407,7 @@ namespace {
         /**
          * Magic __get method for backwards compatibility.
          *
-         * @param string $key
+         * @param string $key Legacy property name.
          * @return mixed
          */
         public function __get($key)
@@ -13057,7 +17417,7 @@ namespace {
          * Get date localized to client timezone.
          *
          * @param  int $date timestamp to convert.
-         * @return string|null datetime string in client's timezone.
+         * @return int|false|null Timestamp in client's timezone.
          */
         public function get_localized_date($date)
         {
@@ -13066,8 +17426,18 @@ namespace {
          * If there is no local timezone assume server timezone.
          *
          * @since 1.15.18
+         * @return string
          */
         public function get_booking_timezone()
+        {
+        }
+        /**
+         * Whether the booking can be offered for rescheduling.
+         *
+         * @since 3.14.0
+         * @return bool
+         */
+        public function is_reschedulable()
         {
         }
         /**
@@ -13083,6 +17453,14 @@ namespace {
     }
     /**
      * Class WC_Global_Availability
+     *
+     * @package WooCommerce/Bookings
+     */
+    /**
+     * Class WC_Global_Availability
+     *
+     * @version 3.15.0
+     * @implements ArrayAccess<string, mixed>
      */
     class WC_Global_Availability extends \WC_Bookings_Data implements \ArrayAccess
     {
@@ -13286,9 +17664,7 @@ namespace {
          *
          * @param int $date Timestamp of beginning of the day to check.
          *
-         * @return null|array {
-         *   int $start  Timestamp of start time.
-         *   int $end    Timestamp of end time.
+         * @return array{start: int, end: int}|null Start and end timestamps of the rule on the day, or null.
          */
         public function get_time_range_for_date($date)
         {
@@ -13398,7 +17774,7 @@ namespace {
         /**
          * Set Priority.
          *
-         * @param string $priority Priority.
+         * @param int|string $priority Priority.
          *
          * @return WC_Global_Availability
          */
@@ -13408,7 +17784,7 @@ namespace {
         /**
          * Set Ordering.
          *
-         * @param string $ordering Ordering.
+         * @param int|string $ordering Ordering.
          *
          * @return WC_Global_Availability
          */
@@ -13527,6 +17903,8 @@ namespace {
     }
     /**
      * Class for a booking product's person types.
+     *
+     * @version 3.18.0
      */
     class WC_Product_Booking_Person_Type extends \WC_Bookings_Data
     {
@@ -13545,13 +17923,13 @@ namespace {
         /**
          * Constructor.
          *
-         * @param int|object|array $person_type
+         * @param int|object|array $person_type Existing person type ID or object, or zero for a new person type.
          */
         public function __construct($person_type = 0)
         {
         }
         /**
-         * Save should create or update based on object existance.
+         * Save should create or update based on object existence.
          *
          * @return int
          */
@@ -13561,7 +17939,7 @@ namespace {
         /**
          * __isset function for backwards compatibility with post data.
          *
-         * @param string $key
+         * @param string $key Legacy property name.
          * @return bool
          */
         public function __isset($key)
@@ -13570,8 +17948,8 @@ namespace {
         /**
          * __get function for backwards compatibility with post data.
          *
-         * @param string $key
-         * @return string
+         * @param string $key Legacy property name.
+         * @return string|int
          */
         public function __get($key)
         {
@@ -13584,7 +17962,7 @@ namespace {
         /**
          * Get parent ID.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_parent_id($context = 'view')
@@ -13593,7 +17971,8 @@ namespace {
         /**
          * Set parent ID.
          *
-         * @param  int $value
+         * @param  int $value Parent bookable product ID.
+         * @return void
          */
         public function set_parent_id($value)
         {
@@ -13601,7 +17980,7 @@ namespace {
         /**
          * Get name.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_name($context = 'view')
@@ -13610,7 +17989,8 @@ namespace {
         /**
          * Set name.
          *
-         * @param string $value
+         * @param string $value Display name.
+         * @return void
          */
         public function set_name($value)
         {
@@ -13618,7 +17998,7 @@ namespace {
         /**
          * Get description.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_description($context = 'view')
@@ -13627,7 +18007,8 @@ namespace {
         /**
          * Set description.
          *
-         * @param string $value
+         * @param string $value Description of the person type.
+         * @return void
          */
         public function set_description($value)
         {
@@ -13635,7 +18016,7 @@ namespace {
         /**
          * Get min.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_min($context = 'view')
@@ -13644,7 +18025,8 @@ namespace {
         /**
          * Set min.
          *
-         * @param int $value
+         * @param int $value Minimum count for this person type.
+         * @return void
          */
         public function set_min($value)
         {
@@ -13652,7 +18034,7 @@ namespace {
         /**
          * Get max.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_max($context = 'view')
@@ -13661,7 +18043,8 @@ namespace {
         /**
          * Set max.
          *
-         * @param int $value
+         * @param int|string $value Maximum person count, or an empty string for no maximum.
+         * @return void
          */
         public function set_max($value)
         {
@@ -13669,7 +18052,7 @@ namespace {
         /**
          * Get cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_cost($context = 'view')
@@ -13678,7 +18061,8 @@ namespace {
         /**
          * Set cost.
          *
-         * @param int $value
+         * @param int|float|string $value Cost amount.
+         * @return void
          */
         public function set_cost($value)
         {
@@ -13686,7 +18070,7 @@ namespace {
         /**
          * Get block_cost.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_block_cost($context = 'view')
@@ -13695,7 +18079,8 @@ namespace {
         /**
          * Set block_cost.
          *
-         * @param int $value
+         * @param int|float|string $value Cost amount.
+         * @return void
          */
         public function set_block_cost($value)
         {
@@ -13703,7 +18088,7 @@ namespace {
         /**
          * Get sort_order.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_sort_order($context = 'view')
@@ -13712,7 +18097,8 @@ namespace {
         /**
          * Set sort_order.
          *
-         * @param int $value
+         * @param int $value Display order within the product.
+         * @return void
          */
         public function set_sort_order($value)
         {
@@ -13721,6 +18107,12 @@ namespace {
     /**
      * Class for a booking product's resource type.
      * This object is associated with a bookable product and some data comes from that relationship.
+     *
+     * @property-read string $post_title Resource name, read through __get() for backwards compatibility with post data.
+     * @property-read int    $ID         Resource ID, read through __get().
+     * @property-read int    $menu_order Sort order, read through __get().
+     *
+     * @version 3.19.0
      */
     class WC_Product_Booking_Resource extends \WC_Bookings_Data
     {
@@ -13736,6 +18128,18 @@ namespace {
          * @var array
          */
         protected $data = array('availability' => array(), 'base_cost' => 0, 'block_cost' => 0, 'name' => '', 'parent_id' => 0, 'qty' => 1, 'sort_order' => 0, 'status' => 'publish');
+        /**
+         * Whether the data store could not save this resource.
+         *
+         * @var bool
+         */
+        private $save_failed = \false;
+        /**
+         * Whether metadata must wait until the post write succeeds.
+         *
+         * @var bool
+         */
+        private $defer_meta_save = \false;
         /**
          * Constructor. Needs a product ID in order to load data from the product/resource relationship.
          *
@@ -13754,17 +18158,45 @@ namespace {
         {
         }
         /**
-         * Save should create or update based on object existance.
+         * Save should create or update based on object existence.
          *
-         * @return int
+         * @return int Resource ID, or zero on failure.
          */
         public function save()
         {
         }
         /**
+         * Set whether the current resource write failed.
+         *
+         * @since 3.19.0
+         * @param bool $failed Whether the write failed.
+         * @return void
+         */
+        public function set_save_failed($failed)
+        {
+        }
+        /**
+         * Save a REST resource without persisting metadata if its post write fails.
+         *
+         * @since 3.19.0
+         * @return int Resource ID, or zero on failure.
+         */
+        public function save_from_rest()
+        {
+        }
+        /**
+         * Whether the data store should persist metadata after the post write.
+         *
+         * @since 3.19.0
+         * @return bool
+         */
+        public function should_defer_meta_save()
+        {
+        }
+        /**
          * __isset function for backwards compatibility with post data.
          *
-         * @param string $key
+         * @param string $key Legacy property name.
          * @return bool
          */
         public function __isset($key)
@@ -13773,8 +18205,8 @@ namespace {
         /**
          * __get function for backwards compatibility with post data.
          *
-         * @param string $key
-         * @return string
+         * @param string $key Legacy property name.
+         * @return string|int
          */
         public function __get($key)
         {
@@ -13815,7 +18247,7 @@ namespace {
          * Get availability.
          *
          * @since 1.15.70 Unserialize availability rules.
-         * @param string $context
+         * @param string $context Either 'view' for filtered values or 'edit' for stored values.
          *
          * @return array
          */
@@ -13825,7 +18257,8 @@ namespace {
         /**
          * Set availability.
          *
-         * @param array $value
+         * @param array $value Availability rules.
+         * @return void
          */
         public function set_availability($value)
         {
@@ -13838,7 +18271,7 @@ namespace {
         /**
          * Get parent ID.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_parent_id($context = 'view')
@@ -13847,8 +18280,10 @@ namespace {
         /**
          * Set parent ID.
          * The Parent is the product to which the resource belongs.
+         *
          * @access protected
-         * @param  int $value
+         * @param  int $value Parent bookable product ID.
+         * @return void
          */
         protected function set_parent_id($value)
         {
@@ -13856,7 +18291,7 @@ namespace {
         /**
          * Get name.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return string
          */
         public function get_name($context = 'view')
@@ -13865,7 +18300,8 @@ namespace {
         /**
          * Set name.
          *
-         * @param string $value
+         * @param string $value Display name.
+         * @return void
          */
         public function set_name($value)
         {
@@ -13873,7 +18309,7 @@ namespace {
         /**
          * Get the quantity set at resource level.
          *
-         * @param  string $context
+         * @param  string $context Either 'view' for filtered values or 'edit' for stored values.
          * @return int
          */
         public function get_qty($context = 'view')
@@ -13882,7 +18318,8 @@ namespace {
         /**
          * Set qty.
          *
-         * @param int $value
+         * @param int $value Maximum concurrent bookings for the resource.
+         * @return void
          */
         public function set_qty($value)
         {
@@ -13900,6 +18337,7 @@ namespace {
          * Set sort_order.
          *
          * @param int $value Sort order value.
+         * @return void
          */
         public function set_sort_order($value)
         {
@@ -13925,7 +18363,7 @@ namespace {
         /**
          * Get allowed statuses.
          *
-         * @return array
+         * @return string[]
          */
         public static function get_allowed_statuses()
         {
@@ -13934,6 +18372,7 @@ namespace {
          * Flush transients for all products related to a specific resource.
          *
          * @since  1.15.18
+         * @return void
          */
         public function flush_resource_transients()
         {
@@ -13948,7 +18387,7 @@ namespace {
      * Class for a booking product's team member resource type.
      *
      * @since 3.0.0
-     * @version 3.0.0
+     * @version 3.12.1
      */
     class WC_Product_Booking_Team_Member extends \WC_Product_Booking_Resource
     {
@@ -13979,6 +18418,7 @@ namespace {
          * Set resource role.
          *
          * @param string $value Role value.
+         * @return void
          */
         public function set_role($value)
         {
@@ -13996,6 +18436,7 @@ namespace {
          * Set resource email.
          *
          * @param string $value Email value.
+         * @return void
          */
         public function set_email($value)
         {
@@ -14013,6 +18454,7 @@ namespace {
          * Set resource phone number.
          *
          * @param string $value Phone number value.
+         * @return void
          */
         public function set_phone_number($value)
         {
@@ -14030,6 +18472,7 @@ namespace {
          * Set resource image ID.
          *
          * @param int $value Image ID value.
+         * @return void
          */
         public function set_image_id($value)
         {
@@ -14047,6 +18490,7 @@ namespace {
          * Set resource description.
          *
          * @param string $value Description value.
+         * @return void
          */
         public function set_description($value)
         {
@@ -14064,6 +18508,7 @@ namespace {
          * Set resource note.
          *
          * @param string $value Note value.
+         * @return void
          */
         public function set_note($value)
         {
@@ -14081,6 +18526,7 @@ namespace {
          * Set resource availability source.
          *
          * @param string $value Availability source: 'team_member' or 'store'.
+         * @return void
          */
         public function set_availability_source($value)
         {
@@ -14090,14 +18536,14 @@ namespace {
      * WC Booking Data Store: Stored in CPT.
      *
      * @todo When 2.6 support is dropped, implement WC_Object_Data_Store_Interface
-     * @version 3.10.0
+     * @version 3.20.0
      */
     class WC_Booking_Data_Store extends \WC_Data_Store_WP
     {
         /**
          * Meta keys and how they transfer to CRUD props.
          *
-         * @var array
+         * @var array<string, string>
          */
         private $booking_meta_key_to_props = array('_booking_all_day' => 'all_day', '_booking_cost' => 'cost', '_booking_customer_id' => 'customer_id', '_booking_woo_customer_id' => 'woo_customer_id', '_booking_order_item_id' => 'order_item_id', '_booking_parent_id' => 'parent_id', '_booking_persons' => 'person_counts', '_booking_product_id' => 'product_id', '_booking_resource_id' => 'resource_id', '_booking_start' => 'start', '_booking_end' => 'end', '_wc_bookings_gcalendar_event_id' => 'google_calendar_event_id', '_local_timezone' => 'local_timezone', '_booking_date_cancelled' => 'date_cancelled', '_booking_note' => 'note', '_booking_attendance_status' => 'attendance_status');
         /**
@@ -14108,20 +18554,43 @@ namespace {
          * site, so a set is never shared across a `switch_to_blog()` boundary.
          *
          * @since 3.10.0
-         * @var array
+         * @var array<string, array{blog_id: int, start: int, end: int, ids: int[], bookings: array<int, array{id: int, product_id: int, resource_id: int, status: string, all_day: bool, start: string, end: string}>|null}>
          */
         private static $prefetched_bookings = array();
         /**
          * Bookings transient version the prefetched sets were loaded against, per site.
          *
          * @since 3.10.0
-         * @var array
+         * @var array<int, string>
          */
         private static $prefetched_version = array();
         /**
+         * Request-local booking matches, keyed by blog ID and then order item ID.
+         *
+         * @since 3.19.0
+         * @var array<int, array<int, int[]>>
+         */
+        private static $order_item_booking_ids = array();
+        /**
+         * First booking query failure in this request. Later successful queries cannot repair its results.
+         *
+         * @var WP_Error|null
+         */
+        private static $query_error;
+        /**
+         * Get a safe availability error without changing the public datastore array contracts.
+         *
+         * @since 3.14.0
+         * @return WP_Error|null
+         * @phpstan-impure A later database lookup can set this request state.
+         */
+        public static function get_query_error()
+        {
+        }
+        /**
          * Returns the meta-key → CRUD-prop map for bookings.
          *
-         * @return array
+         * @return array<string, string>
          */
         public function get_meta_key_to_props_map()
         {
@@ -14134,7 +18603,9 @@ namespace {
         /**
          * Method to create a new booking in the database.
          *
-         * @param WC_Booking $booking
+         * @version 3.12.0
+         * @param WC_Booking $booking Booking being processed.
+         * @return void
          */
         public function create(&$booking)
         {
@@ -14142,7 +18613,8 @@ namespace {
         /**
          * Method to read an order from the database.
          *
-         * @param WC_Booking
+         * @param WC_Booking $booking Booking object.
+         * @return void
          */
         public function read(&$booking)
         {
@@ -14150,15 +18622,106 @@ namespace {
         /**
          * Method to update an order in the database.
          *
-         * @param WC_Booking $booking
+         * @param WC_Booking $booking Booking being processed.
+         * @return void
          */
         public function update(&$booking)
         {
         }
         /**
+         * Read only the stored booking fields shared with calendar subscribers.
+         *
+         * @since 3.20.0
+         * @param int $id Booking ID.
+         * @return array<string, int|string>
+         */
+        private function lifecycle_state($id)
+        {
+        }
+        /**
+         * Compare persisted values so repeated or refused changes produce no event.
+         *
+         * @since 3.20.0
+         * @param int                       $id     Booking ID.
+         * @param array<string, int|string> $before Stored state before saving, empty on creation.
+         * @return void
+         */
+        private function publish_lifecycle_event($id, $before)
+        {
+        }
+        /**
+         * WordPress moves reservations to and from trash outside of booking saves.
+         *
+         * @since 3.20.0
+         * @param int $id Post ID.
+         * @return void
+         */
+        public static function publish_trash_transition($id)
+        {
+        }
+        /**
+         * Permanent deletion, including cart expiry, bypasses the update path too.
+         *
+         * @since 3.20.0
+         * @param int          $id   Booking ID.
+         * @param WP_Post|null $post Deleted post.
+         * @return void
+         */
+        public static function publish_deletion($id, $post = \null)
+        {
+        }
+        /**
+         * Assign identity before WooCommerce queues delivery.
+         *
+         * @since 3.20.0
+         * @param int                       $id      Booking ID.
+         * @param string                    $type    Lifecycle event.
+         * @param array<string, int|string> $changes Changed fields.
+         * @return void
+         */
+        private static function publish_event($id, $type, $changes)
+        {
+        }
+        /**
+         * Mark an existing attendance record once without saving unrelated booking fields.
+         *
+         * @internal
+         * @since 3.20.0
+         * @param int $booking_id Booking ID.
+         * @return bool Whether this call changed attendance.
+         */
+        public function mark_attended($booking_id)
+        {
+        }
+        /**
+         * Persist only imported reference changes, leaving other metadata untouched.
+         *
+         * The caller invalidates availability caches for the old and new references.
+         *
+         * @since 3.18.0
+         * @param int               $booking_id Booking ID.
+         * @param array<string,int> $references Changed product_id and resource_id values.
+         * @return void
+         */
+        public function update_imported_references($booking_id, $references)
+        {
+        }
+        /**
+         * Record a metadata-only save without firing post-save hooks.
+         *
+         * @since 3.18.0
+         * @param int $booking_id Booking ID.
+         * @return void
+         */
+        private function update_booking_modified_time($booking_id)
+        {
+        }
+        /**
          * Method to delete an order from the database.
-         * @param WC_Booking
-         * @param array $args Array of args to pass to the delete method.
+         *
+         * @param WC_Booking $booking Booking object.
+         * @param array      $args Array of args to pass to the delete method.
+         * @return void
          */
         public function delete(&$booking, $args = array())
         {
@@ -14166,7 +18729,8 @@ namespace {
         /**
          * Helper method that updates all the post meta for a booking based on it's settings in the WC_Booking class.
          *
-         * @param WC_Booking
+         * @param WC_Booking $booking Booking object.
+         * @return void
          */
         protected function update_post_meta(&$booking)
         {
@@ -14174,7 +18738,7 @@ namespace {
         /**
          * For a given order ID, get all bookings that belong to it.
          *
-         * @param  int|array $order_id
+         * @param  int|array $order_id Order ID or list of order IDs.
          *
          * @return int[] Array of booking IDs.
          */
@@ -14184,10 +18748,33 @@ namespace {
         /**
          * For a given order item ID, get all bookings that belong to it.
          *
-         * @param  int $order_item_id
+         * @param  int $order_item_id Order item ID.
          * @return array
          */
         public static function get_booking_ids_from_order_item_id($order_item_id)
+        {
+        }
+        /**
+         * Scan booking metadata once for the order's items. A legacy booking can have
+         * a different parent order, so its order-item metadata determines the match.
+         *
+         * @since 3.19.0
+         * @param int $order_item_id Order item ID.
+         * @return int[] Booking IDs.
+         */
+        private static function lookup_booking_ids_for_order_item($order_item_id)
+        {
+        }
+        /**
+         * Discard matches when a booking's item link changes.
+         *
+         * @since 3.19.0
+         * @param int|int[] $meta_id   Added, updated or deleted metadata ID(s).
+         * @param int       $object_id Post ID.
+         * @param string    $meta_key  Metadata key.
+         * @return void
+         */
+        public static function invalidate_order_item_booking_ids($meta_id, $object_id, $meta_key)
         {
         }
         /**
@@ -14195,17 +18782,28 @@ namespace {
          * If the order contains non-booking items, it will return false.
          * Otherwise, it will return an array of Bookings.
          *
-         * @param  WC_Order $order
-         * @return bool|array
+         * @param  WC_Order $order Order being processed.
+         * @return array|false
          */
         public static function get_order_contains_only_bookings($order)
         {
         }
         /**
+         * Find Google Calendar event IDs linked to existing bookings.
+         *
+         * @since 3.19.0
+         * @param string[] $event_ids Event IDs received from Google Calendar.
+         * @return string[]
+         * @throws RuntimeException If the booking lookup fails.
+         */
+        public static function get_google_calendar_event_ids_with_bookings($event_ids)
+        {
+        }
+        /**
          * Get booking ids for an object  by ID. e.g. product.
          *
-         * @param  array
-         * @return array
+         * @param  array $filters Filters to apply.
+         * @return int[]
          */
         public static function get_booking_ids_by($filters = array())
         {
@@ -14213,7 +18811,7 @@ namespace {
         /**
          * For a given booking ID, get it's linked order ID if set.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
          * @return int
          */
         public static function get_booking_order_id($booking_id)
@@ -14222,7 +18820,7 @@ namespace {
         /**
          * For a given booking ID, get it's linked order item ID if set.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
          * @return int
          */
         public static function get_booking_order_item_id($booking_id)
@@ -14231,7 +18829,7 @@ namespace {
         /**
          * For a given booking ID, get it's linked order customer ID if set.
          *
-         * @param  int $booking_id
+         * @param  int $booking_id Booking ID.
          * @return int
          */
         public static function get_booking_customer_id($booking_id)
@@ -14269,7 +18867,7 @@ namespace {
          * @param  array   $status    Booking statuses
          * @param  integer $date_from Date from
          * @param  integer $date_to   Date to
-         * @return array of WC_Booking objects
+         * @return int[] Booking IDs.
          */
         public static function get_bookings_for_objects_query($ids, $status, $date_from = 0, $date_to = 0)
         {
@@ -14289,6 +18887,8 @@ namespace {
         /**
          * Finds existing bookings for a product and its tied resources.
          *
+         * An optional fourth argument supplies the candidate interval in minutes to include intraday buffers outside the range.
+         *
          * @param  WC_Product_Booking $bookable_product Bookable product
          * @param  int                $min_date         Minimum date
          * @param  int                $max_date         Maximum date
@@ -14299,10 +18899,11 @@ namespace {
         }
         /**
          * Return all bookings for a product in a given range.
-         * @param integer $start_date
-         * @param integer $end_date
-         * @param mixed   $product_or_resource_ids
-         * @param bool    $check_in_cart
+         *
+         * @param integer $start_date Start of the range as a booking timestamp.
+         * @param integer $end_date End of the range as a booking timestamp.
+         * @param mixed   $product_or_resource_ids Product or resource IDs to include, or zero for all.
+         * @param bool    $check_in_cart Whether to include bookings currently held in carts.
          *
          * @return array
          */
@@ -14353,7 +18954,7 @@ namespace {
          * @param array $args       Query args as built by `get_bookings_in_date_range()`.
          * @param int   $start_date Start of the range being looked up.
          * @param int   $end_date   End of the range being looked up.
-         * @return array|null Booking IDs, or null when the lookup cannot be served.
+         * @return int[]|null Booking IDs, or null when the lookup cannot be served.
          */
         private static function get_prefetched_booking_ids($args, $start_date, $end_date)
         {
@@ -14368,7 +18969,7 @@ namespace {
          * @since 3.10.0
          *
          * @param string $key Scope key.
-         * @return array Booking rows: id, product_id, resource_id, status, all_day, start, end.
+         * @return array<int, array{id: int, product_id: int, resource_id: int, status: string, all_day: bool, start: string, end: string}> Booking rows.
          */
         private static function load_prefetched_bookings($key)
         {
@@ -14395,9 +18996,9 @@ namespace {
          * @param array $args         Query args as built by `get_bookings_in_date_range()`.
          * @param int   $start_date   Start of the range being looked up.
          * @param int   $end_date     End of the range being looked up.
-         * @param array $product_ids  Product IDs the lookup is scoped to, if any.
-         * @param array $resource_ids Resource IDs the lookup is scoped to, if any.
-         * @return array Booking IDs.
+         * @param int[] $product_ids  Product IDs the lookup is scoped to, if any.
+         * @param int[] $resource_ids Resource IDs the lookup is scoped to, if any.
+         * @return int[] Booking IDs.
          */
         private static function filter_prefetched_bookings($rows, $args, $start_date, $end_date, $product_ids, $resource_ids)
         {
@@ -14415,7 +19016,7 @@ namespace {
         /**
          * Gets bookings for a product by ID.
          *
-         * @param int $product_id The id of the product that we want bookings for
+         * @param int   $product_id The id of the product that we want bookings for.
          * @param array $status Order statuses
          * @return array of WC_Booking objects
          */
@@ -14439,6 +19040,8 @@ namespace {
      */
     /**
      * WC Global Availability Data Store: Stored in Custom table.
+     *
+     * @version 3.15.0
      * @todo When 2.6 support is dropped, implement WC_Object_Data_Store_Interface
      */
     class WC_Global_Availability_Data_Store extends \WC_Data_Store_WP
@@ -14448,6 +19051,11 @@ namespace {
         const DEFAULT_MIN_DATE = '0000-00-00';
         const DEFAULT_MAX_DATE = '9999-99-99';
         protected $meta_type = 'bookings_availability';
+        /**
+         * Get the meta table and the field names that link meta rows to availability rules.
+         *
+         * @return array<string, string>
+         */
         protected function get_db_info()
         {
         }
@@ -14455,6 +19063,7 @@ namespace {
          * Create a new global availability in the database.
          *
          * @param WC_Global_Availability $availability WC_Global_Availability instance.
+         * @return void
          */
         public function create(&$availability)
         {
@@ -14463,6 +19072,7 @@ namespace {
          * Read availability from the database.
          *
          * @param  WC_Global_Availability $availability Instance.
+         * @return void
          * @throws Exception When webhook is invalid.
          */
         public function read(&$availability)
@@ -14472,6 +19082,7 @@ namespace {
          * Update a webhook.
          *
          * @param WC_Global_Availability $availability Instance.
+         * @return void
          */
         public function update(&$availability)
         {
@@ -14481,12 +19092,13 @@ namespace {
          *
          * @param WC_Global_Availability $availability Instance.
          * @param array                  $options      Options array.
+         * @return void
          */
         public function delete(&$availability, $options = array())
         {
         }
         /**
-         * Get all global availabilties defined in the database as objetcs.
+         * Get all global availabilties defined in the database as objects.
          *
          * @param array  $filters { @see self::build_query() }.
          * @param string $min_date { @see self::build_query() }.
@@ -14509,6 +19121,18 @@ namespace {
         {
         }
         /**
+         * Find the next batch of imported rules to verify after a Google Calendar resync.
+         *
+         * @param int    $after_id        Last verified rule ID.
+         * @param int    $limit           Maximum number of rules to return.
+         * @param string $source_meta_key Metadata key recording a rule's source calendar.
+         * @param string $calendar_source Selected calendar's source key.
+         * @return array<array{ID: string, gcal_event_id: string}>|null Null when the lookup fails.
+         */
+        public function get_google_availability_batch($after_id, $limit, $source_meta_key, $calendar_source)
+        {
+        }
+        /**
          * Get global availability as array.
          *
          * @param array  $filters { @see self::build_query() }.
@@ -14523,7 +19147,7 @@ namespace {
         /**
          * Builds query string for availability.
          *
-         * @param array $filters { @see self::build_query() }.
+         * @param array  $filters { @see self::build_query() }.
          * @param string $min_date Minimum date to select intersecting availability entries for (yyyy-mm-dd format).
          * @param string $max_date Maximum date to select intersecting availability entries for (yyyy-mm-dd format).
          *
@@ -14543,24 +19167,26 @@ namespace {
         }
         /**
          * Return all bookings and blocked availability for a product in a given range.
-         * @param integer $start_date
-         * @param integer $end_date
-         * @param mixed   $product_or_resource_ids
-         * @param bool    $check_in_cart
          *
-         * @return array
+         * @param integer $start_date Start of the range as a booking timestamp.
+         * @param integer $end_date End of the range as a booking timestamp.
+         * @param mixed   $product_or_resource_ids Product or resource IDs to include, or zero for all.
+         * @param bool    $check_in_cart Whether to include bookings currently held in carts.
+         *
+         * @return array<WC_Booking|WC_Global_Availability>
          */
         public static function get_events_in_date_range($start_date, $end_date, $product_or_resource_ids = 0, $check_in_cart = \true)
         {
         }
         /**
          * Return an array global_availability_rules
+         *
          * @since 1.13.0
          *
-         * @param  int   $start_date
-         * @param  int . $end_date
+         * @param  int $start_date Start of the range as a booking timestamp.
+         * @param  int $end_date End of the range as a booking timestamp.
          *
-         * @return array Days that are buffer days and therefor should be un-bookable
+         * @return WC_Global_Availability[] Store availability rules in the date range.
          */
         public static function get_global_availability_in_date_range($start_date, $end_date)
         {
@@ -14580,23 +19206,31 @@ namespace {
      * WC Bookable Product Data Store: Stored in CPT.
      *
      * @todo When 2.6 support is dropped, implement WC_Object_Data_Store_Interface
-     * @version 3.10.0
+     * @version 3.19.0
      */
     class WC_Product_Booking_Data_Store_CPT extends \WC_Product_Data_Store_CPT
     {
         /**
+         * Temporary object meta used when another creation source must suppress defaults.
+         *
+         * @internal
+         * @var string
+         */
+        public const SKIP_DEFAULT_PERSON_TYPES_META_KEY = '_wc_bookings_skip_default_person_types';
+        /**
          * Meta keys and how they transfer to CRUD props.
          *
-         * @var array
+         * @var array<string, string>
          */
-        private $booking_meta_key_to_props = array('_has_additional_costs' => 'has_additional_costs', '_wc_booking_apply_adjacent_buffer' => 'apply_adjacent_buffer', '_wc_booking_availability' => 'availability', '_wc_booking_block_cost' => 'block_cost', '_wc_booking_buffer_period' => 'buffer_period', '_wc_booking_calendar_display_mode' => 'calendar_display_mode', '_wc_booking_cancel_limit_unit' => 'cancel_limit_unit', '_wc_booking_cancel_limit' => 'cancel_limit', '_wc_booking_check_availability_against' => 'check_start_block_only', '_wc_booking_cost' => 'cost', '_wc_booking_default_date_availability' => 'default_date_availability', '_wc_booking_duration_type' => 'duration_type', '_wc_booking_duration_unit' => 'duration_unit', '_wc_booking_duration' => 'duration', '_wc_booking_enable_range_picker' => 'enable_range_picker', '_wc_booking_first_block_time' => 'first_block_time', '_wc_booking_has_person_types' => 'has_person_types', '_wc_booking_has_persons' => 'has_persons', '_wc_booking_has_resources' => 'has_resources', '_wc_booking_has_restricted_days' => 'has_restricted_days', '_wc_booking_has_shared_resource_qty' => 'has_shared_resource_qty', '_wc_booking_max_date_unit' => 'max_date_unit', '_wc_booking_max_date' => 'max_date_value', '_wc_booking_max_duration' => 'max_duration', '_wc_booking_max_persons_group' => 'max_persons', '_wc_booking_min_date_unit' => 'min_date_unit', '_wc_booking_min_date' => 'min_date_value', '_wc_booking_min_duration' => 'min_duration', '_wc_booking_min_persons_group' => 'min_persons', '_wc_booking_person_cost_multiplier' => 'has_person_cost_multiplier', '_wc_booking_person_qty_multiplier' => 'has_person_qty_multiplier', '_wc_booking_pricing' => 'pricing', '_wc_booking_qty' => 'qty', '_wc_booking_requires_confirmation' => 'requires_confirmation', '_wc_booking_resources_assignment' => 'resources_assignment', '_wc_booking_restricted_days' => 'restricted_days', '_wc_booking_user_can_cancel' => 'user_can_cancel', '_wc_display_cost' => 'display_cost', 'wc_booking_resource_label' => 'resource_label', '_price' => 'price', '_wc_booking_booking_location' => 'booking_location', '_wc_booking_booking_location_type' => 'booking_location_type');
+        private $booking_meta_key_to_props = array('_has_additional_costs' => 'has_additional_costs', '_wc_booking_apply_adjacent_buffer' => 'apply_adjacent_buffer', '_wc_booking_availability' => 'availability', '_wc_booking_block_cost' => 'block_cost', '_wc_booking_buffer_period' => 'buffer_period', '_wc_booking_calendar_display_mode' => 'calendar_display_mode', '_wc_booking_cancel_limit_unit' => 'cancel_limit_unit', '_wc_booking_cancel_limit' => 'cancel_limit', '_wc_booking_check_availability_against' => 'check_start_block_only', '_wc_booking_cost' => 'cost', '_wc_booking_default_date_availability' => 'default_date_availability', '_wc_booking_duration_type' => 'duration_type', '_wc_booking_duration_unit' => 'duration_unit', '_wc_booking_duration' => 'duration', '_wc_booking_enable_range_picker' => 'enable_range_picker', '_wc_booking_first_block_time' => 'first_block_time', '_wc_booking_has_person_types' => 'has_person_types', '_wc_booking_has_persons' => 'has_persons', '_wc_booking_has_resources' => 'has_resources', '_wc_booking_has_restricted_days' => 'has_restricted_days', '_wc_booking_has_shared_resource_qty' => 'has_shared_resource_qty', '_wc_booking_max_date_unit' => 'max_date_unit', '_wc_booking_max_date' => 'max_date_value', '_wc_booking_max_duration' => 'max_duration', '_wc_booking_max_persons_group' => 'max_persons', '_wc_booking_min_date_unit' => 'min_date_unit', '_wc_booking_min_date' => 'min_date_value', '_wc_booking_min_duration' => 'min_duration', '_wc_booking_min_persons_group' => 'min_persons', '_wc_booking_person_cost_multiplier' => 'has_person_cost_multiplier', '_wc_booking_person_qty_multiplier' => 'has_person_qty_multiplier', '_wc_booking_pricing' => 'pricing', '_wc_booking_qty' => 'qty', '_wc_booking_requires_confirmation' => 'requires_confirmation', '_wc_booking_resources_assignment' => 'resources_assignment', '_wc_booking_restricted_days' => 'restricted_days', '_wc_booking_show_daily_capacity' => 'show_daily_capacity', '_wc_booking_user_can_cancel' => 'user_can_cancel', '_wc_display_cost' => 'display_cost', 'wc_booking_resource_label' => 'resource_label', '_price' => 'price', '_wc_booking_booking_location' => 'booking_location', '_wc_booking_booking_location_type' => 'booking_location_type');
         public function __construct()
         {
         }
         /**
          * Force meta values on save.
          *
-         * @param  WC_Product $product
+         * @param  WC_Product $product Product whose required metadata is initialized.
+         * @return void
          */
         private function force_meta_values(&$product)
         {
@@ -14604,7 +19238,7 @@ namespace {
         /**
          * Method to create a new product in the database.
          *
-         * @param WC_Product_Booking $product
+         * @param WC_Product_Booking $product Product being processed.
          */
         public function create(&$product)
         {
@@ -14612,7 +19246,7 @@ namespace {
         /**
          * Method to read product data.
          *
-         * @param WC_Product
+         * @param WC_Product $product Product object.
          */
         public function read(&$product)
         {
@@ -14620,15 +19254,29 @@ namespace {
         /**
          * Method to update a product in the database.
          *
-         * @param WC_Product
+         * @param WC_Product $product Product object.
          */
         public function update(&$product)
         {
         }
         /**
+         * Set filtered person types on a booking product's first save.
+         *
+         * Only fills in a product that has person types enabled and none defined, so an explicit configuration is never overridden.
+         *
+         * @since 3.18.0
+         *
+         * @param WC_Product $product Product being saved.
+         * @return void
+         */
+        public static function maybe_set_default_person_types($product)
+        {
+        }
+        /**
          * Method to delete a product from the database.
-         * @param WC_Product
-         * @param array $args Array of args to pass to the delete method.
+         *
+         * @param WC_Product $product Product object.
+         * @param array      $args Array of args to pass to the delete method.
          */
         public function delete(&$product, $args = array())
         {
@@ -14636,8 +19284,8 @@ namespace {
         /**
          * Helper method that updates all the post meta for a product based on it's settings in the WC_Product class.
          *
-         * @param WC_Product
-         * @param bool $force Force all props to be written even if not changed. This is used during creation.
+         * @param WC_Product $product Product object.
+         * @param bool       $force Force all props to be written even if not changed. This is used during creation.
          * @since 3.0.0
          */
         public function update_post_meta(&$product, $force = \false)
@@ -14646,7 +19294,7 @@ namespace {
         /**
          * Read product data. Can be overridden by child classes to load other props.
          *
-         * @param WC_Product
+         * @param WC_Product $product Product object.
          */
         public function read_product_data(&$product)
         {
@@ -14654,7 +19302,8 @@ namespace {
         /**
          * Read resources from the database.
          *
-         * @param WC_Product
+         * @param WC_Product_Booking $product Booking product.
+         * @return void
          */
         protected function read_resources(&$product)
         {
@@ -14662,7 +19311,8 @@ namespace {
         /**
          * Read person types from the database.
          *
-         * @param WC_Product
+         * @param WC_Product_Booking $product Booking product.
+         * @return void
          */
         protected function read_person_types(&$product)
         {
@@ -14670,7 +19320,8 @@ namespace {
         /**
          * Update resources.
          *
-         * @param WC_Product
+         * @param WC_Product_Booking $product Booking product.
+         * @return void
          */
         protected function update_resources(&$product)
         {
@@ -14678,7 +19329,8 @@ namespace {
         /**
          * Update person types. Person types are objects.
          *
-         * @param WC_Product
+         * @param WC_Product_Booking $product Booking product.
+         * @return void
          */
         protected function update_person_types(&$product)
         {
@@ -14686,7 +19338,7 @@ namespace {
         /**
          * Get the booking products query args.
          *
-         * @return array
+         * @return array<string, mixed>
          */
         private static function get_booking_products_query_args()
         {
@@ -14694,7 +19346,7 @@ namespace {
         /**
          * Get all booking products.
          *
-         * @return array
+         * @return int[]
          */
         public static function get_bookable_product_ids()
         {
@@ -14702,13 +19354,15 @@ namespace {
         /**
          * Get all booking products for rest endpoint.
          *
-         * @return array
+         * @return int[]
          */
         public static function get_bookable_product_ids_for_slots_rest_endpoint()
         {
         }
         /**
          * Read all persons from the database.
+         *
+         * @return int[]
          */
         public static function get_person_types_ids()
         {
@@ -14716,13 +19370,16 @@ namespace {
     }
     /**
      * WC Bookable Product Person Type Data Store: Stored in CPT.
+     *
+     * @version 3.15.0
      */
     class WC_Product_Booking_Person_Type_Data_Store_CPT extends \WC_Data_Store_WP
     {
         /**
          * Create person type.
          *
-         * @param WC_Product_Booking_Person_Type $person_type
+         * @param WC_Product_Booking_Person_Type $person_type Person type being processed.
+         * @return void
          */
         public function create(&$person_type)
         {
@@ -14730,7 +19387,8 @@ namespace {
         /**
          * Method to read a person type from the database.
          *
-         * @param WC_Product_Booking_Person_Type
+         * @param WC_Product_Booking_Person_Type $person_type Person type object.
+         * @return void
          */
         public function read(&$person_type)
         {
@@ -14738,7 +19396,8 @@ namespace {
         /**
          * Method to update a person type in the database.
          *
-         * @param WC_Product_Booking_Person_Type $person_type
+         * @param WC_Product_Booking_Person_Type $person_type Person type being processed.
+         * @return void
          */
         public function update(&$person_type)
         {
@@ -14746,8 +19405,9 @@ namespace {
         /**
          * Delete a person type.
          *
-         * @param WC_Product_Booking_Person_Type $person_type
-         * @param array $args Array of args to pass to the delete method.
+         * @param WC_Product_Booking_Person_Type $person_type Person type being processed.
+         * @param array                          $args Array of args to pass to the delete method.
+         * @return void
          */
         public function delete(&$person_type, $args = array())
         {
@@ -14755,6 +19415,8 @@ namespace {
     }
     /**
      * WC Bookable Product Resource Data Store: Stored in CPT.
+     *
+     * @version 3.19.0
      */
     class WC_Product_Booking_Resource_Data_Store_CPT extends \WC_Data_Store_WP
     {
@@ -14767,13 +19429,14 @@ namespace {
         /**
          * Meta keys to props mapping.
          *
-         * @var array
+         * @var array<string, string>
          */
         protected $meta_key_to_props = array('_thumbnail_id' => 'image_id');
         /**
          * Flush transients for all products related to a specific resource.
          *
-         * @param WC_Product_Booking_Resource $resource
+         * @param WC_Product_Booking_Resource $resource Resource whose linked product caches are cleared.
+         * @return void
          */
         public function flush_resource_transients($resource)
         {
@@ -14781,7 +19444,8 @@ namespace {
         /**
          * Create resource.
          *
-         * @param WC_Product_Booking_Resource $resource
+         * @param WC_Product_Booking_Resource $resource Booking resource being processed.
+         * @return void
          */
         public function create(&$resource)
         {
@@ -14790,6 +19454,7 @@ namespace {
          * Method to read a resource from the database.
          *
          * @param WC_Product_Booking_Resource &$resource Resource object.
+         * @return void
          *
          * @throws Exception When resource cannot be read.
          */
@@ -14800,6 +19465,7 @@ namespace {
          * Method to update a resource in the database.
          *
          * @param WC_Product_Booking_Resource $resource The resource object.
+         * @return void
          */
         public function update(&$resource)
         {
@@ -14809,6 +19475,7 @@ namespace {
          *
          * @param WC_Product_Booking_Resource $resource The resource object.
          * @param array                       $args Array of args to pass to the delete method.
+         * @return void
          */
         public function delete(&$resource, $args = array())
         {
@@ -14817,6 +19484,7 @@ namespace {
          * Read resource data.
          *
          * @param WC_Product_Booking_Resource $resource Resource object.
+         * @return void
          */
         protected function read_resource_data(&$resource)
         {
@@ -14825,6 +19493,7 @@ namespace {
          * Read extra data associated with the resource.
          *
          * @param WC_Product_Booking_Resource $resource Resource object.
+         * @return void
          */
         protected function read_extra_data(&$resource)
         {
@@ -14834,6 +19503,7 @@ namespace {
          *
          * @param WC_Product_Booking_Resource $resource Resource object.
          * @param bool                        $force Force update. Used during create.
+         * @return void
          */
         protected function update_post_meta(&$resource, $force = \false)
         {
@@ -14841,7 +19511,7 @@ namespace {
         /**
          * Get all booking product resources.
          *
-         * @return array
+         * @return int[]
          */
         public static function get_bookable_product_resource_ids()
         {
@@ -14901,11 +19571,15 @@ namespace {
     }
     /**
      * Bookings Email Preview Class
+     *
+     * @version 3.12.1
      */
     class WC_Booking_Email_Previews
     {
         /**
          * Init method.
+         *
+         * @return void
          */
         public function init()
         {
@@ -14938,6 +19612,8 @@ namespace {
      * WC_Email_Admin_Booking_Cancelled class.
      *
      * An email sent to the admin when a booking is cancelled.
+     *
+     * @version 3.16.0
      */
     class WC_Email_Admin_Booking_Cancelled extends \WC_Email
     {
@@ -14951,7 +19627,7 @@ namespace {
          * trigger function.
          *
          * @access public
-         * @param string $booking_id
+         * @param int $booking_id Booking ID.
          * @return void
          */
         public function trigger($booking_id)
@@ -14990,6 +19666,8 @@ namespace {
      * WC_Email_Booking_Cancelled class.
      *
      * An email sent to the user when a booking is cancelled or not approved.
+     *
+     * @version 3.16.0
      */
     class WC_Email_Booking_Cancelled extends \WC_Email
     {
@@ -15003,6 +19681,7 @@ namespace {
          * trigger function.
          *
          * @access public
+         * @param int $booking_id Booking ID.
          * @return void
          */
         public function trigger($booking_id)
@@ -15040,9 +19719,17 @@ namespace {
      * WC_Email_Booking_Confirmed class.
      *
      * An email sent to the user when a booking is confirmed.
+     *
+     * @version 3.18.0
      */
     class WC_Email_Booking_Confirmed extends \WC_Email
     {
+        /**
+         * Constructor defaults, used to preserve direct property customizations.
+         *
+         * @var array<string, string>
+         */
+        private $booking_default_text = array();
         /**
          * Constructor
          */
@@ -15050,9 +19737,28 @@ namespace {
         {
         }
         /**
+         * Translate the default subject when it is read in the email locale.
+         *
+         * @since 3.13.0
+         * @return string
+         */
+        public function get_default_subject()
+        {
+        }
+        /**
+         * Translate the default heading when it is read in the email locale.
+         *
+         * @since 3.13.0
+         * @return string
+         */
+        public function get_default_heading()
+        {
+        }
+        /**
          * trigger function.
          *
          * @access public
+         * @param int $booking_id Booking ID.
          * @return void
          */
         public function trigger($booking_id)
@@ -15092,7 +19798,7 @@ namespace {
      * An email sent manually for bookings.
      *
      * @class   WC_Email_Booking_Notification
-     * @extends WC_Email
+     * @version 3.16.0
      */
     class WC_Email_Booking_Notification extends \WC_Email
     {
@@ -15112,6 +19818,9 @@ namespace {
          * trigger function.
          *
          * @access public
+         * @param int    $booking_id           Booking ID.
+         * @param string $notification_subject Notification subject.
+         * @param string $notification_message Notification message.
          * @return void
          */
         public function trigger($booking_id, $notification_subject, $notification_message, $attachments = array())
@@ -15157,6 +19866,8 @@ namespace {
      * WC_Email_Booking_Pending_Confirmation class.
      *
      * An email sent to the user when a booking is pending confirmation.
+     *
+     * @version 3.16.0
      */
     class WC_Email_Booking_Pending_Confirmation extends \WC_Email
     {
@@ -15170,6 +19881,7 @@ namespace {
          * trigger function.
          *
          * @access public
+         * @param int $booking_id Booking ID.
          * @return void
          */
         public function trigger($booking_id)
@@ -15209,7 +19921,7 @@ namespace {
      * An email sent to the user when a new booking is upcoming.
      *
      * @class   WC_Email_Booking_Reminder
-     * @extends WC_Email
+     * @version 3.16.0
      */
     class WC_Email_Booking_Reminder extends \WC_Email
     {
@@ -15223,6 +19935,7 @@ namespace {
          * trigger function.
          *
          * @access public
+         * @param int $booking_id Booking ID.
          * @return void
          */
         public function trigger($booking_id)
@@ -15260,6 +19973,8 @@ namespace {
      * WC_Email_New_Booking class.
      *
      * An email sent to the admin when a new booking is created.
+     *
+     * @version 3.16.0
      */
     class WC_Email_New_Booking extends \WC_Email
     {
@@ -15285,12 +20000,18 @@ namespace {
          * When bookings are created, orders and other parts may not exist yet. e.g. during order creation on checkout.
          *
          * This ensures emails are sent last, once all other logic is complete.
+         *
+         * @param int $booking_id Booking ID.
+         * @return void
          */
         public function queue_notification($booking_id)
         {
         }
         /**
          * trigger function.
+         *
+         * @param int $booking_id Booking ID.
+         * @return void
          */
         public function trigger($booking_id)
         {
@@ -15346,7 +20067,7 @@ namespace {
      *
      * Handles payment gateway for bookings.
      *
-     * @version 3.8.0
+     * @version 3.18.0
      */
     class WC_Bookings_Gateway extends \WC_Payment_Gateway
     {
@@ -15358,6 +20079,8 @@ namespace {
         }
         /**
          * Define the settings shown on the gateway admin screen.
+         *
+         * @return void
          */
         public function init_form_fields()
         {
@@ -15373,15 +20096,18 @@ namespace {
         /**
          * Process the payment and return the result
          *
-         * @param  int $order_id
+         * @param  int $order_id Order ID awaiting booking confirmation.
          *
-         * @return array
+         * @return array<string, string>
          */
         public function process_payment($order_id)
         {
         }
         /**
          * Output for the order received page.
+         *
+         * @param int $order_id Order ID.
+         * @return void
          */
         public function thankyou_page($order_id)
         {
@@ -15391,6 +20117,8 @@ namespace {
      * WC_Bookings_Addons class.
      *
      * Handles integration with WooCommerce Product Addons.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Addons
     {
@@ -15402,8 +20130,9 @@ namespace {
         }
         /**
          * Show grand total or not?
-         * @param  bool $show_grand_total
-         * @param  object $product
+         *
+         * @param  bool   $show_grand_total Whether Product Add-Ons should display its grand total.
+         * @param  object $product Product being processed.
          * @return bool
          */
         public function addons_show_grand_total($show_grand_total, $product)
@@ -15411,12 +20140,21 @@ namespace {
         }
         /**
          * Show options
+         *
+         * @param mixed $post Product post.
+         * @param mixed $addon Add-on data.
+         * @param mixed $loop Add-on index.
+         * @return void
          */
         public function addon_options($post, $addon, $loop)
         {
         }
         /**
          * Save options
+         *
+         * @param mixed $data Add-on data to save.
+         * @param mixed $i Add-on index.
+         * @return mixed
          */
         public function save_addon_options($data, $i)
         {
@@ -15424,23 +20162,32 @@ namespace {
         /**
          * Sanitize imported options.
          *
-         * @param array  $sanitized Addon as sanatized by plugin.
-         * @param array  $addon     Original addon before sanitation.
-         * @param string $key       Addon index in array.
+         * @param array<string, mixed> $sanitized Addon as sanitized by plugin.
+         * @param array<string, mixed> $addon     Original addon before sanitation.
+         * @param int|string           $key       Addon index in array.
+         * @return array<string, mixed>
          */
         public function import_addon_options($sanitized, $addon, $key)
         {
         }
         /**
          * Change addon price based on settings
-         * @return float
+         *
+         * @param mixed $cart_item_data Add-on cart item data.
+         * @param mixed $addon          Add-on data.
+         * @param mixed $product_id     Product ID.
+         * @param mixed $post_data      Posted data.
+         * @return mixed
          */
         public function addon_price($cart_item_data, $addon, $product_id, $post_data)
         {
         }
         /**
          * Don't adjust price for bookings since the booking form class adds the costs itself
-         * @return bool
+         *
+         * @param mixed $bool      Whether to adjust the price.
+         * @param mixed $cart_item Cart item.
+         * @return mixed The received value, or false for booking products.
          */
         public function adjust_price($bool, $cart_item)
         {
@@ -15473,6 +20220,8 @@ namespace {
     }
     /**
      * Deposits integration class.
+     *
+     * @version 3.20.0
      */
     class WC_Bookings_Deposits
     {
@@ -15486,8 +20235,19 @@ namespace {
          * Initialize the instance.
          *
          * @since 1.15.31
+         * @return void
          */
         protected function init()
+        {
+        }
+        /**
+         * Send the new booking notice for the initial deposit, not the final payment.
+         *
+         * @since 3.15.0
+         * @param mixed $actions Filtered booking email actions.
+         * @return mixed Booking email actions, or the original value if it is not an array.
+         */
+        public function add_partial_payment_email_actions($actions)
         {
         }
         /**
@@ -15498,6 +20258,7 @@ namespace {
          * @param integer $order_id Id of de order whose status is changing.
          * @param string $from Previous order status.
          * @param string $to New order status.
+         * @return void
          */
         public function handle_order_status_changed($order_id, $from, $to)
         {
@@ -15509,6 +20270,7 @@ namespace {
          *
          * @param integer $order_id to state which order we're working with.
          * @param object  $order we are working with.
+         * @return void
          */
         public function handle_on_hold_to_partial_payment($order_id, $order)
         {
@@ -15518,8 +20280,9 @@ namespace {
          *
          * @since 1.11.0
          *
-         * @param string  $order_status to be changed for filter.
+         * @param mixed   $order_status to be changed for filter.
          * @param integer $order_id to state which order we're working with.
+         * @return mixed
          */
         public function handle_partial_payment($order_status, $order_id)
         {
@@ -15531,6 +20294,7 @@ namespace {
          *
          * @param integer $order_id To find bookings.
          * @param string  $new_status To set to bookings of order.
+         * @return void
          */
         public function set_status_for_bookings_in_order($order_id, $new_status)
         {
@@ -15540,8 +20304,9 @@ namespace {
          *
          * @since 1.11.0
          *
-         * @param string  $order_status To filter/change.
+         * @param mixed   $order_status To filter/change.
          * @param integer $order_id To which this applies.
+         * @return mixed
          */
         public function handle_completed_payment($order_status, $order_id)
         {
@@ -15550,6 +20315,7 @@ namespace {
          * Register the Deposits integration post status.
          *
          * @since 1.11.0
+         * @return void
          */
         public function register_custom_post_status()
         {
@@ -15567,9 +20333,9 @@ namespace {
         /**
          * Make martial payment count as paid so items are added to Google calendar.
          *
-         * @param array $statuses Current paid statuses.
+         * @param string[] $statuses Current paid statuses.
          *
-         * @return array
+         * @return string[]
          */
         public function add_custom_paid_status($statuses)
         {
@@ -15580,6 +20346,7 @@ namespace {
          *
          * @see https://github.com/woocommerce/woocommerce-bookings/issues/2379
          * @since 1.15.14
+         * @param int $order_id Order ID.
          * @return void
          */
         public function save_order_status($order_id)
@@ -15622,14 +20389,14 @@ namespace {
     /**
      * WC Bookings class
      *
-     * @version 3.9.0
+     * @version 3.20.0
      */
     class WC_Bookings
     {
         /**
          * The single instance of the class.
          *
-         * @var $_instance
+         * @var WC_Bookings|null
          * @since 1.13.0
          */
         protected static $_instance = \null;
@@ -15644,6 +20411,8 @@ namespace {
         }
         /**
          * Initialize activation and deactivation hooks.
+         *
+         * @return void
          */
         public function init_hooks()
         {
@@ -15652,6 +20421,7 @@ namespace {
          * Init WooCommerce Bookings when plugins are loaded.
          *
          * @since 1.13.1
+         * @return void
          */
         public function woocommerce_bookings_init()
         {
@@ -15660,6 +20430,7 @@ namespace {
          * Declare compatibility with High-Performance Order Storage.
          *
          * @since 1.15.66
+         * @return void
          */
         public function declare_hpos_compatibility()
         {
@@ -15695,12 +20466,15 @@ namespace {
          * Cleanup on plugin deactivation.
          *
          * @since 1.11
+         * @return void
          */
         public function deactivate()
         {
         }
         /**
          * Activation hook.
+         *
+         * @return void
          */
         public function activate()
         {
@@ -15709,12 +20483,15 @@ namespace {
          * Load Classes.
          *
          * @throws Exception When composer install hasn't been ran.
+         * @return void
          */
         public function includes()
         {
         }
         /**
          * Init all the classes.
+         *
+         * @return void
          */
         private function init()
         {
@@ -15730,6 +20507,8 @@ namespace {
         }
         /**
          * Need to correct table names for meta to work.
+         *
+         * @return void
          */
         public function wpdb_table_fix()
         {
@@ -15741,12 +20520,15 @@ namespace {
          * and then actually shown once all necessary resources have been loaded.
          *
          * @since 1.14.4
+         * @return void
          */
         public function show_activation_notice()
         {
         }
         /**
          * Load the plugin text domain for translation.
+         *
+         * @return void
          */
         public function load_plugin_textdomain()
         {
@@ -15759,7 +20541,8 @@ namespace {
     }
     /**
      * Get a booking object
-     * @param  int $id
+     *
+     * @param  int|array|object $id Booking ID, data array, or post object.
      * @return WC_Booking|false
      */
     function get_wc_booking($id)
@@ -15767,10 +20550,23 @@ namespace {
     }
     /**
      * Get a bookable product object
-     * @param  int $id
+     *
+     * @param  int|WC_Product|false|null $id Product ID or object.
      * @return WC_Product_Booking|false
      */
     function get_wc_product_booking($id)
+    {
+    }
+    /**
+     * Whether the current visitor may view a booking product's public availability or price.
+     *
+     * @since 3.11.0
+     * @param WC_Product|false|null $product Product to check, or the failed lookup result.
+     * @return bool
+     *
+     * @phpstan-assert-if-true WC_Product_Booking $product
+     */
+    function wc_bookings_current_user_can_view_product($product)
     {
     }
     /**
@@ -15811,7 +20607,7 @@ namespace {
      *
      * @since 3.0.0
      *
-     * @return array
+     * @return string[]
      */
     function wc_booking_get_product_resource_post_types()
     {
@@ -15830,14 +20626,16 @@ namespace {
     /**
      * Gets a cost based on the base cost and default resource.
      *
-     * @param  WC_Product_Booking $product
-     * @return string
+     * @param  WC_Product_Booking $product Product being processed.
+     * @return string|float
      */
     function wc_booking_calculated_base_cost($product)
     {
     }
     /**
      * Santiize and format a string into a valid 24 hour time
+     *
+     * @param mixed $raw_time Raw time value.
      * @return string
      */
     function wc_booking_sanitize_time($raw_time)
@@ -15846,8 +20644,13 @@ namespace {
     /**
      * Returns true if the product is a booking product, false if not
      *
-     * @param WC_Product $product The product to check.
+     * Anything that is not a WC_Product, including the false/null results of a failed
+     * product lookup, is a non-booking product.
+     *
+     * @param mixed $product The product to check.
      * @return bool
+     *
+     * @phpstan-assert-if-true WC_Product_Booking $product
      */
     function is_wc_booking_product($product)
     {
@@ -15864,7 +20667,9 @@ namespace {
     }
     /**
      * Convert key to a nice readable label
-     * @param  string $key
+     *
+     * @param string $key     Data key.
+     * @param mixed  $product Product the label is for.
      * @return string
      */
     function get_wc_booking_data_label($key, $product)
@@ -15874,7 +20679,7 @@ namespace {
      * Convert status to human readable label.
      *
      * @since  1.10.0
-     * @param  string $status
+     * @param  string $status Booking status.
      * @return string
      */
     function wc_bookings_get_status_label($status)
@@ -15884,8 +20689,8 @@ namespace {
      * Returns a list of booking statuses.
      *
      * @since 1.9.13 Add new parameter that allows globalised status strings as part of the array.
-     * @param  string $context An optional context (filters) for user or cancel statuses
-     * @param boolean $include_translation_strings. Defaults to false. This introduces status translations text string. In future (2.0) should default to true.
+     * @param  string|null $context An optional context (filters) for user or cancel statuses.
+     * @param boolean     $include_translation_strings Defaults to false. This introduces status translations text string. In future (2.0) should default to true.
      * @return array $statuses
      */
     function get_wc_booking_statuses($context = 'fully_booked', $include_translation_strings = \false)
@@ -15897,8 +20702,8 @@ namespace {
      * @version  1.10.7
      * @see      WC_Booking::new_booking() for available $new_booking_data args
      * @param    int    $product_id you are booking
-     * @param    array  $new_booking_data
-     * @param    string $status
+     * @param    array  $new_booking_data Booking properties to assign.
+     * @param    string $status Initial booking status.
      * @param    bool   $exact If false, the function will look for the next available block after your start date if the date is unavailable.
      * @return   mixed  WC_Booking object on success or false on fail
      */
@@ -15926,7 +20731,7 @@ namespace {
     /**
      * Check if the order has booking that requires confirmation.
      *
-     * @param  WC_Order $order
+     * @param  WC_Order $order Order being processed.
      *
      * @return bool
      */
@@ -15993,11 +20798,56 @@ namespace {
      *
      * @since 3.6.0
      *
-     * @param string     $value   Raw CSV value.
-     * @param array|null $warning Out-param populated when offsets disagree with site.
-     * @return int|WP_Error Fake-UTC timestamp, 0 for empty, or WP_Error on invalid input.
+     * @param string|null $value   Raw CSV value.
+     * @param array|null  $warning Out-param populated when offsets disagree with site.
+     * @return int|false|WP_Error Fake-UTC timestamp, 0 for empty, or WP_Error on invalid input.
      */
     function wc_bookings_parse_csv_datetime($value, &$warning = \null)
+    {
+    }
+    /**
+     * Format a true UTC timestamp as ISO 8601 with the current site offset.
+     *
+     * Unlike wc_bookings_format_csv_datetime(), the input is a real instant (such as
+     * `date_cancelled`, stored from time()), so it is converted to site time rather
+     * than read as a wall clock.
+     *
+     * @since 3.17.0
+     *
+     * @param int|string $utc_ts UTC unix timestamp. Empty string or 0 returns ''.
+     * @return string ISO 8601 datetime with offset, or empty string.
+     */
+    function wc_bookings_format_csv_utc_datetime($utc_ts)
+    {
+    }
+    /**
+     * Parse a CSV datetime value into a true UTC timestamp.
+     *
+     * Counterpart of wc_bookings_format_csv_utc_datetime(). The value is read as an
+     * absolute instant: an offset in the value is honoured, and a value without one is
+     * read as site time. Numeric epochs and unparsable strings are rejected, as in
+     * wc_bookings_parse_csv_datetime().
+     *
+     * @since 3.17.0
+     *
+     * @param string|null $value Raw CSV value.
+     * @return int|WP_Error UTC timestamp, 0 for empty, or WP_Error on invalid input.
+     */
+    function wc_bookings_parse_csv_utc_datetime($value)
+    {
+    }
+    /**
+     * Build a DateTimeImmutable from a non-empty CSV datetime value.
+     *
+     * A value without an offset is read in the site timezone. Numeric epochs are
+     * rejected because they are ambiguous under the fake-UTC storage convention.
+     *
+     * @since 3.17.0
+     *
+     * @param string $value Raw CSV value.
+     * @return DateTimeImmutable|WP_Error
+     */
+    function wc_bookings_create_csv_datetime($value)
     {
     }
     /**
@@ -16016,13 +20866,15 @@ namespace {
      * @param int $product_id product ID.
      * @param int $resource_id resource ID
      *
-     * @return array Resources object.
+     * @return WC_Product_Booking_Resource|false Resource object.
      */
     function wc_booking_get_product_resource($product_id, $resource_id)
     {
     }
     /**
      * Output how priority rules work with full HTML.
+     *
+     * @return void
      */
     function wc_booking_rules_explanation_html()
     {
@@ -16049,10 +20901,10 @@ namespace {
      *
      * If $today is the current day, offset starts from NOW rather than midnight.
      *
-     * @param int $today Current timestamp, defaults to now.
-     * @param int $offset
-     * @param string $unit
-     * @return int
+     * @param int   $date Current timestamp, defaults to now.
+     * @param int   $offset Booking window offset.
+     * @param mixed $unit Filtered booking window unit.
+     * @return int|false
      */
     function wc_bookings_get_min_timestamp_for_day($date, $offset, $unit)
     {
@@ -16064,26 +20916,27 @@ namespace {
      * Replaces the WC_Product_Booking::get_available_bookings method.
      *
      * @param  WC_Product_Booking | integer $bookable_product Can be a product object or a booking prouct ID.
-     * @param  integer $start_date
-     * @param  integer $end_date
-     * @param  integer|null optional $resource_id
-     * @param  integer $qty
-     * @param  array   $intervals
+     * @param  integer                      $start_date Start of the range as a booking timestamp.
+     * @param  integer                      $end_date End of the range as a booking timestamp.
+     * @param  integer|null                 $resource_id Optional resource ID, or null to check all product resources.
+     * @param  integer                      $qty Number of places requested.
+     * @param  array                        $intervals Booking and base intervals in minutes.
+     * @param  string|null                  $failure Optional diagnostic reason for an unsuccessful check.
      * @return array|int|boolean|WP_Error False if no places/blocks are available or the dates are invalid.
      */
-    function wc_bookings_get_total_available_bookings_for_range($bookable_product, $start_date, $end_date, $resource_id = \null, $qty = 1, $intervals = array())
+    function wc_bookings_get_total_available_bookings_for_range($bookable_product, $start_date, $end_date, $resource_id = \null, $qty = 1, $intervals = array(), &$failure = \null)
     {
     }
     /**
      * (via Action Scheduler) Find available and booked blocks for specific resources (if any) and return them as array.
      *
-     * @param  int $product_id
+     * @param  int     $product_id Product ID.
      * @param  integer $min_date The starting date for the set of blocks
      * @param  integer $max_date The ending date for the set of blocks
-     * @param  integer $timezone_offset Timezone offest.
+     * @param  integer $timezone_offset Timezone offset.
      * @return void
      *
-     * @version  1.15.70
+     * @version  3.12.0
      */
     function wc_bookings_get_time_slots_scheduled($product_id, $min_date, $max_date, $timezone_offset)
     {
@@ -16092,6 +20945,7 @@ namespace {
      * Retrieve available booking time slots for a bookable product.
      *
      * @since 1.10.5
+     * @version 3.12.0
      *
      * @param  WC_Product_Booking $bookable_product The bookable product.
      * @param  array              $blocks           Array of block start timestamps.
@@ -16123,10 +20977,10 @@ namespace {
      *
      * @since 1.15.13
      *
-     * @param array   $array1 First array.
-     * @param array   $array1 Second array.
-     * @param integer $value  Value to add to the intersection.
-     * @return array          First array updated with $value at intersection.
+     * @param array<int, int> $array1 First array.
+     * @param array<int, int> $array2 Second array.
+     * @param integer         $value  Value to add to the intersection.
+     * @return array<int, int> First array updated with $value at intersection.
      */
     function wc_bookings_add_at_intersection($array1, $array2, $value)
     {
@@ -16148,8 +21002,8 @@ namespace {
      *
      * @since 1.15.13
      *
-     * @param  int $block    Block start timestamp.
-     * @param  int $interval Length of the block in minutes.
+     * @param  int       $block    Block start timestamp.
+     * @param  int|float $interval Length of the block in minutes.
      *
      * @return array<int,int> Associative array keyed by minute timestamp,
      *                        each initialized with value `0`.
@@ -16162,15 +21016,13 @@ namespace {
      *
      * @since 1.13.0
      * @since 1.15.0 Deprecated
-     * @param \WC_Product_Booking $bookable_product
-     * @param  array  $blocks
-     * @param  array  $intervals
-     * @param  integer $resource_id
-     * @param  integer $from The starting date for the set of blocks
-     * @param  integer $to
-     * @param  array $available_blocks
+     * @param \WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+     * @param  array               $blocks Candidate block start timestamps.
+     * @param  array               $intervals Booking and base intervals in minutes.
+     * @param  integer             $resource_id Resource ID, or zero to use the product.
+     * @param  integer             $from The starting date for the set of blocks.
+     * @param  integer             $to End of the requested range as a booking timestamp.
      * @return string
-     *
      */
     function wc_bookings_get_start_time_html($bookable_product, $blocks, $intervals = array(), $resource_id = 0, $from = 0, $to = 0)
     {
@@ -16179,16 +21031,15 @@ namespace {
      * Builds the data to display the end time for hours/minutes.
      *
      * @since 1.13.0
-     * @param \WC_Product_Booking $bookable_product
-     * @param  array  $blocks
-     * @param  string $start_date_time Date of the start time.
-     * @param  array  $intervals
-     * @param  integer $resource_id
-     * @param  integer $from The starting date for the set of blocks
-     * @param  integer $to
-     * @param  bool    $check Whether to just check if there's any data at all.
-     * @return array
-     *
+     * @param \WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+     * @param  array               $blocks Candidate block start timestamps.
+     * @param  string              $start_date_time Date of the start time.
+     * @param  array               $intervals Booking and base intervals in minutes.
+     * @param  integer             $resource_id Resource ID, or zero to use the product.
+     * @param  integer             $from The starting date for the set of blocks.
+     * @param  integer             $to End of the requested range as a booking timestamp.
+     * @param  bool                $check Whether to just check if there's any data at all.
+     * @return array|bool
      */
     function wc_bookings_get_end_times($bookable_product, $blocks, $start_date_time = '', $intervals = array(), $resource_id = 0, $from = 0, $to = 0, $check = \false)
     {
@@ -16198,15 +21049,14 @@ namespace {
      *
      * @since 1.13.0
      * @since 1.15.0 Deprecated
-     * @param \WC_Product_Booking $bookable_product
-     * @param  array  $blocks
-     * @param  string $start_date_time Date of the start time.
-     * @param  array  $intervals
-     * @param  integer $resource_id
-     * @param  integer $from The starting date for the set of blocks
-     * @param  integer $to
+     * @param \WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+     * @param  array               $blocks Candidate block start timestamps.
+     * @param  string              $start_date_time Date of the start time.
+     * @param  array               $intervals Booking and base intervals in minutes.
+     * @param  integer             $resource_id Resource ID, or zero to use the product.
+     * @param  integer             $from The starting date for the set of blocks.
+     * @param  integer             $to End of the requested range as a booking timestamp.
      * @return string
-     *
      */
     function wc_bookings_get_end_time_html($bookable_product, $blocks, $start_date_time = '', $intervals = array(), $resource_id = 0, $from = 0, $to = 0)
     {
@@ -16214,12 +21064,12 @@ namespace {
     /**
      * Find available blocks and return HTML for the user to choose a block. Used in class-wc-bookings-ajax.php.
      *
-     * @param \WC_Product_Booking $bookable_product
-     * @param  array  $blocks
-     * @param  array  $intervals
-     * @param  integer $resource_id
-     * @param  integer $from The starting date for the set of blocks
-     * @param  integer $to
+     * @param \WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+     * @param  array               $blocks Candidate block start timestamps.
+     * @param  array               $intervals Booking and base intervals in minutes.
+     * @param  integer             $resource_id Resource ID, or zero to use the product.
+     * @param  integer             $from The starting date for the set of blocks.
+     * @param  integer             $to End of the requested range as a booking timestamp.
      * @return string
      *
      * @version  1.10.7
@@ -16227,6 +21077,12 @@ namespace {
     function wc_bookings_get_time_slots_html($bookable_product, $blocks, $intervals = array(), $resource_id = 0, $from = 0, $to = 0)
     {
     }
+    /**
+     * Format a timestamp as an ISO 8601 date in the store timezone.
+     *
+     * @param int $timestamp Timestamp.
+     * @return string
+     */
     function get_time_as_iso8601($timestamp)
     {
     }
@@ -16234,11 +21090,11 @@ namespace {
      * Find available blocks and return HTML for the user to choose a block. Used in class-wc-bookings-ajax.php.
      *
      * @deprecated since 1.10.0
-     * @param \WC_Product_Booking $bookable_product
-     * @param  array  $blocks
-     * @param  array  $intervals
-     * @param  integer $resource_id
-     * @param  string  $from The starting date for the set of blocks
+     * @param \WC_Product_Booking $bookable_product Bookable product whose availability is checked.
+     * @param  array               $blocks Candidate block start timestamps.
+     * @param  array               $intervals Booking and base intervals in minutes.
+     * @param  integer             $resource_id Resource ID, or zero to use the product.
+     * @param  string              $from The starting date for the set of blocks.
      * @return string
      */
     function wc_bookings_available_blocks_html($bookable_product, $blocks, $intervals = array(), $resource_id = 0, $from = '')
@@ -16249,15 +21105,168 @@ namespace {
      *
      * @version 1.15.44
      *
-     * @param  WC_Booking $booking
+     * @param  WC_Booking $booking Booking being processed.
      * @param  bool       $is_admin To determine if this is being called in admin or not.
+     * @return void
      */
     function wc_bookings_get_summary_list($booking, $is_admin = \false)
     {
     }
     /**
+     * Whether each person type's cost is shown next to it.
+     *
+     * Follows the "Person type costs" setting on the Display tab of Bookings > Settings.
+     *
+     * @since 3.20.0
+     *
+     * @param  WC_Product_Booking|false|null $product Bookable product.
+     * @param  string                        $context 'booking_form' or 'booking_summary'.
+     * @return bool
+     */
+    function wc_bookings_show_person_type_costs($product, $context)
+    {
+    }
+    /**
+     * Whether a booking can charge an extra person something other than the person type's rate.
+     *
+     * With "Multiply all costs by person count" on, person costs are charged apart from the
+     * cost rules, but every person also pays the rest of the booking cost: the product's base
+     * and block costs, resource costs and whatever the cost rules make of them. Rates are only
+     * exact while the product costs are 0, no resource has a cost, and no rule turns a zero
+     * cost into another amount.
+     *
+     * With it off, the cost calculation adds person base costs to the booking's base cost and
+     * person block costs to each block's cost before the rules run, so a rule that multiplies,
+     * divides or sets one of those costs changes the person costs in it. Adding or subtracting
+     * an amount leaves them as they are, unless the booking total drops below 0 and is floored.
+     * Person count rules are the exception, whatever they do: they apply only within their
+     * person range, so the person who crosses a bound of that range pays the difference.
+     *
+     * Rules with no amounts never run, and time rules only run for products booked in minutes
+     * or hours.
+     *
+     * @since 3.20.0
+     *
+     * @see    WC_Bookings_Cost_Calculation::calculate_booking_cost()
+     * @param  WC_Product_Booking $product Bookable product.
+     * @return bool
+     */
+    function wc_bookings_person_costs_differ_from_rates($product)
+    {
+    }
+    /**
+     * Get a person type's base and block costs, as the shop displays them or excluding tax.
+     *
+     * Costs are normalized like WC_Bookings_Cost_Calculation::to_number(), except that
+     * values other than numbers and strings count as 0. Only positive costs are kept,
+     * because the cost calculation charges nothing else.
+     *
+     * @since 3.20.0
+     *
+     * @param  WC_Product_Booking             $product     Bookable product.
+     * @param  WC_Product_Booking_Person_Type $person_type Person type.
+     * @param  string                         $tax         'shop' to follow the shop tax display setting, or
+     *                                                     'excl' for amounts excluding tax. For prices entered
+     *                                                     including tax, these use the base tax rates unless
+     *                                                     `woocommerce_adjust_non_base_location_prices` is
+     *                                                     false, which makes them depend on the customer's location.
+     * @return float[] Amounts keyed 'cost' and 'block_cost', 0 for a cost that is not charged.
+     */
+    function wc_bookings_get_person_type_display_costs($product, $person_type, $tax = 'shop')
+    {
+    }
+    /**
+     * Describe a person type's costs, for example "$50.00 per person".
+     *
+     * These are the rates set on the person type, not a line total.
+     *
+     * @since 3.20.0
+     *
+     * @param  mixed                $cost          Base cost per person, ready to display.
+     * @param  mixed                $block_cost    Block cost per person, ready to display.
+     * @param  mixed                $duration      Length of one block.
+     * @param  mixed                $duration_unit Unit of one block.
+     * @param  array<string, mixed> $price_args    Arguments for wc_price(), such as the currency.
+     * @return string Plain text that may contain HTML entities, or '' when neither cost is positive.
+     */
+    function wc_bookings_get_person_type_cost_text($cost, $block_cost, $duration, $duration_unit, $price_args = array())
+    {
+    }
+    /**
+     * Add a person type's cost text to a label, for example "Adult ($50.00 per person)".
+     *
+     * @since 3.20.0
+     *
+     * @param  string $label     Label, such as the person type name.
+     * @param  string $cost_text Cost text, or '' to leave the label unchanged.
+     * @return string
+     */
+    function wc_bookings_add_person_type_cost_to_label($label, $cost_text)
+    {
+    }
+    /**
+     * Get what a booking's person type costs were charged for: its cost, persons and length.
+     *
+     * Kept next to the costs when the booking is made, then compared with the booking as it is
+     * now. An edited order line counts too, since WC_Booking_Order_Manager::sync_booking_costs()
+     * copies its price to the booking.
+     *
+     * @since 3.20.0
+     *
+     * @param  WC_Booking $booking Booking.
+     * @return array{cost: string, persons: int[], length: int}
+     */
+    function wc_bookings_get_person_type_costs_basis($booking)
+    {
+    }
+    /**
+     * Describe the costs a person type had when the booking was made.
+     *
+     * Reads the costs stored on the booking at creation, so later price changes do not
+     * rewrite past bookings. When the cart shows prices including tax, the tax rate the
+     * order charged on the booking's line is added. Bookings made before the costs were
+     * stored, bookings whose persons were charged other than the rates, free bookings, imported
+     * bookings, bookings created with a set cost through the REST API or create_wc_booking(),
+     * bookings restored by the cart's Undo without the costs they were made at, orders in another
+     * currency and, when the cart shows prices including tax, bookings without an order line
+     * that gives a tax rate return ''. So do bookings whose price or persons changed after they
+     * were made and, for a cost per block, bookings whose length changed.
+     *
+     * @since 3.20.0
+     *
+     * @param  mixed                         $booking        Booking.
+     * @param  int                           $person_type_id Person type ID.
+     * @param  WC_Product_Booking|false|null $product        The booking's product, when already loaded.
+     * @return string Plain text that may contain HTML entities, or ''.
+     */
+    function wc_bookings_get_booking_person_type_cost_text($booking, $person_type_id, $product = \null)
+    {
+    }
+    /**
+     * Store the person type costs on a new booking.
+     *
+     * Person types are priced on the product and can change at any time, so the costs the
+     * booking was made at are kept on the booking for its order and email summaries. The
+     * amounts are stored excluding tax, in the store's base currency; the summary adds the
+     * tax the order charged. Nothing is stored when an extra person can be charged something
+     * other than the rate, or when the booking is free, such as one an integration creates
+     * without a cost, since the rates would not be what the booking was charged. Costs
+     * are stored whatever the setting, so bookings made while it was off show them once it is on.
+     * A value already set before the first save is kept: imports and bookings created with a set
+     * cost store none, and bookings recreated by the cart's Undo keep the costs they were made at.
+     *
+     * @since 3.20.0
+     *
+     * @param  mixed $booking Booking about to be saved.
+     * @return void
+     */
+    function wc_bookings_store_person_type_costs($booking)
+    {
+    }
+    /**
      * Converts a string (e.g. yes or no) to a bool.
-     * @param  string $string
+     *
+     * @param  string|bool|int $string Value to convert.
      * @return boolean
      */
     function wc_bookings_string_to_bool($string)
@@ -16265,10 +21274,10 @@ namespace {
     }
     /**
      * @since 1.10.0
-     * @param $minute
-     * @param $check_date
+     * @param int $minute     Minutes after the check date.
+     * @param int $check_date Timestamp to count from.
      *
-     * @return int
+     * @return int|false
      */
     function wc_booking_minute_to_time_stamp($minute, $check_date)
     {
@@ -16277,7 +21286,7 @@ namespace {
      * Convert a timestamp into the minutes after 0:00
      *
      * @since 1.10.0
-     * @param integer $timestamp
+     * @param integer $timestamp Booking timestamp whose time of day is converted to minutes.
      * @return integer $minutes_after_midnight
      */
     function wc_booking_time_stamp_to_minutes_after_midnight($timestamp)
@@ -16309,6 +21318,7 @@ namespace {
      * Determine whether Booking time should be converted to local time.
      *
      * @since  1.11.4
+     * @param WC_Booking|null $booking Booking to check, or null to use the setting only.
      * @return bool
      */
     function wc_should_convert_timezone($booking = \null)
@@ -16320,8 +21330,9 @@ namespace {
      * In contexts where we have a product id, it will only delete the specific ones.
      * However, not all contexts will have a product id, e.g. Global Availability.
      *
-     * @param  int|null $bookable_product_id
+     * @param  int|null $bookable_product_id Product ID whose slot caches are cleared, or null for all products.
      * @since  1.13.12
+     * @return void
      */
     function delete_booking_slots_transient($bookable_product_id = \null)
     {
@@ -16382,8 +21393,8 @@ namespace {
      * Get an array of formatted time values.
      *
      * @since 1.15.0
-     * @param  string $timestamp
-     * @return array
+     * @param  int $timestamp Timestamp.
+     * @return array{timestamp: int, year: int, month: int, day: int, week: int, day_of_week: int, time: string}
      */
     function wc_bookings_get_formatted_times($timestamp)
     {
@@ -16391,7 +21402,7 @@ namespace {
     /**
      * Attempt to convert a date formatting string from PHP to Moment.
      *
-     * @param string $format
+     * @param string $format PHP date format to convert to Moment.js tokens.
      * @return string
      */
     function wc_bookings_convert_to_moment_format($format)
@@ -16501,18 +21512,19 @@ namespace {
      * WooCommerce fallback notice.
      *
      * @since 1.13.0
+     * @return void
      */
     function woocommerce_bookings_missing_wc_notice()
     {
     }
     \define('WC_BOOKINGS_ABSPATH', \dirname(__FILE__) . '/');
     \define('WC_BOOKINGS_ACTIVATION_NOTICE_KEY', 'woocommerce_bookings_show_activation_notice');
-    \define('WC_BOOKINGS_VERSION', '3.10.0');
+    \define('WC_BOOKINGS_VERSION', '3.20.0');
     // WRCS: DEFINED_VERSION.
-    \define('WC_BOOKINGS_DB_VERSION', '1.14.6');
+    \define('WC_BOOKINGS_DB_VERSION', '1.14.7');
     \define('WC_BOOKINGS_TEMPLATE_PATH', \untrailingslashit(\plugin_dir_path(__FILE__)) . '/templates/');
     \define('WC_BOOKINGS_PLUGIN_URL', \untrailingslashit(\plugins_url('/', __FILE__)));
     \define('WC_BOOKINGS_PLUGIN_PATH', \untrailingslashit(\plugin_dir_path(__FILE__)));
     \define('WC_BOOKINGS_MAIN_FILE', __FILE__);
-    \define('WC_BOOKINGS_GUTENBERG_EXISTS', \function_exists('register_block_type') ? \true : \false);
+    \define('WC_BOOKINGS_GUTENBERG_EXISTS', \true);
 }
