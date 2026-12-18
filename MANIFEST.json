@@ -294,6 +294,14 @@
                 "generated_at": "2026-12-11T03:04:10Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "0.7.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/paypal-payment-buttons.0.7.0.zip",
+                "source_zip_sha256": "2e43b5b1496ef721b52924842dd944a0bea97695ad4bef1853feed889a71dbae",
+                "stub_sha256": "06d5f58609836cf1736b76d5e583a628d57747c0c708b657f9e32a64e8acaa9f",
+                "generated_at": "2026-12-18T03:03:38Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "paywall-for-woocommerce": {
@@ -487,11 +495,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "1.4.3": {
-                "source_url": "https://downloads.wordpress.org/plugin/tiktok-for-business.1.4.3.zip",
-                "source_zip_sha256": "2eb0631dc59e1321765c9ae0badb8165287ab70a6bf31080e9721f957818948c",
-                "stub_sha256": "9f2020a82cd6a37a80959ae3cdefebabd850b04c9c0d603fbfec91b602c562c6",
-                "generated_at": "2026-10-31T03:03:36Z",
+            "1.4.5": {
+                "source_url": "https://downloads.wordpress.org/plugin/tiktok-for-business.1.4.5.zip",
+                "source_zip_sha256": "a97f6abd4eb63f58a96d2847ae3a296ce794e049d7c295ac6ba8f6f4d99e1ecd",
+                "stub_sha256": "b73b60429713af3266606b837b45f33dd1dba86e7303bce79c3c26336e7a2bcc",
+                "generated_at": "2026-12-18T03:04:43Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
@@ -562,6 +570,14 @@
                 "source_zip_sha256": "cbba146bfa2402f64f6dd6bdaa30f439d0dbbed70176e687d07294a0e09ba075",
                 "stub_sha256": "ff8e8b26eb9e47aed1fe3134ed422bdea3038e3896bfecbeb844bba047b6f424",
                 "generated_at": "2026-12-12T03:03:57Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "1.6.0": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-accommodation-bookings.1.6.0.zip",
+                "source_zip_sha256": "797c12271c481a58161b623005bb54bfff655af3036e1f6d06aa2a6bc141468e",
+                "stub_sha256": "903af18e58ce1426137b5b30b0180c409c595cb16b0fef3c42708ae6134cfe69",
+                "generated_at": "2026-12-18T03:05:41Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for tiktok-for-business 1.4.3.
+ * Generated stub declarations for tiktok-for-business 1.4.5.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -15,7 +15,7 @@ namespace {
          *
          * @var string[]
          */
-        private static $current_tiktok_for_woocommerce_version = '1.4.3';
+        private static $current_tiktok_for_woocommerce_version = '1.4.5';
         /**
          * Whether WooCommerce has been loaded.
          *
@@ -917,11 +917,13 @@ namespace {
         /**
          * Collect partner insights data
          *
-         * @param integer $store_tenure Store tenure in days.
+         * @param integer     $store_tenure   Store tenure in days.
+         * @param string|null $store_currency Optional precomputed store default currency.
+         * @param bool|null   $multicurrency  Optional precomputed multi-currency flag.
          *
          * @return array
          */
-        public function collect_partner_insights_data($store_tenure)
+        public function collect_partner_insights_data($store_tenure, $store_currency = \null, $multicurrency = \null)
         {
         }
         /**
@@ -972,6 +974,173 @@ namespace {
          * @return integer
          */
         private function get_product_count()
+        {
+        }
+        /**
+         * Build JSON-encoded extra_data payload for store profile telemetry updates.
+         *
+         * @param mixed       $plugin_version Current plugin version.
+         * @param string|null $store_currency Optional precomputed store default currency.
+         * @param bool|null   $multicurrency  Optional precomputed multi-currency flag.
+         *
+         * @return string
+         */
+        private function build_store_profile_extra_data($plugin_version, $store_currency = \null, $multicurrency = \null)
+        {
+        }
+        /**
+         * Encode an associative array as a JSON string with invalid-UTF8 resilience.
+         *
+         * @param array $data  Payload to encode.
+         * @param int   $flags Additional json_encode flags.
+         *
+         * @return string
+         */
+        private function encode_json_object(array $data, $flags = 0)
+        {
+        }
+        /**
+         * Check whether WooCommerce is loaded in this WordPress installation.
+         *
+         * @return bool
+         */
+        private function is_woocommerce_loaded()
+        {
+        }
+        /**
+         * Get stored TikTok advertiser ID when an access token is present.
+         *
+         * @return string
+         */
+        private function get_advertiser_id()
+        {
+        }
+        /**
+         * Get the WordPress site URL from settings for store profile telemetry.
+         *
+         * Reads the stored siteurl option first so WP-CLI/cron runs do not flip the
+         * configured scheme based on is_ssl().
+         *
+         * @return string
+         */
+        private function get_shop_url()
+        {
+        }
+        /**
+         * Get the configured default WooCommerce store currency.
+         *
+         * Reads the stored woocommerce_currency option first so runtime multi-currency
+         * filters do not mask the store's configured default currency.
+         *
+         * @return string
+         */
+        private function get_store_currency()
+        {
+        }
+        /**
+         * Get the configured WooCommerce store country/region ISO code.
+         *
+         * @return string
+         */
+        private function get_store_region()
+        {
+        }
+        /**
+         * Detect whether a recognized WooCommerce multi-currency plugin is active and enabled.
+         *
+         * @param string|null $base_currency Optional precomputed store default currency code.
+         *
+         * @return bool
+         */
+        private function is_multicurrency_enabled($base_currency = \null)
+        {
+        }
+        /**
+         * Declarative definitions for top WooCommerce multi-currency plugins.
+         *
+         * Each entry specifies activation markers (classes, constants, or plugin basenames)
+         * and a list of standardized option checks that must all pass for multi-currency
+         * to be considered enabled.
+         *
+         * @return array
+         */
+        private function get_multicurrency_plugin_definitions()
+        {
+        }
+        /**
+         * Check whether any activation marker for a plugin definition is active.
+         *
+         * @param array $markers        Activation markers (classes, constants, plugins).
+         * @param array $active_plugins Preloaded active plugin basenames.
+         *
+         * @return bool
+         */
+        private function is_plugin_definition_active(array $markers, array $active_plugins)
+        {
+        }
+        /**
+         * Collect active plugin basenames across single-site and multisite installs.
+         *
+         * @return array
+         */
+        private function get_active_plugin_basenames()
+        {
+        }
+        /**
+         * Evaluate all declarative option checks for a multi-currency plugin.
+         *
+         * @param array  $checks        Ordered list of option check primitives.
+         * @param string $base_currency Store default currency code.
+         *
+         * @return bool
+         */
+        private function evaluate_multicurrency_checks(array $checks, $base_currency)
+        {
+        }
+        /**
+         * Evaluate a single standardized option check primitive.
+         *
+         * @param array  $check         Check specification.
+         * @param string $base_currency Store default currency code.
+         *
+         * @return bool
+         */
+        private function evaluate_multicurrency_check(array $check, $base_currency)
+        {
+        }
+        /**
+         * Extract currency codes from a structured option array according to its source mode.
+         *
+         * @param array $raw   Raw option array.
+         * @param array $check Check specification.
+         *
+         * @return array
+         */
+        private function extract_currency_list(array $raw, array $check)
+        {
+        }
+        /**
+         * Read a WordPress option value, optionally indexing a nested array key.
+         *
+         * @param string      $option_name   Option name.
+         * @param string|null $key           Optional nested array key.
+         * @param mixed       $default_value Default value when missing.
+         *
+         * @return mixed
+         */
+        private function read_option_value($option_name, $key = \null, $default_value = \false)
+        {
+        }
+        /**
+         * Check whether a list of currency codes includes at least one active secondary currency.
+         *
+         * @param array  $currencies    Raw currency codes from plugin settings.
+         * @param string $base_currency Store default currency code.
+         * @param bool   $includes_base Whether the list normally includes the store base currency.
+         *
+         * @return bool
+         */
+        private function has_secondary_currency(array $currencies, $base_currency, $includes_base = \true)
         {
         }
         /**
@@ -1028,10 +1197,10 @@ namespace {
         /**
          * Fires the add to cart event
          *
-         * @param string $cart_item_key The cart item id
-         * @param string $product_id The product id
-         * @param string $quantity The quantity of products
-         * @param string $variation_id The variant id
+         * @param string    $cart_item_key The cart item id.
+         * @param int       $product_id    The product id.
+         * @param int|float $quantity      Quantity added by this action.
+         * @param int       $variation_id  The variant id.
          *
          * @return void
          */
@@ -1165,6 +1334,16 @@ namespace {
         {
         }
         /**
+         * Encodes a value as a JavaScript literal that is safe inside an inline script.
+         *
+         * @param mixed $value The value to encode.
+         *
+         * @return string
+         */
+        private static function js_literal($value)
+        {
+        }
+        /**
          * Gets the event's JS code to be enqueued or printed.
          *
          * @param string $event The event's type.
@@ -1178,35 +1357,14 @@ namespace {
         {
         }
         /**
-         * Gets the AM to be enqueued or printed.
+         * Gets the advanced matching identify() call to be enqueued or printed.
          *
          * @param string $pixel_code The pixel code.
-         * @param string $hashed_email The hashed email.
-         * @param string $hashed_phone The hashed phone.
-         * @param string $first_name The hashed first_name.
-         * @param string $last_name The hashed last_name
-         * @param string $city The city.
-         * @param string $state The state.
-         * @param string $country The country.
-         * @param string $zip_code The zip_code.
+         * @param array  $user The user data from get_user().
          *
          * @return string
          */
         private static function prepare_advanced_matching($pixel_code, $user)
-        {
-        }
-        /**
-         * Prints the given event.
-         *
-         * @param string $event The event's type.
-         * @param string $pixel_code The pixel code.
-         * @param array  $data The data to be passed to the JS function.
-         * @param string $hashed_email The hashed email.
-         * @param string $hashed_phone The hashed phone.
-         *
-         * @return void
-         */
-        private static function print_event($event, $pixel_code, $data, $hashed_email, $hashed_phone, $event_id)
         {
         }
         /**
@@ -1215,8 +1373,8 @@ namespace {
          * @param string $event The event's type.
          * @param string $pixel_code The pixel code.
          * @param array  $data The data to be passed to the JS function.
-         * @param string $hashed_email The hashed email.
-         * @param string $hashed_phone The hashed phone.
+         * @param string $event_id The unique id corresponding to the event.
+         * @param array  $user The user data from get_user().
          *
          * @return void
          */
@@ -1224,12 +1382,19 @@ namespace {
         {
         }
         /**
-         * Prints the enqueued base code and events snippets.
-         * Meant to be used in wp_head.
+         * Enqueues the pixel loader and queues Pageview before header scripts print.
          *
          * @return void
          */
         public static function print_script()
+        {
+        }
+        /**
+         * Attaches queued events before WordPress prints footer scripts.
+         *
+         * @return void
+         */
+        public static function flush_events()
         {
         }
         public static function track_page_view()
