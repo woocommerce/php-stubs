@@ -33,7 +33,7 @@ includes:
 ```
 
 Each extension has a directory in [`stubs/`](stubs), with a `<version>.neon` for the first release of
-each of its newest 10 minor versions, and for its newest release. Pin your minimum to the first
+each minor version since its oldest generated one, and for its newest release. Pin your minimum to the first
 release of a minor version.
 
 ## Usage in other tools

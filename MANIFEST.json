@@ -626,6 +626,13 @@
             }
         },
         "woocommerce-bookings": {
+            "3.10.0": {
+                "source_zip_sha256": "71142936ee0a1e95f4d9a4fc5ad456dfcf85f9f673f8001ea4ed39d6174a8ad8",
+                "stub_sha256": "b2737103cc8fcd1c504e3e71cf4b6e4caee102dc6ec2303ad5c05b47c3b80dd9",
+                "generated_at": "2026-10-21T21:31:02Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
             "3.11.0": {
                 "source_zip_sha256": "825490b40be97d95cafd8f7c39be3dade5f6045797031b6f1ea60d2ce25deee1",
                 "stub_sha256": "0f963b76c92c1e209a22bb4bd4d05fb8be73de48897862bf7122836d2308fc26",
@@ -758,6 +765,195 @@
             }
         },
         "woocommerce-composite-products": {
+            "4.1.0": {
+                "source_zip_sha256": "30006ca6fb566701ed503895b07b2e3c7bc0163a51ed2cdb64014ae0248af2cd",
+                "stub_sha256": "46db3436f4b16ad00448ba59eeb5479729420601cbbf6f4e44fcad8bd5ba518f",
+                "generated_at": "2026-10-21T21:33:27Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "4.2.0": {
+                "source_zip_sha256": "1a3228d1720839826075ce70ad6dcf7738269868d69364c73889d5251ef13ca7",
+                "stub_sha256": "860a3a069a438042e027e5695933bc6bf722b37ae71e8bad6a825bd6d3a9a4d8",
+                "generated_at": "2026-10-22T12:12:07Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "5.0.0": {
+                "source_zip_sha256": "75979bb6ccd315bc723f0045ce9846354d6a10d33a100cd76795d625b70c6eff",
+                "stub_sha256": "b3878cee0a46f93c1075516b8c46aba302c3ae94bff3aac149fcf95f3468d2b2",
+                "generated_at": "2026-10-22T12:12:26Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "5.1.0": {
+                "source_zip_sha256": "9eb43e66399d3a7ea20365569e786dea4e3680bb41248c39278c4d5e5bcc06e9",
+                "stub_sha256": "2c298e1a3e5f6c69ea120a59faff0874a95ef2816a88eec6741f0e91552f538e",
+                "generated_at": "2026-10-22T12:12:44Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.0.0": {
+                "source_zip_sha256": "a118f485b80f7c72dc4a52c63372306b28a91706cea8c222579e218bb5114bbf",
+                "stub_sha256": "6e215b48ff61934d41b57db38094714296e669b7667cab6ab296e51ea6069b84",
+                "generated_at": "2026-10-22T12:13:02Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.1.0": {
+                "source_zip_sha256": "8a863e30ab366ce18ade250d92b780b7d64a2ef6ff1bc16e996618a92c2dfc81",
+                "stub_sha256": "c8b343055e307971ade5ae29d2a073c4f9b06c570d0ec0d4cd836761465dae4e",
+                "generated_at": "2026-10-22T12:13:20Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.2.0": {
+                "source_zip_sha256": "76fc4f909474f05e55d59c4347487dd494e0b66f7dc6294c1d132e93159cae7e",
+                "stub_sha256": "3af42fd29d9a9074a16fbeed520e775732da41b5b1ca1791ba78d1d95eacddfa",
+                "generated_at": "2026-10-22T12:13:39Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.0.0": {
+                "source_zip_sha256": "5d6199b42166757e926561dfe5bfe6ac9a5f40eb6486f72294a0018f7e032b8d",
+                "stub_sha256": "c703a5267415043a95b3a8d4168cde155c4dbb84f83a39f5e58e43928cb331c8",
+                "generated_at": "2026-10-22T12:13:57Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.1.0": {
+                "source_zip_sha256": "95cbb80f5ee7e832aa09321e011c8fdc430674bb202cbb34423bb2cced4c117f",
+                "stub_sha256": "9c64f4102300380472362875559eaa33ba86d4b7089e992f2b7e1f4f67347a54",
+                "generated_at": "2026-10-22T12:14:16Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.0.0": {
+                "source_zip_sha256": "473503c46af23d584971cea94ffb7b06b8e896a52d28ba461103567e658c2b82",
+                "stub_sha256": "b329e30d89dd29bca10ac0cd9b604bcfb07b066bd17de80696d2a8306d58bf79",
+                "generated_at": "2026-10-22T12:14:35Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.1.0": {
+                "source_zip_sha256": "2b79e9e2d8e4e48fd8e8dadf19ce31f98108909f9328e7af20e221d4dc6b9975",
+                "stub_sha256": "556db4767da2006fabd1a28220ccac1bacb4da2a505c16f3e2371f3a2e95c27f",
+                "generated_at": "2026-10-22T12:14:54Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.2.0": {
+                "source_zip_sha256": "d513b545813bd6ee017dd23aebde1d087d7de6ef1bc3446b677808e7cbbf3764",
+                "stub_sha256": "10544fe9bf7ec460fbf53b37c9034656160fa7f9fae95463b8c5ec94a6b764cf",
+                "generated_at": "2026-10-22T12:15:13Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.3.0": {
+                "source_zip_sha256": "3f9db2fec327241edaaf4b1adc081e6723c5f2dcd8966fcf89d0f37d3aef23dc",
+                "stub_sha256": "2d1468976a8eb90bf3ed41280a77574534513a121f804d94392dccbadc4f6ea6",
+                "generated_at": "2026-10-22T12:15:32Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.4.0": {
+                "source_zip_sha256": "55012563aaca72e9e56d7f7a0040df8eeef6c68d518888bd13b36f0361584e9a",
+                "stub_sha256": "a5f81042374780c581f9a2a662245bfa180cdd8931ebeccb3046397a05d9c67b",
+                "generated_at": "2026-10-22T12:15:51Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.5.0": {
+                "source_zip_sha256": "7bd3d72954b47ee94bb1e042dae9e07866f3759e620e8171a3c003c46b592e1d",
+                "stub_sha256": "e759eaa50ba9c9c83ca67b1d5e73984508b7fe31c0a6f1cdd5a7dfcd9362aa54",
+                "generated_at": "2026-10-22T12:16:10Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.6.0": {
+                "source_zip_sha256": "68f8f178b6f8f7f84ed87c91687d45754d62d6ab34cfb59525821891cd34ad14",
+                "stub_sha256": "4b2556adb8998b95971777b0a13ba7497305b790a2db0d2b48063d3a22553a11",
+                "generated_at": "2026-10-22T12:16:29Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.7.0": {
+                "source_zip_sha256": "d4a3a172cf9e91626e361a80c82043d59b6ac8e179d68211c0297778c4ba3f1f",
+                "stub_sha256": "39047c51896d57d7db6bbb042ddda3d1f80ad9ad6855fbfc93dacd33a5d7ae16",
+                "generated_at": "2026-10-22T12:16:48Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.8.0": {
+                "source_zip_sha256": "e13cc8b8da8300387fb1492365d263c685fa232c2a656e92cc05ea82bec87f72",
+                "stub_sha256": "168661b69679589d49ed8df8b21f0eac00ece68f68b296edb9f9567dd8427a0a",
+                "generated_at": "2026-10-23T07:46:49Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.9.0": {
+                "source_zip_sha256": "5724883b55c2fbe811c7b680396a6f5a6ab14d51bd8271f89e45fd9f5aa06cb5",
+                "stub_sha256": "dc1e030ac0ab15ec8604c287c197ba68426d29435b23c8a3563724137373369e",
+                "generated_at": "2026-10-23T07:45:32Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "8.10.0": {
+                "source_zip_sha256": "27c70ef09d833c9bf4e81d1c75c9eed01c8bb6d9b8034d52b492620d13617d7e",
+                "stub_sha256": "63ed8eab986b19f6cc5a1b996cf9c6afbc480505df068aad59aae61a7ca1e299",
+                "generated_at": "2026-10-23T07:46:10Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "9.0.0": {
+                "source_zip_sha256": "7b2ea6191a28eb21021f6d84c2c695d2eafa2cc8e788cf5c034bbcb7c7bbd51e",
+                "stub_sha256": "19239b04173b27ad3b2efd0a1f4335d5bc4c048fef7b27b05c6e4d6ae87d4f7f",
+                "generated_at": "2026-10-23T03:03:35Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "9.1.0": {
+                "source_zip_sha256": "d2007485517380c4e9a29cc9ed084344901ce4c8c28fac41ee2283bfe3dc586c",
+                "stub_sha256": "08ca844c9f1fff2284cd35fad531df7d446967441dec19df9050175e060263b4",
+                "generated_at": "2026-10-23T03:04:12Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "10.0.0": {
+                "source_zip_sha256": "1dafe4e105deb2f98ef0b228572279266c9ad03ed34c075d721ac1704a8a221d",
+                "stub_sha256": "32529af9504d4f7456b93199da3d42db03c99b50c2c309cb2fd976f44dc11f1d",
+                "generated_at": "2026-10-23T03:04:41Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "10.1.0": {
+                "source_zip_sha256": "16c4387a6abe5ab08361d6619b9affc332623b3edef655ee3b510b56f62ca2c6",
+                "stub_sha256": "2c045626b6c5333d8ca3887f90ebdfb2b802ecae134a534938d32eaf6a467658",
+                "generated_at": "2026-10-21T21:31:59Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "10.2.0": {
+                "source_zip_sha256": "8687297db9d05deee05d0f1adda9a08502db0d96cec1127f10d75ab0557ac4ba",
+                "stub_sha256": "63fd898b92a4ec64fe2f3b0c3c2768e776ca223bd755a7091c8efa73676a6e29",
+                "generated_at": "2026-10-21T21:32:26Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "10.3.0": {
+                "source_zip_sha256": "b3389e71000d75acc1ce61e5f166948782e1f0478415c7518cf46546e18f33bc",
+                "stub_sha256": "3bf2e50eaec7e61931b6ea4349d31636b8e59ef427f2ccc7cbcb037a323cf989",
+                "generated_at": "2026-10-23T03:05:09Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "10.4.0": {
+                "source_zip_sha256": "ed19dedc027ce3bdd2a2f214c8ab1e4888e0145b18dbd2e03779218a714caa83",
+                "stub_sha256": "eeb39688855f99ffd46f6d325c58cd005991b9e3bc740673ce90f19d0ef4bfc6",
+                "generated_at": "2026-10-23T03:05:38Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
             "10.5.0": {
                 "source_zip_sha256": "ba8e863747488c2a3ad7034f814b437a9559f8b06071719a417b340cb1d37a7d",
                 "stub_sha256": "cb8f3b90d1881c41f9414ba354089553b98d8dee427565b4fc7c2e2f8fd43fcb",
@@ -1412,6 +1608,55 @@
             }
         },
         "woocommerce-product-addons": {
+            "7.2.0": {
+                "source_zip_sha256": "aa375cfb3a3acadb96fe505872f5ee9580cdff3a3d57774a98970394450d7b84",
+                "stub_sha256": "4fe93de07f6f310931bba7491b9ec712a60c768d2a8a4b6eaf3cadc2e197085b",
+                "generated_at": "2026-10-23T21:01:10Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.3.0": {
+                "source_zip_sha256": "57700a01faf426e8812f84d7e0f9961c8b1024412659a04cfb5de149420b68fd",
+                "stub_sha256": "abe85aa5b9f915798f735f733b5790d61c60ea783e04529530e56ec52b1cf15f",
+                "generated_at": "2026-10-23T21:01:11Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.4.0": {
+                "source_zip_sha256": "80d554e34a3d7ccc364b2ed6a533d3a2aedb128dd5cdfa9c90767ffba644c98b",
+                "stub_sha256": "bfe9072bbc4bac496000c353dfa62964d4418d1cb9277856ab121220a2767ddd",
+                "generated_at": "2026-10-23T21:01:12Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.5.0": {
+                "source_zip_sha256": "7cb2c1c0069d3353a3b4e84966d7fa2e8279dec625c66d4b5b537eff0ea25f00",
+                "stub_sha256": "02acbac99245cf35088e3d3614bc573474ec3164c171d54d5ccc3e57d8f5dcac",
+                "generated_at": "2026-10-23T21:01:12Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.6.0": {
+                "source_zip_sha256": "f6b35e558b109d1d8c08938b2dbfc172628eef62cfcf780123996e33d0d5e74c",
+                "stub_sha256": "acd569848e916807872f787cecf6d27d402b379e6c16f26014fb4c6b978455af",
+                "generated_at": "2026-10-23T21:01:13Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.7.0": {
+                "source_zip_sha256": "cb02356b966d1b3b339da7968df0eae3c0746c5b5069d2272136ea75159ec650",
+                "stub_sha256": "eea836d0d6d620f916d5504aed7b06b0a6c7136cb20e7e46b20a031cac934f16",
+                "generated_at": "2026-10-23T21:01:14Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.8.0": {
+                "source_zip_sha256": "3634a62780594b599b734e0f1c5cb29ecfc3c79a2234dee30a5f85a2c5e7a0cc",
+                "stub_sha256": "6e3f3165b4155cf3f6ca7984205470958bdcb66f56d5c3d8cf140beb932758df",
+                "generated_at": "2026-10-23T21:01:15Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
             "7.9.0": {
                 "source_zip_sha256": "bf99c2225a4872d870c8b888a96efa0fc841bd682821834d55289a3c243040e6",
                 "stub_sha256": "9fa5a8df6b00667b621f1d2d27ca8715dd0c089fa17ac81e397495d11c407647",
@@ -1484,6 +1729,216 @@
             }
         },
         "woocommerce-product-bundles": {
+            "5.11.0": {
+                "source_zip_sha256": "ffb644efe461df32dfa54c7253586fa62d76fa1caa49aed54b1a0cebed10b42f",
+                "stub_sha256": "2db109960abd5596b709157ce101563268612ef70eb5356fd42d262df3076a6e",
+                "generated_at": "2026-10-21T21:38:47Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "5.12.0": {
+                "source_zip_sha256": "437509a9724c4cbd9506308b25fe26b90f0927c879b8c7777585485fcd0fb929",
+                "stub_sha256": "f116be39b426ce9afa67255a1523d01114be67fb4953b1885f50de3397d47df0",
+                "generated_at": "2026-10-22T16:29:41Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "5.13.0": {
+                "source_zip_sha256": "ba414c009e1270b195b12999a489079cdcf5e0e2a24ca8ebec912fc331a08cfe",
+                "stub_sha256": "fa3b279b3f33dffd61bf973e2c037dc4e1ad3597456e644ecdc89339391427de",
+                "generated_at": "2026-10-22T16:31:23Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "5.14.0": {
+                "source_zip_sha256": "b6375d0057f1bc49b07def82f2e6f9864d6c531bd3bbb369149d2e6d56dbc34b",
+                "stub_sha256": "8b00e44e8a606b612487a28e92c9a77ddda9769c0594997b3067c7d2c89129ea",
+                "generated_at": "2026-10-22T16:33:05Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.0.0": {
+                "source_zip_sha256": "ece431ab7253e6240819e11f2e0a017c709ec7b621cff6b0fc43ee0116aad4ac",
+                "stub_sha256": "e24b38f1bb60ea77051479568399307584e0d2c4382278600879dc4b84b51514",
+                "generated_at": "2026-10-22T16:34:47Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.1.0": {
+                "source_zip_sha256": "bfac8447256c5ac75502f3abadc556aaeb5c4b49e80fb056d919576eb807bdd8",
+                "stub_sha256": "b92a02722d4801a823575ce2bed8f9caca27925e4f79c5591b9b53d7f46e5787",
+                "generated_at": "2026-10-22T16:36:29Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.2.0": {
+                "source_zip_sha256": "fc881ddb00c7edb55d176981fac1bb097a75435af1e45686eba22075acb71582",
+                "stub_sha256": "2211eca0deb7f6f7c0345ac619699cb3c5fd6c089b07e5be30a122f9c11e8d0f",
+                "generated_at": "2026-10-22T16:38:12Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.3.0": {
+                "source_zip_sha256": "13e49e8c88d70090be53fb1d441eaf9eabe6f1eefde0baf5f9987dea3d9eb681",
+                "stub_sha256": "21284962e4c7576af1977fda2d5d6977af1201e5cba41d4b984bfb03aeed1c57",
+                "generated_at": "2026-10-22T16:39:55Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.4.0": {
+                "source_zip_sha256": "a02305a774cfda616f833ab790e209b2a823a1e4a60f7e2d90d609d1e7134df9",
+                "stub_sha256": "023f62f41646c57da6a294fee598febcda0df651dff126dd9a71dbdfd44174dc",
+                "generated_at": "2026-10-22T16:41:39Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.5.0": {
+                "source_zip_sha256": "4067d77804f428e4a4aacfd7e45b687c0b7d8029582b7f1e170cc415d02c135c",
+                "stub_sha256": "6089e0d29da35fe20c396359f68557d293de6eaea7e27aa23ae639ce2994073f",
+                "generated_at": "2026-10-22T16:43:22Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.6.0": {
+                "source_zip_sha256": "9072963ed57fdb2d1ca451702abab822940e08d4897268eb5d286436a8b6530d",
+                "stub_sha256": "c5e367ff3b3cfba1dad23a420b716beb405d99b017ba0dd2f84e592acebeb333",
+                "generated_at": "2026-10-23T03:12:17Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.7.0": {
+                "source_zip_sha256": "fbb24cc5d331531d59bdb2ccb8499fecd37c1c6e3c6f21df9b20f260050897cf",
+                "stub_sha256": "484eafc44957577584ce1298d7b1ee55b58a55fb1dc16faa5316f127eaa5943d",
+                "generated_at": "2026-10-22T17:37:06Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.8.0": {
+                "source_zip_sha256": "e7d5fc18eee8fda1128ceaa33b5f2dbe285591ad0a12a121a06836a828c21542",
+                "stub_sha256": "11d1166c64ebd29e8fca34f49fcbb695f642ab1fbb76b05ce4c5f3d88ba2a5c9",
+                "generated_at": "2026-10-22T17:38:33Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.9.0": {
+                "source_zip_sha256": "4c37087be2cd31bdd2429bac62783a587dcf140213684a21e76fa792790dcf65",
+                "stub_sha256": "c52fa677fc939238103b20f3ba293eb68c74c34a504449a5e3cb309919715a97",
+                "generated_at": "2026-10-22T17:39:54Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.10.0": {
+                "source_zip_sha256": "464bf729e65329bd3e83985c7ec1c92d319735e9ca90953c1781008e256ad98b",
+                "stub_sha256": "43f026ea84b44530a90f217fb57498e530da90511ae359bd03980dec35bf9989",
+                "generated_at": "2026-10-22T17:41:14Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.11.0": {
+                "source_zip_sha256": "ad5f14a3dca13587b9f2e98ae13ba2c64a0e6d6b618eb194abbc86a29594d9ca",
+                "stub_sha256": "e14406b727372d7b8e016f83bf3c75eccd79259ec5200df34518a20a9a636ae9",
+                "generated_at": "2026-10-22T17:42:34Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.12.0": {
+                "source_zip_sha256": "4aca8c65295dca659d4f69363d62c51840a3554fe20ddc439e5b3852e74fb5bb",
+                "stub_sha256": "ca1aa114c7ce7038eb8e50437e84dc39973a284f7e356bbd0d0f6af322ced31f",
+                "generated_at": "2026-10-22T17:43:52Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.13.0": {
+                "source_zip_sha256": "171b341228b9459322a7f55bd45e14450a25aa12ddc5eefc492ab918d391c925",
+                "stub_sha256": "29106fc4bc545298bce78e0341c1f9861872e2cd040bcedbc0e100f842113920",
+                "generated_at": "2026-10-22T17:45:07Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.14.0": {
+                "source_zip_sha256": "d58c7b80eaef05a908d6be8aca6da6db606e0ee7482e1221558d911d13b7f87f",
+                "stub_sha256": "6dff7e405c6a28570605e96ccf694c6c3a52495e7f74f45ba6a7d2eeb9a57444",
+                "generated_at": "2026-10-22T17:46:19Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.15.0": {
+                "source_zip_sha256": "314139780e177fd0b7ad288c2f6293c62675eaa2af0e83896ac75ad178662362",
+                "stub_sha256": "38abf51576a881755b1ee6b1eceed5cde6b428ba1c3e5ce8935a784fadbbce4b",
+                "generated_at": "2026-10-22T17:47:31Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.16.0": {
+                "source_zip_sha256": "c121b85f54a696ac943e74979cc6c74399b2893f43602a0a89985eeb4c28fdea",
+                "stub_sha256": "b690dbefbd5cb238c0d0f22f85f5d15b583b285a11bb478d1ffd5ecc0e056c88",
+                "generated_at": "2026-10-22T17:48:45Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.17.0": {
+                "source_zip_sha256": "2bc9b5d3c8a6aafe0827e67e2ea95fa4a7234fa284c6714cdd27300eb1091fc4",
+                "stub_sha256": "15789b6319b5b969929b19cd0c9e4bdce99d4c26ddf9902a1ecd506fb12bb62a",
+                "generated_at": "2026-10-22T17:50:00Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.18.0": {
+                "source_zip_sha256": "bbf58ca467c3660fa5986c4750f6d6b33dbda485f63c6654b7d715c3c2a48dbc",
+                "stub_sha256": "bd4aa5b015489b90fa051f56516795f1ed4e87ccb1a49a2791f32b9e4faaef75",
+                "generated_at": "2026-10-22T17:51:17Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.19.0": {
+                "source_zip_sha256": "74d0c597c0b2c2d31675d77367ff1973651007145f2255d89285874f4fb36349",
+                "stub_sha256": "c169349abab24f47a1adb41dec5980aad49ac96f8d46f9f97781497c78298719",
+                "generated_at": "2026-10-22T17:52:35Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.20.0": {
+                "source_zip_sha256": "cff6f672197fee253a1bcf3ce9c63bfb2c6275221718dd19621ab09c66ef1693",
+                "stub_sha256": "0f440f3c92916421b05d441df4023873a3ec90a01bdbdfae4748ac35105db116",
+                "generated_at": "2026-10-22T17:53:54Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.21.0": {
+                "source_zip_sha256": "a1ace18693b67f9b7551e2f833a7a5559e66849e49b01e0624a4bd253b12c432",
+                "stub_sha256": "c06f13c9659b86ff8c5f3f6978be232a8ef6811d434652937fc8e82b78a8e9b7",
+                "generated_at": "2026-10-22T17:55:10Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "6.22.0": {
+                "source_zip_sha256": "787f2abe19111cdb5bb67ee2a8b05e3da8130fb6afa4bb752ab2fb1084216c96",
+                "stub_sha256": "3657dd6667e7171ad1f65031ce6c0d4511cee0bf1aed026737cd25ed7b2b0786",
+                "generated_at": "2026-10-22T17:56:25Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.0.0": {
+                "source_zip_sha256": "ea3711ffffaea01139ae82da94de7bff4d86a95aece9b79668bc913a7f5d0ef7",
+                "stub_sha256": "0c3f10f0ea5fbed3af5fe6dc29ec015940afd3784e6529fac3d0a365d4635d9f",
+                "generated_at": "2026-10-22T17:57:40Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.1.0": {
+                "source_zip_sha256": "a8ce3287fb44497985f0a77238d81e206ed94e79f12f95ccc08a8c25109896d9",
+                "stub_sha256": "eb8e52dde65cd80f1487f958eed81568c45c6387d020bb7096c8ebbe90acac6c",
+                "generated_at": "2026-10-22T17:58:55Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
+            "7.2.0": {
+                "source_zip_sha256": "7ed24e755b3ddeadd347bb8b79028e82ffadffae1736244b9ae26bc105523bce",
+                "stub_sha256": "f00fabd02e5705572ea1fe7991cd310caa5e5d06e1853d2a1f41dd75e239a1e4",
+                "generated_at": "2026-10-22T18:00:14Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
+            },
             "8.0.0": {
                 "source_zip_sha256": "9594caad5bf88b9153b7bfe77a751b4a83756478269c0d68d73da47a119967f0",
                 "stub_sha256": "bd60269d95c3e8259300b2689144c5ddebcd3a19676e6c85b869186f1a1fc89d",
