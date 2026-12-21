@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-bundles 8.9.1.
+ * Generated stub declarations for woocommerce-product-bundles 8.9.2.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -441,7 +441,7 @@ class WC_PB_Analytics_Revenue_Query extends \Automattic\WooCommerce\Admin\API\Re
 /**
  * WC_PB_Analytics_Revenue_REST_Controller class.
  *
- * @version 8.9.0
+ * @version 8.9.2
  */
 class WC_PB_Analytics_Revenue_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -631,7 +631,7 @@ class WC_PB_Analytics_Revenue_Stats_Query extends \Automattic\WooCommerce\Admin\
 /**
  * WC_PB_Analytics_Revenue_Stats_REST_Controller class.
  *
- * @version 8.5.17
+ * @version 8.9.2
  */
 class WC_PB_Analytics_Revenue_Stats_REST_Controller extends \WC_REST_Reports_Controller
 {
@@ -861,7 +861,7 @@ class WC_PB_Analytics_Stock_Query extends \Automattic\WooCommerce\Admin\API\Repo
 /**
  * REST API Reports bundles controller class.
  *
- * @version 8.9.0
+ * @version 8.9.2
  */
 class WC_PB_Analytics_Stock_REST_Controller extends \WC_REST_Reports_Controller implements \Automattic\WooCommerce\Admin\API\Reports\ExportableInterface
 {
@@ -2327,7 +2327,7 @@ class WC_PB_Report_Insufficient_Stock extends \WC_Report_Stock
  * Add custom REST API fields.
  *
  * @class    WC_PB_REST_API
- * @version  8.9.1
+ * @version  8.9.2
  */
 class WC_PB_REST_API
 {
@@ -2669,7 +2669,7 @@ class WC_PB_REST_Bundle_Preview
 /**
  * Extends the store public API with bundle related data for each bundle parent and child item.
  *
- * @version 8.9.0
+ * @version 8.9.2
  */
 class WC_PB_Store_API
 {
@@ -2929,7 +2929,7 @@ class WC_PB_Store_API
 /**
  * Class for integrating with WooCommerce Blocks scripts.
  *
- * @version  8.5.16
+ * @version  8.9.2
  */
 class WC_PB_Checkout_Blocks_Integration implements \Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface
 {
@@ -4849,7 +4849,7 @@ class WC_PB_Background_Updater extends \WC_PB_Background_Process
 /**
  * Reports problems in the saved configuration of one bundle.
  *
- * @version 8.8.0
+ * @version 8.9.2
  */
 class WC_PB_Bundle_Health_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -4886,7 +4886,7 @@ class WC_PB_Bundle_Health_Ability implements \Automattic\WooCommerce\Abilities\A
  * Share bundle checks between the health ability and WP-CLI.
  *
  * @internal
- * @version 8.8.0
+ * @version 8.9.2
  */
 class WC_PB_Bundle_Health
 {
@@ -4986,7 +4986,7 @@ class WC_PB_Bundled_Item_Formatters
  * Product Bundle cart functions and filters.
  *
  * @class    WC_PB_Cart
- * @version  8.9.0
+ * @version  8.9.2
  */
 class WC_PB_Cart
 {
@@ -6277,7 +6277,7 @@ class WC_PB_DB_Sync
  * Product Bundle display functions and filters.
  *
  * @class    WC_PB_Display
- * @version  8.9.0
+ * @version  8.9.2
  */
 class WC_PB_Display
 {
@@ -6287,6 +6287,12 @@ class WC_PB_Display
      * @var boolean
      */
     private $enqueued_bundled_table_item_js = \false;
+    /**
+     * The styles registry that each style was last enqueued in by 'enqueue_style_once', keyed by handle.
+     *
+     * @var WP_Styles[]
+     */
+    private $style_registries = array();
     /**
      * Workaround for $order arg missing from 'woocommerce_order_item_name' filter - set within the 'woocommerce_order_item_class' filter - @see 'order_item_class()'.
      *
@@ -6352,6 +6358,44 @@ class WC_PB_Display
      * @return void
      */
     public function frontend_scripts()
+    {
+    }
+    /**
+     * Loads the cart and order item styles, once per page.
+     * Later calls do nothing, so that a wp_dequeue_style() call made after the first one is not undone by the next bundle row.
+     * On pages that do not load these styles up front, a bundle row enqueues them when it renders, which in a classic theme
+     * is after 'wp_enqueue_scripts': to remove them there, call wp_deregister_style() on 'wp_enqueue_scripts' at a priority above 100.
+     *
+     * @since 8.9.2
+     *
+     * @return void
+     */
+    public function enqueue_item_styles()
+    {
+    }
+    /**
+     * Loads the block theme styles of the bundle add-to-cart form, once per page, on pages that load the form styles.
+     * Covers every caller that enqueues 'wc-bundle-css', in this plugin or outside of it.
+     * Later calls do nothing, so that a wp_dequeue_style() call made after the first one is not undone when styles are printed.
+     * If the form styles are enqueued after 'frontend_scripts' ran, this method enqueues the block theme styles right before styles are printed:
+     * to remove the block theme styles there, call wp_deregister_style() on 'wp_enqueue_scripts' at a priority above 100.
+     *
+     * @since 8.9.2
+     *
+     * @return void
+     */
+    public function enqueue_block_theme_styles()
+    {
+    }
+    /**
+     * Enqueues a style unless this method already did on the current page.
+     *
+     * @since 8.9.2
+     *
+     * @param  string $handle The style handle.
+     * @return void
+     */
+    private function enqueue_style_once($handle)
     {
     }
     /**
@@ -7597,7 +7641,7 @@ class WC_PB_Order_Again
  * Product Bundle order-related functions and filters.
  *
  * @class    WC_PB_Order
- * @version  8.9.0
+ * @version  8.9.2
  */
 class WC_PB_Order
 {
@@ -7886,7 +7930,7 @@ class WC_PB_Order
  * Product data parallel structure for storing product properties.
  *
  * @class    WC_PB_Product_Data
- * @version  8.7.2
+ * @version  8.9.2
  */
 class WC_PB_Product_Data
 {
@@ -8324,7 +8368,7 @@ class WC_PB_Product_Prices
 /**
  * WC_PB_Query_Bundles_Ability ability definition.
  *
- * @version 8.8.0
+ * @version 8.9.2
  */
 class WC_PB_Query_Bundles_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -8563,7 +8607,7 @@ class WC_PB_Query_Bundles_Ability implements \Automattic\WooCommerce\Abilities\A
  * Expose the native revision-checked bundle configuration workflow.
  *
  * @since 8.9.0
- * @version 8.9.0
+ * @version 8.9.2
  */
 class WC_PB_Review_Bundle_Configuration_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -9151,7 +9195,7 @@ class WC_PB_Tracks
 /**
  * Checks a proposed bundle configuration before adding it to the cart.
  *
- * @version 8.9.0
+ * @version 8.9.2
  */
 class WC_PB_Validate_Bundle_Selection_Ability implements \Automattic\WooCommerce\Abilities\AbilityDefinition
 {
@@ -10480,7 +10524,7 @@ class WC_PB_CLI_Update
 /**
  * Validate a bundle without saving it or synchronizing stock.
  *
- * @version 8.8.0
+ * @version 8.9.2
  */
 class WC_PB_CLI_Validate
 {
@@ -10531,7 +10575,7 @@ class WC_PB_CLI_Validate
  * Handles compatibility with other WC extensions.
  *
  * @class    WC_PB_Compatibility
- * @version  8.9.0
+ * @version  8.9.2
  */
 class WC_PB_Compatibility
 {
@@ -13641,7 +13685,7 @@ class WC_PB_WC_Services_Compatibility
 /**
  * WooCommerce Wishlists Compatibility.
  *
- * @version  8.5.16
+ * @version  8.9.2
  */
 class WC_PB_Wishlists_Compatibility
 {
@@ -14930,7 +14974,7 @@ class WC_PB_BS_Product
  * Extend REST API to support bundle-sells.
  *
  * @class    WC_PB_BS_REST_API
- * @version  8.7.2
+ * @version  8.9.2
  */
 class WC_PB_BS_REST_API
 {
@@ -15013,7 +15057,7 @@ class WC_PB_BS_REST_API
 /**
  * PB Modules Loader
  *
- * @version  8.5.16
+ * @version  8.9.2
  */
 class WC_PB_Modules
 {
@@ -15374,7 +15418,7 @@ class WC_PB_MMI_Product
  * Main plugin class.
  *
  * @class    WC_Bundles
- * @version  8.9.1
+ * @version  8.9.2
  *
  * @property-read WC_PB_Compatibility $compatibility
  * @property-read WC_PB_Modules       $modules
@@ -15389,13 +15433,13 @@ class WC_Bundles
      *
      * @var string
      */
-    public $version = '8.9.1';
+    public $version = '8.9.2';
     /**
      * Minimum WooCommerce version required.
      *
      * @var string
      */
-    public $required = '11.2.0';
+    public $required = '11.3.0';
     /**
      * The single instance of the class.
      *
@@ -16232,4 +16276,4 @@ function wc_pb_update_8517_db_version()
 function WC_PB()
 {
 }
-\define('WC_PB_VERSION', '8.9.1');
+\define('WC_PB_VERSION', '8.9.2');

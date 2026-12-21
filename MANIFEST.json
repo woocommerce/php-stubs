@@ -2065,10 +2065,10 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "8.9.1": {
-                "source_zip_sha256": "647881db43cdeb82b4749a0cf2b2dc737d28ab1553e405be63e77159b7ccd7fb",
-                "stub_sha256": "5daae57167a815aa4588c545fcd7eb6b8b3a4ff8d1a4c2c286b382df2265d11a",
-                "generated_at": "2026-12-17T17:38:07Z",
+            "8.9.2": {
+                "source_zip_sha256": "306f6b4cdb62283f3ed42e5d26925734a31ecf37751309d763e357f72800ea25",
+                "stub_sha256": "47bdc3cf359356e650bbd2400e185b4b80f5e0535dbacb7df22dcdd760588e03",
+                "generated_at": "2026-12-21T09:24:47Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }
