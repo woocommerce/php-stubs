@@ -2059,6 +2059,13 @@
                 "generated_at": "2026-12-17T10:04:48Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "1.13.1": {
+                "source_zip_sha256": "0103d298fb05fdd11419189bf3f1803ef37fd0efecc01677f7c7c7ca9fe6a522",
+                "stub_sha256": "9a6b06410f357a639d7a9d67bef2c79c23a7f2e04b778028d6721407aa18ee0f",
+                "generated_at": "2026-12-21T08:43:31Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-product-dependencies": {
