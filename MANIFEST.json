@@ -1450,6 +1450,13 @@
                 "generated_at": "2026-12-17T09:55:53Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
+            },
+            "5.4.1": {
+                "source_zip_sha256": "c64b47fd7b42c4c5846d817c61596714390ff3913300ed802e5d28ee384d6e3a",
+                "stub_sha256": "070366ae83200ce83aa0a5aa762e6fdaf157c7f037c6d763b17fcc9c47e9ea9a",
+                "generated_at": "2026-12-21T08:38:19Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": []
             }
         },
         "woocommerce-multicurrency": {
