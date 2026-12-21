@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-vendors 2.6.3.
+ * Generated stub declarations for woocommerce-product-vendors 2.6.4.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -393,7 +393,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.16
-     * @param object $taxonomy
+     * @param WP_Term $term Vendor term being edited.
      * @return bool
      */
     public function edit_vendor_fields($term)
@@ -512,7 +512,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param object $user
+     * @param int $user_id ID of the user being saved.
      * @return bool
      */
     public function save_product_vendor_user_profile_section($user_id)
@@ -639,7 +639,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function add_sold_by_order_item_detail($item_id, $item, $product)
     {
@@ -736,7 +736,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function add_variation_vendor_bulk_edit()
     {
@@ -747,7 +747,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return json $found_vendors
+     * @return void
      */
     public function vendor_search_ajax()
     {
@@ -758,7 +758,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function add_product_bulk_edit_pass_shipping_tax()
     {
@@ -813,7 +813,7 @@ class WC_Product_Vendors_Store_Admin
      * @version 2.0.0
      * @param string $column_name the name of the column to add it to
      * @param string $post_type
-     * @return bool
+     * @return void
      */
     public function quick_edit($column_name, $post_type)
     {
@@ -837,7 +837,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return array $query
+     * @return void
      */
     public function export_commissions_ajax()
     {
@@ -848,7 +848,7 @@ class WC_Product_Vendors_Store_Admin
      * @access public
      * @since 2.0.6
      * @version 2.0.6
-     * @return bool
+     * @return void
      */
     public function export_unpaid_commissions_ajax()
     {
@@ -935,8 +935,7 @@ class WC_Product_Vendors_Store_Admin_Commission_List extends \WP_List_Table
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param mixed $views
-     * @return bool
+     * @return array
      */
     public function get_views()
     {
@@ -958,7 +957,7 @@ class WC_Product_Vendors_Store_Admin_Commission_List extends \WP_List_Table
      * @since 2.0.0
      * @version 2.0.0
      * @param string $position whether top/bottom
-     * @return bool
+     * @return void
      */
     public function extra_tablenav($position)
     {
@@ -969,7 +968,7 @@ class WC_Product_Vendors_Store_Admin_Commission_List extends \WP_List_Table
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function months_dropdown($post_type)
     {
@@ -1267,7 +1266,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function vendor_switch_ajax()
     {
@@ -1278,7 +1277,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function vendor_support_ajax()
     {
@@ -1301,8 +1300,8 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param array $classes
-     * @return bool
+     * @param string $classes Space-separated body classes.
+     * @return string
      */
     public function add_admin_body_class($classes)
     {
@@ -1494,6 +1493,9 @@ class WC_Product_Vendors_Vendor_Admin
     /**
      * Add meta when adding attachments
      *
+     * No longer hooked; kept for backwards compatibility.
+     *
+     * @deprecated 2.6.4 Use WC_Product_Vendors_Roles_Caps::tag_vendor_attachment(), hooked in every context.
      * @access public
      * @since 2.0.0
      * @version 2.0.0
@@ -1568,7 +1570,8 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return mix $views
+     * @param array $views Status view links.
+     * @return array
      */
     public function product_status_views($views)
     {
@@ -1579,7 +1582,8 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.1.0
      * @version 2.1.0
-     * @return mix $views
+     * @param array $views Role view links.
+     * @return array
      */
     public function users_type_views($views)
     {
@@ -1591,8 +1595,8 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param array $month
-     * @param sting $post_type
+     * @param array  $months    Month rows for the dropdown.
+     * @param string $post_type Post type of the list.
      * @return array $months
      */
     public function product_months_filter($months, $post_type)
@@ -1648,7 +1652,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function render_order_page()
     {
@@ -1750,7 +1754,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.1.0
      * @version 2.1.0
-     * @param object $user
+     * @param int $user_id ID of the user being saved.
      * @return bool
      */
     public function update_user($user_id)
@@ -1762,7 +1766,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @access public
      * @since 2.1.0
      * @version 2.1.0
-     * @param object $user
+     * @param int $user_id ID of the user being saved.
      * @return bool
      */
     public function update_user_addresses($user_id)
@@ -1783,7 +1787,7 @@ class WC_Product_Vendors_Vendor_Admin
      * @since 2.1.0
      * @version 2.1.0
      * @param object $user
-     * @return bool
+     * @return void
      */
     public function add_customer_detail_profile_section($user)
     {
@@ -2079,7 +2083,7 @@ class WC_Product_Vendors_Vendor_Order_Detail_List extends \WP_List_Table
      * @since 2.0.0
      * @version 2.0.0
      * @param bool $with_id Whether to set the id attribute or not
-     * @return bool
+     * @return void
      */
     public function print_column_headers($with_id = \true)
     {
@@ -2121,10 +2125,7 @@ class WC_Product_Vendors_Vendor_Order_Notes
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param string $note Note to add.
-     * @param int $is_customer_note (default: 0) Is this a note for the customer?
-     * @param bool added_by_user Was the note added by a user?
-     * @return int Comment ID.
+     * @return void
      */
     public function add_order_note()
     {
@@ -2184,8 +2185,7 @@ class WC_Product_Vendors_Vendor_Orders_List extends \WP_List_Table
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param mixed $views
-     * @return bool
+     * @return array
      */
     public function get_views()
     {
@@ -2207,7 +2207,7 @@ class WC_Product_Vendors_Vendor_Orders_List extends \WP_List_Table
      * @since 2.0.0
      * @version 2.0.0
      * @param string $position whether top/bottom
-     * @return bool
+     * @return void
      */
     public function extra_tablenav($position)
     {
@@ -2219,7 +2219,7 @@ class WC_Product_Vendors_Vendor_Orders_List extends \WP_List_Table
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function months_dropdown($post_type)
     {
@@ -2349,7 +2349,7 @@ class WC_Product_Vendors_Vendor_Orders_List extends \WP_List_Table
      * @since 2.0.0
      * @version 2.0.0
      * @param bool $with_id Whether to set the id attribute or not
-     * @return bool
+     * @return void
      */
     public function print_column_headers($with_id = \true)
     {
@@ -2378,7 +2378,7 @@ class WC_Product_Vendors_Store_Report_Sales_By_Date extends \WC_Admin_Report
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return array of objects
+     * @return stdClass
      */
     public function get_report_data()
     {
@@ -2548,7 +2548,7 @@ class WC_Product_Vendors_Vendor_Report_Sales_By_Date extends \WC_Admin_Report
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return array of objects
+     * @return stdClass
      */
     public function get_report_data()
     {
@@ -2618,7 +2618,7 @@ class WC_Product_Vendors_Vendor_Report_Sales_By_Product extends \WC_Admin_Report
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return
+     * @return void
      */
     public function filter_vendor_ids()
     {
@@ -2680,7 +2680,7 @@ class WC_Product_Vendors_Vendor_Report_Sales_By_Product extends \WC_Admin_Report
     /**
      * Get the main chart
      *
-     * @return string
+     * @return void
      */
     public function get_main_chart()
     {
@@ -2862,7 +2862,7 @@ class WC_Product_Vendor_Block_Templates
     }
     /**
      * Add the Block template in the template query results needed by FSE
-     * Triggered by get_block_templates action
+     * Triggered by get_block_templates filter
      *
      * @since 2.4.5
      *
@@ -3484,7 +3484,7 @@ class WC_Product_Vendors_Commission
      *
      * @since 2.0.0
      * @version 2.0.0
-     * @param int $commission_ids list of commission ids
+     * @param array $commission_ids Commission IDs to pay.
      * @return bool
      */
     public function pay($commission_ids = array())
@@ -3632,12 +3632,12 @@ class WC_Product_Vendors_Commission
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param int    $order_id
-     * @param string $year
-     * @param string $month
-     * @param string $commission_status
-     * @param int    $vendor_id
-     * @return array $query
+     * @param int|string $order_id          Order ID, empty for all orders.
+     * @param string     $year              Year filter.
+     * @param string     $month             Month filter.
+     * @param string     $commission_status Commission status filter.
+     * @param int|string $vendor_id         Vendor ID, empty for all vendors.
+     * @return string CSV content.
      */
     public function csv_filtered_query($order_id = '', $year = '', $month = '', $commission_status = '', $vendor_id = '')
     {
@@ -3950,6 +3950,30 @@ class WC_Product_Vendors_Install
      */
     const ZERO_COMMISSIONS_AMOUNT_PATTERN = '^(-|0*([.]0*)?$)';
     /**
+     * Users per Manage Customers migration batch.
+     *
+     * @var int
+     */
+    const MANAGE_CUSTOMERS_BATCH_SIZE = 100;
+    /**
+     * Manage Customers migration runs queued before giving up until the next plugin update.
+     *
+     * @var int
+     */
+    const MANAGE_CUSTOMERS_MAX_ATTEMPTS = 3;
+    /**
+     * Action Scheduler hook running a Manage Customers migration batch. Uses NOTES_MIGRATION_GROUP.
+     *
+     * @var string
+     */
+    const MANAGE_CUSTOMERS_HOOK = 'wcpv_migrate_manage_customers_batch';
+    /**
+     * Action Scheduler hook running a pending-vendor pass batch. Uses the legacy-notes batch size, attempts cap and group.
+     *
+     * @var string
+     */
+    private const PENDING_VENDOR_TERMS_HOOK = 'wcpv_mark_pending_vendor_terms_batch';
+    /**
      * Initialize hooks
      *
      * @access public
@@ -4094,6 +4118,84 @@ class WC_Product_Vendors_Install
     {
     }
     /**
+     * Schedules the one-shot move of Manage Customers off the core caps stored on users.
+     *
+     * Same shape as maybe_schedule_zero_commissions_backfill(): called from install() and on
+     * admin_init (to resume a failed run), batches run in Action Scheduler. Each queued run counts
+     * towards the retry cap (finalising clears it), and install() resets it on every version change.
+     *
+     * @since 2.6.4
+     * @return void
+     */
+    public static function maybe_schedule_manage_customers_migration()
+    {
+    }
+    /**
+     * Migrates one batch of users, then schedules the next batch or finalises.
+     *
+     * Action Scheduler callback. A failed query leaves the migration unfinalised with nothing
+     * pending, so maybe_schedule_manage_customers_migration() restarts it on a later load.
+     *
+     * @since 2.6.4
+     * @param int $after_id Highest user ID already processed.
+     * @return void
+     */
+    public static function migrate_manage_customers_batch($after_id = 0)
+    {
+    }
+    /**
+     * Migrates the next users holding list_users, create_users and edit_users on the user itself.
+     *
+     * Role caps live on the role, not in the user's capabilities meta, so they never match.
+     * A failed query logs the database error.
+     *
+     * @since 2.6.4
+     * @param int $after_id Highest user ID already processed.
+     * @return int|false Last user ID of a full batch (more may remain), 0 when done, false if the query failed.
+     */
+    private static function migrate_manage_customers_slice($after_id)
+    {
+    }
+    /**
+     * Marks the Manage Customers migration done.
+     *
+     * @since 2.6.4
+     * @return void
+     */
+    private static function finalize_manage_customers_migration()
+    {
+    }
+    /**
+     * Schedules the one-shot pass that marks the vendor terms of applications still pending at upgrade. Until it completes they stay public.
+     *
+     * @since 2.6.4
+     * @return void
+     */
+    public static function maybe_schedule_pending_vendor_terms_pass()
+    {
+    }
+    /**
+     * Checks vendor terms from $offset: one slice per Action Scheduler batch, chaining the next, or every slice when it is absent.
+     * A failed query stops without finalising, so a later load retries.
+     *
+     * @since 2.6.4
+     * @param int $offset Terms already checked.
+     * @return void
+     */
+    public static function mark_pending_vendor_terms_batch($offset = 0)
+    {
+    }
+    /**
+     * Marks the terms in one slice whose admins are all pending vendors. Terms without admins or with products stay public.
+     *
+     * @since 2.6.4
+     * @param int $offset Terms to skip.
+     * @return int|false Terms checked, or false if the query failed.
+     */
+    private static function mark_pending_vendor_terms_slice($offset)
+    {
+    }
+    /**
      * Schedules the legacy vendor-notes migration when it still has work to do.
      *
      * Runs in Action Scheduler batches so it scales to large marketplaces without hitting
@@ -4220,7 +4322,7 @@ class WC_Product_Vendors_Install
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public static function activate_notice()
     {
@@ -4359,7 +4461,7 @@ class WC_Product_Vendors_Order
      *
      * @since 2.1.30
      * @param int $order_id The Id of the order.
-     * @return void.
+     * @return void
      */
     public function maybe_complete_order($order_id)
     {
@@ -4398,6 +4500,44 @@ class WC_Product_Vendors_Order
      * @return array
      */
     public function calc_per_product_shipping($item)
+    {
+    }
+    /**
+     * Per-product shipping for each line item from the current rules, scaled down (cost and tax separately) so the items
+     * never add up to more than the order's per-product shipping lines kept (charged less refunded), less the per-order
+     * handling fee.
+     *
+     * @since 2.6.4
+     * @param array $items Order line items, keyed by order item ID.
+     * @return array Arrays with 'shipping_cost' and 'taxes', keyed by order item ID.
+     */
+    private function get_scaled_per_product_shipping($items)
+    {
+    }
+    /**
+     * Per-product shipping cost less the method's per-order handling fee, which belongs to no item: a fixed fee is
+     * subtracted, a percentage fee divided out. Clamped at 0; callers reduce tax in the same proportion.
+     *
+     * @since 2.6.4
+     * @param float $cost Per-product shipping cost, fee included.
+     * @return float
+     */
+    private function remove_order_fee($cost)
+    {
+    }
+    /**
+     * Takes the per-order handling fee out of an item's share from get_total_order_item_shipping_charges_with_refund().
+     *
+     * That share is the order's per-product shipping line, less refunded shipping, split by quantity, so the fee comes
+     * off what's left of the line once, and the item's cost and tax scale by the same ratio.
+     *
+     * @since 2.6.4
+     * @param WC_Order $order             Order.
+     * @param array    $shipping_data     The item's 'shipping_cost' and 'taxes'.
+     * @param string   $pp_shipping_title Per-product shipping method title.
+     * @return array
+     */
+    private function remove_order_fee_from_refund_share($order, $shipping_data, $pp_shipping_title)
     {
     }
     /**
@@ -4456,6 +4596,37 @@ class WC_Product_Vendors_Order
      * @return void
      */
     public function process_order_refund($order_id, $refund_id)
+    {
+    }
+    /**
+     * Caps a fixed (any non-percentage) commission at what the order charged for the line, before coupons and tax.
+     *
+     * Percentage commissions return before the filter runs. Otherwise skipped only when
+     * `wcpv_cap_fixed_commission_at_line_subtotal( true, $product_id, $vendor_id, $item )` returns false.
+     *
+     * @since 2.6.4
+     * @param float|string          $commission  Product commission from calc_order_product_commission().
+     * @param float                 $cap         Line subtotal for the quantity the commission covers.
+     * @param int                   $product_id  Product or variation ID.
+     * @param int                   $vendor_id   Vendor term ID.
+     * @param array                 $vendor_data Vendor data.
+     * @param WC_Order_Item_Product $item        Order item.
+     * @return float|string Capped commission, or the commission unchanged.
+     */
+    private function cap_fixed_commission($commission, $cap, $product_id, $vendor_id, $vendor_data, $item)
+    {
+    }
+    /**
+     * Whether processing an order may link its customer to its vendors.
+     *
+     * Yes for an order placed at checkout, where the customer is the buyer, or when the one processing it is the customer,
+     * a background job, or a user WC_Product_Vendors_Roles_Caps::is_customer_scoped() doesn't limit to their own customers.
+     *
+     * @since 2.6.4
+     * @param WC_Order $order Order being processed.
+     * @return bool
+     */
+    protected function may_link_customer($order)
     {
     }
     /**
@@ -4643,7 +4814,7 @@ class WC_Product_Vendors_Registration
      * @since 2.0.0
      * @version 2.0.0
      * @param array $form_items forms items to validate
-     * @return bool
+     * @return void
      */
     public function registration_form_validation($form_items = array())
     {
@@ -4654,7 +4825,7 @@ class WC_Product_Vendors_Registration
      * @since 2.0.41
      * @version 2.0.41
      * @param array   $form_items Sanitized form items
-     * @param WP_User $user       WP User
+     * @param WP_User|false $user WP User, false when the lookup failed.
      * @param array   $args
      * @return bool
      */
@@ -4745,12 +4916,54 @@ class WC_Product_Vendors_Roles_Caps
      */
     private const DEFAULT_GUARDED_WC_AJAX_PRODUCT_ACTIONS = array('woocommerce_add_variation', 'woocommerce_link_all_variations', 'woocommerce_load_variations', 'woocommerce_save_variations', 'woocommerce_bulk_edit_variations', 'woocommerce_remove_variations', 'woocommerce_add_attributes_and_variations', 'woocommerce_save_attributes');
     /**
-     * Number of Action Scheduler actions currently executing in this request.
+     * Capability stored on a vendor user while Manage Customers is on.
+     *
+     * @since 2.6.4
+     * @var string
+     */
+    const MANAGE_CUSTOMERS_CAP = 'wcpv_manage_customers';
+    /**
+     * Core capabilities granted at runtime to vendors holding MANAGE_CUSTOMERS_CAP.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    private const MANAGE_CUSTOMERS_GRANTED_CAPS = array('list_users', 'create_users', 'edit_users');
+    /**
+     * Core capabilities add_manage_users() stored on the user before 2.6.4.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    private const LEGACY_MANAGE_USERS_CAPS = array('list_users', 'create_users', 'edit_users', 'edit_shop_orders');
+    /**
+     * Roles a vendor-managed customer holds at least one of. See is_own_customer() for what else they may hold.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    private const CUSTOMER_ROLES = array('customer', 'subscriber');
+    /**
+     * Capabilities that make a user store staff rather than a customer a vendor may manage.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    private const STAFF_CAPS = array('edit_posts', 'edit_products', 'edit_shop_orders', 'list_users', 'manage_woocommerce');
+    /**
+     * Vendor roles, the same set WC_Product_Vendors_Utils::is_vendor() checks.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    private const VENDOR_ROLES = array('wc_product_vendors_admin_vendor', 'wc_product_vendors_manager_vendor', 'wc_product_vendors_pending_vendor');
+    /**
+     * Number of Action Scheduler actions currently executing in this request. Static so every instance and is_running_background_job() share it.
      *
      * @since 2.6.3
      * @var int
      */
-    private $running_scheduled_actions = 0;
+    private static $running_scheduled_actions = 0;
     /**
      * Init
      */
@@ -4834,7 +5047,8 @@ class WC_Product_Vendors_Roles_Caps
     {
     }
     /**
-     * Removes the manage_bookings cap since it's deprecated in bookings 1.14.2
+     * Removes caps vendor roles no longer need: manage_bookings (deprecated in Bookings 1.14.2)
+     * and Vendor Admin's delete_others_posts.
      */
     public function remove_deprecated_caps()
     {
@@ -4862,25 +5076,301 @@ class WC_Product_Vendors_Roles_Caps
     {
     }
     /**
-     * Adds manage users capabilities to a user
+     * Turns Manage Customers on for a user.
+     *
+     * Stores MANAGE_CUSTOMERS_CAP only; the core user caps are granted at runtime by
+     * grant_manage_customers_caps(). Drops the core caps older versions stored.
      *
      * @access public
      * @since 2.1.0
-     * @version 2.1.0
+     * @version 2.6.4
+     * @param int $user_id User ID.
      * @return bool
      */
     public function add_manage_users($user_id = \null)
     {
     }
     /**
-     * Remove manage users capabilities from a user
+     * Turns Manage Customers off for a user, including the core caps older versions stored.
      *
      * @access public
      * @since 2.1.0
-     * @version 2.1.0
+     * @version 2.6.4
+     * @param int $user_id User ID.
      * @return bool
      */
     public function remove_manage_users($user_id = \null)
+    {
+    }
+    /**
+     * Moves a user off the core caps add_manage_users() stored before 2.6.4.
+     *
+     * Only users holding list_users, create_users and edit_users on the user itself are considered:
+     * a stored vendor role key keeps Manage Customers as MANAGE_CUSTOMERS_CAP, a former vendor loses
+     * all four caps, anyone else is left alone and logged. A former vendor has _wcpv_active_vendor set,
+     * or edit_shop_orders stored with the other three, as add_manage_users() always did; the meta is
+     * cleared when someone is removed from a vendor, so the stored caps are the only trace left.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param int $user_id User ID.
+     * @return bool Whether the user was changed.
+     */
+    public function migrate_legacy_manage_users($user_id)
+    {
+    }
+    /**
+     * Grants list_users, create_users and edit_users to Vendor Admins and Managers with Manage Customers on.
+     *
+     * Left untyped: hook callbacks may receive whatever an earlier callback returned.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param array   $allcaps All capabilities of the user.
+     * @param array   $caps    Required primitive capabilities.
+     * @param array   $args    Requested capability and arguments.
+     * @param WP_User $user    User being checked.
+     * @return array
+     */
+    public function grant_manage_customers_caps($allcaps, $caps, $args, $user)
+    {
+    }
+    /**
+     * Limits edit_user for Manage Customers vendors to themselves and their own customers.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param array  $caps    Required primitive capabilities.
+     * @param string $cap     Requested capability.
+     * @param int    $user_id User being checked.
+     * @param array  $args    Arguments; $args[0] is the user to edit.
+     * @return array
+     */
+    public function map_customer_capabilities($caps, $cap, $user_id, $args)
+    {
+    }
+    /**
+     * Limits REST user lists (/wp/v2/users, /wc/v3/customers) to the vendor's own customers.
+     *
+     * Same rule as WC_Product_Vendors_Vendor_Admin::filter_users(), which only runs in wp-admin.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param array $prepared_args WP_User_Query arguments.
+     * @return array
+     */
+    public function scope_rest_user_query($prepared_args)
+    {
+    }
+    /**
+     * Applies core's /wp/v2/users/<id> read check as if list_users came from no Manage Customers grant.
+     *
+     * Authors of published posts are readable in the view context only; the edit context needs edit_user.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, or an earlier error.
+     * @param array                                            $handler  Route handler.
+     * @param WP_REST_Request                                  $request  Request.
+     * @return mixed
+     */
+    public function restrict_vendor_rest_user_read($response, $handler, $request)
+    {
+    }
+    /**
+     * Limits WooCommerce REST reads and edits of a single customer to the vendor's own customers.
+     *
+     * WooCommerce checks the bare list_users and edit_users caps there, not edit_user.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param bool   $permission  Whether the request is allowed.
+     * @param string $context     read, create, edit, delete or batch.
+     * @param int    $object_id   Customer ID, 0 for lists.
+     * @param string $object_type Object type.
+     * @return bool
+     */
+    public function scope_wc_rest_customer_permissions($permission, $context, $object_id, $object_type)
+    {
+    }
+    /**
+     * Limits the roles a Manage Customers vendor may assign to customer and subscriber, in every context.
+     *
+     * Core's REST user create and update check requested roles against get_editable_roles().
+     *
+     * @internal
+     * @since 2.6.4
+     * @param array $roles Roles the current user may assign, keyed by name.
+     * @return array
+     */
+    public function limit_vendor_editable_roles($roles)
+    {
+    }
+    /**
+     * Gives users a Manage Customers vendor creates without a role (user-new.php, REST) the customer role,
+     * unless the site's default role is already customer or subscriber.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param string|mixed $role The default_role option.
+     * @return string|mixed
+     */
+    public function limit_vendor_default_role($role)
+    {
+    }
+    /**
+     * Links a user a Manage Customers vendor creates over REST to the vendor they are managing.
+     *
+     * WC_Product_Vendors_Vendor_Admin::update_user() does the same in wp-admin.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param WP_User|mixed $user     User created or updated.
+     * @param mixed         $request  Request.
+     * @param bool          $creating Whether the user was just created.
+     * @return void
+     */
+    public function link_rest_created_customer($user, $request, $creating)
+    {
+    }
+    /**
+     * Refuses a vendor's Add Booking request for anyone but a guest, themselves or their own customer, including the customer of an order the booking is added to.
+     *
+     * Only refuses, so no nonce check here: Bookings verifies its nonce before creating anything.
+     *
+     * @internal
+     * @since 2.6.4
+     * @return void
+     */
+    public function restrict_vendor_booking_customer()
+    {
+    }
+    /**
+     * Refuses a vendor's REST change of an order's customer to anyone but a guest, themselves or their own customer.
+     *
+     * Hooked to the REST order pre-insert filters, where the exception becomes a 403 response.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param WC_Order|mixed $order Order about to be saved.
+     * @return WC_Order|mixed The order, unchanged.
+     * @throws WC_Data_Exception When the vendor may not set that customer.
+     */
+    public function restrict_vendor_order_customer($order)
+    {
+    }
+    /**
+     * Puts the stored customer (and the billing email WooCommerce copied from the new one) back when a vendor's
+     * order save sets a customer restrict_vendor_order_customer() would refuse, and logs it.
+     *
+     * Reverts rather than throws: WooCommerce 11.2 to 11.3.1 still run the status transition after a refused save.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param WC_Order|mixed $order Order about to be saved.
+     * @return void
+     */
+    public function keep_vendor_order_customer($order)
+    {
+    }
+    /**
+     * Whether an order is about to be saved with a customer the current vendor may not set.
+     *
+     * @param WC_Order|mixed $order Order about to be saved.
+     * @return bool
+     */
+    private function is_refused_order_customer($order)
+    {
+    }
+    /**
+     * Keeps the current customer when a vendor's order screen save sets one they may not, and says so.
+     *
+     * Runs before WC_Meta_Box_Order_Data::save(), so the rest of the save goes through.
+     * WooCommerce verifies the order screen nonce before this hook fires.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param int $order_id Order ID.
+     * @return void
+     */
+    public function restrict_vendor_order_screen_customer($order_id)
+    {
+    }
+    /**
+     * Whether a vendor may set a customer on a booking or an order: a guest, themselves or their own customer.
+     *
+     * @param int $user_id     Vendor user ID.
+     * @param int $customer_id Customer user ID, 0 for a guest.
+     * @return bool
+     */
+    private function may_set_customer($user_id, $customer_id)
+    {
+    }
+    /**
+     * Turns Manage Customers off when a user loses their last vendor role.
+     *
+     * Hooked to set_user_role (with $old_roles) and remove_user_role (without).
+     *
+     * @internal
+     * @since 2.6.4
+     * @param int      $user_id   User ID.
+     * @param string   $role      Role set, or role removed.
+     * @param string[] $old_roles Roles before set_user_role; null for remove_user_role.
+     * @return void
+     */
+    public function revoke_manage_customers_on_role_change($user_id, $role, $old_roles = \null)
+    {
+    }
+    /**
+     * WP_User_Query role arguments for is_own_customer()'s role rule: a customer role, and no vendor role or role granting one of STAFF_CAPS.
+     *
+     * Caps granted to a user directly rather than through a role aren't seen here; is_own_customer() still refuses those users.
+     *
+     * @internal
+     * @since 2.6.4
+     * @return array{role__in: string[], role__not_in: string[]}
+     */
+    public static function get_customer_role_query_args()
+    {
+    }
+    /**
+     * Whether a user's user-management caps are limited to their own customers.
+     *
+     * True for vendors, unless they hold manage_vendors, are a super admin, or a role grants $cap.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param int    $user_id User ID.
+     * @param string $cap     list_users, create_users or edit_users.
+     * @return bool
+     */
+    public static function is_customer_scoped($user_id, $cap)
+    {
+    }
+    /**
+     * Whether a user is a customer of the vendor the given user is managing.
+     *
+     * The customer holds customer or subscriber, no vendor role and none of STAFF_CAPS, and lists that vendor in _wcpv_customer_of.
+     * Other roles, such as bbPress's participant role, don't matter.
+     *
+     * @since 2.6.4
+     * @param int $user_id     Vendor user ID.
+     * @param int $customer_id User ID being checked.
+     * @return bool
+     */
+    private function is_own_customer($user_id, $customer_id)
+    {
+    }
+    /**
+     * The vendor whose customers a user may manage: their active vendor, or 0 (also before init).
+     *
+     * Matches WC_Product_Vendors_Utils::get_logged_in_vendor(), for any user ID.
+     *
+     * @since 2.6.4
+     * @param int $user_id User ID.
+     * @return int
+     */
+    private function get_customer_scope_vendor($user_id)
     {
     }
     /**
@@ -4898,6 +5388,17 @@ class WC_Product_Vendors_Roles_Caps
      * Handle vendor actions.
      */
     public function approve_vendor_handler()
+    {
+    }
+    /**
+     * Makes the pending vendor terms a user administers public once the user gets an approved vendor role.
+     *
+     * @since 2.6.4
+     * @param int    $user_id User ID.
+     * @param string $role    Role just set or added.
+     * @return void
+     */
+    public function publish_approved_vendor_terms($user_id, $role)
     {
     }
     /**
@@ -4920,10 +5421,41 @@ class WC_Product_Vendors_Roles_Caps
     {
     }
     /**
+     * Records which vendor owns an attachment.
+     *
+     * When a Vendor Admin or Vendor Manager uploads or edits an attachment, sets its
+     * _wcpv_vendor meta to their active vendor (the vendor they are currently working as).
+     * This doesn't grant any capability itself: vendor_allow_edit_attachment(), the media
+     * delete rule in map_vendor_capabilities() and the Media Library filters read this meta.
+     *
+     * Runs in every context (wp-admin, REST, AJAX), so media uploaded through
+     * POST /wp/v2/media is tagged before follow-up requests such as
+     * POST /wp/v2/media/<id>/finalize check edit_post.
+     *
+     * Only tags media that has no vendor yet and that the user uploaded. edit_attachment also
+     * fires from code that doesn't check edit_post on the attachment (e.g. image names set
+     * through the WC REST products endpoint), so an edit must never move media between vendors.
+     *
+     * Skips store staff (manage_vendors) who also hold a vendor role, so store media they upload
+     * isn't shared with that vendor. Their uploads stay untagged, so they won't appear in the
+     * vendor-filtered Media Library.
+     *
+     * @since 2.6.4
+     *
+     * @hook add_attachment
+     * @hook edit_attachment
+     *
+     * @param int $post_id Attachment ID.
+     * @return void
+     */
+    public function tag_vendor_attachment($post_id)
+    {
+    }
+    /**
      * Checks if we need to require additional capabilities for editing other vendor's stuff.
      *
-     * Also scopes the edit_shop_orders capability held by vendor roles. See
-     * map_vendor_order_capabilities().
+     * Also scopes the edit_shop_orders capability held by vendor roles (see
+     * map_vendor_order_capabilities()) and denies it on orders the vendor is the author of.
      *
      * @param array  $caps Currently required capabilities.
      * @param string $cap Original requested capability.
@@ -5129,6 +5661,43 @@ class WC_Product_Vendors_Roles_Caps
     {
     }
     /**
+     * Denies vendors without manage_vendors every product review write (create, edit, delete,
+     * batch), on their own products too. Never grants a permission WooCommerce refused.
+     *
+     * @since 2.6.4
+     *
+     * @param bool|mixed   $permission  Whether the current user may act.
+     * @param string|mixed $context     Operation: read, create, edit, delete or batch.
+     * @param int|mixed    $object_id   Object ID.
+     * @param string|mixed $object_type Object type.
+     *
+     * @return bool|mixed
+     */
+    public function restrict_vendor_product_review_writes($permission, $context, $object_id, $object_type)
+    {
+    }
+    /**
+     * Denies vendors without manage_vendors a reply to a product comment through admin-ajax,
+     * with the response core gives a failed capability check.
+     *
+     * @since 2.6.4
+     * @return void
+     */
+    public function restrict_vendor_product_comment_reply()
+    {
+    }
+    /**
+     * Whether the user is a vendor without manage_vendors and the post is a product, so they
+     * may not moderate or reply to its comments.
+     *
+     * @param int        $user_id User ID.
+     * @param int|string $post_id ID of the post the comment belongs to.
+     * @return bool
+     */
+    private function is_vendor_barred_from_product_comments($user_id, $post_id)
+    {
+    }
+    /**
      * Blocks vendors from taking over another vendor's variations through /wc/v1/products.
      *
      * The legacy products controller accepts a variations[] list on create, update and
@@ -5152,6 +5721,42 @@ class WC_Product_Vendors_Roles_Caps
      * @return WP_REST_Response|WP_HTTP_Response|WP_Error|null|mixed
      */
     public function restrict_vendor_rest_v1_product_variation_ids($response, $handler, $request)
+    {
+    }
+    /**
+     * Denies vendors without manage_vendors a WooCommerce product or variation REST request that
+     * sends a name, alt or src for an image they can't edit_post (see vendor_allow_edit_attachment()), since
+     * WooCommerce saves each non-empty one (src on /wc/v2 only), even when it matches the current value.
+     *
+     * @since 2.6.4
+     *
+     * @param WP_REST_Response|WP_HTTP_Response|WP_Error|null|mixed $response Result to send, or null to run the handler.
+     * @param array|mixed                                           $handler  Route handler.
+     * @param WP_REST_Request|mixed                                 $request  Request being dispatched.
+     *
+     * @return WP_REST_Response|WP_HTTP_Response|WP_Error|null|mixed
+     */
+    public function restrict_vendor_rest_product_images($response, $handler, $request)
+    {
+    }
+    /**
+     * Collects the parameter sets a WooCommerce product or variation REST request saves: the request,
+     * every create[]/update[] item and /wc/v1's variations[], from each parameter source separately,
+     * since create[]/update[] can come from the query string and batch_items() copies it onto create items.
+     *
+     * @param WP_REST_Request $request Request being dispatched.
+     * @return array
+     */
+    private function get_rest_product_request_entries(\WP_REST_Request $request)
+    {
+    }
+    /**
+     * Collects the images in images[] and image with a non-zero ID, which WooCommerce reduces with absint().
+     *
+     * @param array $entries Parameter sets from get_rest_product_request_entries().
+     * @return array[]
+     */
+    private function get_rest_product_request_images(array $entries)
     {
     }
     /**
@@ -5211,9 +5816,10 @@ class WC_Product_Vendors_Roles_Caps
      * "is executing" check of its own, so its begin/after/failed hooks keep a count.
      *
      * @since 2.6.3
+     * @since 2.6.4 Public and static, so order processing uses the same check.
      * @return bool
      */
-    private function is_running_background_job()
+    public static function is_running_background_job()
     {
     }
     /**
@@ -5381,7 +5987,7 @@ class WC_Product_Vendors_Shortcodes
      * @since 2.0.0
      * @version 2.0.0
      *
-     * @return html $form
+     * @return string
      */
     public function render_registration_shortcode()
     {
@@ -5393,7 +5999,7 @@ class WC_Product_Vendors_Shortcodes
      * @since 2.0.4
      * @version 2.1.5
      * @param array $atts user specified attributes
-     * @return html
+     * @return string
      */
     public function vendor_list_shortcode($atts)
     {
@@ -5469,6 +6075,20 @@ class WC_Product_Vendors_Taxonomy
  */
 class WC_Product_Vendors_Utils
 {
+    /**
+     * Term meta key marking a vendor term whose application is not approved yet. No marker means public.
+     *
+     * @since 2.6.4
+     * @var string
+     */
+    const PENDING_VENDOR_TERM_META_KEY = '_wcpv_pending';
+    /**
+     * Vendor roles the store grants on approval. A pending term with an admin holding one of them is made public.
+     *
+     * @since 2.6.4
+     * @var string[]
+     */
+    const APPROVED_VENDOR_ROLES = array('wc_product_vendors_admin_vendor', 'wc_product_vendors_manager_vendor');
     /**
      * Empty private constructor to prevent instantiation
      *
@@ -5551,9 +6171,9 @@ class WC_Product_Vendors_Utils
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param array $item
-     * @param mix $key
-     * @return bool
+     * @param string     $item Value to sanitize.
+     * @param int|string $key  Array key, unused.
+     * @return string
      */
     public static function sanitize_multi_array($item, $key)
     {
@@ -5591,6 +6211,26 @@ class WC_Product_Vendors_Utils
      * @return array mixed
      */
     public static function get_sold_by_link($post_id = \null)
+    {
+    }
+    /**
+     * Whether a vendor term belongs to an application the store has not approved yet.
+     *
+     * @since 2.6.4
+     * @param int|string $term_id Vendor term ID.
+     * @return bool
+     */
+    public static function is_pending_vendor_term($term_id)
+    {
+    }
+    /**
+     * Adds a clause to get_terms() arguments that leaves pending vendor terms out.
+     *
+     * @since 2.6.4
+     * @param array|string $args get_terms() arguments, possibly from a filter.
+     * @return array
+     */
+    public static function exclude_pending_vendor_terms($args)
     {
     }
     /**
@@ -5775,8 +6415,8 @@ class WC_Product_Vendors_Utils
      *
      * @since 2.0.38
      * @version 2.0.38
-     * @param int $vendor_id
-     * @param int $user_id Optional user id. Defaults to the current user.
+     * @param int|string $vendor_id Vendor term ID.
+     * @param int        $user_id   Optional user id. Defaults to the current user.
      * @return int|bool
      */
     public static function set_user_active_vendor($vendor_id = '', $user_id = \null)
@@ -5851,7 +6491,7 @@ class WC_Product_Vendors_Utils
      * @access public
      * @since 2.0.0
      * @version 2.4.0
-     * @param int $term_id
+     * @param int|string $term_id Vendor term ID, empty for the logged in vendor.
      * @return array $ids product ids
      */
     public static function get_vendor_product_ids($term_id = '')
@@ -6169,6 +6809,17 @@ class WC_Product_Vendors_Utils
     {
     }
     /**
+     * Meta query clause matching users whose _wcpv_customer_of lists the given vendor.
+     *
+     * @internal
+     * @since 2.6.4
+     * @param int $vendor_id Vendor term ID.
+     * @return array
+     */
+    public static function get_customer_of_meta_query($vendor_id)
+    {
+    }
+    /**
      * Updates the user/customer meta to contain related vendors
      * This comes from either vendor created user or a customer of the vendor
      *
@@ -6213,9 +6864,9 @@ class WC_Product_Vendors_Utils
      * @access public
      * @since 2.0.16
      * @version 2.0.16
-     * @param array $vendor_data
-     * @param string $status
-     * @param int $order_item_id
+     * @param array|null $vendor_data   Vendor data.
+     * @param string     $status        Fulfillment status.
+     * @param int|string $order_item_id Order item ID.
      * @return bool
      */
     public static function send_fulfill_status_email($vendor_data = \null, $status = '', $order_item_id = '')
@@ -6586,7 +7237,7 @@ class WC_Product_Vendors_Vendor_Frontend
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function register_frontend_scripts_styles()
     {
@@ -6668,6 +7319,27 @@ class WC_Product_Vendors_Vendor_Frontend
      * @return bool
      */
     public function display_vendor_logo_profile()
+    {
+    }
+    /**
+     * Serves a 404 for the archive of a vendor whose application is not approved yet, to everyone.
+     * set_404() clears is_tax(), so the vendor profile renderers stay off the page too.
+     *
+     * @since 2.6.4
+     * @return void
+     */
+    public function pending_vendor_archive_404()
+    {
+    }
+    /**
+     * Leaves pending vendors out of the core vendor sitemap.
+     *
+     * @since 2.6.4
+     * @param array  $args     get_terms() arguments for the sitemap.
+     * @param string $taxonomy Taxonomy the sitemap lists.
+     * @return array
+     */
+    public function exclude_pending_vendors_from_sitemap($args, $taxonomy)
     {
     }
 }
@@ -6780,7 +7452,7 @@ class WC_Product_Vendors_Admin_Storage_Compatibility
     /**
      * Migrate admin storage batch.
      *
-     * @param array $args
+     * @param array $vendors Vendors in this batch.
      */
     public function migrate_batch($vendors)
     {
@@ -7387,7 +8059,7 @@ class WC_Product_Vendors_Order_Fulfill_Status_To_Admin extends \WC_Email
      * @param array $vendor_data
      * @param string $status
      * @param int $order_item_id
-     * @return null
+     * @return void
      */
     public function trigger($vendor_data, $status, $order_item_id)
     {
@@ -7774,8 +8446,6 @@ class WC_Product_Vendors_PayPal_MassPay implements \WC_Product_Vendors_Vendor_Pa
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param array of objects $commissions
-     * @return bool
      */
     public function __construct()
     {
@@ -8148,7 +8818,7 @@ class WC_Product_Vendors_Bookings_Global_Availability_Legacy
      * @since 2.1.0
      * @version 2.1.0
      *
-     * @param array $option
+     * @param array|false $option Pre-option value.
      *
      * @return array|false $option
      */
@@ -8386,8 +9056,8 @@ class WC_Product_Vendors_Bookings
      *
      * @since 2.0.0
      * @version 2.0.0
-     * @param string $term the slug of the term
-     * @return array $ids product ids
+     * @param WP_Post $item Booking post.
+     * @return WP_Post|null The booking when its product belongs to the vendor.
      */
     public function filter_booking_products($item)
     {
@@ -8449,8 +9119,8 @@ class WC_Product_Vendors_Bookings
      *
      * @since 2.0.0
      * @version 2.0.0
-     * @param array $query
-     * @return bool
+     * @param WP_Query $query Query being prepared.
+     * @return true|null
      */
     public function filter_products_booking_list($query)
     {
@@ -8471,14 +9141,32 @@ class WC_Product_Vendors_Bookings
      *
      * @since 2.0.0
      * @version 2.0.0
-     * @param array  $recipients
-     * @param object $this_email
-     * @return array $recipients
+     * @param string      $recipients Comma-separated recipients.
+     * @param object|null $this_email Object the email is about.
+     * @return string
      */
     public function filter_booking_emails($recipients, $this_email)
     {
     }
     public function create_booking_redirect($location)
+    {
+    }
+    /**
+     * Returns the shop order ID an order edit URL points to (legacy post.php or HPOS wc-orders), or 0.
+     *
+     * @param string $url URL to check.
+     * @return int
+     */
+    private function get_edit_url_order_id($url)
+    {
+    }
+    /**
+     * Whether the current vendor should open this order on the vendor order screen: they can't edit it, but their active vendor has items in it.
+     *
+     * @param int $order_id Shop order ID.
+     * @return bool
+     */
+    private function should_use_vendor_order_screen($order_id)
     {
     }
     /**
@@ -8586,7 +9274,7 @@ class WC_Product_Vendors_Per_Product_Shipping_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function enqueue_scripts()
     {
@@ -8597,7 +9285,9 @@ class WC_Product_Vendors_Per_Product_Shipping_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @param int $post_id
+     * @param int     $loop           Position in the variations loop.
+     * @param array   $variation_data Variation data.
+     * @param WP_Post $variation      Variation post.
      * @return bool
      */
     public function add_shipping_rules_table_variation($loop, $variation_data, $variation)
@@ -8624,7 +9314,7 @@ class WC_Product_Vendors_Per_Product_Shipping_Admin
      *
      * @param int $post_id
      *
-     * @return bool
+     * @return void
      * @version 2.0.0
      */
     public function render_shipping_rules_table($post_id = 0)
@@ -8645,7 +9335,7 @@ class WC_Product_Vendors_Per_Product_Shipping_Admin
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function save($post_id)
     {
@@ -8653,12 +9343,50 @@ class WC_Product_Vendors_Per_Product_Shipping_Admin
     /**
      * Saves the shipping rules (variations)
      *
-     * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @param int $post_id Variation ID.
+     * @param int $index   Variation index in the form, unused.
+     * @return void
      */
     public function save_variation($post_id, $index)
+    {
+    }
+    /**
+     * Saves the posted shipping rules of a product or variation, unless the vendor has per-product shipping off.
+     * A negative or non-numeric cost is not saved: an existing rule keeps its stored cost and a new rule is not added.
+     * The notice shows only when such a cost was entered, not for an unchanged stored one.
+     *
+     * @since 2.6.4
+     * @param int $post_id Product or variation ID.
+     * @return void
+     */
+    private function save_rules($post_id)
+    {
+    }
+    /**
+     * Returns the parsed rule cost columns, keyed by column; an invalid value is false.
+     *
+     * @since 2.6.4
+     * @param mixed $cost      Submitted line cost.
+     * @param mixed $item_cost Submitted item cost.
+     * @return array
+     */
+    private function get_cost_columns($cost, $item_cost)
+    {
+    }
+    /**
+     * Whether an invalid cost of an existing rule differs from the stored one. An unchanged stored value
+     * (from an older version or a direct write) is left as is without a notice; get_rate_cost() counts it as 0.
+     *
+     * @since 2.6.4
+     * @param int   $post_id      Product or variation ID.
+     * @param mixed $rule_id      Rule ID.
+     * @param array $cost_columns Parsed costs, from get_cost_columns().
+     * @param array $posted       Submitted costs, keyed like $cost_columns.
+     * @return bool
+     */
+    private function has_changed_invalid_cost($post_id, $rule_id, array $cost_columns, array $posted)
     {
     }
     /**
@@ -8905,7 +9633,7 @@ class WC_Product_Vendors_Per_Product_Shipping
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function load_shipping_method()
     {
@@ -8921,6 +9649,27 @@ class WC_Product_Vendors_Per_Product_Shipping
     public function register_shipping_method($methods)
     {
     }
+    /**
+     * Parses a submitted rule cost: '' stays '', a non-negative decimal (store or "." separator, trailing
+     * separator allowed like price fields) comes back normalized, anything else returns false.
+     *
+     * @since 2.6.4
+     * @param mixed $cost Submitted cost.
+     * @return string|false
+     */
+    public static function parse_cost($cost)
+    {
+    }
+    /**
+     * Stored rule cost as a rate amount. Negative values count as 0, so no rule lowers the package rate.
+     *
+     * @since 2.6.4
+     * @param mixed $cost Stored cost.
+     * @return float
+     */
+    public static function get_rate_cost($cost)
+    {
+    }
 }
 /**
  * Vendors Widget.
@@ -8930,7 +9679,6 @@ class WC_Product_Vendors_Per_Product_Shipping
  * @category Widgets
  * @package  WooCommerce Product Vendors/Widgets/Widget
  * @version  2.0.0
- * @extends  WP_Widget
  */
 class WC_Product_Vendors_Vendor_Widget extends \WP_Widget
 {
@@ -8943,6 +9691,12 @@ class WC_Product_Vendors_Vendor_Widget extends \WP_Widget
     public function update($new_instance, $old_instance)
     {
     }
+    /**
+     * Outputs the widget settings form.
+     *
+     * @param array $instance Current settings.
+     * @return void
+     */
     public function form($instance)
     {
     }
@@ -9033,7 +9787,7 @@ class WC_Product_Vendors
      * @access private
      * @since 2.0.0
      * @version 2.0.0
-     * @return bool
+     * @return void
      */
     public function init_cli()
     {
@@ -9053,7 +9807,7 @@ class WC_Product_Vendors
      * @access public
      * @since 2.0.0
      * @version 2.1.5
-     * @return bool
+     * @return void
      */
     public function init()
     {
@@ -9075,7 +9829,7 @@ class WC_Product_Vendors
      * @access public
      * @since 2.0.0
      * @version 2.0.0
-     * @return string
+     * @return void
      */
     public function woocommerce_missing_notice()
     {
@@ -9086,7 +9840,7 @@ class WC_Product_Vendors
      * @access public
      * @since 2.1.5
      * @version 2.1.5
-     * @return string
+     * @return void
      */
     public function php_version_notice()
     {
@@ -9109,4 +9863,4 @@ class WC_Product_Vendors
     {
     }
 }
-\define('WC_PRODUCT_VENDORS_VERSION', '2.6.3');
+\define('WC_PRODUCT_VENDORS_VERSION', '2.6.4');
