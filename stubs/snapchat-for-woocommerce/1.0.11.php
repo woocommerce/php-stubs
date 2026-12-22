@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for snapchat-for-woocommerce 1.0.10.
+ * Generated stub declarations for snapchat-for-woocommerce 1.0.11.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -338,7 +338,7 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
         /**
          * Cached connection state.
          *
-         * @var bool
+         * @var bool|\WP_Error|null
          */
         private $jetpack_connected_state;
         /**
@@ -400,6 +400,16 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
          * @return bool
          */
         protected function is_jetpack_connected(): bool
+        {
+        }
+        /**
+         * Check the site token independently of the current user's authorization.
+         *
+         * @since 1.0.11
+         *
+         * @return bool|\WP_Error Token health, or an error if the check was inconclusive.
+         */
+        private function check_blog_token()
         {
         }
         /**
@@ -591,9 +601,18 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
         /**
          * Query arg that carries the OAuth state on the setup page return URL.
          *
-         * @since n.e.x.t
+         * @since 1.0.10
          */
         private const OAUTH_STATE_QUERY_ARG = 'sfw_oauth_state';
+        /**
+         * Allowed format for the config ID and products token returned after connecting.
+         *
+         * The config ID goes into a WCS request path and the products token into the feed
+         * filename, so separators, dots, and percent signs are never allowed.
+         *
+         * @since 1.0.11
+         */
+        private const IDENTIFIER_PATTERN = '^[A-Za-z0-9_-]{1,128}$';
         /**
          * WCS proxy request client.
          *
@@ -683,7 +702,7 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
          *
          * Starting a new connection replaces any state that is still pending.
          *
-         * @since n.e.x.t
+         * @since 1.0.10
          *
          * @return string The raw state value to send with the return URL.
          */
@@ -696,7 +715,7 @@ namespace SnapchatForWooCommerce\API\Site\Controllers {
          * Deletes the pending state only when it matches, so each state works at most once,
          * and a wrong state can't cancel a connection that is still in progress.
          *
-         * @since n.e.x.t
+         * @since 1.0.10
          *
          * @param string $state Raw state value from the return URL.
          *
@@ -3747,8 +3766,8 @@ namespace SnapchatForWooCommerce\Tracking {
          * This is used to inject a unique UUID per Add to Cart action, enabling
          * deduplication between Pixel and CAPI events.
          *
-         * Also injects inline JavaScript that generates a `window.crypto.randomUUID()` and
-         * assigns it to the hidden field.
+         * The tracking script fills the field with a new UUID when the page loads,
+         * see `fillEventIdField()` in `js/src/tracking/utils.js`.
          *
          * @since 0.1.0
          *
@@ -4877,7 +4896,7 @@ namespace SnapchatForWooCommerce\Utils\Storage {
         /**
          * Transient key for the pending Snapchat OAuth state: the initiating user ID and a hash of the state value.
          *
-         * @since n.e.x.t
+         * @since 1.0.10
          */
         public const OAUTH_STATE = 'oauth_state';
         /**
@@ -5156,7 +5175,7 @@ namespace SnapchatForWooCommerce\Utils {
     }
 }
 namespace {
-    \define('SNAPCHAT_FOR_WOOCOMMERCE_VERSION', '1.0.10');
+    \define('SNAPCHAT_FOR_WOOCOMMERCE_VERSION', '1.0.11');
     \define('SNAPCHAT_FOR_WOOCOMMERCE_FILE', __FILE__);
     \define('SNAPCHAT_FOR_WOOCOMMERCE_PLUGIN_DIR', \plugin_dir_path(__FILE__));
     \define('SNAPCHAT_FOR_WOOCOMMERCE_PLUGIN_URL', \plugin_dir_url(__FILE__));

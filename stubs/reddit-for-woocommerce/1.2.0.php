@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for reddit-for-woocommerce 1.1.1.
+ * Generated stub declarations for reddit-for-woocommerce 1.2.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -833,7 +833,7 @@ namespace RedditForWooCommerce\API\Site\Controllers {
         /**
          * Cached connection state.
          *
-         * @var bool
+         * @var bool|\WP_Error|null
          */
         private $jetpack_connected_state;
         /**
@@ -903,6 +903,16 @@ namespace RedditForWooCommerce\API\Site\Controllers {
          * @return bool
          */
         protected function is_jetpack_connected(): bool
+        {
+        }
+        /**
+         * Check the site token independently of the current user's authorization.
+         *
+         * @since 1.2.0
+         *
+         * @return bool|\WP_Error Token health, or an error if the check was inconclusive.
+         */
+        private function check_blog_token()
         {
         }
         /**
@@ -1272,14 +1282,14 @@ namespace RedditForWooCommerce\Admin {
      * Warns merchants on every wp-admin screen when their store currency
      * isn't one Reddit's Catalog API accepts, before they reach onboarding.
      *
-     * @since n.e.x.t
+     * @since 1.1.1
      */
     class CurrencyNotice
     {
         /**
          * Hooks the notice rendering into `admin_notices`.
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @return void
          */
@@ -1289,7 +1299,7 @@ namespace RedditForWooCommerce\Admin {
         /**
          * Renders the unsupported currency notice.
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @return void
          */
@@ -1687,8 +1697,9 @@ namespace RedditForWooCommerce\Admin\Export\RowBuilder {
      *
      * Implements {@see ExportRowBuilderInterface} to define how a WooCommerce product
      * should be exported into a format suitable for Reddit’s product feed.
-     * Handles common fields such as title, price, and availability, and attempts
-     * to extract optional fields like brand, GTIN, and MPN from product attributes or meta.
+     * Handles common fields such as title, price, availability, and the GTIN from
+     * the product's core GTIN/UPC/EAN/ISBN field. Other fields, such as the product
+     * category, come from the additional data providers.
      *
      * This class is intended to be reused across batch exporters or file writers.
      *
@@ -1726,7 +1737,8 @@ namespace RedditForWooCommerce\Admin\Export\RowBuilder {
          * The resulting row includes:
          * - Core attributes like ID, title, description, image, and price
          * - Inventory status
-         * - Optional metadata: brand, GTIN, and MPN
+         * - GTIN, from the product's core GTIN/UPC/EAN/ISBN field
+         * - Any fields the additional data providers contribute
          *
          * @since 0.1.0
          *
@@ -1814,8 +1826,13 @@ namespace RedditForWooCommerce\Admin\Export\Service {
          * IDs that match the export eligibility meta key, appends them to the cached list,
          * and enqueues the next page.
          *
-         * If the current page is empty and not the first, it fires a custom action to
-         * indicate that the caching process has completed.
+         * If the current page returns no results from the database, it fires a custom
+         * action to indicate that the caching process has completed.
+         *
+         * When results are found, each product is checked to ensure it is physical
+         * (not virtual and not downloadable). Only physical product IDs are cached.
+         * If a page contains results but none are physical, the next page is still
+         * enqueued to continue scanning.
          *
          * @since 0.1.0
          *
@@ -1823,6 +1840,20 @@ namespace RedditForWooCommerce\Admin\Export\Service {
          * @return void
          */
         public function handle_batch(int $page): void
+        {
+        }
+        /**
+         * Whether at least one published product would be exported.
+         *
+         * Uses the same rules as handle_batch(): the product must be visible in the Reddit
+         * catalog, not hidden or password-protected, and physical (not virtual and not
+         * downloadable).
+         *
+         * @since 1.2.0
+         *
+         * @return bool
+         */
+        public function has_exportable_products(): bool
         {
         }
         /**
@@ -1851,7 +1882,7 @@ namespace RedditForWooCommerce\Admin\Export\Service {
          * only when it has both. "Shop only" and "Search results only" products have one
          * of the terms and are still listed publicly, so they stay in.
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @param array $query      WP_Query args built by the WooCommerce product data store.
          * @param array $query_vars WooCommerce product query vars.
@@ -2429,6 +2460,15 @@ namespace RedditForWooCommerce {
          */
         const PLUGIN_SLUG = 'reddit_for_woocommerce';
         /**
+         * Slug used to register the plugin with the Jetpack connection.
+         *
+         * Matches the plugin's text domain, so Jetpack's debugger can match the
+         * connected plugin to the installed one and show its version.
+         *
+         * @since 1.1.2
+         */
+        const JETPACK_CONNECTION_SLUG = 'reddit-for-woocommerce';
+        /**
          * The namespace used for all REST API endpoints exposed by this plugin.
          *
          * This value is appended to `/wp-json/` to form the full route base.
@@ -2856,9 +2896,15 @@ namespace RedditForWooCommerce\CsvExporter {
          * Initiates the product export by clearing previous state and triggering product scanning.
          *
          * This method:
+         * - Validates the export environment (filesystem).
          * - Deletes previously saved file path and URL options.
-         * - Triggers the cache builder to compute exportable products.
+         * - Triggers the cache builder to compute exportable physical products.
          * - Does not immediately begin file writing — that is triggered once caching completes.
+         *
+         * Product eligibility (has products, has physical products) is not checked here.
+         * The cache builder filters to physical products only, and start_writing() handles
+         * the case where the resulting cache is empty. User-facing guards live in
+         * trigger_export_callback().
          *
          * @since 0.1.0
          *
@@ -2871,7 +2917,9 @@ namespace RedditForWooCommerce\CsvExporter {
          * Starts writing the export file from offset 0.
          *
          * This method is hooked to run after exportable product IDs have been fully cached.
-         * It schedules the first export batch asynchronously.
+         * If the cache is empty (e.g. all products are virtual/downloadable), it ensures the
+         * catalog is created and returns without scheduling batches. Otherwise it schedules
+         * the first export batch asynchronously.
          *
          * @since 0.1.0
          *
@@ -2915,6 +2963,7 @@ namespace RedditForWooCommerce\CsvExporter {
          *
          * This method:
          * - Verifies the security nonce and the user's capability.
+         * - Checks for published products.
          * - Attempts to start the export process.
          * - Sends a JSON success or error response.
          *
@@ -2937,13 +2986,23 @@ namespace RedditForWooCommerce\CsvExporter {
         {
         }
         /**
+         * Whether the store has at least one product the export would include.
+         *
+         * @since 1.2.0
+         *
+         * @return bool
+         */
+        public function has_exportable_products(): bool
+        {
+        }
+        /**
          * Creates the product catalog if it not exists on Reddit.
          *
          * This method checks if the catalog exists on Reddit and if not, it creates it.
          *
-         * This method is hooked to {@see Helper::with_prefix( 'batch_export_job_complete' )}.
-         * It is triggered automatically after the final export batch has finished and the
-         * CSV feed file has been successfully written.
+         * This method is hooked to {@see Helper::with_prefix( 'batch_export_job_complete' )}, so it
+         * runs after the final export batch has written the CSV feed file. It is also called by
+         * start_writing() when there are no products to export, so the catalog still exists.
          *
          * @since 1.0.3
          */
@@ -3001,6 +3060,9 @@ namespace RedditForWooCommerce\CsvExporter {
          * DPA (Dynamic Product Ads) only allows physical products.
          *
          * {@see https://business.reddithelp.com/s/article/dynamic-product-ads}
+         *
+         * @deprecated 1.2.0 Products are filtered when the product ID cache is built, see
+         *             ProductIdCacheBuilder::handle_batch(). This method is no longer hooked.
          *
          * @param array      $row     Row of a CSV describing product properties.
          * @param \WC_Product $product A WooCommerce product.
@@ -3540,6 +3602,22 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         protected static function append_optional_event_fields(array $event, array $args): array
         {
         }
+        /**
+         * Rounds a monetary amount to the store's configured price precision.
+         *
+         * Applied consistently to every item-level and event-level monetary field
+         * across product-bearing events, so unit-price and division math (e.g.
+         * AddToCart's price × quantity, Purchase's per-line tax-inclusive unit
+         * price) doesn't emit floating-point tails in the payload.
+         *
+         * @since 1.2.0
+         *
+         * @param float $amount Monetary amount to round.
+         * @return float Rounded amount.
+         */
+        protected static function round_price(float $amount): float
+        {
+        }
     }
 }
 namespace RedditForWooCommerce\Tracking\ConversionEvent\Contract {
@@ -3590,23 +3668,25 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent\Contract {
          * Retrieves product metadata included in the Conversion Event.
          *
          * Each product must be represented as an associative array containing at
-         * minimum its ID and name. Implementations may extend this to include
-         * additional attributes (e.g., category, variant, SKU) depending on the
-         * Ad Partner’s requirements.
+         * minimum its ID, name, unit price, and quantity. Implementations may
+         * extend this to include additional attributes (e.g., category, variant,
+         * SKU) depending on the Ad Partner’s requirements.
          *
          * Example:
          * ```php
          * array(
          *     array(
-         *         'id'   => '123',
-         *         'name' => 'Sample Product',
+         *         'id'         => '123',
+         *         'name'       => 'Sample Product',
+         *         'item_price' => 14.99,
+         *         'quantity'   => 1,
          *     ),
          * )
          * ```
          *
          * @since 0.1.0
          *
-         * @return array<int,array<string,string>> List of product metadata.
+         * @return array<int,array<string,int|float|string>> List of product metadata.
          */
         public function get_products(): array;
         /**
@@ -3716,8 +3796,11 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         /**
          * Retrieves the total monetary value of the event.
          *
-         * The value is calculated as the product’s price multiplied by the
-         * quantity added. Returns `0.0` if the product instance is invalid.
+         * The value is calculated as the product’s displayed unit price
+         * multiplied by the quantity added, respecting the store’s frontend
+         * tax-display configuration so it agrees with the Pixel event. The result
+         * is rounded to the store's price precision to strip floating-point drift
+         * from the multiplication. Returns `0.0` if the product instance is invalid.
          *
          * @since 0.1.0
          *
@@ -3742,24 +3825,41 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         /**
          * Retrieves metadata for the product added to the cart.
          *
-         * Returns an array with product details including its ID and name.
-         * If the product instance is invalid, an empty array is returned.
+         * Returns an array with product details including its ID, name,
+         * displayed unit price, and quantity added. If the product instance is
+         * invalid, an empty array is returned.
          *
          * Example:
          * ```php
          * array(
          *     array(
-         *         'id'   => '123',
-         *         'name' => 'Sample Product',
+         *         'id'         => '123',
+         *         'name'       => 'Sample Product',
+         *         'item_price' => 14.99,
+         *         'quantity'   => 3,
          *     ),
          * )
          * ```
          *
          * @since 0.1.0
          *
-         * @return array<int,array<string,string>> Product metadata array.
+         * @return array<int,array<string,int|float|string>> Product metadata array.
          */
         public function get_products(): array
+        {
+        }
+        /**
+         * Retrieves the product's displayed unit price, rounded to the store's
+         * price precision.
+         *
+         * Shared by `get_value()` and `get_products()` so the event value always
+         * agrees exactly with `item_price` × `quantity` in the payload.
+         *
+         * @since 1.2.0
+         *
+         * @return float Rounded unit price.
+         */
+        private function get_unit_price(): float
         {
         }
         /**
@@ -3923,24 +4023,30 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         /**
          * Retrieves metadata for the products included in the order.
          *
-         * Iterates through order line items and extracts basic product
-         * details (ID and name) for each valid product. Returns an
-         * empty array if the order object is unavailable or no valid
-         * products are found.
+         * Iterates through order line items and extracts product details (ID,
+         * name, purchased quantity, and post-discount tax-inclusive unit price)
+         * for each valid product. Returns an empty array if the order object is
+         * unavailable or no valid products are found.
+         *
+         * The unit price is derived from the order line itself — rather than the
+         * product's current catalog price — so later price changes don't affect
+         * historical conversion data.
          *
          * Example:
          * ```php
          * array(
          *     array(
-         *         'id'   => '123',
-         *         'name' => 'Sample Product',
+         *         'id'         => '123',
+         *         'name'       => 'Sample Product',
+         *         'item_price' => 14.99,
+         *         'quantity'   => 1,
          *     ),
          * )
          * ```
          *
          * @since 0.1.0
          *
-         * @return array<int,array<string,string>> List of product metadata.
+         * @return array<int,array<string,int|float|string>> List of product metadata.
          */
         public function get_products(): array
         {
@@ -4020,7 +4126,8 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         /**
          * Retrieves the monetary value associated with the event.
          *
-         * For a VIEW_CONTENT event, this corresponds to the product’s price.
+         * For a VIEW_CONTENT event, this corresponds to the product’s displayed
+         * price, respecting the store’s frontend tax-display configuration.
          * Returns `0.0` if the product instance is invalid or unavailable.
          *
          * @since 0.1.0
@@ -4046,22 +4153,25 @@ namespace RedditForWooCommerce\Tracking\ConversionEvent {
         /**
          * Retrieves metadata for the viewed product.
          *
-         * Returns an array with product details including its ID and name.
-         * If the product instance is invalid, an empty array is returned.
+         * Returns an array with product details including its ID, name, displayed
+         * unit price, and a fixed quantity of `1`. If the product instance is
+         * invalid, an empty array is returned.
          *
          * Example:
          * ```php
          * array(
          *     array(
-         *         'id'   => '123',
-         *         'name' => 'Sample Product',
+         *         'id'         => '123',
+         *         'name'       => 'Sample Product',
+         *         'item_price' => 14.99,
+         *         'quantity'   => 1,
          *     ),
          * )
          * ```
          *
          * @since 0.1.0
          *
-         * @return array<int,array<string,string>> Product metadata array.
+         * @return array<int,array<string,int|float|string>> Product metadata array.
          */
         public function get_products(): array
         {
@@ -4305,6 +4415,48 @@ namespace RedditForWooCommerce\Tracking {
     class ConversionTrackingService implements \RedditForWooCommerce\Tracking\ServiceStatusInterface
     {
         /**
+         * Largest `payload` accepted by the public AJAX tracking endpoints, in bytes.
+         *
+         * Payloads sent by the plugin's own tracking script are well under this.
+         *
+         * @since 1.2.0
+         *
+         * @var int
+         */
+        private const MAX_PAYLOAD_BYTES = 4096;
+        /**
+         * Length of a rate-limit window for the public AJAX tracking endpoints, in seconds.
+         *
+         * @since 1.2.0
+         *
+         * @var int
+         */
+        private const RATE_LIMIT_WINDOW = 60;
+        /**
+         * Requests one client can make to the public AJAX tracking endpoints per window.
+         *
+         * @since 1.2.0
+         *
+         * @var int
+         */
+        private const RATE_LIMIT_PER_CLIENT = 30;
+        /**
+         * Requests the whole store accepts on the public AJAX tracking endpoints per window.
+         *
+         * @since 1.2.0
+         *
+         * @var int
+         */
+        private const RATE_LIMIT_PER_STORE = 1200;
+        /**
+         * Largest quantity accepted by the public AJAX AddToCart endpoint.
+         *
+         * @since 1.2.0
+         *
+         * @var int
+         */
+        private const MAX_ADD_TO_CART_QUANTITY = 100;
+        /**
          * Instance of a class implementing conversion tracking logic.
          *
          * @var ConversionTrackerInterface
@@ -4424,6 +4576,125 @@ namespace RedditForWooCommerce\Tracking {
          * @return void
          */
         public function handle_async_page_view(): void
+        {
+        }
+        /**
+         * Validates a public AJAX tracking request and returns its decoded payload.
+         *
+         * The tracking endpoints are open to anonymous visitors, so a request is
+         * rejected before any tracking work when the integration isn't configured,
+         * the payload doesn't match what the plugin's tracking script sends, or the
+         * client or store is over its rate limit.
+         *
+         * @since 1.2.0
+         *
+         * @param callable|null $is_valid_event Optional check of event-specific fields. It
+         *                                      receives the decoded payload and runs before
+         *                                      rate limiting, so a request it rejects isn't counted.
+         * @return array|null The decoded payload, or null when the request was rejected.
+         */
+        private function get_validated_payload(?callable $is_valid_event = null): ?array
+        {
+        }
+        /**
+         * Counts the current request toward the per-client and store-wide rate limits.
+         *
+         * The per-client limit is checked first, and a request it rejects isn't
+         * counted toward the store-wide limit. Otherwise a single client could use
+         * up the store-wide allowance and block tracking for every other visitor.
+         *
+         * Each counter records the window it belongs to and restarts from zero in a
+         * new window, so writing a new count doesn't extend the current window and
+         * each client reuses one transient rather than adding one per window. Counts
+         * can race between simultaneous requests, which is acceptable because the
+         * limits are approximate.
+         *
+         * @since 1.2.0
+         *
+         * @return bool True when the request is within both limits; false otherwise.
+         */
+        private function consume_rate_limit(): bool
+        {
+        }
+        /**
+         * Returns the number of requests one client can make per window, after filtering.
+         *
+         * @since 1.2.0
+         *
+         * @return int
+         */
+        private function get_client_rate_limit(): int
+        {
+        }
+        /**
+         * Returns the number of requests the whole store accepts per window, after filtering.
+         *
+         * @since 1.2.0
+         *
+         * @return int
+         */
+        private function get_store_rate_limit(): int
+        {
+        }
+        /**
+         * Returns a filtered rate limit, or the default when it isn't a positive integer.
+         *
+         * @since 1.2.0
+         *
+         * @param mixed $limit    Value returned by the filter.
+         * @param int   $fallback Limit to use when the filtered value is invalid.
+         * @return int
+         */
+        private static function validate_rate_limit($limit, int $fallback): int
+        {
+        }
+        /**
+         * Returns a rate-limit counter's count for the given window.
+         *
+         * @since 1.2.0
+         *
+         * @param string $key    Transient name of the counter.
+         * @param int    $window Current rate-limit window.
+         * @return int The count, or 0 when the counter is missing or from an earlier window.
+         */
+        private function get_rate_limit_count(string $key, int $window): int
+        {
+        }
+        /**
+         * Returns the number of the current fixed rate-limit window.
+         *
+         * @since 1.2.0
+         *
+         * @return int
+         */
+        protected function get_rate_limit_window(): int
+        {
+        }
+        /**
+         * Returns the IP address that identifies the client for rate limiting.
+         *
+         * Only `REMOTE_ADDR` is used. Forwarding headers such as `X-Forwarded-For`
+         * can be set by any client, so trusting them would give an attacker a fresh
+         * allowance on every request. Requests without a valid `REMOTE_ADDR` share
+         * one allowance rather than being rejected, and still count toward the
+         * store-wide limit.
+         *
+         * @since 1.2.0
+         *
+         * @return string
+         */
+        private function get_client_ip(): string
+        {
+        }
+        /**
+         * Ends a rejected public AJAX tracking request with a JSON error response.
+         *
+         * @since 1.2.0
+         *
+         * @param int $status_code HTTP status code to send.
+         * @return void
+         */
+        protected function reject_request(int $status_code): void
         {
         }
         /**
@@ -4763,18 +5034,20 @@ namespace RedditForWooCommerce\Tracking {
         {
         }
         /**
-         * Tracks a dummy purchase event during the onboarding process with latest order or sample data.
+         * Tracks a synthetic purchase event during the onboarding process.
          *
-         * This method is called just before the Reddit onboarding process is marked as completed.
-         * As we want to send this as early as possible, during the onboarding process.
+         * Reddit only offers the "PURCHASE" optimization goal for a catalog sales
+         * campaign once the pixel has received a Purchase event. A new store may not
+         * have sent one yet, so onboarding sends a single synthetic Purchase right
+         * after the ad account and pixel are connected.
          *
-         * This method is used to track a dummy purchase event with latest order or sample data during onboarding,
-         * to enable the "PURCHASE" optimization goal for the ad campaign.
-         *
-         * Instantiates a {@see PurchaseEvent} object using the latest order ID,
-         * generates a valid API payload, and sends it immediately to the Ad Partner
+         * The event is built without an order: store currency, zero value, no items,
+         * no products and a freshly generated conversion ID. No real order is read,
+         * so no shopper's purchase data or order key leaves the store for a setup
+         * event.
          *
          * @since 0.1.0
+         * @since 1.2.0 Always sends synthetic data instead of the store's latest order.
          *
          * @return void
          */
@@ -4993,7 +5266,7 @@ namespace RedditForWooCommerce\Utils {
     /**
      * Single source of truth for which currencies Reddit's Catalog API accepts.
      *
-     * @since n.e.x.t
+     * @since 1.1.1
      */
     final class CurrencyValidator
     {
@@ -5002,7 +5275,7 @@ namespace RedditForWooCommerce\Utils {
          *
          * @see https://ads-api.reddit.com/docs/v3/api/create-product-catalog#request
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @var string[]
          */
@@ -5010,7 +5283,7 @@ namespace RedditForWooCommerce\Utils {
         /**
          * Checks whether a currency is supported by Reddit's Catalog API.
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @param string|null $currency Currency code to check. Defaults to the store's currency.
          * @return bool True if the currency is supported.
@@ -5024,7 +5297,7 @@ namespace RedditForWooCommerce\Utils {
          * Falls back to {@see self::SUPPORTED_CURRENCIES} if a filter callback
          * returns anything other than a list of currency codes.
          *
-         * @since n.e.x.t
+         * @since 1.1.1
          *
          * @return string[] Uppercase currency codes.
          */
@@ -6354,7 +6627,7 @@ namespace RedditForWooCommerce\Utils {
     }
 }
 namespace {
-    \define('REDDIT_FOR_WOOCOMMERCE_VERSION', '1.1.1');
+    \define('REDDIT_FOR_WOOCOMMERCE_VERSION', '1.2.0');
     \define('REDDIT_FOR_WOOCOMMERCE_FILE', __FILE__);
     \define('REDDIT_FOR_WOOCOMMERCE_PLUGIN_DIR', \plugin_dir_path(__FILE__));
     \define('REDDIT_FOR_WOOCOMMERCE_PLUGIN_URL', \plugin_dir_url(__FILE__));
