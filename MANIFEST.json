@@ -530,6 +530,14 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true
+            },
+            "2.1.3": {
+                "source_zip_sha256": "ca997172f71d3f1b1eb8be2975945d5186d31a3bb64820647e607d2a23255b16",
+                "stub_sha256": "08c25d2f2f1cc5259bdd301b7711d505e5e1f3fd6bdff9bb4c0511baef612bbb",
+                "generated_at": "2026-12-22T02:51:54Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": [],
+                "public": true
             }
         },
         "woocommerce-accommodation-bookings": {
