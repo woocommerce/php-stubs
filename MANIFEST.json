@@ -320,6 +320,14 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true
+            },
+            "5.0.4": {
+                "source_zip_sha256": "a4b13f92019502099ae59c41adc3963be8d3f24cb9c782208f7a3ac0668e08d6",
+                "stub_sha256": "d0bd98e0e56c1dd8d1db5644b79c32e0fe1b0055b1aa1ef0f8f659a3a0a83c21",
+                "generated_at": "2026-12-22T19:59:33Z",
+                "generator": "php-stubs/generator v0.9.0",
+                "frameworks": [],
+                "public": true
             }
         },
         "pinterest-for-woocommerce": {
