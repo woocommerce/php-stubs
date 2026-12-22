@@ -9,10 +9,10 @@
                 "frameworks": [],
                 "public": true
             },
-            "2.1.2": {
-                "source_zip_sha256": "c6bda950eee0faef74f22e6eb9eaf0804cda5c13e0fa8846f8266fc203e79a47",
-                "stub_sha256": "2c40d366b2e3c42bda5c800d2c214fc4af533762de3ee7b1025cfe9896c530b5",
-                "generated_at": "2026-12-09T15:01:08Z",
+            "2.1.3": {
+                "source_zip_sha256": "c7e7666af97d0a8bbe1485e9b9e2886b963f6381ab256c4b98b0c99e7aa288fb",
+                "stub_sha256": "33b87363776f69e5742abbf7dd1260bf19079b573d75a22473d9667d7180344e",
+                "generated_at": "2026-12-22T02:46:46Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true

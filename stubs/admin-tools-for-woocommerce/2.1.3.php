@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for admin-tools-for-woocommerce 2.1.2.
+ * Generated stub declarations for admin-tools-for-woocommerce 2.1.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -10915,5 +10915,5 @@ namespace {
 }
 namespace {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard WP plugin version constant.
-    \define('ADMIN_TOOLS_FOR_WOOCOMMERCE_VERSION', '2.1.2');
+    \define('ADMIN_TOOLS_FOR_WOOCOMMERCE_VERSION', '2.1.3');
 }
