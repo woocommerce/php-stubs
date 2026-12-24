@@ -1528,10 +1528,10 @@
                 "frameworks": [],
                 "public": true
             },
-            "5.3.5": {
-                "source_zip_sha256": "218de4cec56ea0d568637e914065f32238b6856ef4d106f005c5dac250c2b6ae",
-                "stub_sha256": "c4ffb149f5a86a2ba91ac7deaad714d43563c7c71ba5e1dc3619c4ca6b6595df",
-                "generated_at": "2026-12-09T13:45:20Z",
+            "5.3.6": {
+                "source_zip_sha256": "3b60e6b8e3a4f5b31836b281dedca3886fc367829a6aa63aa7e1a6fa732de1ce",
+                "stub_sha256": "f70f5c24f191178a162d0102ea7722598e195d17e00993f4d66a9fc7eef18ee4",
+                "generated_at": "2026-12-24T18:21:41Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true

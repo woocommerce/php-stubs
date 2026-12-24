@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-multicurrency 5.3.5.
+ * Generated stub declarations for woocommerce-multicurrency 5.3.6.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1449,6 +1449,17 @@ namespace WOOMC\Currency {
      */
     class Controller implements \WOOMC\Dependencies\TIVWP\InterfaceHookable
     {
+        /**
+         * Priority of our `woocommerce_currency_symbol` filter.
+         *
+         * Late, so the symbol set on our settings tab wins over a theme or snippet filter at the default
+         * priority (#37). One below {@see App::HOOK_PRIORITY_LATE}: the Reports screen forces its own
+         * symbol at that priority and must stay last. A currency with no custom symbol is not touched.
+         *
+         * @since 5.3.6 Was App::HOOK_PRIORITY_EARLY.
+         * @var int
+         */
+        public const CURRENCY_SYMBOL_FILTER_PRIORITY = \WOOMC\App::HOOK_PRIORITY_LATE - 1;
         /**
          * The Currency Detector instance.
          *
@@ -10615,6 +10626,38 @@ namespace WOOMC\Price {
         {
         }
         /**
+         * The price charm to apply, before the adaptive multiplier.
+         *
+         * A charm is applied only when it is smaller than the "Round up to" step. Otherwise subtracting it
+         * takes the price below the value it was rounded up from (step 1, charm 5: 100 becomes 95). With
+         * adaptive rounding the charm and the step are scaled by the same multiplier, so comparing the
+         * unscaled values gives the same answer in every band. "Round up to" 0.01 means "no rounding";
+         * any charm is at least that, so none is applied.
+         *
+         * @since 5.3.6
+         *
+         * @param array $settings The rounder settings, after the filter.
+         *
+         * @return float
+         */
+        protected function effective_price_charm(array $settings)
+        {
+        }
+        /**
+         * The price charm rule: a charm must be smaller than the "Round up to" step.
+         * Used when prices are calculated and when the settings are saved.
+         *
+         * @since 5.3.6
+         *
+         * @param float $price_charm The price charm.
+         * @param float $round_to    The "Round up to" step.
+         *
+         * @return bool
+         */
+        public static function is_price_charm_allowed($price_charm, $round_to)
+        {
+        }
+        /**
          * Round the value.
          *
          * @since 3.2.0-1
@@ -10805,6 +10848,7 @@ namespace WOOMC\Product {
          * @since 2.10.0 Fix: Cache values per currency.
          * @since 2.11.0 Fix: Subscription price is the same as regular price.
          * @since 2.11.0 Added: get_custom_subscription_sign_up_fee.
+         * @since 5.4.0 Fix: an empty custom sign-up fee returns false (convert the fee), not ''.
          *
          * @param string $price_type One of the 'price', 'sale_price', 'regular_price'.
          *
@@ -12708,6 +12752,21 @@ namespace WOOMC\Settings {
         {
         }
         /**
+         * A price charm must be smaller than "Round up to" (#15): otherwise it takes prices below the
+         * converted value. If the saved pair breaks the rule, keep the previous charm (or none, if that
+         * one breaks it too) and say so. Prices follow the rule anyway - {@see Rounder::up()} - this is
+         * so the screen shows what is really applied.
+         *
+         * @since 5.3.6
+         *
+         * @param mixed $previous_price_charm The price charm before this save.
+         *
+         * @return void
+         */
+        protected function enforce_price_charm_rule($previous_price_charm)
+        {
+        }
+        /**
          * Enqueue scripts.
          *
          * @since 3.2.0-2
@@ -13311,5 +13370,5 @@ namespace WOOMC\User {
     }
 }
 namespace {
-    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.5');
+    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.6');
 }
