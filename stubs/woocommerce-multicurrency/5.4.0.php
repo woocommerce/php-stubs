@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-multicurrency 5.3.6.
+ * Generated stub declarations for woocommerce-multicurrency 5.4.0.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -1453,7 +1453,7 @@ namespace WOOMC\Currency {
          * Priority of our `woocommerce_currency_symbol` filter.
          *
          * Late, so the symbol set on our settings tab wins over a theme or snippet filter at the default
-         * priority (#37). One below {@see App::HOOK_PRIORITY_LATE}: the Reports screen forces its own
+         * priority. One below {@see App::HOOK_PRIORITY_LATE}: the Reports screen forces its own
          * symbol at that priority and must stay last. A currency with no custom symbol is not touched.
          *
          * @since 5.3.6 Was App::HOOK_PRIORITY_EARLY.
@@ -4904,7 +4904,7 @@ namespace WOOMC\Integration\Cache {
          * WPSuperCache overrides to set the global $cache_enabled flag instead - its native disable.
          *
          * @since 4.8.0
-         * @since 5.3.2 An invalid cookie (not an enabled currency) is treated like a missing one (GH #31).
+         * @since 5.3.2 An invalid cookie (not an enabled currency) is treated like a missing one.
          * @return void
          */
         public function maybe_disable_first_visit(): void
@@ -5418,7 +5418,7 @@ namespace WOOMC\Integration\Cache {
          * activation completes. `add_action` dedupes the same callback, so a normal request is unaffected.
          *
          * @since 5.0.0
-         * @since 5.3.1 Adds the `activated_plugin` listener (GH #30: W3TC cookie groups were lost).
+         * @since 5.3.1 Adds the `activated_plugin` listener (W3TC cookie groups were lost).
          * @return void
          */
         public static function on_woomc_activation(): void
@@ -6169,7 +6169,7 @@ namespace WOOMC\Integration\Cache {
          *
          * An INVALID cookie (present, but not an enabled currency) is different: the mandatory-cookie rule
          * is satisfied and the dynamic cookie makes Rocket write a file keyed by the bogus value, rendered
-         * in whatever currency the detector fell back to. Never cache that render (GH #31).
+         * in whatever currency the detector fell back to. Never cache that render.
          *
          * @since 5.0.0
          * @since 5.3.2 Block caching for an invalid cookie.
@@ -6413,7 +6413,7 @@ namespace WOOMC\Integration\Cache {
          *
          * @since 2.12.1 (was no_cookie_no_cache())
          * @since 4.8.0 Renamed to match the base template-method name; same logic.
-         * @since 5.3.2 An invalid cookie is treated like a missing one (GH #31).
+         * @since 5.3.2 An invalid cookie is treated like a missing one.
          *
          * @return void
          */
@@ -8962,13 +8962,15 @@ namespace WOOMC\Integration {
          * Convert sign-up fee.
          *
          * @since 3.1.1
+         * @since 5.4.0 A fixed per-currency plan fee is not converted.
          *
-         * @param float|int|string $price   Price.
-         * @param \WC_Product      $product The product.
+         * @param float|int|string     $price   Price.
+         * @param \WC_Product          $product The product.
+         * @param \WCS_ATT_Scheme|null $scheme  The plan (passed by Subscriptions 9.1+ on the product page).
          *
          * @return float|int|string
          */
-        public function filter__product_sign_up_fee($price, $product)
+        public function filter__product_sign_up_fee($price, $product, $scheme = null)
         {
         }
         /**
@@ -9049,6 +9051,299 @@ namespace WOOMC\Integration {
          * return $price;
          * }
          */
+    }
+}
+namespace WOOMC\Integration\WCSubscriptions {
+    /**
+     * Class Plans
+     *
+     * @since 5.4.0
+     */
+    class Plans extends \WOOMC\Integration\AbstractIntegration
+    {
+        /**
+         * Product meta: plan key ({@see storage_key()}) => currency => {regular_price, sale_price, signup_fee}.
+         * Empty = convert at the rate.
+         *
+         * @since 5.4.0
+         * @var string
+         */
+        public const META_KEY = '_woomc_plan_prices';
+        /**
+         * The posted form field (an array keyed "<plan ID>|<currency>|<field>").
+         *
+         * @since 5.4.0
+         * @var string
+         */
+        private const POST_NAME = 'woomc_plan_prices';
+        /**
+         * Plan modes as stored by Subscriptions.
+         *
+         * @since 5.4.0
+         */
+        private const MODE_OVERRIDE = 'override';
+        private const MODE_INHERIT = 'inherit';
+        private const MODE_FIXED_DISCOUNT = 'fixed_discount';
+        /**
+         * Plans that got fixed values in this request. Plan object => array( 'price' => bool, 'fee' => bool ).
+         *
+         * @since 5.4.0
+         * @var \SplObjectStorage|null
+         */
+        private static $fixed;
+        /**
+         * The product each plan object belongs to (the plan's price filter gets the plan only).
+         * Plan object => product.
+         *
+         * @since 5.4.0
+         * @var \SplObjectStorage|null
+         */
+        private static $products;
+        /**
+         * True while this class itself asks Subscriptions for a plan's prices.
+         *
+         * @since 5.4.0
+         * @var bool
+         */
+        private $in_own_call = false;
+        /**
+         * Price converter that honours the product's fixed per-currency prices.
+         *
+         * @since 5.4.0
+         * @var \WOOMC\Price\Converter|null
+         */
+        private $converter;
+        /**
+         * True when the plans of Subscriptions itself run, not the separate plugin.
+         *
+         * The two share every class and function name, and the separate plugin reports a higher version
+         * (6.1.0 vs 6.0.7 built in), so only the folder of the loaded code tells them apart. Subscriptions
+         * loads its own copy only when the separate plugin is not active ({@see \WC_Subscriptions_Plugin::init_apfs()}).
+         *
+         * @since 5.4.0
+         * @return bool
+         */
+        public static function is_built_in(): bool
+        {
+        }
+        /**
+         * Setup actions and filters.
+         *
+         * @return void
+         */
+        public function setup_hooks()
+        {
+        }
+        /**
+         * Does this plan carry a fixed sign-up fee in this request?
+         *
+         * Used by the sign-up fee conversion so a fixed fee is not converted again. Without a plan
+         * (the cart asks with the product only), the product's active plan is checked.
+         *
+         * @since 5.4.0
+         *
+         * @param \WC_Product          $product The product.
+         * @param \WCS_ATT_Scheme|null $scheme  The plan, when the caller has it.
+         *
+         * @return bool
+         */
+        public static function is_fixed_signup_fee($product, $scheme = null): bool
+        {
+        }
+        /**
+         * The key the fixed values are stored under: the plan's key, as Subscriptions gives it.
+         *
+         * A plan saved since Subscriptions 9.0 has an ID, and the ID is its key. A plan saved before has no
+         * ID; its key is built from the billing schedule ("1_month_3"). Editing such a plan in
+         * Subscriptions stores the key it was found by as its ID, so the key does not change
+         * ({@see \WCS_ATT_Plans_Manager::update()}). The same schedule key is spelled with or without a
+         * zero length ("4_week_0" / "4_week"), so both are reduced to the short form.
+         *
+         * @since 5.4.0
+         *
+         * @param string $key The plan key.
+         *
+         * @return string
+         */
+        public static function storage_key(string $key): string
+        {
+        }
+        /**
+         * The storage key of a stored plan (an array from the `_wcsatt_schemes` meta).
+         *
+         * @since 5.4.0
+         *
+         * @param array $plan The stored plan.
+         *
+         * @return string
+         */
+        protected function plan_key(array $plan): string
+        {
+        }
+        /**
+         * The plan's mode (override / inherit / fixed_discount).
+         *
+         * @param \WCS_ATT_Scheme $scheme The plan.
+         *
+         * @return string
+         */
+        protected function plan_mode($scheme): string
+        {
+        }
+        /**
+         * Put the fixed values of the active currency on the product's plans.
+         *
+         * Subscriptions builds the plan objects once per product object and keeps them for the request,
+         * so the product page, cart, checkout and Store API all see the same values.
+         *
+         * @since 5.4.0
+         *
+         * @param \WCS_ATT_Scheme[]|mixed $schemes The plans.
+         * @param \WC_Product|mixed       $product The product.
+         *
+         * @return \WCS_ATT_Scheme[]|mixed
+         */
+        public function filter__wcsatt_product_subscription_schemes($schemes, $product)
+        {
+        }
+        /**
+         * Are the product prices handed to the plan already converted?
+         *
+         * Subscriptions applies a discount plan in two ways:
+         * - in the product price filters at priority 99 ({@see \WCS_ATT_Product_Price_Filters::add()}),
+         *   after our own conversion, so the prices are already in the active currency (cart, checkout);
+         * - from the stored product prices ("edit" context), which are in the store currency
+         *   (the plan options on the product page).
+         *
+         * @since 5.4.0
+         * @return bool
+         */
+        protected function raw_prices_converted(): bool
+        {
+        }
+        /**
+         * Convert a plan's prices.
+         *
+         * Subscriptions sets the plan prices after our product price conversion has run, so they are
+         * converted here ({@see \WCS_ATT_Product_Price_Filters::add}).
+         *
+         * @since 5.4.0 Moved from WCAPFS; fixed plan prices are not converted; discount plans.
+         *
+         * @param array           $prices Prices: price, regular_price, sale_price[, offset_price].
+         * @param \WCS_ATT_Scheme $scheme The plan.
+         *
+         * @return array
+         */
+        public function filter__wcsatt_subscription_scheme_prices($prices, $scheme)
+        {
+        }
+        /**
+         * A discount plan's prices from the product's prices in the active currency.
+         *
+         * The product's own price in the active currency may be a fixed per-currency price, not the
+         * converted store price, so the discount is applied again, by Subscriptions, to that price.
+         * Without the product (not a simple product), the discounted store-currency prices are converted.
+         *
+         * @since 5.4.0
+         *
+         * @param array           $prices Prices after the discount, store currency.
+         * @param \WCS_ATT_Scheme $scheme The plan.
+         *
+         * @return array
+         */
+        protected function discount_converted_prices(array $prices, $scheme): array
+        {
+        }
+        /**
+         * Swap the store-currency discount amount for the converted one.
+         *
+         * @since 5.4.0
+         *
+         * @param array $prices   Prices after the discount.
+         * @param float $discount The discount amount, store currency.
+         *
+         * @return array
+         */
+        protected function convert_fixed_discount(array $prices, float $discount): array
+        {
+        }
+        /**
+         * Short-circuit the price conversion with Dynamic Pricing. Kept from {@see \WOOMC\Integration\WCAPFS}.
+         *
+         * @since 5.4.0
+         *
+         * @param false|string|int|float $pre_value  Initially "false". May return the actual value.
+         * @param string|int|float       $value      The price.
+         * @param \WC_Product|null       $product    The product object.
+         * @param string                 $price_type Regular, Sale, etc.
+         *
+         * @return string|int|float|false
+         *
+         * @noinspection PhpUnusedParameterInspection
+         */
+        public function filter__woocommerce_multicurrency_pre_product_get_price($pre_value, $value, $product = null, $price_type = '')
+        {
+        }
+        /**
+         * The product's own plans, as stored. Only for a simple product in the "own plans" mode.
+         *
+         * @since 5.4.0
+         *
+         * @param \WC_Product $product The product.
+         *
+         * @return array[]
+         */
+        protected function own_plans($product): array
+        {
+        }
+        /**
+         * Which fields a plan gets: its own price (regular, sale, fee) or a discount (fee only).
+         *
+         * @since 5.4.0
+         *
+         * @param array $plan The stored plan.
+         *
+         * @return string[] Field => label.
+         */
+        protected function plan_fields(array $plan): array
+        {
+        }
+        /**
+         * A plan's name for the product screen, e.g. "Every month, for 3 months".
+         *
+         * @since 5.4.0
+         *
+         * @param array $plan The stored plan.
+         *
+         * @return string
+         */
+        protected function plan_label(array $plan): string
+        {
+        }
+        /**
+         * Per-currency fields for each plan, at the bottom of the General tab.
+         *
+         * @since 5.4.0
+         * @return void
+         */
+        public function action__render_fields()
+        {
+        }
+        /**
+         * Save the per-currency plan values with the product.
+         *
+         * Runs after WooCommerce has saved the product, so the plans read here are the saved ones.
+         * A value is kept only for a plan that still exists.
+         *
+         * @since 5.4.0
+         *
+         * @param int $post_id Post ID.
+         *
+         * @return void
+         */
+        public function action__save_fields($post_id)
+        {
+        }
     }
 }
 namespace WOOMC {
@@ -11807,6 +12102,14 @@ namespace WOOMC\Rate {
          */
         const ACTION_UPDATE_RATES = 'woocommerce_multicurrency_update_rates';
         /**
+         * Action fired after a scheduled update saved rates that differ from the stored ones.
+         * The page-cache integrations flush on it ({@see \WOOMC\Integration\Cache\CacheAbstract::setup_hooks}).
+         *
+         * @since 5.4.0
+         * @var string
+         */
+        const ACTION_SCHEDULED_RATES_CHANGED = 'woocommerce_multicurrency_scheduled_rates_changed';
+        /**
          * The cron interval in seconds.
          * To activate, define WOOMC_RATE_UPDATES_INTERVAL.
          *
@@ -11854,7 +12157,15 @@ namespace WOOMC\Rate {
         {
         }
         /**
-         * Shortcut to forced update.
+         * Run the scheduled update; announce it when the stored rates changed.
+         *
+         * A settings save flushes the page cache on its own (`woocommerce_multicurrency_after_save_settings`).
+         * A scheduled update did not, so pages cached in other currencies kept the old prices while the
+         * cart and checkout used the new rates. Fired only on a real change, so an update that returns
+         * the same rates keeps the cache.
+         *
+         * @since 1.20.0
+         * @since 5.4.0 Fires {@see self::ACTION_SCHEDULED_RATES_CHANGED} when the stored rates changed.
          *
          * @return void
          * @throws \Exception Caught.
@@ -12752,7 +13063,7 @@ namespace WOOMC\Settings {
         {
         }
         /**
-         * A price charm must be smaller than "Round up to" (#15): otherwise it takes prices below the
+         * A price charm must be smaller than "Round up to": otherwise it takes prices below the
          * converted value. If the saved pair breaks the rule, keep the previous charm (or none, if that
          * one breaks it too) and say so. Prices follow the rule anyway - {@see Rounder::up()} - this is
          * so the screen shows what is really applied.
@@ -13370,5 +13681,5 @@ namespace WOOMC\User {
     }
 }
 namespace {
-    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.3.6');
+    \define('WOOCOMMERCE_MULTICURRENCY_VERSION', '5.4.0');
 }
