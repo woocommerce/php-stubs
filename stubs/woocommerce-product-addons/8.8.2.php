@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-product-addons 8.8.1.
+ * Generated stub declarations for woocommerce-product-addons 8.8.2.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -2420,11 +2420,23 @@ class WC_Product_Addons_Cart
      */
     private $validate_empty_cart_item_data = \false;
     /**
+     * Whether the cart item being validated was already prepared and holds no add-ons.
+     *
+     * @var bool
+     */
+    private $no_addons_stored = \false;
+    /**
      * Whether re_add_cart_item_data() switched off add-to-cart validation for this request.
      *
      * @var bool
      */
     private $validation_disabled = \false;
+    /**
+     * Whether the cart item data being validated was rebuilt from an existing order.
+     *
+     * @var bool
+     */
+    private $rebuilding_from_order = \false;
     /**
      * Allow exact existing file values to survive a server-authorized edit.
      *
@@ -2618,6 +2630,28 @@ class WC_Product_Addons_Cart
      * @return array<string, mixed>
      */
     public function prepare_post_data_for_validation($cart_item_data, $product_id = 0)
+    {
+    }
+    /**
+     * Get the add-on values of a request that does not use the Store API.
+     *
+     * Validation and add_cart_item_data() must read the same values.
+     *
+     * @since 8.8.2
+     * @param array<string, mixed> $cart_item_data Cart item data.
+     * @return array<string, mixed>
+     */
+    private function get_classic_request_data($cart_item_data)
+    {
+    }
+    /**
+     * Prepare the data that a new item is added with. Runs before other extensions add their data.
+     *
+     * @since 8.8.2
+     * @param mixed $cart_item_data Cart item data.
+     * @return mixed
+     */
+    public function prepare_new_cart_item_data($cart_item_data)
     {
     }
     /**
@@ -6646,4 +6680,4 @@ function woocommerce_product_addons_deactivation()
 function woocommerce_product_addons_init()
 {
 }
-\define('WC_PRODUCT_ADDONS_VERSION', '8.8.1');
+\define('WC_PRODUCT_ADDONS_VERSION', '8.8.2');
