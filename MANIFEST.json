@@ -529,10 +529,10 @@
                 "frameworks": [],
                 "public": true
             },
-            "1.3.2": {
-                "source_zip_sha256": "d31b265cf5929b1047c209aabfec67ef8b7a56acc268e3836aa55a02f10de964",
-                "stub_sha256": "11f01eb851b5a8a4995f3d230233f70dcaff29eecb6ac5130d1586e2c2989229",
-                "generated_at": "2026-12-08T23:14:54Z",
+            "1.3.3": {
+                "source_zip_sha256": "7d971563d191fbd6f561ce73e2e9008209940bf1907c1b22cd058d84646276d3",
+                "stub_sha256": "fdf977bddb019e22fbe9569cb87184cf0a9f5a4b5c722fb97ffe04d6efa41f2b",
+                "generated_at": "2026-12-28T22:19:34Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": [],
                 "public": true

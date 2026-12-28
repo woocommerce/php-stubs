@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for tiv-globus 1.3.2.
+ * Generated stub declarations for tiv-globus 1.3.3.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -149,6 +149,19 @@ namespace TIV_GLOBUS\Admin {
          * Handle the locale switch request.
          */
         public static function handle(): void
+        {
+        }
+        /**
+         * Whether the locale is one the Admin Language dropdown offers.
+         *
+         * @since 1.3.3
+         *
+         * @param string   $locale    Requested locale ('' = Site Default).
+         * @param string[] $available Installed languages, from get_available_languages().
+         *
+         * @return bool
+         */
+        public static function is_offered_locale(string $locale, array $available): bool
         {
         }
     }
@@ -2029,8 +2042,13 @@ namespace TIV_GLOBUS\Core {
         /**
          * End offset (exclusive) of the multilingual group that starts with an opener at $start.
          *
-         * The group runs to the first `{:}` that is NOT directly followed by another opener, so both
+         * The group runs to the first `{:}` that is NOT followed by another opener, so both
          * `{:en}A{:}{:fr}B{:}` and `{:en}A{:fr}B{:}` are one group, and an empty block `{:en}{:}` is a group.
+         *
+         * Whitespace between `{:}` and the next opener (`{:en}A{:}` newline `{:fr}B{:}`, as an editor or a
+         * hand-written text may leave it) does not end the group, unless that opener repeats a language
+         * the group already has: then it starts the next group (two texts, each in several languages).
+         * The whitespace belongs to no language and is dropped with the group.
          *
          * A strpos loop, not a regex: a lazy regex over one block of about 1 MB or more exhausts
          * pcre.backtrack_limit and preg_* returns null (measured 2026-12-05, PHP 8.5 / PCRE 10.44, JIT on or off).
@@ -5412,21 +5430,26 @@ namespace TIV_GLOBUS\Yoast {
         /**
          * Filter title for Yoast analysis in admin.
          *
-         * @param string $title The Yoast title.
+         * A value that is not a string (Yoast or another filter may pass null or
+         * false) is returned as it came, so no return type.
          *
-         * @return string
+         * @param mixed $title The Yoast title.
+         *
+         * @return mixed
          */
-        public static function filter_admin_title($title): string
+        public static function filter_admin_title($title)
         {
         }
         /**
          * Filter description for Yoast analysis in admin.
          *
-         * @param string $desc The Yoast description.
+         * A value that is not a string is returned as it came, as in filter_admin_title().
          *
-         * @return string
+         * @param mixed $desc The Yoast description.
+         *
+         * @return mixed
          */
-        public static function filter_admin_description($desc): string
+        public static function filter_admin_description($desc)
         {
         }
     }
@@ -5662,11 +5685,14 @@ namespace TIV_GLOBUS\Yoast {
          * the queried post / term are swapped with the same helpers that filter
          * get_permalink() and get_term_link().
          *
-         * @param string $canonical The canonical URL.
+         * Yoast passes null where a page has no canonical (e.g. a form preview);
+         * anything that is not a string is returned as it came, so no return type.
          *
-         * @return string
+         * @param mixed $canonical The canonical URL, or null.
+         *
+         * @return mixed
          */
-        public static function filter_canonical($canonical): string
+        public static function filter_canonical($canonical)
         {
         }
         /**
@@ -6230,5 +6256,5 @@ namespace TIV_GLOBUS\Yoast {
 }
 namespace {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard WP plugin version constant.
-    \define('TIV_GLOBUS_VERSION', '1.3.2');
+    \define('TIV_GLOBUS_VERSION', '1.3.3');
 }
