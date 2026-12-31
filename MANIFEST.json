@@ -1620,11 +1620,11 @@
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             },
-            "11.3.1": {
-                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payments.11.3.1.zip",
-                "source_zip_sha256": "16e24c46d52ff6fd542b22b610d4e7f502217abdc57fc9f82eed1f423ec07655",
-                "stub_sha256": "b58e4ec559aa8c433b6e9913f4d4636924049b0332346392d3b27766fccdd9dc",
-                "generated_at": "2026-12-11T03:06:13Z",
+            "11.3.2": {
+                "source_url": "https://downloads.wordpress.org/plugin/woocommerce-payments.11.3.2.zip",
+                "source_zip_sha256": "a2b872abd432f11a9f957002c60174836424cb096e5a229befe9144d3f185abf",
+                "stub_sha256": "d9780b7ae0fefbb631a4fab5b80bc38023a6ef905a0b55d906d0ad162ab86366",
+                "generated_at": "2026-12-31T03:11:59Z",
                 "generator": "php-stubs/generator v0.9.0",
                 "frameworks": []
             }

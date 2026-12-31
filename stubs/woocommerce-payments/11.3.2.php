@@ -1,6 +1,6 @@
 <?php
 /**
- * Generated stub declarations for woocommerce-payments 11.3.1.
+ * Generated stub declarations for woocommerce-payments 11.3.2.
  * @see https://github.com/woocommerce/php-stubs
  */
 
@@ -45443,5 +45443,5 @@ namespace {
     }
 }
 namespace {
-    \define('WCPAY_VERSION_NUMBER', '11.3.1');
+    \define('WCPAY_VERSION_NUMBER', '11.3.2');
 }
